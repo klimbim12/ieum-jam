@@ -178,6 +178,14 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="fileDlg"><div class="dl">
+  <h2 id="fileTitle">악보</h2>
+  <div id="files"></div>
+  <label class="pri" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;cursor:pointer">PDF 올리기<input type="file" id="fileIn" accept="application/pdf,.pdf" hidden></label>
+  <p class="hint">PDF 한 개에 5MB까지 올릴 수 있어요. 로그인한 회원 누구나 올리고 열어 볼 수 있고, 올린 사람·곡 올린 사람·운영자가 지울 수 있어요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
 <dialog id="chatDlg"><div class="dl">
   <h2 id="chatTitle"></h2>
   <div class="msgs" id="msgs"></div>
@@ -201,7 +209,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.11 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.12 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -296,7 +304,8 @@ async function start() {
   const readMap = () => { try { return JSON.parse(localStorage.getItem(readKey())) || {}; } catch (e) { return {}; } };
   const markRead = id => { const r = readMap(); r[id] = Date.now(); try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
   const unread = id => { const t = readMap()[id] || 0; return (chatMsgs[id] || []).filter(m => m.u !== me.uid && (m.ts?.toMillis?.() ?? Date.now()) > t).length; };
-  function stopChats() { for (const k in chatSubs) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; } }
+  var fileSubs = {}, fileList = {};
+  function stopChats() { for (const k in chatSubs) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; } for (const k in fileSubs) { fileSubs[k](); delete fileSubs[k]; delete fileList[k]; } }
   function syncChats() {
     const ids = new Set(songs.map(s => s.id));
     for (const k in chatSubs) if (!ids.has(k)) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; }
@@ -304,6 +313,11 @@ async function start() {
       chatMsgs[id] = snap.docs.map(d => d.data());
       if (chatId === id) markRead(id);
       render();
+    }, () => {}); });
+    for (const k in fileSubs) if (!ids.has(k)) { fileSubs[k](); delete fileSubs[k]; delete fileList[k]; }
+    ids.forEach(id => { if (!fileSubs[id]) fileSubs[id] = onSnapshot(collection(db, "songs", id, "files"), snap => {
+      fileList[id] = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+      if (fileSong === id) drawFiles(); render();
     }, () => {}); });
   }
 
@@ -377,6 +391,7 @@ async function start() {
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
+        <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
         ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="margin-left:auto;color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
       </div></article>`;
@@ -407,6 +422,7 @@ async function start() {
     if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).then(() => ok(k + "에 이름을 저장했어요")).catch(fail));
     if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
     if (act === "chat") openChat(s);
+    if (act === "files") openFiles(s);
     render();
   });
   function showHistory() {
@@ -455,6 +471,50 @@ async function start() {
     addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", ref: goodUrl($("refIn").value.trim()) ? $("refIn").value.trim() : "", at: serverTimestamp() }).then(() => ok("곡을 저장했어요")).catch(fail);
     filter = "all"; $("songDlg").close();
   };
+
+  // 악보 PDF: 무료 요금제에서도 되도록 Firestore에 조각(약 700KB씩)으로 나눠 저장해요
+  let fileSong = null; const MAXB = 5 * 1024 * 1024, CH = 700000;
+  const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB";
+  function openFiles(s) { fileSong = s.id; $("fileTitle").textContent = `${s.a} - ${s.t} 악보`; drawFiles(); $("fileDlg").showModal(); }
+  function drawFiles() {
+    const s = songs.find(x => x.id === fileSong), fs = fileList[fileSong] || [];
+    $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span style="display:flex;gap:6px"><button class="ghost fopen" data-fid="${esc(f.id)}" style="min-height:36px">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="min-height:36px;color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
+  }
+  $("files").addEventListener("click", async e => {
+    const o = e.target.closest(".fopen"), d = e.target.closest(".fdel"); const sid = fileSong;
+    if (o) {
+      if (o.tagName === "A") return;
+      const f = (fileList[sid] || []).find(x => x.id === o.dataset.fid); if (!f) return;
+      o.textContent = "불러오는 중…"; o.disabled = true;
+      try {
+        let b64 = ""; for (let i = 0; i < f.n; i++) { const c = await F.getDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))); b64 += c.data().d; }
+        const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none"; a.download = f.name;
+        o.replaceWith(a);
+      } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
+    }
+    if (d) {
+      if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = "정말 지울까요?"; return; }
+      const f = (fileList[sid] || []).find(x => x.id === d.dataset.fid); if (!f) return;
+      try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); } catch (er) { fail(er); }
+    }
+  });
+  $("fileIn").onchange = async () => {
+    const file = $("fileIn").files[0]; $("fileIn").value = ""; if (!file || !fileSong) return;
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return alertBox("PDF 파일만 올릴 수 있어요.");
+    if (file.size > MAXB) return alertBox(`파일이 ${kb(file.size)}예요. 5MB 이하로 줄여서 올려 주세요.`);
+    if (!myName()) return askName();
+    const sid = fileSong; alertBox("악보를 올리는 중이에요…", true);
+    try {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
+      const fref = doc(collection(db, "songs", sid, "files")), n = Math.ceil(b64.length / CH);
+      for (let i = 0; i < n; i++) await setDoc(doc(db, "songs", sid, "files", fref.id, "chunks", String(i)), { d: b64.slice(i * CH, (i + 1) * CH) });
+      await setDoc(fref, { name: file.name.slice(0, 100), size: file.size, n, u: me.uid, at: serverTimestamp() });
+      ok("악보를 올렸어요");
+    } catch (er) { fail(er); }
+  };
+  $("fileDlg").addEventListener("close", () => { fileSong = null; });
 
   function openChat(s) {
     chatId = s.id; markRead(s.id); $("chatTitle").textContent = `${s.a} - ${s.t} 대화방`; $("linkIn").value = s.link || "";
