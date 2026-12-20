@@ -168,6 +168,12 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
 
+<dialog id="histDlg"><div class="dl">
+  <h2>나의 연주 기록</h2>
+  <div id="hist" style="max-height:60vh;overflow:auto"></div>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
 <dialog id="chatDlg"><div class="dl">
   <h2 id="chatTitle"></h2>
   <div class="msgs" id="msgs"></div>
@@ -191,7 +197,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.3 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.4 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -320,7 +326,7 @@ async function start() {
         <h3>${yy}년 ${mm}월 · 나의 합주</h3>
         <p class="big"><b>${n}</b>곡 <span class="tag${n ? " ok" : ""}">${n ? "이번 달 참여 중" : "아직 신청 전이에요"}</span></p>
         ${mine.length ? `<ul class="my">${mine.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}${r.length > 1 ? `<em>${r.length}역할</em>` : ""}</span></li>`; }).join("")}</ul>` : ""}
-        <p class="sum">시작 후 총 <b>${allMine.length}곡</b> · ${months}개월 참여 · ${yy}년 ${yearN}곡${roleN > allMine.length ? ` · 맡은 역할 ${roleN}개` : ""}</p>
+        <p class="sum"><button class="ghost" id="histBtn" style="min-height:36px;font-size:14px;float:right;margin-left:8px">내 기록 전체 보기</button>시작 후 총 <b>${allMine.length}곡</b> · ${months}개월 참여 · ${yy}년 ${yearN}곡${roleN > allMine.length ? ` · 맡은 역할 ${roleN}개` : ""}</p>
       </div>
       <div class="st">
         <h3>이음 · ${mm}월의 합주</h3>
@@ -386,6 +392,21 @@ async function start() {
     if (act === "chat") openChat(s);
     render();
   });
+  function showHistory() {
+    const mine = allSongs.filter(s => s.m >= START && myRoles(s).length)
+      .sort((a, b) => b.m.localeCompare(a.m) || (b.at?.toMillis?.() ?? 0) - (a.at?.toMillis?.() ?? 0));
+    const done = mine.filter(isDone).length, roleCount = {};
+    mine.forEach(s => myRoles(s).forEach(k => roleCount[k] = (roleCount[k] || 0) + 1));
+    const byMonth = {}; mine.forEach(s => (byMonth[s.m] = byMonth[s.m] || []).push(s));
+    $("hist").innerHTML = mine.length ? `
+      <div class="nums" style="margin-bottom:12px"><div><b>${mine.length}</b>곡<small>참여한 곡</small></div><div><b>${done}</b>곡<small>합주 확정</small></div><div><b>${Object.keys(byMonth).length}</b>개월<small>참여한 달</small></div></div>
+      <p class="roles" style="justify-content:center;margin:0 0 14px">${Object.entries(roleCount).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<i style="--pc:${pc(k)}">${esc(k)} ${c}</i>`).join(" · ")}</p>
+      ${Object.entries(byMonth).map(([m, list]) => { const [y, mo] = m.split("-").map(Number); return `<h3 style="font-size:15px;margin:14px 0 4px">${y}년 ${mo}월 <small style="color:var(--mute);font-weight:400">${list.length}곡</small></h3>
+        <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.a)} - ${esc(s.t)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
+      : '<p class="hint">아직 참여한 곡이 없어요. 마음에 드는 곡의 역할에 이름을 남겨 보세요!</p>';
+    $("histDlg").showModal();
+  }
+  $("stats").addEventListener("click", e => { if (e.target.closest("#histBtn")) showHistory(); });
   $("editForm").onsubmit = e => {
     e.preventDefault(); const a = $("editA").value.trim(), t = $("editT").value.trim(); if (!a || !t || !editId) return;
     updateDoc(doc(db, "songs", editId), { a, t }).then(() => ok("곡 정보를 고쳤어요")).catch(fail); $("editDlg").close();
