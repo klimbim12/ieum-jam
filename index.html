@@ -110,6 +110,7 @@ dialog::backdrop{background:#0008}
 .creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2::first-letter{color:var(--acc)}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
+.mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -200,7 +201,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.8 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.9 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -450,12 +451,17 @@ async function start() {
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
       $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 서로 단체방에서 소통해요💬</p>'
-        : snap.docs.map(d => { const m = d.data(); return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}</small>${esc(m.x)}</div>`; }).join("");
+        : snap.docs.map(d => { const m = d.data(), can = m.u === me.uid || admin; return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}${can ? ` <button class="mdel" data-mid="${esc(d.id)}" aria-label="이 글 지우기">지우기</button>` : ""}</small>${esc(m.x)}</div>`; }).join("");
       $("msgs").scrollTop = 1e6;
     });
     $("chatDlg").showModal();
   }
   $("chatDlg").addEventListener("close", () => { if (chatId) markRead(chatId); render(); if (unChat) unChat(); unChat = null; chatId = null; });
+  $("msgs").addEventListener("click", e => {
+    const b = e.target.closest(".mdel"); if (!b || !chatId) return;
+    if (b.dataset.armed) { deleteDoc(doc(db, "songs", chatId, "chat", b.dataset.mid)).then(() => ok("글을 지웠어요")).catch(fail); }
+    else { b.dataset.armed = "1"; b.textContent = "정말 지울까요?"; }
+  });
   $("chatForm").onsubmit = e => {
     e.preventDefault(); const x = $("chatIn").value.trim(); if (!x || !chatId) return;
     const id = chatId;
