@@ -82,7 +82,7 @@ dialog::backdrop{background:#0008}
 @media(min-width:720px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #list .song{margin-bottom:0}
 #list .empty{grid-column:1/-1}
-.zoom{display:flex;gap:4px;margin-left:auto}
+.zoom{display:flex;gap:4px}
 .zoom button{background:#2a2c34;color:#d9d7d0;width:44px;font-weight:700}
 .zoom button:nth-child(1){font-size:13px}.zoom button:nth-child(2){font-size:16px}.zoom button:nth-child(3){font-size:20px}
 .zoom button[aria-pressed=true]{background:#f6f4ef;color:#16171c}
@@ -118,6 +118,7 @@ dialog::backdrop{background:#0008}
 <header><div class="wrap">
   <div class="top">
     <h1>이음-<b>음악으로 잇다</b></h1>
+    <button class="me" id="guideBtn" style="margin-left:auto">사용법</button>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
@@ -186,6 +187,11 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
+  <img src="guide.jpg" alt="이음 합주 게시판 사용법 가이드: 1 구글로 로그인하고 이름 저장, 2 곡 올리기(악보·유튜브 링크), 3 원하는 파트에 이름 남기기, 4 모든 파트가 채워지면 합주곡 확정, 5 곡별 대화방, 6 추가 안내" style="width:100%;height:auto;border-radius:12px;display:block">
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
 <dialog id="chatDlg"><div class="dl">
   <h2 id="chatTitle"></h2>
   <div class="msgs" id="msgs"></div>
@@ -209,7 +215,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.14 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.15 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -546,6 +552,7 @@ async function start() {
     updateDoc(doc(db, "songs", chatId), { link: v }).then(() => ok("링크를 저장했어요")).catch(fail);
   };
 }
+document.getElementById("guideBtn").onclick = () => document.getElementById("guideDlg").showModal();
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 </script>
 <script>
