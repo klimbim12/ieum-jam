@@ -103,7 +103,7 @@ dialog::backdrop{background:#0008}
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
-  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 합주곡 확정!<br>따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
+  <p class="sub">한 사람이 띄운 곡에<br>또 한 사람의 소리가 더해져<br>우리의 음악이 완성됩니다.</p><p class="sub">하고 싶은 곡을 올리고,<br>마음에 드는 파트에 이름을 남겨주세요.</p><p class="sub"><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
     <div class="bar" id="tabs">
@@ -166,7 +166,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.9 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.10 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
