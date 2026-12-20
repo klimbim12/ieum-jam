@@ -148,7 +148,7 @@ dialog::backdrop{background:#0008}
 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2>이음에서 쓸 이름</h2>
-  <p class="hint">닉네임 또는 성을 뺀 이름만 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
+  <p class="hint">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
   <input id="nameIn" maxlength="12" required autocomplete="nickname">
   <div class="row"><button type="button" class="ghost" data-close id="nameCancel">취소</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -209,7 +209,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.13 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.14 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -283,7 +283,7 @@ async function start() {
     $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = $("stats").hidden = $("creed").hidden = !u;
     allSongs = [];
     $("gate").hidden = !!u; $("loginBtn").hidden = !!u;
-    if (!u) { $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임만 보여요."; $("list").innerHTML = ""; return; }
+    if (!u) { $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; $("list").innerHTML = ""; return; }
     // 운영자 여부는 보안 규칙이 판단해요: adminCheck 문서를 읽을 수 있으면 운영자
     admin = false; $("adminTag").textContent = "";
     F.getDoc(doc(db, "adminCheck", u.uid)).then(() => {
