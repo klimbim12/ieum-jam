@@ -89,6 +89,10 @@ dialog::backdrop{background:#0008}
 #chatForm button,#linkForm button{flex:none;white-space:nowrap;padding:0 16px}
 .unread{box-shadow:0 0 0 2px var(--acc) inset;color:var(--acc);font-weight:700}
 .chat.unread{background:var(--acc);color:#fff;box-shadow:none}
+.head .mv{display:flex;gap:4px;margin-left:auto;flex:none}
+.head .mv button{min-height:30px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.head .mv button:disabled{opacity:.35;cursor:default}
+.head .mv button:not(:disabled):hover{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -162,7 +166,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.6 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.7 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -279,6 +283,7 @@ async function start() {
       const canDel = s.by === me.uid || admin;
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      ${canDel?`<div class="mv"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
@@ -286,9 +291,7 @@ async function start() {
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
-        ${canDel && s.m > START ? `<button class="ghost" data-act="prev" data-id="${esc(s.id)}" style="margin-left:auto">← 이전 달로</button>` : ""}
-        ${canDel ? `<button class="ghost" data-act="next" data-id="${esc(s.id)}" style="${s.m > START ? "" : "margin-left:auto"}">다음 달로 →</button>` : ""}
-        ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+        ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="margin-left:auto;color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`;
   }
