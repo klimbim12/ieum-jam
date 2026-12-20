@@ -93,6 +93,22 @@ dialog::backdrop{background:#0008}
 .head .mv button{min-height:30px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
 .head .mv button:disabled{opacity:.35;cursor:default}
 .head .mv button:not(:disabled):hover{color:var(--ink);border-color:var(--ink)}
+.stats{display:grid;gap:14px;margin-bottom:16px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.st h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500}
+.st .big{margin:0;font-size:18px}.st .big b{font:400 40px/1 "Black Han Sans";color:var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accbg);color:var(--acc);margin-left:6px;vertical-align:middle}
+.tag.ok{background:var(--tealbg);color:var(--teal)}
+.my{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.my li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:6px}
+.roles{display:flex;gap:4px;flex-wrap:wrap}.roles i{font-style:normal;font-size:13px;font-weight:700;color:var(--pc)}.roles em{font-style:normal;font-size:12px;color:var(--mute)}
+.st .sum{margin:10px 0 0;font-size:14px;color:var(--mute)}.st .sum b{color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.nums b{font:400 32px/1.1 "Black Han Sans";color:var(--ink)}.nums small{display:block;font-size:13px;color:var(--mute)}
+.creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
+.creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2::first-letter{color:var(--acc)}
+.creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -120,7 +136,9 @@ dialog::backdrop{background:#0008}
     <p id="gateMsg">불러오는 중…</p>
     <button class="login" id="loginBtn" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13 13 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>Google로 계속하기</button>
   </div>
+  <section class="stats" id="stats" hidden></section>
   <div id="list"></div>
+  <section class="creed" id="creed" hidden><h2>음악을 잇다, 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p>한 달에 두 곡까지 먼저 신청하고,<br>남은 자리는 함께 채워주세요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
@@ -166,7 +184,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.12 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.1 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -199,6 +217,7 @@ async function start() {
   const shift = (k, n) => { let [y, m] = k.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return ym(y, m); };
   const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
+  let monthCfg = {}, unMonths = null;
   let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, pending = null;
   let unSongs = null, unUsers = null, unChat = null, chatId = null, loaded = false;
   const nm = u => names[u] || "알 수 없음";
@@ -220,10 +239,11 @@ async function start() {
   $("logout").onclick = () => A.signOut(auth);
 
   A.onAuthStateChanged(auth, u => {
-    me = u; [unSongs, unUsers, unChat].forEach(f => f && f());
+    me = u; [unSongs, unUsers, unChat, unMonths].forEach(f => f && f()); unMonths = null;
     stopChats();
     unSongs = unUsers = unChat = null; songs = []; names = {}; loaded = false;
-    $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = !u;
+    $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = $("stats").hidden = $("creed").hidden = !u;
+    allSongs = [];
     $("gate").hidden = !!u; $("loginBtn").hidden = !!u;
     if (!u) { $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임만 보여요."; $("list").innerHTML = ""; return; }
     // 운영자 여부는 보안 규칙이 판단해요: adminCheck 문서를 읽을 수 있으면 운영자
@@ -232,6 +252,7 @@ async function start() {
       if (me !== u) return;
       admin = true; $("adminTag").textContent = "운영자로 들어왔어요. 모든 곡을 지울 수 있어요."; render();
     }).catch(() => {});
+    unMonths = onSnapshot(collection(db, "months"), snap => { monthCfg = {}; snap.forEach(d => monthCfg[d.id] = d.data()); render(); }, () => {});
     unUsers = onSnapshot(collection(db, "users"), snap => {
       names = {}; snap.forEach(d => names[d.id] = d.data().name);
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
@@ -257,13 +278,53 @@ async function start() {
     }, () => {}); });
   }
 
+  // 모든 달의 곡을 한 번에 듣고(1년에 백여 곡 규모), 보고 있는 달만 골라 보여 줘요. 누적 참여 현황에도 써요
+  let allSongs = [];
+  const pickMonth = () => {
+    songs = allSongs.filter(s => s.m === month)
+      .sort((a, b) => (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now()));
+  };
   function watchMonth() {
-    if (unSongs) unSongs(); stopChats(); loaded = false; render();
-    unSongs = onSnapshot(query(collection(db, "songs"), where("m", "==", month)), snap => {
-      songs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now()));
-      loaded = true; syncChats(); render();
+    stopChats();
+    if (unSongs) { pickMonth(); syncChats(); render(); return; }
+    loaded = false; render();
+    unSongs = onSnapshot(collection(db, "songs"), snap => {
+      allSongs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      pickMonth(); loaded = true; syncChats(); render();
     }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  }
+
+  const LIMIT = 2;      // 1차 모집 1인 곡 수 (곡 수로 세요. 한 곡 두 역할도 1곡)
+  const OPEN2_DAY = 15; // 이 날부터 그 달의 2차 모집이 자동으로 열려요
+  const phase2 = m => { if (monthCfg[m]?.open2) return true; const d = new Date(), today = ym(d.getFullYear(), d.getMonth() + 1);
+    return today > m || (today === m && d.getDate() >= OPEN2_DAY); };
+  const myRoles = s => order(s).filter(k => (s.parts[k] || []).includes(me.uid));
+  function renderStats() {
+    const [yy, mm] = month.split("-").map(Number);
+    const mine = songs.filter(s => myRoles(s).length), p2 = phase2(month);
+    const n = mine.length;
+    // 시작 후 누적
+    const allMine = allSongs.filter(s => s.m >= START && myRoles(s).length);
+    const months = [...new Set(allMine.map(s => s.m))].length;
+    const yearN = allMine.filter(s => s.m.startsWith(yy + "-")).length;
+    const roleN = allMine.reduce((a, s) => a + myRoles(s).length, 0);
+    // 이번 달 전체 현황
+    const done = songs.filter(isDone).length, open = songs.length - done;
+    const people = new Set(); songs.forEach(s => order(s).forEach(k => (s.parts[k] || []).forEach(u => people.add(u))));
+    const total = Math.max(Object.keys(names).length, people.size), left = total - people.size;
+    $("stats").innerHTML = `
+      <div class="st">
+        <h3>${yy}년 ${mm}월 · 나의 합주</h3>
+        <p class="big"><b>${n}</b>${p2 ? "곡" : ` / ${LIMIT}곡`} <span class="tag${n >= LIMIT || p2 ? " ok" : ""}">${p2 ? "2차 모집 · 남은 자리 자유 신청" : n >= LIMIT ? "1차 신청 완료" : n ? `${LIMIT - n}곡 더 신청할 수 있어요` : "아직 신청 전이에요"}</span></p>
+        ${mine.length ? `<ul class="my">${mine.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}${r.length > 1 ? `<em>${r.length}역할</em>` : ""}</span></li>`; }).join("")}</ul>` : ""}
+        <p class="sum">시작 후 총 <b>${allMine.length}곡</b> · ${months}개월 참여 · ${yy}년 ${yearN}곡${roleN > allMine.length ? ` · 맡은 역할 ${roleN}개` : ""}</p>
+      </div>
+      <div class="st">
+        <h3>이음 · ${mm}월의 합주 · ${p2 ? "2차 모집 중" : `1차 모집 중 (1인 ${LIMIT}곡, ${mm}월 ${OPEN2_DAY}일 2차 모집)`}</h3>
+        <div class="nums"><div><b>${done}</b>곡<small>합주 확정</small></div><div><b>${open}</b>곡<small>모집 중</small></div><div><b>${people.size}</b>/${total}<small>참여 회원</small></div></div>
+        ${admin && !p2 ? `<p class="sum"><button class="ghost" data-act2="open2" style="min-height:36px;font-size:13px">운영자: ${mm}월 2차 모집 지금 열기</button></p>` : ""}
+        ${left > 0 ? `<p class="sum">아직 합주에 참여하지 않은 회원 <b>${left}명</b> · 이번 달 합주에 참여할 기회가 남아 있어요.</p>` : total ? `<p class="sum">모든 회원이 이번 달 합주에 함께해요!</p>` : ""}
+      </div>`;
   }
 
   function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameDlg").showModal(); $("nameIn").focus(); }
@@ -277,6 +338,7 @@ async function start() {
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    renderStats();
     const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
     $("list").innerHTML = list.length ? list.map(s => {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
@@ -316,11 +378,16 @@ async function start() {
       return render();
     }
     armed = null;
+    if (act === "join" && !phase2(s.m) && !myRoles(s).length && songs.filter(x => myRoles(x).length).length >= LIMIT) {
+      const [, mm] = s.m.split("-").map(Number);
+      alertBox(`1차 모집은 한 달에 ${LIMIT}곡까지예요. ${mm}월 ${OPEN2_DAY}일 2차 모집부터 남은 자리에 더 신청할 수 있어요.`); return;
+    }
     if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).then(() => ok(k + "에 이름을 저장했어요")).catch(fail));
     if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
     if (act === "chat") openChat(s);
     render();
   });
+  $("stats").addEventListener("click", e => { const b = e.target.closest("[data-act2=open2]"); if (b) setDoc(doc(db, "months", month), { open2: true }, { merge: true }).then(() => ok("2차 모집을 열었어요")).catch(fail); });
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
   $("nextM").onclick = () => { month = shift(month, 1); armed = null; watchMonth(); };
