@@ -72,6 +72,12 @@ dialog::backdrop{background:#0008}
 .m small{display:block;color:var(--mute);font-size:12px}
 .hint{font-size:13px;color:var(--mute);margin:0}
 @media(prefers-reduced-motion:no-preference){.song{transition:border-color .2s}}
+.part{--pc:#868e96}
+.part .pn{color:var(--pc)}
+.part .chip{border-color:var(--pc)}
+.part .chip.mine{background:var(--pc);border-color:var(--pc);color:#fff}
+.part .join{border-color:var(--pc);color:var(--pc)}
+.pick label:has(input:checked){border-color:var(--pc);color:var(--pc);font-weight:700}
 </style>
 </head>
 <body>
@@ -144,6 +150,8 @@ const PARTS = ["보컬","기타","베이스","드럼","건반"];
 
 const V = "13.4.0";
 const $ = i => document.getElementById(i);
+const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
+const pc=k=>PC[k]||PX[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%PX.length];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const ua = navigator.userAgent;
@@ -238,7 +246,7 @@ async function start() {
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
-      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
+      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
       <div class="foot">
@@ -280,7 +288,7 @@ async function start() {
   };
   $("addBtn").onclick = () => needName(() => {
     $("songForm").reset();
-    $("pick").innerHTML = PARTS.map(p => `<label><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
+    $("pick").innerHTML = PARTS.map(p => `<label style="--pc:${pc(p)}"><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
     const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 오픈마이크`;
     $("songDlg").showModal(); $("artistIn").focus();
   });
