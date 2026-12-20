@@ -109,6 +109,7 @@ dialog::backdrop{background:#0008}
 .creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
 .creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2::first-letter{color:var(--acc)}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
+.ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -155,6 +156,7 @@ dialog::backdrop{background:#0008}
   <h2>곡 올리기 <small id="songM" style="font-size:14px;color:var(--mute);font-weight:400"></small></h2>
   <input id="artistIn" placeholder="가수 (예: 자우림)" required maxlength="40">
   <input id="titleIn" placeholder="곡 제목 (예: 스물다섯 스물하나)" required maxlength="60">
+  <input id="refIn" placeholder="참고 링크 (선택, 예: 유튜브 주소)" maxlength="300" inputmode="url">
   <p class="hint">필요한 파트를 골라 주세요</p>
   <div class="pick" id="pick"></div>
   <input id="extraIn" placeholder="다른 파트 추가 (예: 퍼커션, 코러스)" maxlength="30">
@@ -165,6 +167,7 @@ dialog::backdrop{background:#0008}
   <h2>곡 정보 수정</h2>
   <input id="editA" placeholder="가수" required maxlength="40">
   <input id="editT" placeholder="곡 제목" required maxlength="60">
+  <input id="editR" placeholder="참고 링크 (선택, 예: 유튜브 주소)" maxlength="300" inputmode="url">
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
 
@@ -197,7 +200,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.5 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.6 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -205,6 +208,8 @@ const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2"
 const pc=k=>PC[k]||PX[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%PX.length];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+const goodUrl = u => /^https:\/\/[^\s"<>]+$/.test(u || "");
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "링크"; } };
 const ua = navigator.userAgent;
 if (/KAKAOTALK/i.test(ua)) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); }
 if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(ua)) $("inapp").hidden = false;
@@ -352,7 +357,7 @@ async function start() {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const canDel = s.by === me.uid || admin;
       return `<article class="song${d ? " done" : ""}">
-      <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${canDel?`<div class="mv"><button data-act="edit" data-id="${esc(s.id)}" aria-label="제목 수정">✎ 수정</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
@@ -374,7 +379,7 @@ async function start() {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
-    if (act === "edit") { editId = s.id; $("editA").value = s.a; $("editT").value = s.t; $("editDlg").showModal(); $("editT").focus(); return; }
+    if (act === "edit") { editId = s.id; $("editA").value = s.a; $("editT").value = s.t; $("editR").value = s.ref || ""; $("editDlg").showModal(); $("editT").focus(); return; }
     if (act === "next" || act === "prev") {
       const to = shift(s.m, act === "next" ? 1 : -1), [y, m] = to.split("-").map(Number);
       armed = null;
@@ -408,8 +413,9 @@ async function start() {
   }
   $("stats").addEventListener("click", e => { if (e.target.closest("#histBtn")) showHistory(); });
   $("editForm").onsubmit = e => {
-    e.preventDefault(); const a = $("editA").value.trim(), t = $("editT").value.trim(); if (!a || !t || !editId) return;
-    updateDoc(doc(db, "songs", editId), { a, t }).then(() => ok("곡 정보를 고쳤어요")).catch(fail); $("editDlg").close();
+    e.preventDefault(); const a = $("editA").value.trim(), t = $("editT").value.trim(), r = $("editR").value.trim(); if (!a || !t || !editId) return;
+    if (r && !goodUrl(r)) { $("editR").setCustomValidity("https:// 로 시작하는 주소를 넣어 주세요"); $("editR").reportValidity(); return; }
+    updateDoc(doc(db, "songs", editId), { a, t, ref: r }).then(() => ok("곡 정보를 고쳤어요")).catch(fail); $("editDlg").close();
   };
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
@@ -429,11 +435,12 @@ async function start() {
   });
   $("songForm").onsubmit = e => {
     e.preventDefault();
+    const r0 = $("refIn").value.trim(); if (r0 && !goodUrl(r0)) { $("refIn").setCustomValidity("https:// 로 시작하는 주소를 넣어 주세요"); $("refIn").reportValidity(); return; }
     const ks = [...$("pick").querySelectorAll("input:checked")].map(i => i.value);
     $("extraIn").value.split(",").map(x => x.trim().slice(0, 12)).filter(Boolean).forEach(x => ks.includes(x) || ks.push(x));
     if (!ks.length) return;
     const parts = {}; ks.forEach(k => parts[k] = []);
-    addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", at: serverTimestamp() }).then(() => ok("곡을 저장했어요")).catch(fail);
+    addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", ref: goodUrl($("refIn").value.trim()) ? $("refIn").value.trim() : "", at: serverTimestamp() }).then(() => ok("곡을 저장했어요")).catch(fail);
     filter = "all"; $("songDlg").close();
   };
 
@@ -455,6 +462,7 @@ async function start() {
     needName(() => { addDoc(collection(db, "songs", id, "chat"), { u: me.uid, x, ts: serverTimestamp() }).catch(fail); $("chatIn").value = ""; });
   };
   $("linkIn").oninput = () => $("linkIn").setCustomValidity("");
+  $("refIn").oninput = () => $("refIn").setCustomValidity(""); $("editR").oninput = () => $("editR").setCustomValidity("");
   $("linkForm").onsubmit = e => {
     e.preventDefault(); const v = $("linkIn").value.trim();
     if (v && !/^https:\/\/open\.kakao\.com\//.test(v)) { $("linkIn").setCustomValidity("open.kakao.com 링크만 붙일 수 있어요"); $("linkIn").reportValidity(); return; }
