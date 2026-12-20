@@ -31,6 +31,7 @@ h1 b{color:var(--acc);font-weight:400}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
+.toast{background:var(--teal);color:#fff;padding:12px 16px;font-size:15px;font-weight:500}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
 .add{background:var(--acc);color:#fff;font-weight:700;padding:0 18px;margin-left:auto}
 main{padding:18px 0 60px}
@@ -80,7 +81,7 @@ dialog::backdrop{background:#0008}
     <h1>오픈마이크 <b>모집판</b></h1>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
-  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 합주곡 확정!</p>
+  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 합주곡 확정!<br>따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
     <div class="bar" id="tabs">
@@ -249,20 +250,21 @@ async function start() {
   }
 
   const fail = e => { console.error(e); alertBox("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
-  function alertBox(t) { const p = document.createElement("p"); p.className = "warn"; p.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;border-radius:12px;margin:0;z-index:9"; p.textContent = t; document.body.append(p); setTimeout(() => p.remove(), 3500); }
+  const ok = t => alertBox("✓ " + t + " · 모두에게 바로 보여요", true);
+  function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;border-radius:12px;margin:0;z-index:9"; p.textContent = t; document.body.append(p); setTimeout(() => p.remove(), 3500); }
 
   $("list").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
     if (act === "del") {
-      if (armed === s.id) { armed = null; deleteDoc(doc(db, "songs", s.id)).catch(fail); }
+      if (armed === s.id) { armed = null; deleteDoc(doc(db, "songs", s.id)).then(() => ok("곡을 지웠어요")).catch(fail); }
       else armed = s.id;
       return render();
     }
     armed = null;
-    if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).catch(fail));
-    if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).catch(fail);
+    if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).then(() => ok(k + "에 이름을 저장했어요")).catch(fail));
+    if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
     if (act === "chat") openChat(s);
     render();
   });
@@ -288,7 +290,7 @@ async function start() {
     $("extraIn").value.split(",").map(x => x.trim().slice(0, 12)).filter(Boolean).forEach(x => ks.includes(x) || ks.push(x));
     if (!ks.length) return;
     const parts = {}; ks.forEach(k => parts[k] = []);
-    addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", at: serverTimestamp() }).catch(fail);
+    addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", at: serverTimestamp() }).then(() => ok("곡을 저장했어요")).catch(fail);
     filter = "all"; $("songDlg").close();
   };
 
@@ -313,7 +315,7 @@ async function start() {
   $("linkForm").onsubmit = e => {
     e.preventDefault(); const v = $("linkIn").value.trim();
     if (v && !/^https:\/\/open\.kakao\.com\//.test(v)) { $("linkIn").setCustomValidity("open.kakao.com 링크만 붙일 수 있어요"); $("linkIn").reportValidity(); return; }
-    updateDoc(doc(db, "songs", chatId), { link: v }).then(() => alertBox("링크를 저장했어요.")).catch(fail);
+    updateDoc(doc(db, "songs", chatId), { link: v }).then(() => ok("링크를 저장했어요")).catch(fail);
   };
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
