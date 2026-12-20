@@ -229,7 +229,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.25 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.26 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -339,7 +339,7 @@ async function start() {
     for (const k in fileSubs) if (!ids.has(k)) { fileSubs[k](); delete fileSubs[k]; delete fileList[k]; }
     ids.forEach(id => { if (!fileSubs[id]) fileSubs[id] = onSnapshot(collection(db, "songs", id, "files"), snap => {
       fileList[id] = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
-      if (fileSong === id) drawFiles(); render();
+      if (fileSong === id) drawFiles(); render(); usageSoon();
     }, () => {}); });
   }
 
@@ -363,13 +363,13 @@ async function start() {
   let usageT = null;
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
   async function showUsage() {
-    try {
-      const [fs, cc] = await Promise.all([getDocs(collectionGroup(db, "files")), getCountFromServer(collectionGroup(db, "chat"))]);
-      let b = 0; fs.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
-      b += allSongs.length * 700 + cc.data().count * 250;
-      const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
-      $("usage").textContent = `저장 공간 ${t} / 1GB`; $("usage").hidden = false;
-    } catch (e) { console.warn("usage", e); }
+    const [fr, cr] = await Promise.allSettled([getDocs(collectionGroup(db, "files")), getCountFromServer(collectionGroup(db, "chat"))]);
+    let b = allSongs.length * 700, full = true;
+    if (fr.status === "fulfilled") fr.value.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
+    else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
+    if (cr.status === "fulfilled") b += cr.value.data().count * 250; else { full = false; console.warn("usage chat", cr.reason); }
+    const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
+    $("usage").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
