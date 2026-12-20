@@ -161,6 +161,13 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">올리기</button></div>
 </form></dialog>
 
+<dialog id="editDlg"><form class="dl" id="editForm">
+  <h2>곡 정보 수정</h2>
+  <input id="editA" placeholder="가수" required maxlength="40">
+  <input id="editT" placeholder="곡 제목" required maxlength="60">
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
+</form></dialog>
+
 <dialog id="chatDlg"><div class="dl">
   <h2 id="chatTitle"></h2>
   <div class="msgs" id="msgs"></div>
@@ -184,7 +191,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.2 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.3 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -217,6 +224,7 @@ async function start() {
   const shift = (k, n) => { let [y, m] = k.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return ym(y, m); };
   const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
+  let editId = null;
   let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, pending = null;
   let unSongs = null, unUsers = null, unChat = null, chatId = null, loaded = false;
   const nm = u => names[u] || "알 수 없음";
@@ -339,7 +347,7 @@ async function start() {
       const canDel = s.by === me.uid || admin;
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
-      ${canDel?`<div class="mv"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
+      ${canDel?`<div class="mv"><button data-act="edit" data-id="${esc(s.id)}" aria-label="제목 수정">✎ 수정</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
@@ -360,6 +368,7 @@ async function start() {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
+    if (act === "edit") { editId = s.id; $("editA").value = s.a; $("editT").value = s.t; $("editDlg").showModal(); $("editT").focus(); return; }
     if (act === "next" || act === "prev") {
       const to = shift(s.m, act === "next" ? 1 : -1), [y, m] = to.split("-").map(Number);
       armed = null;
@@ -377,6 +386,10 @@ async function start() {
     if (act === "chat") openChat(s);
     render();
   });
+  $("editForm").onsubmit = e => {
+    e.preventDefault(); const a = $("editA").value.trim(), t = $("editT").value.trim(); if (!a || !t || !editId) return;
+    updateDoc(doc(db, "songs", editId), { a, t }).then(() => ok("곡 정보를 고쳤어요")).catch(fail); $("editDlg").close();
+  };
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
   $("nextM").onclick = () => { month = shift(month, 1); armed = null; watchMonth(); };
