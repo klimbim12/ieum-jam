@@ -111,7 +111,9 @@ dialog::backdrop{background:#0008}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
-.usage{text-align:right;font-size:13px;color:#d9d7d0;margin:-10px 0 6px;font-variant-numeric:tabular-nums}
+.usage{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#d9d7d0;margin:-12px 0 6px;font-variant-numeric:tabular-nums}.usage[hidden]{display:none}
+#libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
+.fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 </style>
@@ -119,7 +121,7 @@ dialog::backdrop{background:#0008}
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <header><div class="wrap">
-  <div class="usage" id="usage" hidden title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></div>
+  <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
     <h1>이음-<b>음악으로 잇다</b></h1>
     <button class="me" id="guideBtn" style="margin-left:auto">사용법</button>
@@ -191,6 +193,12 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="libDlg"><div class="dl">
+  <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
+  <div id="lib"><p class="hint">불러오는 중…</p></div>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
 <dialog id="fileDlg"><div class="dl">
   <h2 id="fileTitle">악보</h2>
   <div id="files"></div>
@@ -229,7 +237,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.27 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.28 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -363,14 +371,14 @@ async function start() {
   let usageT = null;
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
   async function showUsage() {
-    $("usage").hidden = false; if (!$("usage").textContent) $("usage").textContent = "저장 공간 계산 중…";
+    $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getCountFromServer(collectionGroup(db, "chat")))()]);
     let b = allSongs.length * 700, full = true;
     if (fr.status === "fulfilled") fr.value.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
     if (cr.status === "fulfilled") b += cr.value.data().count * 250; else { full = false; console.warn("usage chat", cr.reason); }
     const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
-    $("usage").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
+    $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
@@ -549,20 +557,42 @@ async function start() {
     if (o) {
       if (o.tagName === "A") return;
       const f = (fileList[sid] || []).find(x => x.id === o.dataset.fid); if (!f) return;
-      o.textContent = "불러오는 중…"; o.disabled = true;
-      try {
-        let b64 = ""; for (let i = 0; i < f.n; i++) { const c = await F.getDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))); b64 += c.data().d; }
-        const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none"; a.download = f.name;
-        o.replaceWith(a);
-      } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
+      return pdfOpen(sid, f, o);
     }
     if (d) {
       if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = "정말 지울까요?"; return; }
       const f = (fileList[sid] || []).find(x => x.id === d.dataset.fid); if (!f) return;
       try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); usageSoon(); } catch (er) { fail(er); }
     }
+  });
+  async function pdfOpen(sid, f, o) {
+      o.textContent = "불러오는 중…"; o.disabled = true;
+      try {
+        let b64 = ""; for (let i = 0; i < f.n; i++) { const c = await F.getDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))); b64 += c.data().d; }
+        const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none;color:#fff"; a.download = f.name;
+        o.replaceWith(a);
+      } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
+  }
+  // 📁 악보 보기: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
+  let libFiles = [];
+  $("libBtn").onclick = async () => {
+    $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();
+    try {
+      const snap = await getDocs(collectionGroup(db, "files"));
+      libFiles = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
+    } catch (er) { console.error(er); $("lib").innerHTML = '<p class="hint">불러오지 못했어요. Firestore 규칙을 최신으로 게시했는지 확인해 주세요.</p>'; return; }
+    const by = {}; libFiles.forEach(f => (by[f.sid] = by[f.sid] || []).push(f));
+    const list = allSongs.filter(s => by[s.id]).sort((a, b) => b.m.localeCompare(a.m) || a.t.localeCompare(b.t));
+    $("lib").innerHTML = list.length ? list.map(s => { const [y, m] = s.m.split("-").map(Number); const fs = by[s.id].sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+      return `<details class="fold"><summary><span class="fi"></span> ${esc(s.t)} - ${esc(s.a)} <small>${y}년 ${m}월 · ${fs.length}개</small></summary>
+      <ul class="my" style="margin:0 0 6px">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}" style="min-height:36px">열기</button></li>`).join("")}</ul></details>`; }).join("")
+      : '<p class="hint">아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.</p>';
+  };
+  $("lib").addEventListener("click", e => {
+    const o = e.target.closest(".lopen"); if (!o || o.tagName === "A") return;
+    const f = libFiles.find(x => x.id === o.dataset.fid && x.sid === o.dataset.sid); if (f) pdfOpen(f.sid, f, o);
   });
   $("fileIn").onchange = async () => {
     const file = $("fileIn").files[0]; $("fileIn").value = ""; if (!file || !fileSong) return;
