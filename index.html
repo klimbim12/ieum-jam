@@ -82,7 +82,7 @@ dialog::backdrop{background:#0008}
   </div>
   <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 확정!</p>
   <div id="appBar" hidden>
-    <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong><small id="monS"></small></div><button id="nextM" aria-label="다음 달">›</button></div>
+    <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
     <div class="bar" id="tabs">
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
       <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
@@ -227,7 +227,6 @@ async function start() {
     $("meName").textContent = myName() || "정하기";
     const [yy, mm] = month.split("-").map(Number), d0 = defMonth(), cur = month === d0;
     $("monT").textContent = `${yy}년 ${mm}월 오픈마이크`;
-    $("monS").textContent = `넷째 주 ${mm}월 22~28일` + (month === START && cur ? " · 첫 오픈마이크!" : cur ? " · 이번 모집" : month < d0 ? " · 지난 오픈마이크" : " · 미리 올리기");
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
