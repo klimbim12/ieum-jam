@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이음 뮤직원정대</title>
+<title>이음-음악으로 잇다</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -99,7 +99,7 @@ dialog::backdrop{background:#0008}
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <header><div class="wrap">
   <div class="top">
-    <h1>이음 <b>뮤직원정대</b></h1>
+    <h1>이음-<b>음악으로 잇다</b></h1>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
@@ -124,10 +124,10 @@ dialog::backdrop{background:#0008}
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
-<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음 뮤직원정대 <span id="ver"></span></footer>
+<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span></footer>
 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
-  <h2>뮤직원정대에서 쓸 이름</h2>
+  <h2>이음에서 쓸 이름</h2>
   <p class="hint">닉네임 또는 성을 뺀 이름만 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
   <input id="nameIn" maxlength="12" required autocomplete="nickname">
   <div class="row"><button type="button" class="ghost" data-close id="nameCancel">취소</button><button class="pri">저장</button></div>
@@ -166,7 +166,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.8 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.9 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
