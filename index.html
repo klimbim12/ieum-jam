@@ -86,6 +86,7 @@ dialog::backdrop{background:#0008}
 .zoom button{background:#2a2c34;color:#d9d7d0;width:44px;font-weight:700}
 .zoom button:nth-child(1){font-size:13px}.zoom button:nth-child(2){font-size:16px}.zoom button:nth-child(3){font-size:20px}
 .zoom button[aria-pressed=true]{background:#f6f4ef;color:#16171c}
+#chatForm button,#linkForm button{flex:none;white-space:nowrap;padding:0 16px}
 </style>
 </head>
 <body>
@@ -159,7 +160,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.3 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.4 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
