@@ -82,6 +82,10 @@ dialog::backdrop{background:#0008}
 @media(min-width:720px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #list .song{margin-bottom:0}
 #list .empty{grid-column:1/-1}
+.zoom{display:flex;gap:4px;margin-left:auto}
+.zoom button{background:#2a2c34;color:#d9d7d0;width:44px;font-weight:700}
+.zoom button:nth-child(1){font-size:13px}.zoom button:nth-child(2){font-size:16px}.zoom button:nth-child(3){font-size:20px}
+.zoom button[aria-pressed=true]{background:#f6f4ef;color:#16171c}
 </style>
 </head>
 <body>
@@ -89,6 +93,7 @@ dialog::backdrop{background:#0008}
 <header><div class="wrap">
   <div class="top">
     <h1>오픈마이크 <b>모집판</b></h1>
+    <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
   <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 합주곡 확정!<br>따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
@@ -154,7 +159,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.1 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.2 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -335,6 +340,12 @@ async function start() {
   };
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+</script>
+<script>
+{const zs=document.querySelectorAll(".zoom button");
+ const setZ=z=>{document.body.style.zoom=z;zs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));try{localStorage.setItem("om-zoom",z)}catch(e){}};
+ let z="1";try{z=localStorage.getItem("om-zoom")||"1"}catch(e){}
+ setZ(z);zs.forEach(b=>b.onclick=()=>setZ(b.dataset.z));}
 </script>
 </body>
 </html>
