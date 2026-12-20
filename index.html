@@ -159,7 +159,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.2 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.3 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -265,7 +265,8 @@ async function start() {
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방 열기" : "대화방"}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
-        ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="margin-left:auto;color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+        ${canDel ? `<button class="ghost" data-act="next" data-id="${esc(s.id)}" style="margin-left:auto">다음 달로 →</button>` : ""}
+        ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`;
   }
@@ -278,6 +279,12 @@ async function start() {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
+    if (act === "next") {
+      const to = shift(s.m, 1), [y, m] = to.split("-").map(Number);
+      armed = null;
+      updateDoc(doc(db, "songs", s.id), { m: to }).then(() => ok(`${y}년 ${m}월로 옮겼어요`)).catch(fail);
+      return;
+    }
     if (act === "del") {
       if (armed === s.id) { armed = null; deleteDoc(doc(db, "songs", s.id)).then(() => ok("곡을 지웠어요")).catch(fail); }
       else armed = s.id;
