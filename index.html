@@ -111,6 +111,8 @@ dialog::backdrop{background:#0008}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
+.pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
+.part{grid-template-columns:96px minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -215,11 +217,13 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.15 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.16 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
+const IC={보컬:"🎤",기타:"🎸",베이스:"🎸",드럼:"🥁",건반:"🎹",코러스:"🎶",퍼커션:"🪘",바이올린:"🎻",색소폰:"🎷",트럼펫:"🎺"};
+const ic=k=>IC[k]||"🎵";
 const pc=k=>PC[k]||PX[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%PX.length];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -362,7 +366,7 @@ async function start() {
       <div class="st">
         <h3>${yy}년 ${mm}월 · 나의 합주</h3>
         <p class="big"><b>${n}</b>곡 <span class="tag${n ? " ok" : ""}">${n ? "이번 달 참여 중" : "아직 신청 전이에요"}</span></p>
-        ${mine.length ? `<ul class="my">${mine.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}${r.length > 1 ? `<em>${r.length}역할</em>` : ""}</span></li>`; }).join("")}</ul>` : ""}
+        ${mine.length ? `<ul class="my">${mine.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${ic(k)} ${esc(k)}</i>`).join("")}${r.length > 1 ? `<em>${r.length}역할</em>` : ""}</span></li>`; }).join("")}</ul>` : ""}
         <p class="sum"><button class="ghost" id="histBtn" style="min-height:36px;font-size:14px;float:right;margin-left:8px">내 기록 전체 보기</button>시작 후 총 <b>${allMine.length}곡</b> · ${months}개월 참여 · ${yy}년 ${yearN}곡${roleN > allMine.length ? ` · 맡은 역할 ${roleN}개` : ""}</p>
       </div>
       <div class="st">
@@ -392,7 +396,7 @@ async function start() {
       <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${canDel?`<div class="mv"><button data-act="edit" data-id="${esc(s.id)}" aria-label="제목 수정">✎ 수정</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
-      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
+      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
       <div class="foot">
@@ -441,7 +445,7 @@ async function start() {
       <div class="nums" style="margin-bottom:12px"><div><b>${mine.length}</b>곡<small>참여한 곡</small></div><div><b>${done}</b>곡<small>합주 확정</small></div><div><b>${Object.keys(byMonth).length}</b>개월<small>참여한 달</small></div></div>
       <p class="roles" style="justify-content:center;margin:0 0 14px">${Object.entries(roleCount).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<i style="--pc:${pc(k)}">${esc(k)} ${c}</i>`).join(" · ")}</p>
       ${Object.entries(byMonth).map(([m, list]) => { const [y, mo] = m.split("-").map(Number); return `<h3 style="font-size:15px;margin:14px 0 4px">${y}년 ${mo}월 <small style="color:var(--mute);font-weight:400">${list.length}곡</small></h3>
-        <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)} - ${esc(s.a)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
+        <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)} - ${esc(s.a)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${ic(k)} ${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
       : '<p class="hint">아직 참여한 곡이 없어요. 마음에 드는 곡의 역할에 이름을 남겨 보세요!</p>';
     $("histDlg").showModal();
   }
@@ -463,7 +467,7 @@ async function start() {
   };
   $("addBtn").onclick = () => needName(() => {
     $("songForm").reset();
-    $("pick").innerHTML = PARTS.map(p => `<label style="--pc:${pc(p)}"><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
+    $("pick").innerHTML = PARTS.map(p => `<label style="--pc:${pc(p)}"><input type="checkbox" value="${p}" checked>${ic(p)} ${p}</label>`).join("");
     const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 오픈마이크`;
     $("songDlg").showModal(); $("titleIn").focus();
   });
