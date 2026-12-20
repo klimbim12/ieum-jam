@@ -201,7 +201,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.10 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.11 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -212,8 +212,16 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const goodUrl = u => /^https:\/\/[^\s"<>]+$/.test(u || "");
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "링크"; } };
 const ua = navigator.userAgent;
-if (/KAKAOTALK/i.test(ua)) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); }
-if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(ua)) $("inapp").hidden = false;
+// 앱 안 브라우저(웹뷰)에서는 구글이 로그인을 막아요 → 바깥 브라우저로 넘겨요
+const isAndroid = /Android/i.test(ua);
+const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Telegram|; wv\)/i.test(ua);
+const chromeIntent = () => "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+if (/KAKAOTALK/i.test(ua)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+else if (isAndroid && inApp) location.href = chromeIntent();
+if (inApp) {
+  $("inapp").hidden = false;
+  if (isAndroid) { const b = document.createElement("button"); b.className = "ghost"; b.style.cssText = "margin-left:8px;background:#fff;min-height:36px"; b.textContent = "Chrome으로 열기"; b.onclick = () => location.href = chromeIntent(); $("inapp").append(b); }
+}
 
 if (firebaseConfig.apiKey === "REPLACE_ME") {
   $("gateMsg").textContent = "아직 Firebase 설정 전이에요. 설정 안내서의 순서대로 값을 넣어 주세요.";
