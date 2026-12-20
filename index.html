@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>합주 모집판</title>
+<title>오픈마이크 모집판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -77,10 +77,10 @@ dialog::backdrop{background:#0008}
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <header><div class="wrap">
   <div class="top">
-    <h1>합주 <b>모집판</b></h1>
+    <h1>오픈마이크 <b>모집판</b></h1>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
-  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 합주 확정!</p>
+  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 오픈마이크 확정!</p>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong><small id="monS"></small></div><button id="nextM" aria-label="다음 달">›</button></div>
     <div class="bar" id="tabs">
@@ -226,8 +226,8 @@ async function start() {
     if (!me) return;
     $("meName").textContent = myName() || "정하기";
     const [yy, mm] = month.split("-").map(Number), d0 = defMonth(), cur = month === d0;
-    $("monT").textContent = `${yy}년 ${mm}월 합주`;
-    $("monS").textContent = `넷째 주 ${mm}월 22~28일` + (month === START && cur ? " · 첫 합주!" : cur ? " · 이번 모집" : month < d0 ? " · 지난 합주" : " · 미리 올리기");
+    $("monT").textContent = `${yy}년 ${mm}월 오픈마이크`;
+    $("monS").textContent = `넷째 주 ${mm}월 22~28일` + (month === START && cur ? " · 첫 오픈마이크!" : cur ? " · 이번 모집" : month < d0 ? " · 지난 오픈마이크" : " · 미리 올리기");
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
@@ -237,7 +237,7 @@ async function start() {
       const canDel = s.by === me.uid || admin;
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
-      <span class="badge">${d ? "합주 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
+      <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
@@ -280,7 +280,7 @@ async function start() {
   $("addBtn").onclick = () => needName(() => {
     $("songForm").reset();
     $("pick").innerHTML = PARTS.map(p => `<label><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
-    const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 합주`;
+    const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 오픈마이크`;
     $("songDlg").showModal(); $("artistIn").focus();
   });
   $("songForm").onsubmit = e => {
@@ -298,7 +298,7 @@ async function start() {
     $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
-      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 합주 날짜부터 정해 볼까요?</p>'
+      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 오픈마이크 날짜부터 정해 볼까요?</p>'
         : snap.docs.map(d => { const m = d.data(); return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}</small>${esc(m.x)}</div>`; }).join("");
       $("msgs").scrollTop = 1e6;
     });
