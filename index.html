@@ -87,6 +87,8 @@ dialog::backdrop{background:#0008}
 .zoom button:nth-child(1){font-size:13px}.zoom button:nth-child(2){font-size:16px}.zoom button:nth-child(3){font-size:20px}
 .zoom button[aria-pressed=true]{background:#f6f4ef;color:#16171c}
 #chatForm button,#linkForm button{flex:none;white-space:nowrap;padding:0 16px}
+.unread{box-shadow:0 0 0 2px var(--acc) inset;color:var(--acc);font-weight:700}
+.chat.unread{background:var(--acc);color:#fff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -160,7 +162,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v1.4 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v1.5 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -215,6 +217,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     me = u; [unSongs, unUsers, unChat].forEach(f => f && f());
+    stopChats();
     unSongs = unUsers = unChat = null; songs = []; names = {}; loaded = false;
     $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = !u;
     $("gate").hidden = !!u; $("loginBtn").hidden = !!u;
@@ -233,12 +236,29 @@ async function start() {
     watchMonth();
   });
 
+  // 안 읽은 글: 곡마다 대화 목록을 듣고, 이 기기에서 마지막으로 본 시각과 비교해요
+  var chatSubs = {}, chatMsgs = {};
+  const readKey = () => "om-read-" + me.uid;
+  const readMap = () => { try { return JSON.parse(localStorage.getItem(readKey())) || {}; } catch (e) { return {}; } };
+  const markRead = id => { const r = readMap(); r[id] = Date.now(); try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
+  const unread = id => { const t = readMap()[id] || 0; return (chatMsgs[id] || []).filter(m => m.u !== me.uid && (m.ts?.toMillis?.() ?? Date.now()) > t).length; };
+  function stopChats() { for (const k in chatSubs) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; } }
+  function syncChats() {
+    const ids = new Set(songs.map(s => s.id));
+    for (const k in chatSubs) if (!ids.has(k)) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; }
+    ids.forEach(id => { if (!chatSubs[id]) chatSubs[id] = onSnapshot(collection(db, "songs", id, "chat"), snap => {
+      chatMsgs[id] = snap.docs.map(d => d.data());
+      if (chatId === id) markRead(id);
+      render();
+    }, () => {}); });
+  }
+
   function watchMonth() {
-    if (unSongs) unSongs(); loaded = false; render();
+    if (unSongs) unSongs(); stopChats(); loaded = false; render();
     unSongs = onSnapshot(query(collection(db, "songs"), where("m", "==", month)), snap => {
       songs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now()));
-      loaded = true; render();
+      loaded = true; syncChats(); render();
     }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   }
 
@@ -264,7 +284,7 @@ async function start() {
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
       <div class="foot">
-        <button class="${d ? "chat" : "ghost"}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방 열기" : "대화방"}</button>
+        <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
         ${canDel ? `<button class="ghost" data-act="next" data-id="${esc(s.id)}" style="margin-left:auto">다음 달로 →</button>` : ""}
         ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
@@ -324,7 +344,7 @@ async function start() {
   };
 
   function openChat(s) {
-    chatId = s.id; $("chatTitle").textContent = `${s.a} - ${s.t} 대화방`; $("linkIn").value = s.link || "";
+    chatId = s.id; markRead(s.id); $("chatTitle").textContent = `${s.a} - ${s.t} 대화방`; $("linkIn").value = s.link || "";
     $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
@@ -334,7 +354,7 @@ async function start() {
     });
     $("chatDlg").showModal();
   }
-  $("chatDlg").addEventListener("close", () => { if (unChat) unChat(); unChat = null; chatId = null; });
+  $("chatDlg").addEventListener("close", () => { if (chatId) markRead(chatId); render(); if (unChat) unChat(); unChat = null; chatId = null; });
   $("chatForm").onsubmit = e => {
     e.preventDefault(); const x = $("chatIn").value.trim(); if (!x || !chatId) return;
     const id = chatId;
