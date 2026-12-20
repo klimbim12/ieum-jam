@@ -155,8 +155,8 @@ dialog::backdrop{background:#0008}
 
 <dialog id="songDlg"><form class="dl" id="songForm">
   <h2>곡 올리기 <small id="songM" style="font-size:14px;color:var(--mute);font-weight:400"></small></h2>
-  <input id="artistIn" placeholder="가수 (예: 자우림)" required maxlength="40">
   <input id="titleIn" placeholder="곡 제목 (예: 스물다섯 스물하나)" required maxlength="60">
+  <input id="artistIn" placeholder="가수 (예: 자우림)" required maxlength="40">
   <input id="refIn" placeholder="참고 링크 (선택, 예: 유튜브 주소)" maxlength="300" inputmode="url">
   <p class="hint">필요한 파트를 골라 주세요</p>
   <div class="pick" id="pick"></div>
@@ -166,8 +166,8 @@ dialog::backdrop{background:#0008}
 
 <dialog id="editDlg"><form class="dl" id="editForm">
   <h2>곡 정보 수정</h2>
-  <input id="editA" placeholder="가수" required maxlength="40">
   <input id="editT" placeholder="곡 제목" required maxlength="60">
+  <input id="editA" placeholder="가수" required maxlength="40">
   <input id="editR" placeholder="참고 링크 (선택, 예: 유튜브 주소)" maxlength="300" inputmode="url">
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -209,7 +209,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.12 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.13 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -383,7 +383,7 @@ async function start() {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const canDel = s.by === me.uid || admin;
       return `<article class="song${d ? " done" : ""}">
-      <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${canDel?`<div class="mv"><button data-act="edit" data-id="${esc(s.id)}" aria-label="제목 수정">✎ 수정</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
@@ -435,7 +435,7 @@ async function start() {
       <div class="nums" style="margin-bottom:12px"><div><b>${mine.length}</b>곡<small>참여한 곡</small></div><div><b>${done}</b>곡<small>합주 확정</small></div><div><b>${Object.keys(byMonth).length}</b>개월<small>참여한 달</small></div></div>
       <p class="roles" style="justify-content:center;margin:0 0 14px">${Object.entries(roleCount).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<i style="--pc:${pc(k)}">${esc(k)} ${c}</i>`).join(" · ")}</p>
       ${Object.entries(byMonth).map(([m, list]) => { const [y, mo] = m.split("-").map(Number); return `<h3 style="font-size:15px;margin:14px 0 4px">${y}년 ${mo}월 <small style="color:var(--mute);font-weight:400">${list.length}곡</small></h3>
-        <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.a)} - ${esc(s.t)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
+        <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)} - ${esc(s.a)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
       : '<p class="hint">아직 참여한 곡이 없어요. 마음에 드는 곡의 역할에 이름을 남겨 보세요!</p>';
     $("histDlg").showModal();
   }
@@ -459,7 +459,7 @@ async function start() {
     $("songForm").reset();
     $("pick").innerHTML = PARTS.map(p => `<label style="--pc:${pc(p)}"><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
     const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 오픈마이크`;
-    $("songDlg").showModal(); $("artistIn").focus();
+    $("songDlg").showModal(); $("titleIn").focus();
   });
   $("songForm").onsubmit = e => {
     e.preventDefault();
@@ -475,7 +475,7 @@ async function start() {
   // 악보 PDF: 무료 요금제에서도 되도록 Firestore에 조각(약 700KB씩)으로 나눠 저장해요
   let fileSong = null; const MAXB = 5 * 1024 * 1024, CH = 700000;
   const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB";
-  function openFiles(s) { fileSong = s.id; $("fileTitle").textContent = `${s.a} - ${s.t} 악보`; drawFiles(); $("fileDlg").showModal(); }
+  function openFiles(s) { fileSong = s.id; $("fileTitle").textContent = `${s.t} - ${s.a} 악보`; drawFiles(); $("fileDlg").showModal(); }
   function drawFiles() {
     const s = songs.find(x => x.id === fileSong), fs = fileList[fileSong] || [];
     $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span style="display:flex;gap:6px"><button class="ghost fopen" data-fid="${esc(f.id)}" style="min-height:36px">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="min-height:36px;color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
@@ -517,7 +517,7 @@ async function start() {
   $("fileDlg").addEventListener("close", () => { fileSong = null; });
 
   function openChat(s) {
-    chatId = s.id; markRead(s.id); $("chatTitle").textContent = `${s.a} - ${s.t} 대화방`; $("linkIn").value = s.link || "";
+    chatId = s.id; markRead(s.id); $("chatTitle").textContent = `${s.t} - ${s.a} 대화방`; $("linkIn").value = s.link || "";
     $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
