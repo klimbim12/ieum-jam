@@ -200,7 +200,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.6 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.7 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -449,7 +449,7 @@ async function start() {
     $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
-      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 오픈마이크 날짜부터 정해 볼까요?</p>'
+      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 서로 단체방에서 소통해보아요!</p>'
         : snap.docs.map(d => { const m = d.data(); return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}</small>${esc(m.x)}</div>`; }).join("");
       $("msgs").scrollTop = 1e6;
     });
