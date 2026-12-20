@@ -201,7 +201,9 @@ dialog::backdrop{background:#0008}
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
   <img src="guide.jpg?v=6" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
-  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+  <div class="row" id="guideRow" style="position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;justify-content:space-between">
+    <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost" data-hide="1" style="font-size:14px">오늘 하루 보지 않기</button><button type="button" class="ghost" data-hide="7" style="font-size:14px">1주일 동안 보지 않기</button></span>
+    <button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
 
 <dialog id="chatDlg"><div class="dl">
@@ -227,7 +229,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.24 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.25 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -609,6 +611,18 @@ async function start() {
 }
 document.getElementById("guideBtn").onclick = () => document.getElementById("guideDlg").showModal();
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+// 앱을 열면 사용법을 팝업으로 보여 줘요. "오늘 하루" / "1주일" 보지 않기는 이 기기에만 저장돼요
+{
+  const gd = document.getElementById("guideDlg"), KEY = "om-guide-hide";
+  document.getElementById("guideRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-hide]"); if (!b) return;
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Number(b.dataset.hide));
+    try { localStorage.setItem(KEY, String(d.getTime())); } catch (er) {}
+    gd.close();
+  });
+  let until = 0; try { until = Number(localStorage.getItem(KEY)) || 0; } catch (er) {}
+  if (Date.now() >= until && !gd.open) gd.showModal();
+}
 </script>
 <script>
 {const zs=document.querySelectorAll(".zoom button");
