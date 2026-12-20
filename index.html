@@ -111,7 +111,7 @@ dialog::backdrop{background:#0008}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
-.usage{text-align:right;font-size:12px;color:#a3a5ad;margin:-10px 0 6px;font-variant-numeric:tabular-nums}
+.usage{text-align:right;font-size:13px;color:#d9d7d0;margin:-10px 0 6px;font-variant-numeric:tabular-nums}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 </style>
@@ -229,7 +229,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.26 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.27 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -363,7 +363,8 @@ async function start() {
   let usageT = null;
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
   async function showUsage() {
-    const [fr, cr] = await Promise.allSettled([getDocs(collectionGroup(db, "files")), getCountFromServer(collectionGroup(db, "chat"))]);
+    $("usage").hidden = false; if (!$("usage").textContent) $("usage").textContent = "저장 공간 계산 중…";
+    const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getCountFromServer(collectionGroup(db, "chat")))()]);
     let b = allSongs.length * 700, full = true;
     if (fr.status === "fulfilled") fr.value.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
