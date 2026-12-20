@@ -111,6 +111,7 @@ dialog::backdrop{background:#0008}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
+.usage{text-align:right;font-size:12px;color:#a3a5ad;margin:-10px 0 6px;font-variant-numeric:tabular-nums}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 </style>
@@ -118,6 +119,7 @@ dialog::backdrop{background:#0008}
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <header><div class="wrap">
+  <div class="usage" id="usage" hidden title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></div>
   <div class="top">
     <h1>이음-<b>음악으로 잇다</b></h1>
     <button class="me" id="guideBtn" style="margin-left:auto">사용법</button>
@@ -225,7 +227,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.22 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.23 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -263,7 +265,7 @@ async function start() {
   ]);
   const app = initializeApp(firebaseConfig);
   const auth = A.getAuth(app), db = F.getFirestore(app);
-  const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField } = F;
+  const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField, collectionGroup, getDocs, getCountFromServer } = F;
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
   const defMonth = () => { const d = new Date(); let y = d.getFullYear(), m = d.getMonth() + 1; if (d.getDate() > 28) { m++; if (m > 12) { m = 1; y++; } } const k = ym(y, m); return k < START ? START : k; };
@@ -351,8 +353,21 @@ async function start() {
     loaded = false; render();
     unSongs = onSnapshot(collection(db, "songs"), snap => {
       allSongs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      pickMonth(); loaded = true; syncChats(); render();
+      pickMonth(); loaded = true; syncChats(); render(); usageSoon();
     }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  }
+
+  // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
+  let usageT = null;
+  const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
+  async function showUsage() {
+    try {
+      const [fs, cc] = await Promise.all([getDocs(collectionGroup(db, "files")), getCountFromServer(collectionGroup(db, "chat"))]);
+      let b = 0; fs.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
+      b += allSongs.length * 700 + cc.data().count * 250;
+      const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
+      $("usage").textContent = `저장 공간 ${t} / 1GB`; $("usage").hidden = false;
+    } catch (e) { console.warn("usage", e); }
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
@@ -543,7 +558,7 @@ async function start() {
     if (d) {
       if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = "정말 지울까요?"; return; }
       const f = (fileList[sid] || []).find(x => x.id === d.dataset.fid); if (!f) return;
-      try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); } catch (er) { fail(er); }
+      try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); usageSoon(); } catch (er) { fail(er); }
     }
   });
   $("fileIn").onchange = async () => {
@@ -557,7 +572,7 @@ async function start() {
       const fref = doc(collection(db, "songs", sid, "files")), n = Math.ceil(b64.length / CH);
       for (let i = 0; i < n; i++) await setDoc(doc(db, "songs", sid, "files", fref.id, "chunks", String(i)), { d: b64.slice(i * CH, (i + 1) * CH) });
       await setDoc(fref, { name: file.name.slice(0, 100), size: file.size, n, u: me.uid, at: serverTimestamp() });
-      ok("악보를 올렸어요");
+      ok("악보를 올렸어요"); usageSoon();
     } catch (er) { fail(er); }
   };
   $("fileDlg").addEventListener("close", () => { fileSong = null; });
