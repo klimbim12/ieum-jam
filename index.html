@@ -201,7 +201,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
-const APP_VERSION = "v2.9 (2026-12-20)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.10 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -248,13 +248,16 @@ async function start() {
   $("loginBtn").onclick = async () => {
     const p = new A.GoogleAuthProvider();
     p.setCustomParameters({ prompt: "select_account" });
+    // 사파리·크롬의 저장소 분리 때문에 페이지 이동(redirect) 방식은 쓰지 않고 로그인 창(popup) 방식만 써요
     try { await A.signInWithPopup(auth, p); }
     catch (e) {
-      if (/popup-blocked|operation-not-supported/.test(e.code)) await A.signInWithRedirect(auth, p);
-      else if (!/popup-closed|cancelled-popup/.test(e.code)) $("gateMsg").textContent = "로그인하지 못했어요 (" + e.code + "). 다른 브라우저로 열어 다시 시도해 주세요.";
+      if (/popup-closed|cancelled-popup/.test(e.code)) return;
+      $("gateMsg").innerHTML = /popup-blocked/.test(e.code)
+        ? "로그인 창이 막혔어요. 버튼을 한 번 더 눌러 주세요. 그래도 안 되면 설정에서 팝업 차단을 꺼 주세요."
+        : "이 화면에서는 구글 로그인이 안 돼요 (" + esc(e.code) + ").<br>텔레그램·카톡 같은 앱 안에서 열었다면, 아래 버튼으로 주소를 복사해 <b>Safari나 Chrome 앱</b>에 붙여 넣어 열어 주세요.<br><button class=\"ghost\" id=\"copyUrl\" style=\"margin-top:10px\">주소 복사하기</button>";
+      const c = $("copyUrl"); if (c) c.onclick = () => navigator.clipboard?.writeText(location.href).then(() => c.textContent = "복사했어요!").catch(() => c.textContent = location.href);
     }
   };
-  A.getRedirectResult(auth).catch(() => {});
   $("logout").onclick = () => A.signOut(auth);
 
   A.onAuthStateChanged(auth, u => {
