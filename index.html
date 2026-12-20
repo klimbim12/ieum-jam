@@ -108,6 +108,8 @@ dialog::backdrop{background:#0008}
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
+<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">오픈마이크 모집판 <span id="ver"></span></footer>
+
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2>모집판에서 쓸 이름</h2>
   <p class="hint">닉네임 또는 성을 뺀 이름만 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
@@ -148,7 +150,9 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"];
 // ===========================================================
 
+const APP_VERSION = "v1.0 (2026-12-20)"; // 고칠 때마다 올려요
 const V = "13.4.0";
+document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
 const pc=k=>PC[k]||PX[[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%PX.length];
