@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>합주 모집판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121318);--card:light-dark(#fff,#1c1e25);--ink:light-dark(#16171c,#f1f0ec);--mute:light-dark(#6b6d76,#a3a5ad);--line:light-dark(#e3e0d8,#2c2f38);--stage:#16171c;--acc:#ff5a36;--teal:#1fa9a6;--tealbg:light-dark(#e2f5f4,#173a3a);--accbg:light-dark(#ffe9e3,#3d2119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{font-size:16px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;width:100%}
+header{background:var(--stage);color:#f6f4ef;padding:22px 16px 18px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
+h1 b{color:var(--acc);font-weight:400}
+.sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
+.me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
+.me span{color:var(--acc)}
+.bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{background:#2a2c34;color:#d9d7d0;padding:0 14px;font-size:15px}
+.tab[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
+.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{background:#2a2c34;color:#fff;width:44px;font-size:20px}.mon div{flex:1;text-align:center}.mon strong{display:block;font:400 26px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}
+.login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
+.gate{text-align:center;padding:48px 0}
+.gate p{color:var(--mute)}
+.warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
+.add{background:var(--acc);color:#fff;font-weight:700;padding:0 18px;margin-left:auto}
+main{padding:18px 0 60px}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.song{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.song.done{border:2px solid var(--teal)}
+.head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.num{font:400 22px/1 "Black Han Sans";color:var(--mute);margin-right:4px}
+.title{font-weight:700;font-size:18px;line-height:1.35}
+.by{font-size:13px;color:var(--mute)}
+.badge{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+.done .badge{background:var(--tealbg);color:var(--teal)}
+.parts{display:grid;gap:8px;margin-top:12px}
+.part{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.pn{font-weight:700;font-size:15px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);padding:0 12px;min-height:36px;border-radius:99px;font-size:15px}
+.chip.mine{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.mine::after{content:" ✕";font-size:12px;opacity:.7}
+.join{border:1.5px dashed var(--acc);color:var(--acc);padding:0 12px;min-height:36px;border-radius:99px;font-size:15px;font-weight:500}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ghost{border:1.5px solid var(--line);padding:0 14px;font-size:15px}
+.chat{background:var(--teal);color:#fff;font-weight:700;padding:0 14px;font-size:15px}
+.kakao{display:inline-flex;align-items:center;background:#fee500;color:#191919;font-weight:700;padding:0 14px;border-radius:12px;min-height:44px;text-decoration:none;font-size:15px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,100vw - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dl{padding:20px;display:grid;gap:12px}
+.dl h2{margin:0;font-size:20px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pri{background:var(--acc);color:#fff;font-weight:700;padding:0 18px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px}
+.pick input{width:auto}
+.msgs{max-height:45vh;overflow:auto;display:grid;gap:8px;padding:4px 0}
+.m{background:var(--bg);border-radius:14px;padding:8px 12px;max-width:85%}
+.m.mine{background:var(--tealbg);justify-self:end}
+.m small{display:block;color:var(--mute);font-size:12px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+@media(prefers-reduced-motion:no-preference){.song{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
+<header><div class="wrap">
+  <div class="top">
+    <h1>합주 <b>모집판</b></h1>
+    <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
+  </div>
+  <p class="sub">하고 싶은 곡을 올리고, 하고 싶은 파트에 이름을 적어요. 모든 파트가 차면 합주 확정!</p>
+  <div id="appBar" hidden>
+    <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong><small id="monS"></small></div><button id="nextM" aria-label="다음 달">›</button></div>
+    <div class="bar" id="tabs">
+      <button class="tab" data-f="all" aria-pressed="true">전체</button>
+      <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
+      <button class="tab" data-f="done" aria-pressed="false">확정</button>
+      <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
+      <button class="add" id="addBtn">+ 곡 올리기</button>
+    </div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="gate" id="gate">
+    <p id="gateMsg">불러오는 중…</p>
+    <button class="login" id="loginBtn" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13 13 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>Google로 계속하기</button>
+  </div>
+  <div id="list"></div>
+  <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
+</main>
+
+<dialog id="nameDlg"><form class="dl" id="nameForm">
+  <h2>모집판에서 쓸 이름</h2>
+  <p class="hint">닉네임 또는 성을 뺀 이름만 적어 주세요. 예: 암기왕, 지민</p>
+  <input id="nameIn" maxlength="12" required autocomplete="nickname">
+  <div class="row"><button type="button" class="ghost" data-close id="nameCancel">취소</button><button class="pri">저장</button></div>
+</form></dialog>
+
+<dialog id="songDlg"><form class="dl" id="songForm">
+  <h2>곡 올리기 <small id="songM" style="font-size:14px;color:var(--mute);font-weight:400"></small></h2>
+  <input id="artistIn" placeholder="가수 (예: 자우림)" required maxlength="40">
+  <input id="titleIn" placeholder="곡 제목 (예: 스물다섯 스물하나)" required maxlength="60">
+  <p class="hint">필요한 파트를 골라 주세요</p>
+  <div class="pick" id="pick"></div>
+  <input id="extraIn" placeholder="다른 파트 추가 (예: 퍼커션, 코러스)" maxlength="30">
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">올리기</button></div>
+</form></dialog>
+
+<dialog id="chatDlg"><div class="dl">
+  <h2 id="chatTitle"></h2>
+  <div class="msgs" id="msgs"></div>
+  <form id="chatForm" style="display:flex;gap:8px"><input id="chatIn" placeholder="메시지 보내기" maxlength="300" autocomplete="off"><button class="pri">보내기</button></form>
+  <p class="hint">카톡이 편하면 오픈채팅방을 만들고 링크를 붙여 두세요.</p>
+  <form id="linkForm" style="display:flex;gap:8px"><input id="linkIn" placeholder="https://open.kakao.com/o/..." inputmode="url"><button class="ghost">저장</button></form>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
+<script type="module">
+// ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM",
+  authDomain: "ieum-music.firebaseapp.com",
+  projectId: "ieum-music",
+  storageBucket: "ieum-music.firebasestorage.app",
+  messagingSenderId: "55173062597",
+  appId: "1:55173062597:web:601aaab2467b50241235ac"
+};
+const START = "2027-01";           // 이 달부터 모집판 시작
+const PARTS = ["보컬","기타","베이스","드럼","건반"];
+// ===========================================================
+
+const V = "13.4.0";
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ua = navigator.userAgent;
+if (/KAKAOTALK/i.test(ua)) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); }
+if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(ua)) $("inapp").hidden = false;
+
+if (firebaseConfig.apiKey === "REPLACE_ME") {
+  $("gateMsg").textContent = "아직 Firebase 설정 전이에요. 설정 안내서의 순서대로 값을 넣어 주세요.";
+} else {
+  start().catch(e => { console.error(e); $("gateMsg").textContent = "불러오지 못했어요. 새로고침해 주세요."; });
+}
+
+async function start() {
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+  ]);
+  const app = initializeApp(firebaseConfig);
+  const auth = A.getAuth(app), db = F.getFirestore(app);
+  const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath } = F;
+
+  const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
+  const defMonth = () => { const d = new Date(); let y = d.getFullYear(), m = d.getMonth() + 1; if (d.getDate() > 28) { m++; if (m > 12) { m = 1; y++; } } const k = ym(y, m); return k < START ? START : k; };
+  const shift = (k, n) => { let [y, m] = k.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return ym(y, m); };
+  const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
+
+  let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, pending = null;
+  let unSongs = null, unUsers = null, unChat = null, chatId = null, loaded = false;
+  const nm = u => names[u] || "알 수 없음";
+  const myName = () => me && names[me.uid];
+  const order = s => s.order || Object.keys(s.parts || {});
+  const isDone = s => order(s).every(k => (s.parts[k] || []).length > 0);
+  const isMine = s => s.by === me.uid || order(s).some(k => (s.parts[k] || []).includes(me.uid));
+
+  $("loginBtn").onclick = async () => {
+    const p = new A.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    try { await A.signInWithPopup(auth, p); }
+    catch (e) {
+      if (/popup-blocked|operation-not-supported/.test(e.code)) await A.signInWithRedirect(auth, p);
+      else if (!/popup-closed|cancelled-popup/.test(e.code)) $("gateMsg").textContent = "로그인하지 못했어요 (" + e.code + "). 다른 브라우저로 열어 다시 시도해 주세요.";
+    }
+  };
+  A.getRedirectResult(auth).catch(() => {});
+  $("logout").onclick = () => A.signOut(auth);
+
+  A.onAuthStateChanged(auth, u => {
+    me = u; [unSongs, unUsers, unChat].forEach(f => f && f());
+    unSongs = unUsers = unChat = null; songs = []; names = {}; loaded = false;
+    $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = !u;
+    $("gate").hidden = !!u; $("loginBtn").hidden = !!u;
+    if (!u) { $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임만 보여요."; $("list").innerHTML = ""; return; }
+    // 운영자 여부는 보안 규칙이 판단해요: adminCheck 문서를 읽을 수 있으면 운영자
+    admin = false; $("adminTag").textContent = "";
+    F.getDoc(doc(db, "adminCheck", u.uid)).then(() => {
+      if (me !== u) return;
+      admin = true; $("adminTag").textContent = "운영자로 들어왔어요. 모든 곡을 지울 수 있어요."; render();
+    }).catch(() => {});
+    unUsers = onSnapshot(collection(db, "users"), snap => {
+      names = {}; snap.forEach(d => names[d.id] = d.data().name);
+      if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
+      render();
+    });
+    watchMonth();
+  });
+
+  function watchMonth() {
+    if (unSongs) unSongs(); loaded = false; render();
+    unSongs = onSnapshot(query(collection(db, "songs"), where("m", "==", month)), snap => {
+      songs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now()));
+      loaded = true; render();
+    }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+  }
+
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameDlg").showModal(); $("nameIn").focus(); }
+  const needName = fn => myName() ? fn() : askName(fn);
+
+  function render() {
+    if (!me) return;
+    $("meName").textContent = myName() || "정하기";
+    const [yy, mm] = month.split("-").map(Number), d0 = defMonth(), cur = month === d0;
+    $("monT").textContent = `${yy}년 ${mm}월 합주`;
+    $("monS").textContent = `넷째 주 ${mm}월 22~28일` + (month === START && cur ? " · 첫 합주!" : cur ? " · 이번 모집" : month < d0 ? " · 지난 합주" : " · 미리 올리기");
+    $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+    if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
+    $("list").innerHTML = list.length ? list.map(s => {
+      const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
+      const canDel = s.by === me.uid || admin;
+      return `<article class="song${d ? " done" : ""}">
+      <div class="head"><div><div class="title">${esc(s.a)} - ${esc(s.t)}</div><div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      <span class="badge">${d ? "합주 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
+      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part"><div class="pn">${esc(k)}</div><div class="ppl">${v.map(u => u === me.uid
+        ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
+        : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}</div>
+      <div class="foot">
+        <button class="${d ? "chat" : "ghost"}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방 열기" : "대화방"}</button>
+        ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
+        ${canDel ? `<button class="ghost" data-act="del" data-id="${esc(s.id)}" style="margin-left:auto;color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+      </div></article>`;
+    }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`;
+  }
+
+  const fail = e => { console.error(e); alertBox("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
+  function alertBox(t) { const p = document.createElement("p"); p.className = "warn"; p.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;border-radius:12px;margin:0;z-index:9"; p.textContent = t; document.body.append(p); setTimeout(() => p.remove(), 3500); }
+
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
+    const act = b.dataset.act, k = order(s)[b.dataset.i];
+    if (act === "del") {
+      if (armed === s.id) { armed = null; deleteDoc(doc(db, "songs", s.id)).catch(fail); }
+      else armed = s.id;
+      return render();
+    }
+    armed = null;
+    if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).catch(fail));
+    if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).catch(fail);
+    if (act === "chat") openChat(s);
+    render();
+  });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
+  $("prevM").onclick = () => { if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
+  $("nextM").onclick = () => { month = shift(month, 1); armed = null; watchMonth(); };
+  $("meBtn").onclick = () => askName();
+  $("nameForm").onsubmit = async e => {
+    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v) return;
+    try { await setDoc(doc(db, "users", me.uid), { name: v }); } catch (er) { return fail(er); }
+    names[me.uid] = v; $("nameDlg").close(); render();
+    if (pending) { const f = pending; pending = null; f(); }
+  };
+  $("addBtn").onclick = () => needName(() => {
+    $("songForm").reset();
+    $("pick").innerHTML = PARTS.map(p => `<label><input type="checkbox" value="${p}" checked>${p}</label>`).join("");
+    const [y, m] = month.split("-").map(Number); $("songM").textContent = `${y}년 ${m}월 합주`;
+    $("songDlg").showModal(); $("artistIn").focus();
+  });
+  $("songForm").onsubmit = e => {
+    e.preventDefault();
+    const ks = [...$("pick").querySelectorAll("input:checked")].map(i => i.value);
+    $("extraIn").value.split(",").map(x => x.trim().slice(0, 12)).filter(Boolean).forEach(x => ks.includes(x) || ks.push(x));
+    if (!ks.length) return;
+    const parts = {}; ks.forEach(k => parts[k] = []);
+    addDoc(collection(db, "songs"), { m: month, a: $("artistIn").value.trim(), t: $("titleIn").value.trim(), by: me.uid, parts, order: ks, link: "", at: serverTimestamp() }).catch(fail);
+    filter = "all"; $("songDlg").close();
+  };
+
+  function openChat(s) {
+    chatId = s.id; $("chatTitle").textContent = `${s.a} - ${s.t} 대화방`; $("linkIn").value = s.link || "";
+    $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
+    if (unChat) unChat();
+    unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
+      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 합주 날짜부터 정해 볼까요?</p>'
+        : snap.docs.map(d => { const m = d.data(); return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}</small>${esc(m.x)}</div>`; }).join("");
+      $("msgs").scrollTop = 1e6;
+    });
+    $("chatDlg").showModal();
+  }
+  $("chatDlg").addEventListener("close", () => { if (unChat) unChat(); unChat = null; chatId = null; });
+  $("chatForm").onsubmit = e => {
+    e.preventDefault(); const x = $("chatIn").value.trim(); if (!x || !chatId) return;
+    const id = chatId;
+    needName(() => { addDoc(collection(db, "songs", id, "chat"), { u: me.uid, x, ts: serverTimestamp() }).catch(fail); $("chatIn").value = ""; });
+  };
+  $("linkIn").oninput = () => $("linkIn").setCustomValidity("");
+  $("linkForm").onsubmit = e => {
+    e.preventDefault(); const v = $("linkIn").value.trim();
+    if (v && !/^https:\/\/open\.kakao\.com\//.test(v)) { $("linkIn").setCustomValidity("open.kakao.com 링크만 붙일 수 있어요"); $("linkIn").reportValidity(); return; }
+    updateDoc(doc(db, "songs", chatId), { link: v }).then(() => alertBox("링크를 저장했어요.")).catch(fail);
+  };
+}
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+</script>
+</body>
+</html>
