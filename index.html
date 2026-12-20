@@ -112,6 +112,7 @@ dialog::backdrop{background:#0008}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
 .usage{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#d9d7d0;margin:-12px 0 6px;font-variant-numeric:tabular-nums}.usage[hidden]{display:none}
+.tab2{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:14px}.tab2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
 .fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
@@ -195,6 +196,7 @@ dialog::backdrop{background:#0008}
 
 <dialog id="libDlg"><div class="dl">
   <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
+  <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
   <div id="lib"><p class="hint">불러오는 중…</p></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
@@ -237,7 +239,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.28 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.29 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -583,13 +585,23 @@ async function start() {
       const snap = await getDocs(collectionGroup(db, "files"));
       libFiles = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
     } catch (er) { console.error(er); $("lib").innerHTML = '<p class="hint">불러오지 못했어요. Firestore 규칙을 최신으로 게시했는지 확인해 주세요.</p>'; return; }
-    const by = {}; libFiles.forEach(f => (by[f.sid] = by[f.sid] || []).push(f));
-    const list = allSongs.filter(s => by[s.id]).sort((a, b) => b.m.localeCompare(a.m) || a.t.localeCompare(b.t));
-    $("lib").innerHTML = list.length ? list.map(s => { const [y, m] = s.m.split("-").map(Number); const fs = by[s.id].sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
-      return `<details class="fold"><summary><span class="fi"></span> ${esc(s.t)} - ${esc(s.a)} <small>${y}년 ${m}월 · ${fs.length}개</small></summary>
-      <ul class="my" style="margin:0 0 6px">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}" style="min-height:36px">열기</button></li>`).join("")}</ul></details>`; }).join("")
-      : '<p class="hint">아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.</p>';
+    drawLib();
   };
+  let libSort = "abc";
+  $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort = b.dataset.sort; drawLib(); });
+  function drawLib() {
+    document.querySelectorAll("#libSort [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === libSort));
+    const by = {}; libFiles.forEach(f => (by[f.sid] = by[f.sid] || []).push(f));
+    const ttl = s => `${s.t} - ${s.a}`;
+    const list = allSongs.filter(s => by[s.id]).sort((a, b) => libSort === "abc" ? ttl(a).localeCompare(ttl(b), "ko") : (b.m.localeCompare(a.m) || ttl(a).localeCompare(ttl(b), "ko")));
+    const ym = m => { const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
+    const fold = s => { const fs = by[s.id].sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
+      return `<details class="fold"><summary><span class="fi"></span> ${esc(s.t)} - ${esc(s.a)} <small>${libSort === "abc" ? ym(s.m) + " · " : ""}${fs.length}개</small></summary>
+      <ul class="my" style="margin:0 0 6px">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}" style="min-height:36px">열기</button></li>`).join("")}</ul></details>`; };
+    let h = "", last = "";
+    list.forEach(s => { if (libSort === "month" && s.m !== last) { last = s.m; h += `<h3 style="font-size:15px;margin:14px 0 2px;color:var(--acc)">${ym(s.m)}</h3>`; } h += fold(s); });
+    $("lib").innerHTML = list.length ? h : '<p class="hint">아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.</p>';
+  }
   $("lib").addEventListener("click", e => {
     const o = e.target.closest(".lopen"); if (!o || o.tagName === "A") return;
     const f = libFiles.find(x => x.id === o.dataset.fid && x.sid === o.dataset.sid); if (f) pdfOpen(f.sid, f, o);
