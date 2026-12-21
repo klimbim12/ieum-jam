@@ -278,7 +278,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.49 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.50 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -601,7 +601,7 @@ async function start() {
     const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
     $("list").innerHTML = list.length ? list.map(s => {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
-      const own = s.by === me.uid || admin, inS = own || myRoles(s).length > 0, tidy = inS && tidySet().has(s.id), canDel = own && !tidy;
+      const own = true, inS = own || myRoles(s).length > 0, tidy = inS && tidySet().has(s.id), canDel = own && !tidy;
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 수정</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" style="color:var(--teal);border-color:var(--teal);font-weight:700">✓ 완료</button>`}</div>` : ""}
