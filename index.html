@@ -269,7 +269,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.32 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.33 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -415,7 +415,7 @@ async function start() {
   addEventListener("touchstart", e => { sw = e.target.closest(".grip, dialog, input, textarea") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) goPart(dx < 0 ? "2" : "1"); }, { passive: true });
-  const TEAMS = ["바라", "한새", "달의이름", "밴드 병아리", "뮤스", "자아실현가"];
+  const TEAMS = ["바라", "한새", "달의이름", "밴드 병아리", "뮤스", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
   function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); if (!dragging) render(); }, e => console.error(e)); }
   const saveOrder = (patch) => { orders[month] = { ...(orders[month] || {}), ...patch }; setDoc(doc(db, "stageOrder", month), patch, { merge: true }).catch(fail); };
