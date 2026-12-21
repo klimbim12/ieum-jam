@@ -281,7 +281,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.53 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.54 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -421,7 +421,7 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
   }
-  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); window.dispatchEvent(new CustomEvent("om-part", { detail: v })); };
+  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   $("edgeL").onclick = () => { goPart("1"); scrollTo({ top: 0, behavior: "smooth" }); };
   $("edgeR").onclick = () => { goPart("2"); scrollTo({ top: 0, behavior: "smooth" }); };
@@ -846,11 +846,11 @@ async function start() {
   };
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-// 사용법 팝업: 1부·2부 따로. 앱을 열 때와 그 부로 처음 넘어갈 때 보여 줘요.
-// "오늘 하루" / "1주일" 보지 않기는 부마다 따로, 이 기기에만 저장돼요
+// 사용법 팝업: 앱을 열 때 한 번만 (1부·2부 탭으로 둘 다 볼 수 있음). 지금 보는 부의 그림이 먼저 보여요.
+// "오늘 하루" / "1주일" 보지 않기는 이 기기에만 저장돼요
 {
   const gd = document.getElementById("guideDlg");
-  const KEY = g => g === "1" ? "om-guide-hide-1" : "om-guide-hide";
+  const KEY = "om-guide-hide";
   const curPart = () => { try { return localStorage.getItem("om-part") || "2"; } catch (er) { return "2"; } };
   let gNow = "2";
   const showG = g => {
@@ -866,18 +866,11 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   document.getElementById("guideRow").addEventListener("click", e => {
     const b = e.target.closest("[data-hide]"); if (!b) return;
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Number(b.dataset.hide));
-    try { localStorage.setItem(KEY(gNow), String(d.getTime())); } catch (er) {}
+    try { localStorage.setItem(KEY, String(d.getTime())); } catch (er) {}
     gd.close();
   });
-  const shown = new Set();
-  const autoG = g => {
-    if (shown.has(g) || gd.open) return;
-    let until = 0; try { until = Number(localStorage.getItem(KEY(g))) || 0; } catch (er) {}
-    shown.add(g);
-    if (Date.now() >= until) openG(g);
-  };
-  window.addEventListener("om-part", e => autoG(e.detail));
-  autoG(curPart());
+  let until = 0; try { until = Number(localStorage.getItem(KEY)) || 0; } catch (er) {}
+  if (Date.now() >= until) openG(curPart());
 }
 </script>
 <script>
