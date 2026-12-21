@@ -277,7 +277,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.39 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.40 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -439,7 +439,7 @@ async function start() {
     let n = 0;
     $("p1List").innerHTML = names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b));
       return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${!rs.length ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
-      <ol class="sl">${rs.map(r => { n++; const mine = r.by === me.uid || admin;
+      <ol class="sl">${rs.map(r => { n++; const mine = true; // 1부는 로그인한 누구나 고치고 지울 수 있어요
         return `<li data-sid="${esc(r.id)}"><span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span><span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
       <button class="join" data-p1="add" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ 곡 추가</button></article>`; }).join("")
       + (off.length ? `<p class="note" style="margin:0">이번 달 빠진 팀: ${off.map(t => `<b>${esc(t)}</b> <button class="mdel" data-p1="backteam" data-team="${esc(t)}">다시 넣기</button>`).join(" · ")}</p>` : "")
