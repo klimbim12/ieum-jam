@@ -127,7 +127,8 @@ dialog::backdrop{background:#0008}
 #p1List{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 .ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
-.dragging{opacity:.85;box-shadow:0 8px 24px #0003;position:relative;z-index:5}.team li.dragging{background:var(--bg);border-radius:8px}
+.dragging{opacity:.9;box-shadow:0 8px 24px #0003;position:relative;z-index:5;transition:none}.drop-b{box-shadow:0 -4px 0 var(--acc)}.drop-a{box-shadow:0 4px 0 var(--acc)}
+@media(max-width:719px){.grip{padding:8px 12px;font-size:18px}}.team li.dragging{background:var(--bg);border-radius:8px}
 #libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
 .fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
@@ -269,7 +270,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.34 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.35 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -435,32 +436,46 @@ async function start() {
       <button class="join" data-p1="add" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ 곡 추가</button></article>`; }).join("");
   }
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 손가락(터치)과 마우스 모두 돼요
-  function sortable(h, item, list, done) {
-    return e => {
-      e.preventDefault(); dragging = true; item.classList.add("dragging");
-      const move = ev => {
-        const y = ev.clientY; if (y < 70) scrollBy(0, -12); else if (y > innerHeight - 70) scrollBy(0, 12);
-        const sib = [...list().children].filter(x => x !== item); let placed = false;
-        for (const x of sib) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { x.before(item); placed = true; break; } }
-        if (!placed && sib.length) sib[sib.length - 1].after(item);
-      };
-      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); item.classList.remove("dragging"); dragging = false; done(); };
-      addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 끄는 동안엔 따라 움직이기만 하고, 손을 떼면 그 자리로 옮겨요
+  function dragStart(g, y0) {
+    let item, list, done;
+    if (g.classList.contains("sg")) { item = g.closest("li"); const ol = item.parentElement; list = () => ol; done = () => saveOrder({ songs: [...$("p1List").querySelectorAll("li[data-sid]")].map(x => x.dataset.sid) }); }
+    else { item = g.closest(".team"); list = () => $("p1List"); done = () => saveOrder({ teams: [...$("p1List").querySelectorAll(".team")].map(x => x.dataset.team) }); }
+    dragging = true; item.classList.add("dragging");
+    const s0 = scrollY; let tgt = null, after = false;
+    const clear = () => list().querySelectorAll(".drop-b,.drop-a").forEach(x => x.classList.remove("drop-b", "drop-a"));
+    return {
+      move(y) {
+        if (y < 70) scrollBy(0, -10); else if (y > innerHeight - 70) scrollBy(0, 10);
+        item.style.transform = `translateY(${y - y0 + scrollY - s0}px)`;
+        const sib = [...list().children].filter(x => x !== item && x.tagName === item.tagName); tgt = null;
+        for (const x of sib) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { tgt = x; after = false; break; } }
+        if (!tgt && sib.length) { tgt = sib[sib.length - 1]; after = true; }
+        clear(); if (tgt) tgt.classList.add(after ? "drop-a" : "drop-b");
+      },
+      end(commit) {
+        clear(); item.style.transform = ""; item.classList.remove("dragging"); dragging = false;
+        if (commit && tgt) { after ? tgt.after(item) : tgt.before(item); done(); }
+        render();
+      }
     };
   }
+  // 마우스
   $("p1List").addEventListener("pointerdown", e => {
-    const g = e.target.closest(".grip"); if (!g) return;
-    if (g.classList.contains("sg")) {
-      const li = g.closest("li"), ol = li.parentElement;
-      sortable(g, li, () => ol, () => {
-        const all = [...$("p1List").querySelectorAll("li[data-sid]")].map(x => x.dataset.sid);
-        saveOrder({ songs: all }); render();
-      })(e);
-    } else {
-      const card = g.closest(".team");
-      sortable(g, card, () => $("p1List"), () => { saveOrder({ teams: [...$("p1List").querySelectorAll(".team")].map(x => x.dataset.team) }); render(); })(e);
-    }
+    const g = e.target.closest(".grip"); if (!g || e.pointerType === "touch") return;
+    e.preventDefault(); const d = dragStart(g, e.clientY);
+    const mv = ev => d.move(ev.clientY), up = ev => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); d.end(ev.type === "pointerup"); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   });
+  // 휴대폰(손가락)
+  $("p1List").addEventListener("touchstart", e => {
+    const g = e.target.closest(".grip"); if (!g || e.touches.length > 1) return;
+    e.preventDefault(); const d = dragStart(g, e.touches[0].clientY);
+    const mv = ev => { ev.preventDefault(); d.move(ev.touches[0].clientY); };
+    const up = ev => { g.removeEventListener("touchmove", mv); g.removeEventListener("touchend", up); g.removeEventListener("touchcancel", up); d.end(ev.type === "touchend"); };
+    g.addEventListener("touchmove", mv, { passive: false }); g.addEventListener("touchend", up); g.addEventListener("touchcancel", up);
+  }, { passive: false });
+
   function openP1(r, team) {
     p1Edit = r ? r.id : null; $("p1Form").reset(); if (team) $("p1Team").value = team;
     $("p1H").textContent = r ? "1부 공연 곡 수정" : "1부 공연 곡 올리기";
