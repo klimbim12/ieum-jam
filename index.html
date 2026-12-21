@@ -114,13 +114,20 @@ dialog::backdrop{background:#0008}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
 .usage{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#d9d7d0;margin:-12px 0 6px;font-variant-numeric:tabular-nums}.usage[hidden]{display:none}
 .tab2{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:14px}.tab2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#2a2c34;border-radius:14px;padding:4px;margin-top:14px}
-.seg button{min-height:40px;color:#d9d7d0;font-size:15px;border-radius:10px}.seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:14px 16px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
+.seg small{font-size:13px;opacity:.75}.seg b{font:400 34px/1 "Black Han Sans",sans-serif}.seg span{font-size:15px;font-weight:700}.seg em{font-style:normal;font-size:13px;opacity:.8;min-height:1.2em}
+.seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
+.edge{position:fixed;top:50%;transform:translateY(-50%);z-index:6;width:48px;height:72px;border-radius:14px;background:var(--acc);color:#fff;font:700 40px/1 sans-serif;box-shadow:0 4px 14px #0004;display:flex;align-items:center;justify-content:center;opacity:.92}
+.edge.l{left:6px}.edge.r{right:6px}
+@media(max-width:719px){.edge{width:30px;height:60px;font-size:30px;opacity:.8}.edge.l{left:0;border-radius:0 12px 12px 0}.edge.r{right:0;border-radius:12px 0 0 12px}.edge small{display:none}}.edge small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
-.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-#p1List{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}#p1List .team{margin:0}
-@media(min-width:720px){#p1List{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+#p1List{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
+.ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
+.dragging{opacity:.85;box-shadow:0 8px 24px #0003;position:relative;z-index:5}.team li.dragging{background:var(--bg);border-radius:8px}
 #libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
 .fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
@@ -140,7 +147,7 @@ dialog::backdrop{background:#0008}
   <p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="false">1부 · 팀 공연</button><button data-p="2" aria-pressed="true">2부 · 합주곡 모집</button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="false"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="true"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button></div>
     <div class="bar" id="tabs">
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
       <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
@@ -157,8 +164,9 @@ dialog::backdrop{background:#0008}
   </div>
   <section class="stats" id="stats" hidden></section>
   <div id="list"></div>
+  <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><p class="note" style="margin:0;flex:1;min-width:200px;font-size:15px;word-break:keep-all">이음 공간을 함께 쓰는 팀들이 1부에서 공연할 곡을 적어 주세요.</p><button class="add" id="p1Add" style="margin:0">+ 공연 곡 올리기</button></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><p class="note" style="margin:0;flex:1;min-width:200px;font-size:15px;word-break:keep-all">이음 공간을 함께 쓰는 팀들이 1부에서 공연할 곡을 적어 주세요. <b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button class="add" id="p1Add" style="margin:0">+ 공연 곡 올리기</button></div>
     <div id="p1List"></div>
   </section>
   <section class="creed" id="creed" hidden><h2>음악을 잇다, 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
@@ -261,7 +269,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.30 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.32 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -349,7 +357,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     });
-    watchMonth(); watchStage();
+    watchMonth(); watchStage(); watchOrders();
   });
 
   // 안 읽은 글: 곡마다 대화 목록을 듣고, 이 기기에서 마지막으로 본 시각과 비교해요
@@ -398,28 +406,74 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
   }
-  $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; part = b.dataset.p; try { localStorage.setItem("om-part", part); } catch (er) {} render(); });
+  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
+  $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
+  $("edgeL").onclick = () => { goPart("1"); scrollTo({ top: 0, behavior: "smooth" }); };
+  $("edgeR").onclick = () => { goPart("2"); scrollTo({ top: 0, behavior: "smooth" }); };
+  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부
+  let sw = null;
+  addEventListener("touchstart", e => { sw = e.target.closest(".grip, dialog, input, textarea") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
+    if (Math.abs(dx) > 90 && Math.abs(dy) < 60) goPart(dx < 0 ? "2" : "1"); }, { passive: true });
+  const TEAMS = ["바라", "한새", "달의이름", "밴드 병아리", "뮤스", "자아실현가"];
+  let orders = {}, unOrd = null, dragging = false;
+  function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); if (!dragging) render(); }, e => console.error(e)); }
+  const saveOrder = (patch) => { orders[month] = { ...(orders[month] || {}), ...patch }; setDoc(doc(db, "stageOrder", month), patch, { merge: true }).catch(fail); };
   function renderP1() {
-    const rows = stage.filter(x => x.m === month).sort((a, b) => (a.at?.toMillis?.() ?? Date.now()) - (b.at?.toMillis?.() ?? Date.now()));
-    const teams = []; const by = {};
-    rows.forEach(r => { const k = r.team.trim(); if (!by[k]) { by[k] = []; teams.push(k); } by[k].push(r); });
-    const [yy, mm] = month.split("-").map(Number);
-    $("p1List").innerHTML = teams.length ? teams.map(k => `<article class="team"><h3>🎤 ${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${by[k].length}곡</small></h3><ol>${by[k].map(r => {
-      const mine = r.by === me.uid || admin;
-      return `<li>${esc(r.t)} - ${esc(r.a)} <small style="color:var(--mute)">${esc(nm(r.by))}</small>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎ 수정</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol></article>`).join("")
-      : `<p class="empty">${mm}월 1부에 올라온 공연 곡이 아직 없어요. + 공연 곡 올리기로 올려 보세요!</p>`;
+    if (dragging) return;
+    const o = orders[month] || {}, rows = stage.filter(x => x.m === month);
+    const tOrd = o.teams || [], sOrd = o.songs || [];
+    const names = [...TEAMS]; rows.forEach(r => names.includes(r.team) || names.push(r.team));
+    const ti = k => { const i = tOrd.indexOf(k); return i < 0 ? 1000 + names.indexOf(k) : i; };
+    names.sort((a, b) => ti(a) - ti(b));
+    const si = r => { const i = sOrd.indexOf(r.id); return i < 0 ? 1e6 + (r.at?.toMillis?.() ?? Date.now()) / 1e6 : i; };
+    let n = 0;
+    $("p1List").innerHTML = names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b));
+      return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small></h3>
+      <ol class="sl">${rs.map(r => { n++; const mine = r.by === me.uid || admin;
+        return `<li data-sid="${esc(r.id)}"><span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span><span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
+      <button class="join" data-p1="add" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ 곡 추가</button></article>`; }).join("");
   }
-  function openP1(r) {
-    p1Edit = r ? r.id : null; $("p1Form").reset();
+  // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 손가락(터치)과 마우스 모두 돼요
+  function sortable(h, item, list, done) {
+    return e => {
+      e.preventDefault(); dragging = true; item.classList.add("dragging");
+      const move = ev => {
+        const y = ev.clientY; if (y < 70) scrollBy(0, -12); else if (y > innerHeight - 70) scrollBy(0, 12);
+        const sib = [...list().children].filter(x => x !== item); let placed = false;
+        for (const x of sib) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { x.before(item); placed = true; break; } }
+        if (!placed && sib.length) sib[sib.length - 1].after(item);
+      };
+      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); item.classList.remove("dragging"); dragging = false; done(); };
+      addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    };
+  }
+  $("p1List").addEventListener("pointerdown", e => {
+    const g = e.target.closest(".grip"); if (!g) return;
+    if (g.classList.contains("sg")) {
+      const li = g.closest("li"), ol = li.parentElement;
+      sortable(g, li, () => ol, () => {
+        const all = [...$("p1List").querySelectorAll("li[data-sid]")].map(x => x.dataset.sid);
+        saveOrder({ songs: all }); render();
+      })(e);
+    } else {
+      const card = g.closest(".team");
+      sortable(g, card, () => $("p1List"), () => { saveOrder({ teams: [...$("p1List").querySelectorAll(".team")].map(x => x.dataset.team) }); render(); })(e);
+    }
+  });
+  function openP1(r, team) {
+    p1Edit = r ? r.id : null; $("p1Form").reset(); if (team) $("p1Team").value = team;
     $("p1H").textContent = r ? "1부 공연 곡 수정" : "1부 공연 곡 올리기";
-    const tn = [...new Set(stage.map(x => x.team))].sort((a, b) => a.localeCompare(b, "ko"));
+    const tn = [...new Set(TEAMS.concat(stage.map(x => x.team)))].sort((a, b) => a.localeCompare(b, "ko"));
     $("p1Teams").innerHTML = tn.map(t => `<option value="${esc(t)}">`).join("");
     if (r) { $("p1Team").value = r.team; $("p1T").value = r.t; $("p1A").value = r.a; }
-    $("p1Dlg").showModal(); (r ? $("p1T") : $("p1Team")).focus();
+    $("p1Dlg").showModal(); (r || team ? $("p1T") : $("p1Team")).focus();
   }
   $("p1Add").onclick = () => needName(() => openP1(null));
   $("p1List").addEventListener("click", e => {
-    const b = e.target.closest("[data-p1]"); if (!b) return; const r = stage.find(x => x.id === b.dataset.id); if (!r) return;
+    const b = e.target.closest("[data-p1]"); if (!b) return;
+    if (b.dataset.p1 === "add") return needName(() => openP1(null, b.dataset.team));
+    const r = stage.find(x => x.id === b.dataset.id); if (!r) return;
     if (b.dataset.p1 === "edit") { p1Armed = null; return openP1(r); }
     if (p1Armed === r.id) { p1Armed = null; deleteDoc(doc(db, "stage1", r.id)).then(() => ok("공연 곡을 지웠어요")).catch(fail); }
     else { p1Armed = r.id; render(); }
@@ -488,6 +542,10 @@ async function start() {
     const p1 = part === "1";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1;
+    $("edgeL").hidden = p1; $("edgeR").hidden = !p1;
+    const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
+    $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
+    $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
     if (p1) return renderP1();
     renderStats();
     const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
