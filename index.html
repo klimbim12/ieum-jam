@@ -297,7 +297,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.56 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.57 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -905,7 +905,7 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
 <script>
 // 홈 화면 앱(PWA): 서비스 워커 등록 + "📲 앱 설치" 버튼
 {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=2").catch(() => {});
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const btn = document.getElementById("installBtn"), dlg = document.getElementById("installDlg"), body = document.getElementById("installBody");
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -921,7 +921,7 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
       ? `<p>지금은 카톡 같은 앱 안에서 열려 있어서 바로 추가할 수 없어요.</p>${step(1, "오른쪽 위(또는 아래) <b>⋯ 메뉴</b> → <b>다른 브라우저로 열기</b>")}${step(2, ios ? "Safari에서 열린 뒤 다시 <b>📲 앱 설치</b>를 눌러 주세요." : "Chrome에서 열린 뒤 다시 <b>📲 앱 설치</b>를 눌러 주세요.")}`
       : ios
       ? `${step(1, "Safari 아래쪽(또는 위쪽)의 <b>공유 버튼</b> <svg width='18' height='22' viewBox='0 0 18 22' style='vertical-align:-4px' aria-hidden='true'><path d='M9 1v13M4.5 5.5 9 1l4.5 4.5M5 9H2v12h14V9h-3' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg> 을 눌러요. (네모 위로 화살표 모양)")}${step(2, "목록을 내려 <b>홈 화면에 추가</b>를 눌러요.")}${step(3, "오른쪽 위 <b>추가</b>를 누르면 홈 화면에 <b>이음</b> 아이콘이 생겨요.")}<p class="hint">처음 열 때 구글 로그인을 한 번 더 해 주세요. 앱은 Safari와 로그인이 따로예요.</p>`
-      : `${step(1, "Chrome 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요.")}${step(2, "<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러요.")}${step(3, "<b>설치</b>를 누르면 홈 화면에 <b>이음</b> 아이콘이 생겨요.")}<p class="hint">삼성 인터넷은 아래 메뉴 ≡ → <b>현재 페이지 추가</b> → <b>홈 화면</b>이에요.</p>`;
+      : `${step(1, "Chrome 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요.")}${step(2, "<b>설치 및 바로가기 만들기</b>(또는 <b>홈 화면에 추가</b>·<b>앱 설치</b>)를 눌러요.")}${step(3, "<b>설치</b>를 누르면 홈 화면에 <b>이음</b> 아이콘이 생겨요.")}<p class="hint">메뉴가 회색으로 눌리지 않으면 페이지를 한 번 새로고침한 뒤 다시 해 보세요. 삼성 인터넷은 아래 메뉴 ≡ → <b>현재 페이지 추가</b> → <b>홈 화면</b>이에요.</p>`;
     dlg.showModal();
   };
 }
