@@ -277,7 +277,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.42 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.43 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -604,7 +604,7 @@ async function start() {
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${own ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 수정</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" style="color:var(--teal);border-color:var(--teal);font-weight:700">✓ 완료</button>`}</div>` : ""}
-      ${canDel?`<div class="mv" style="margin-left:0"><button data-act="edit" data-id="${esc(s.id)}" aria-label="제목 수정">✎ 제목</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
+      ${canDel?`<div class="mv" style="margin-left:0"><button data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정">✎ 곡수정</button><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
       <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}${canDel && !v.length && ks.length > 1 ? `<button class="mdel" data-act="rmpart" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)} 파트 빼기">×</button>` : ""}</div><div class="ppl">${v.map(u => u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
