@@ -120,6 +120,7 @@ dialog::backdrop{background:#0008}
 .nums b{font:400 32px/1.1 "Black Han Sans";color:var(--ink)}.nums small{display:block;font-size:13px;color:var(--mute)}
 .creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
 .creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2 b{color:var(--acc);font-weight:400}
+.creed .yt{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#e62117;color:#fff;font-weight:700;text-decoration:none;min-height:44px}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
@@ -183,7 +184,7 @@ dialog::backdrop{background:#0008}
   <section id="p1" hidden>
     <div id="p1List"></div>
   </section>
-  <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 누군가에게 이어지길 기다리고 있어요.</b></p></section>
+  <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 누군가에게 이어지길 기다리고 있어요.</b></p><p style="margin-top:16px"><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a></p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
@@ -308,7 +309,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.65 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.66 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
