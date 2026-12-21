@@ -34,6 +34,7 @@ h1 b{color:var(--acc);font-weight:400}
 .gate p{color:var(--mute)}
 .toast{background:var(--teal);color:#fff;padding:12px 16px;font-size:15px;font-weight:500}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
+#guideTabs .gtab{background:#eee;color:#555;border:0}#guideTabs .gtab[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:700}
 .add{background:var(--acc);color:#fff;font-weight:700;padding:0 18px;margin-left:auto}
 main{padding:18px 0 60px}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -249,7 +250,9 @@ dialog::backdrop{background:#0008}
 </div></dialog>
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
-  <img src="guide.jpg?v=6" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
+  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="false">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="true">2부 사용법</button></div>
+  <img id="guideImg1" src="guide1.jpg?v=1" alt="1부 사용법: 1 구글 로그인하기, 2 닉네임 또는 이름 저장하기, 3 정해진 곡 올리기, 발표 순서 정하기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg2" src="guide.jpg?v=6" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
   <div class="row" id="guideRow" style="position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;justify-content:space-between">
     <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost" data-hide="1" style="font-size:14px">오늘 하루 보지 않기</button><button type="button" class="ghost" data-hide="7" style="font-size:14px">1주일 동안 보지 않기</button></span>
     <button type="button" class="pri" data-close>닫기</button></div>
@@ -278,7 +281,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.50 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.51 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -418,7 +421,7 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
   }
-  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
+  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); window.dispatchEvent(new CustomEvent("om-part", { detail: v })); };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   $("edgeL").onclick = () => { goPart("1"); scrollTo({ top: 0, behavior: "smooth" }); };
   $("edgeR").onclick = () => { goPart("2"); scrollTo({ top: 0, behavior: "smooth" }); };
@@ -587,7 +590,7 @@ async function start() {
     const [yy, mm] = month.split("-").map(Number), d0 = defMonth(), cur = month === d0;
     $("monT").textContent = `${yy}년 ${mm}월 오픈마이크`;
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
-    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+    document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
     const p1 = part === "1";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
@@ -828,19 +831,39 @@ async function start() {
     updateDoc(doc(db, "songs", chatId), { link: v }).then(() => ok("링크를 저장했어요")).catch(fail);
   };
 }
-document.getElementById("guideBtn").onclick = () => document.getElementById("guideDlg").showModal();
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-// 앱을 열면 사용법을 팝업으로 보여 줘요. "오늘 하루" / "1주일" 보지 않기는 이 기기에만 저장돼요
+// 사용법 팝업: 1부·2부 따로. 앱을 열 때와 그 부로 처음 넘어갈 때 보여 줘요.
+// "오늘 하루" / "1주일" 보지 않기는 부마다 따로, 이 기기에만 저장돼요
 {
-  const gd = document.getElementById("guideDlg"), KEY = "om-guide-hide";
+  const gd = document.getElementById("guideDlg");
+  const KEY = g => g === "1" ? "om-guide-hide-1" : "om-guide-hide";
+  const curPart = () => { try { return localStorage.getItem("om-part") || "2"; } catch (er) { return "2"; } };
+  let gNow = "2";
+  const showG = g => {
+    gNow = g;
+    document.getElementById("guideImg1").hidden = g !== "1";
+    document.getElementById("guideImg2").hidden = g !== "2";
+    document.querySelectorAll("#guideTabs [data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
+    gd.querySelector(".dl").scrollTop = 0;
+  };
+  const openG = g => { showG(g); if (!gd.open) gd.showModal(); };
+  document.getElementById("guideBtn").onclick = () => openG(curPart());
+  document.getElementById("guideTabs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) showG(b.dataset.g); });
   document.getElementById("guideRow").addEventListener("click", e => {
     const b = e.target.closest("[data-hide]"); if (!b) return;
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Number(b.dataset.hide));
-    try { localStorage.setItem(KEY, String(d.getTime())); } catch (er) {}
+    try { localStorage.setItem(KEY(gNow), String(d.getTime())); } catch (er) {}
     gd.close();
   });
-  let until = 0; try { until = Number(localStorage.getItem(KEY)) || 0; } catch (er) {}
-  if (Date.now() >= until && !gd.open) gd.showModal();
+  const shown = new Set();
+  const autoG = g => {
+    if (shown.has(g) || gd.open) return;
+    let until = 0; try { until = Number(localStorage.getItem(KEY(g))) || 0; } catch (er) {}
+    shown.add(g);
+    if (Date.now() >= until) openG(g);
+  };
+  window.addEventListener("om-part", e => autoG(e.detail));
+  autoG(curPart());
 }
 </script>
 <script>
