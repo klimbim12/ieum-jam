@@ -39,7 +39,7 @@ main{padding:18px 0 60px}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
 .song{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .song.done{border:2px solid var(--teal)}
-.head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.head{display:flex;gap:8px 10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.head>div:first-child{flex:1 1 200px}
 .num{font:400 22px/1 "Black Han Sans";color:var(--mute);margin-right:4px}
 .title{font-weight:700;font-size:18px;line-height:1.35}
 .by{font-size:13px;color:var(--mute)}
@@ -119,8 +119,8 @@ dialog::backdrop{background:#0008}
 .seg small{font-size:13px;opacity:.75}.seg b{font:400 34px/1 "Black Han Sans",sans-serif}.seg span{font-size:15px;font-weight:700}.seg em{font-style:normal;font-size:13px;opacity:.8;min-height:1.2em}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 .edge{position:fixed;top:50%;transform:translateY(-50%);z-index:6;width:48px;height:72px;border-radius:14px;background:var(--acc);color:#fff;font:700 40px/1 sans-serif;box-shadow:0 4px 14px #0004;display:flex;align-items:center;justify-content:center;opacity:.92}
-.edge.l{left:6px}.edge.r{right:6px}
-@media(max-width:719px){.edge{width:30px;height:60px;font-size:30px;opacity:.8}.edge.l{left:0;border-radius:0 12px 12px 0}.edge.r{right:0;border-radius:12px 0 0 12px}.edge small{display:none}}.edge small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
+.edge.l{left:6px}.edge.r{right:6px}.edge small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
+@media(max-width:719px){.edge{top:auto;bottom:14px;transform:none;width:auto;height:44px;padding:0 14px;font-size:22px;gap:4px;border-radius:99px}.edge.l{left:10px}.edge.r{right:10px}.edge small{position:static;font-size:14px;color:#fff;font-weight:700}body{padding-bottom:72px}}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
@@ -270,7 +270,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.35 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.36 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
