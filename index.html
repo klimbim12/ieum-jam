@@ -30,6 +30,7 @@ header .wrap{padding:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 h1 b{color:var(--acc);font-weight:400}
+.since{font-size:13px;color:#a3a5ad;margin-top:4px;letter-spacing:.3px}
 .sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
 .me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
 .me span{color:var(--acc)}
@@ -118,7 +119,7 @@ dialog::backdrop{background:#0008}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .nums b{font:400 32px/1.1 "Black Han Sans";color:var(--ink)}.nums small{display:block;font-size:13px;color:var(--mute)}
 .creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
-.creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2::first-letter{color:var(--acc)}
+.creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 12px}.creed h2 b{color:var(--acc);font-weight:400}
 .creed p{margin:0 0 10px;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
@@ -150,7 +151,7 @@ dialog::backdrop{background:#0008}
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
-    <h1>이음-<b>음악으로 잇다</b></h1>
+    <div><h1>이음-<b>음악으로 잇다</b></h1><div class="since">Since 2016년 8월</div></div>
     <button class="me" id="installBtn" style="margin-left:auto" hidden>📲 앱 설치</button>
     <button class="me" id="guideBtn">사용법</button>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
@@ -182,7 +183,7 @@ dialog::backdrop{background:#0008}
   <section id="p1" hidden>
     <div id="p1List"></div>
   </section>
-  <section class="creed" id="creed" hidden><h2>음악을 잇다, 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
+  <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
@@ -307,7 +308,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.59 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.60 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
