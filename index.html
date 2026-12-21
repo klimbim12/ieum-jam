@@ -263,6 +263,15 @@ dialog::backdrop{background:#0008}
   <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="false">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="true">2부 사용법</button></div>
   <img id="guideImg1" src="guide1.jpg?v=1" alt="1부 사용법: 1 구글 로그인하기, 2 닉네임 또는 이름 저장하기, 3 정해진 곡 올리기, 발표 순서 정하기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
   <img id="guideImg2" src="guide.jpg?v=7" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
+  <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
+    <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
+    <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
+    <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">아이폰</b> Safari로 열고 → 아래 <b>공유 버튼</b>(네모 위 화살표) → <b>홈 화면에 추가</b> → <b>추가</b></p>
+    <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">안드로이드</b> Chrome 오른쪽 위 <b>⋮</b> → <b>설치 및 바로가기 만들기</b>(또는 홈 화면에 추가) → <b>설치</b></p>
+    <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">삼성 인터넷</b> 아래 메뉴 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></p>
+    <p style="margin:10px 0 0;font-size:13px;color:#5b6070">카톡 안에서 열었다면 먼저 ⋯ → 다른 브라우저로 열기. 아이폰 앱은 처음 한 번 구글 로그인을 다시 해 주세요.</p>
+    <button type="button" class="pri" id="guideInstall" style="margin-top:12px">📲 지금 설치하기</button>
+  </section>
   <div class="row" id="guideRow" style="position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;justify-content:space-between">
     <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost" data-hide="1" style="font-size:14px">오늘 하루 보지 않기</button><button type="button" class="ghost" data-hide="7" style="font-size:14px">1주일 동안 보지 않기</button></span>
     <button type="button" class="pri" data-close>닫기</button></div>
@@ -297,7 +306,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.57 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.58 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -914,6 +923,8 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
   window.addEventListener("appinstalled", () => { btn.hidden = true; deferred = null; });
   if (!standalone) btn.hidden = false;
+  const gi = document.getElementById("guideInstall");
+  if (standalone) gi.hidden = true; else gi.onclick = () => { document.getElementById("guideDlg").close(); btn.onclick(); };
   btn.onclick = async () => {
     if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === "accepted") btn.hidden = true; return; }
     const step = (n, t) => `<p style="margin:8px 0"><b style="color:var(--acc)">${n}</b> ${t}</p>`;
