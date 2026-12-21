@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121318);--card:light-dark(#fff,#1c1e25);--ink:light-dark(#16171c,#f1f0ec);--mute:light-dark(#6b6d76,#a3a5ad);--line:light-dark(#e3e0d8,#2c2f38);--stage:#16171c;--acc:#ff5a36;--teal:#1fa9a6;--tealbg:light-dark(#e2f5f4,#173a3a);--accbg:light-dark(#ffe9e3,#3d2119)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
@@ -113,6 +114,13 @@ dialog::backdrop{background:#0008}
 .mdel{min-height:24px;padding:0 6px;font-size:12px;color:var(--acc);border-radius:6px;margin-left:4px}
 .usage{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#d9d7d0;margin:-12px 0 6px;font-variant-numeric:tabular-nums}.usage[hidden]{display:none}
 .tab2{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:14px}.tab2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#2a2c34;border-radius:14px;padding:4px;margin-top:14px}
+.seg button{min-height:40px;color:#d9d7d0;font-size:15px;border-radius:10px}.seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
+.team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.team h3{margin:0 0 6px;font-size:18px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
+.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+#p1List{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}#p1List .team{margin:0}
+@media(min-width:720px){#p1List{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
 .fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
@@ -132,6 +140,7 @@ dialog::backdrop{background:#0008}
   <p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="false">1부 · 팀 공연</button><button data-p="2" aria-pressed="true">2부 · 합주곡 모집</button></div>
     <div class="bar" id="tabs">
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
       <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
@@ -148,6 +157,10 @@ dialog::backdrop{background:#0008}
   </div>
   <section class="stats" id="stats" hidden></section>
   <div id="list"></div>
+  <section id="p1" hidden>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><p class="note" style="margin:0;flex:1;min-width:200px;font-size:15px;word-break:keep-all">이음 공간을 함께 쓰는 팀들이 1부에서 공연할 곡을 적어 주세요.</p><button class="add" id="p1Add" style="margin:0">+ 공연 곡 올리기</button></div>
+    <div id="p1List"></div>
+  </section>
   <section class="creed" id="creed" hidden><h2>음악을 잇다, 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
@@ -194,6 +207,15 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="p1Dlg"><form class="dl" id="p1Form">
+  <h2 id="p1H">1부 공연 곡 올리기</h2>
+  <input id="p1Team" placeholder="팀 이름 (예: 이음밴드)" required maxlength="30" list="p1Teams" autocomplete="off"><datalist id="p1Teams"></datalist>
+  <input id="p1T" placeholder="곡 제목 (예: 그대에게)" required maxlength="60">
+  <input id="p1A" placeholder="아티스트 (예: 유다빈밴드)" required maxlength="40">
+  <p class="hint">한 팀이 여러 곡을 하면 곡마다 따로 올려 주세요. 같은 팀 이름끼리 묶여 보여요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
+</form></dialog>
+
 <dialog id="libDlg"><div class="dl">
   <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
   <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
@@ -239,7 +261,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.29 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.30 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -327,7 +349,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     });
-    watchMonth();
+    watchMonth(); watchStage();
   });
 
   // 안 읽은 글: 곡마다 대화 목록을 듣고, 이 기기에서 마지막으로 본 시각과 비교해요
@@ -368,6 +390,46 @@ async function start() {
       pickMonth(); loaded = true; syncChats(); render(); usageSoon();
     }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   }
+
+  // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
+  let part = "2"; try { part = localStorage.getItem("om-part") || "2"; } catch (e) {}
+  let stage = [], unStage = null, p1Edit = null, p1Armed = null;
+  function watchStage() {
+    if (unStage) return;
+    unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
+  }
+  $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; part = b.dataset.p; try { localStorage.setItem("om-part", part); } catch (er) {} render(); });
+  function renderP1() {
+    const rows = stage.filter(x => x.m === month).sort((a, b) => (a.at?.toMillis?.() ?? Date.now()) - (b.at?.toMillis?.() ?? Date.now()));
+    const teams = []; const by = {};
+    rows.forEach(r => { const k = r.team.trim(); if (!by[k]) { by[k] = []; teams.push(k); } by[k].push(r); });
+    const [yy, mm] = month.split("-").map(Number);
+    $("p1List").innerHTML = teams.length ? teams.map(k => `<article class="team"><h3>🎤 ${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${by[k].length}곡</small></h3><ol>${by[k].map(r => {
+      const mine = r.by === me.uid || admin;
+      return `<li>${esc(r.t)} - ${esc(r.a)} <small style="color:var(--mute)">${esc(nm(r.by))}</small>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎ 수정</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol></article>`).join("")
+      : `<p class="empty">${mm}월 1부에 올라온 공연 곡이 아직 없어요. + 공연 곡 올리기로 올려 보세요!</p>`;
+  }
+  function openP1(r) {
+    p1Edit = r ? r.id : null; $("p1Form").reset();
+    $("p1H").textContent = r ? "1부 공연 곡 수정" : "1부 공연 곡 올리기";
+    const tn = [...new Set(stage.map(x => x.team))].sort((a, b) => a.localeCompare(b, "ko"));
+    $("p1Teams").innerHTML = tn.map(t => `<option value="${esc(t)}">`).join("");
+    if (r) { $("p1Team").value = r.team; $("p1T").value = r.t; $("p1A").value = r.a; }
+    $("p1Dlg").showModal(); (r ? $("p1T") : $("p1Team")).focus();
+  }
+  $("p1Add").onclick = () => needName(() => openP1(null));
+  $("p1List").addEventListener("click", e => {
+    const b = e.target.closest("[data-p1]"); if (!b) return; const r = stage.find(x => x.id === b.dataset.id); if (!r) return;
+    if (b.dataset.p1 === "edit") { p1Armed = null; return openP1(r); }
+    if (p1Armed === r.id) { p1Armed = null; deleteDoc(doc(db, "stage1", r.id)).then(() => ok("공연 곡을 지웠어요")).catch(fail); }
+    else { p1Armed = r.id; render(); }
+  });
+  $("p1Form").onsubmit = e => {
+    e.preventDefault(); const team = $("p1Team").value.trim(), t = $("p1T").value.trim(), a = $("p1A").value.trim(); if (!team || !t || !a) return;
+    (p1Edit ? updateDoc(doc(db, "stage1", p1Edit), { team, t, a }) : addDoc(collection(db, "stage1"), { m: month, team, t, a, by: me.uid, at: serverTimestamp() }))
+      .then(() => ok(p1Edit ? "공연 곡을 고쳤어요" : "공연 곡을 올렸어요")).catch(fail);
+    $("p1Dlg").close();
+  };
 
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
   let usageT = null;
@@ -423,6 +485,10 @@ async function start() {
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    const p1 = part === "1";
+    document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1;
+    if (p1) return renderP1();
     renderStats();
     const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
     $("list").innerHTML = list.length ? list.map(s => {
