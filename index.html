@@ -228,7 +228,7 @@ dialog::backdrop{background:#0008}
 <dialog id="teamDlg"><form class="dl" id="teamForm">
   <h2>이번 달 팀 추가</h2>
   <input id="teamIn" placeholder="팀 이름 (예: 새벽세시)" required maxlength="30" autocomplete="off">
-  <p class="hint">추가한 팀은 지금 보고 있는 달에만 나와요. 곡이 없으면 "이번 달에서 빼기"로 뺄 수 있어요.</p>
+  <p class="hint">추가한 팀은 지금 보고 있는 달에만 나와요. 곡이 없는 팀은 "이번 달 빼기"로 뺄 수 있어요.</p>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">추가</button></div>
 </form></dialog>
 
@@ -277,7 +277,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.37 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.38 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -431,17 +431,18 @@ async function start() {
     if (dragging) return;
     const o = orders[month] || {}, rows = stage.filter(x => x.m === month);
     const tOrd = o.teams || [], sOrd = o.songs || [];
-    const extra = o.extra || [];
-    const names = [...TEAMS]; extra.concat(rows.map(r => r.team)).forEach(t => names.includes(t) || names.push(t));
+    const extra = o.extra || [], off = (o.off || []).filter(t => !rows.some(r => r.team === t));
+    const names = TEAMS.filter(t => !off.includes(t)); extra.concat(rows.map(r => r.team)).forEach(t => names.includes(t) || off.includes(t) || names.push(t));
     const ti = k => { const i = tOrd.indexOf(k); return i < 0 ? 1000 + names.indexOf(k) : i; };
     names.sort((a, b) => ti(a) - ti(b));
     const si = r => { const i = sOrd.indexOf(r.id); return i < 0 ? 1e6 + (r.at?.toMillis?.() ?? Date.now()) / 1e6 : i; };
     let n = 0;
     $("p1List").innerHTML = names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b));
-      return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${extra.includes(k) && !rs.length ? `<button class="mdel" data-p1="rmteam" data-team="${esc(k)}" aria-label="${esc(k)} 팀 빼기">이번 달에서 빼기</button>` : ""}</h3>
+      return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${!rs.length ? `<button class="mdel" data-p1="rmteam" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
       <ol class="sl">${rs.map(r => { n++; const mine = r.by === me.uid || admin;
         return `<li data-sid="${esc(r.id)}"><span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span><span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
       <button class="join" data-p1="add" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ 곡 추가</button></article>`; }).join("")
+      + (off.length ? `<p class="note" style="margin:0">이번 달 빠진 팀: ${off.map(t => `<b>${esc(t)}</b> <button class="mdel" data-p1="backteam" data-team="${esc(t)}">다시 넣기</button>`).join(" · ")}</p>` : "")
       + `<button class="join" data-p1="addteam" style="--pc:var(--mute);justify-self:start;min-height:44px;padding:0 18px">+ 이번 달 팀 추가</button>`;
   }
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 손가락(터치)과 마우스 모두 돼요
@@ -498,7 +499,12 @@ async function start() {
     const b = e.target.closest("[data-p1]"); if (!b) return;
     if (b.dataset.p1 === "add") return needName(() => openP1(null, b.dataset.team));
     if (b.dataset.p1 === "addteam") { $("teamForm").reset(); $("teamDlg").showModal(); $("teamIn").focus(); return; }
-    if (b.dataset.p1 === "rmteam") { const ex = (orders[month]?.extra || []).filter(t => t !== b.dataset.team); saveOrder({ extra: ex }); ok(b.dataset.team + " 팀을 이번 달에서 뺐어요"); return render(); }
+    if (b.dataset.p1 === "rmteam") {
+      const t = b.dataset.team, o = orders[month] || {};
+      if (TEAMS.includes(t)) saveOrder({ off: [...new Set((o.off || []).concat(t))] }); else saveOrder({ extra: (o.extra || []).filter(x => x !== t) });
+      ok(t + " 팀을 이번 달에서 뺐어요"); return render();
+    }
+    if (b.dataset.p1 === "backteam") { const t = b.dataset.team; saveOrder({ off: (orders[month]?.off || []).filter(x => x !== t) }); ok(t + " 팀을 다시 넣었어요"); return render(); }
     const r = stage.find(x => x.id === b.dataset.id); if (!r) return;
     if (b.dataset.p1 === "edit") { p1Armed = null; return openP1(r); }
     if (p1Armed === r.id) { p1Armed = null; deleteDoc(doc(db, "stage1", r.id)).then(() => ok("공연 곡을 지웠어요")).catch(fail); }
@@ -507,6 +513,8 @@ async function start() {
   $("teamForm").onsubmit = e => {
     e.preventDefault(); const t = $("teamIn").value.trim(); if (!t) return;
     const ex = orders[month]?.extra || [];
+    const off0 = orders[month]?.off || [];
+    if (off0.includes(t)) { saveOrder({ off: off0.filter(x => x !== t) }); ok(t + " 팀을 다시 넣었어요"); $("teamDlg").close(); return render(); }
     if (TEAMS.includes(t) || ex.includes(t)) { $("teamIn").setCustomValidity("이미 있는 팀이에요"); $("teamIn").reportValidity(); return; }
     saveOrder({ extra: ex.concat(t) }); ok(t + " 팀을 이번 달에 추가했어요"); $("teamDlg").close(); render();
   };
