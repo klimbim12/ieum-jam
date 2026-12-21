@@ -281,7 +281,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.52 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.53 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -540,14 +540,28 @@ async function start() {
 
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
   let usageT = null;
+  // 곡을 지우면 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
+  async function purgeFile(ref, n) {
+    for (let i = 0; i < (n || 0); i++) await deleteDoc(doc(ref, "chunks", String(i))).catch(() => {});
+    await deleteDoc(ref).catch(() => {});
+  }
+  async function purgeSong(sid) {
+    try {
+      const [fs, cs] = await Promise.all([getDocs(collection(db, "songs", sid, "files")), getDocs(collection(db, "songs", sid, "chat"))]);
+      await Promise.all([...fs.docs.map(d => purgeFile(d.ref, d.data().n)), ...cs.docs.map(d => deleteDoc(d.ref).catch(() => {}))]);
+    } catch (er) { console.warn("purge", er); }
+    usageSoon();
+  }
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
   async function showUsage() {
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
-    const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getCountFromServer(collectionGroup(db, "chat")))()]);
+    const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))()]);
     let b = allSongs.length * 700, full = true;
-    if (fr.status === "fulfilled") fr.value.forEach(d => b += (d.data().size || 0) * 1.37 + 300);
+    // 지워진 곡에 남아 있던 악보·대화(고아 문서)는 계산에서 빼고 정리해요
+    const alive = new Set(allSongs.map(x => x.id)), orphan = d => loaded && !alive.has(d.ref.parent.parent.id);
+    if (fr.status === "fulfilled") fr.value.forEach(d => { if (orphan(d)) purgeFile(d.ref, d.data().n); else b += (d.data().size || 0) * 1.37 + 300; });
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
-    if (cr.status === "fulfilled") b += cr.value.data().count * 250; else { full = false; console.warn("usage chat", cr.reason); }
+    if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
     const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
     $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
@@ -655,7 +669,7 @@ async function start() {
       return;
     }
     if (act === "del") {
-      if (armed === s.id) { armed = null; deleteDoc(doc(db, "songs", s.id)).then(() => ok("곡을 지웠어요")).catch(fail); }
+      if (armed === s.id) { armed = null; const sid = s.id; deleteDoc(doc(db, "songs", sid)).then(() => { ok("곡을 지웠어요"); purgeSong(sid); }).catch(fail); }
       else armed = s.id;
       return render();
     }
