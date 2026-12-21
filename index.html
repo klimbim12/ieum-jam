@@ -149,6 +149,8 @@ dialog::backdrop{background:#0008}
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
     <div class="seg" id="seg"><button data-p="1" aria-pressed="false"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="true"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button></div>
     <div id="p2intro"><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
+    <div id="p1intro" hidden><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
+      <div class="bar"><button class="add" id="p1Add">+ 공연 곡 올리기</button></div></div>
     <div class="bar" id="tabs">
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
       <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
@@ -167,7 +169,6 @@ dialog::backdrop{background:#0008}
   <div id="list"></div>
   <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
-    <p style="margin:0 0 8px;font-size:15px;line-height:1.5;word-break:keep-all"><b style="font-size:17px;color:var(--acc)">이음 공간의 팀들이 함께 여는 무대.</b><br>이음의 팀들이 음악으로 이음을 채워요.</p><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><p class="note" style="margin:0;flex:1;min-width:140px;font-size:13px;opacity:.8;word-break:keep-all"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button class="add" id="p1Add" style="margin:0">+ 공연 곡 올리기</button></div>
     <div id="p1List"></div>
   </section>
   <section class="creed" id="creed" hidden><h2>음악을 잇다, 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 필요한 곡이 기다리고 있어요.</b></p></section>
@@ -277,7 +278,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.48 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.49 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -590,7 +591,7 @@ async function start() {
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
     const p1 = part === "1";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1; $("p2intro").hidden = p1;
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1; $("p2intro").hidden = p1; $("p1intro").hidden = !p1;
     $("edgeL").hidden = p1; $("edgeR").hidden = !p1;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
