@@ -30,7 +30,7 @@ header .wrap{padding:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 h1 b{color:var(--acc);font-weight:400}
-.since{font-size:13px;color:#a3a5ad;margin-top:4px;letter-spacing:.3px}
+.since{font-size:15px;color:#a3a5ad;margin-top:4px;letter-spacing:.3px;text-align:right}
 .sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
 .me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
 .me span{color:var(--acc)}
@@ -151,7 +151,7 @@ dialog::backdrop{background:#0008}
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
-    <div><h1>이음-<b>음악으로 잇다</b></h1><div class="since">Since 2016년 8월</div></div>
+    <div style="display:inline-block"><h1>이음-<b>음악으로 잇다</b></h1><div class="since">Since 2016년 8월</div></div>
     <button class="me" id="installBtn" style="margin-left:auto" hidden>📲 앱 설치</button>
     <button class="me" id="guideBtn">사용법</button>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
@@ -308,7 +308,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.60 (2026-12-21)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.61 (2026-12-21)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
