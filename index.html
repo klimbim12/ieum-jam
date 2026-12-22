@@ -245,6 +245,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
 <p class="notice" id="notice" role="status" hidden></p>
+<p class="notice" id="bday" role="status" hidden></p>
 <div class="acct"><button type="button" id="meBtn" aria-label="내 메뉴" aria-expanded="false" aria-controls="meMenu" hidden></button>
   <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. -->
   <div id="meMenu" hidden>
@@ -267,7 +268,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
   </div>
   <div id="appBar" hidden>
-    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span><button type="button" id="calBtn" hidden>📅 캘린더</button></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
@@ -332,8 +333,22 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <h2>이음에서 쓸 이름</h2>
   <p class="hint">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
   <input id="nameIn" maxlength="12" required autocomplete="nickname">
+  <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
+  <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
+    <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
+    <div class="sel"><select id="bdM" aria-label="생일 월"></select><select id="bdD" aria-label="생일 일"></select></div>
+    <p class="hint" id="bdH"></p>
+  </fieldset>
   <div class="row"><button type="button" class="ghost" data-close id="nameCancel">취소</button><button class="pri">저장</button></div>
 </form></dialog>
+
+<!-- 캘린더: 오픈마이크 날짜와 생일. 속은 cal.js 가 채워요 -->
+<dialog id="calDlg" aria-labelledby="calT"><div class="dl">
+  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div>
+  <table class="cal" id="calG" aria-labelledby="calT"></table>
+  <ul class="call" id="calL"></ul>
+  <div class="row"><button type="button" class="ghost" id="calMe" style="margin-right:auto" hidden></button><button type="button" class="pri" data-close>닫기</button></div>
+</div></dialog>
 
 <dialog id="songDlg"><form class="dl" id="songForm">
   <p class="monl" id="songM"></p>
@@ -545,7 +560,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.137 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.138 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -576,11 +591,12 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=4").catch(e => { console.error(e); return null; }) // 못 불러와도 이음은 그대로 열려요
+    import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
+    import("./cal.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -683,7 +699,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); cal?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
     unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
@@ -704,7 +720,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid);
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid);
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -1490,7 +1506,7 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameDlg").showModal(); $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -1498,7 +1514,7 @@ async function start() {
   function render() {
     paint();
     if (!me) return;
-    drawAdmin(); drawNotes();
+    drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "이름을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
@@ -1638,6 +1654,9 @@ async function start() {
     const at = document.querySelector(goP === "r" ? `#rvList [data-id="${CSS.escape(id)}"]` : `${goP === "1" ? "#p1List" : "#list"} [data-sid="${CSS.escape(id)}"]`);
     if (at) (at.closest("article.rvc") || at).scrollIntoView({ block: "center", behavior: "smooth" });
   });
+  // ===== 캘린더와 생일 (cal.js) =====
+  var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, edit: () => askName() });
+  if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
@@ -1681,8 +1700,8 @@ async function start() {
   $("prevM").onclick = () => { if (month <= START) return; goMonth(shift(month, -1)); };
   $("nextM").onclick = () => { goMonth(shift(month, 1)); };
   $("nameForm").onsubmit = async e => {
-    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v) return;
-    try { await setDoc(doc(db, "users", me.uid), { name: v }); } catch (er) { return fail(er); }
+    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v || cal?.check() === false) return;
+    try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { return fail(er); }
     names[me.uid] = v; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };
