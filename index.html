@@ -132,6 +132,7 @@ dialog::backdrop{background:#0008}
 .seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:16px 12px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
 .seg small{font-size:14px;opacity:.75}.seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
+.hides{display:flex;gap:6px;flex-wrap:wrap}.hides button{font-size:14px}@media(max-width:600px){.hides{flex:1 0 100%}.hides button{flex:1;padding:4px;line-height:1.35}#guideRow .pri{flex:1}}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로 */
 @media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px}.seg .rvb small{display:none}.seg .rvb b{font-size:22px}.seg .rvb span{font-size:15px}.seg .rvb em{margin-left:auto}}
 @media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg small,.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}
@@ -196,12 +197,12 @@ dialog::backdrop{background:#0008}
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="false"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="true"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
-    <div id="p2intro"><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
+    <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
-    <div id="p1intro" hidden><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
+    <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
       <div class="bar"><button class="add" id="p1Add">+ 공연 곡 올리기</button></div></div>
-    <div class="bar" id="tabs">
+    <div class="bar" id="tabs" hidden>
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
       <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
       <button class="tab" data-f="done" aria-pressed="false">확정</button>
@@ -323,7 +324,7 @@ dialog::backdrop{background:#0008}
 </div></dialog>
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
-  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="false">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="true">2부 사용법</button></div>
+  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button></div>
   <img id="guideImg1" src="guide1.jpg?v=1" alt="1부 사용법: 1 구글 로그인하기, 2 닉네임 또는 이름 저장하기, 3 정해진 곡 올리기, 발표 순서 정하기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
   <img id="guideImg2" src="guide.jpg?v=7" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
@@ -337,7 +338,7 @@ dialog::backdrop{background:#0008}
     <button type="button" class="pri" id="guideInstall" style="margin-top:12px">📲 지금 설치하기</button>
   </section>
   <div class="row" id="guideRow" style="position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;justify-content:space-between">
-    <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost" data-hide="1" style="font-size:14px">오늘 하루 보지 않기</button><button type="button" class="ghost" data-hide="7" style="font-size:14px">1주일 동안 보지 않기</button></span>
+    <span class="hides"><button type="button" class="ghost" data-hide="1">하루 동안<br class="mb"> 열지 않기</button><button type="button" class="ghost" data-hide="7">1주일 동안<br class="mb"> 열지 않기</button><button type="button" class="ghost" data-hide="30">30일 동안<br class="mb"> 열지 않기</button></span>
     <button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
 
@@ -370,7 +371,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.89 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.90 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -510,14 +511,13 @@ async function start() {
   const tidySet = () => { try { return new Set(JSON.parse(localStorage.getItem("om-tidy-" + me.uid) || "[]")); } catch (e) { return new Set(); } };
 
   // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
-  let part = "2"; try { part = localStorage.getItem("om-part") || "2"; } catch (e) {}
+  let part = "1"; // 앱을 열면 언제나 1부부터
   let stage = [], unStage = null, p1Edit = null, p1Armed = null;
   function watchStage() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
   }
-  // 후기 화면은 기억하지 않아요: 앱을 다시 열면 마지막으로 본 1부·2부에서 시작
-  const goPart = v => { part = v; if (v === "r") watchReviews(); else try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
+  const goPart = v => { part = v; if (v === "r") watchReviews(); render(); };
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = rvOpen() ? ["1", "2", "r"] : ["1", "2"]; return o[o.indexOf(part) + n]; };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
@@ -778,7 +778,7 @@ async function start() {
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    if (part === "r" && !rvOpen()) part = "2";
+    if (part === "r" && !rvOpen()) part = "1";
     document.querySelector("#seg .rvb").hidden = !rvOpen();
     const p1 = part === "1", rv = part === "r";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
@@ -1025,11 +1025,11 @@ async function start() {
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 // 사용법 팝업: 앱을 열 때 한 번만 (1부·2부 탭으로 둘 다 볼 수 있음). 지금 보는 부의 그림이 먼저 보여요.
-// "오늘 하루" / "1주일" 보지 않기는 이 기기에만 저장돼요
+// "하루" / "1주일" / "30일" 동안 열지 않기는 누른 때부터 세고, 이 기기에만 저장돼요
 {
   const gd = document.getElementById("guideDlg");
   const KEY = "om-guide-hide";
-  const curPart = () => { try { return localStorage.getItem("om-part") || "2"; } catch (er) { return "2"; } };
+  const curPart = () => document.querySelector('#seg [data-p="2"]').getAttribute("aria-pressed") === "true" ? "2" : "1";
   let gNow = "2";
   const showG = g => {
     gNow = g;
@@ -1043,7 +1043,7 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   document.getElementById("guideTabs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) showG(b.dataset.g); });
   document.getElementById("guideRow").addEventListener("click", e => {
     const b = e.target.closest("[data-hide]"); if (!b) return;
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + Number(b.dataset.hide));
+    const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.hide));
     try { localStorage.setItem(KEY, String(d.getTime())); } catch (er) {}
     gd.close();
   });
