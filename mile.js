@@ -35,19 +35,20 @@ const CSS = `
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
 export function createMile({ F, db, dlg, esc, track, say, myName, changed, go }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
-  let view = "dress", tab = "hair", tryOn = {}, look = null, saveT = 0, paying = false, warnedGame = false;
+  let view = "dress", tab = "hair", tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
   const C = () => ({ ...BASE, ...cfg }), ref = () => F.doc(db, "mile", uid), today = () => kst(Date.now()).getUTCDate();
 
   function stop() {
     un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0;
-    uid = M = cfg = posts = look = null; looks = {}; ready = busy = paying = warnedGame = false; bad = new Set(); gone = new Set(); tryOn = {};
+    uid = M = cfg = posts = look = null; looks = {}; ready = busy = paying = named = false; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
     stop(); uid = u;
     const quiet = e => { if (e.code !== "permission-denied") console.error(e); };
     un = [
+      F.onSnapshot(F.doc(db, "users", u), { includeMetadataChanges: true }, s => { const was = named; named = s.exists() && !!s.data().name && !s.metadata.hasPendingWrites && !s.metadata.fromCache; if (named && !was) sync(); }, quiet),
       F.onSnapshot(ref(), s => {
         if (s.metadata.hasPendingWrites || (s.metadata.fromCache && !s.exists())) return;
         M = s.data() || null; ready = true; sync(); draw(); changed();
@@ -75,7 +76,7 @@ export function createMile({ F, db, dlg, esc, track, say, myName, changed, go })
   // 아직 안 받은 것을 찾아 하나씩 받아요: 첫 선물, 내가 올린 곡과 후기, 오늘 한 게임
   function nextEarn() {
     const c = C();
-    if (!M) return bad.has("gift") || !myName() ? null : { id: "gift", amt: c.gift, make: now => now ? null : { b: c.gift, own: [], s: {}, r: {}, g: {}, c: {}, e: {}, ed: { d: "", n: 0 }, op: { k: "gift" } } };
+    if (!M) return bad.has("gift") || !named ? null : { id: "gift", amt: c.gift, make: now => now ? null : { b: c.gift, own: [], s: {}, r: {}, g: {}, c: {}, e: {}, ed: { d: "", n: 0 }, op: { k: "gift" } } };
     const list = [
       ...posts.songs.map(p => ({ ...p, f: "s", key: p.c + ":" + p.id, amt: c.song, max: c.songMax, op: { k: "song", c: p.c, id: p.id } })),
       ...posts.comments.map(p => ({ ...p, f: "c", day: 1, key: p.id, amt: c.comment, max: c.commentMax, op: { k: "comment", id: p.id } })),
