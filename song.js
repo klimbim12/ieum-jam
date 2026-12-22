@@ -809,6 +809,146 @@ J에게|이선희|GpgRMHBXJ6s
 나팔바지|싸이|tF27TNC_4pc
 낙원|싸이|iaDgfQ0sIYY
 내 마음 깊은 곳의 너|신해철|nCYh2PH1l1w
+출발|김동률|Sm8b4e5Sch8
+취중진담|전람회|j1J3ZUd1Nqo
+홀씨|아이유|mFbILexYSQg
+황홀한 고백|윤수일|LEamOM0sQkg
+기타로 오토바이를 타자|산울림|YQvZoAzmyOg
+시간아 멈춰라|다비치|PcryoN4s3Sk
+사랑과 전쟁|다비치|jXCnyc6L96k
+추격자|인피니트|wgmSImDoJNg
+남자가 사랑할 때|인피니트|2C-dsCaFJzE
+내꺼하자|인피니트|UKGwMly1HkE
+우리 지금 만나|리쌍|p08JFzkinKM
+광대|리쌍|ib-o3OZfqy4
+행복했던 날들이었다|데이식스|1nk5O__ALI8
+녹아내려요|데이식스,DAY6|yss4rIrHl6o
+사랑은 은하수 다방에서|10cm|IERfT-mrjos
+다시 만난 세계|소녀시대|0k2Zzkw_-0I
+밤 끝없는 밤|AKMU|F9VV_Rt_nhQ
+시간과 낙엽|악동뮤지션|dbpepFegS6Y
+빈차|에픽하이|pTD9Jysi3_g
+오늘부터 1일|케이윌|9KVVPxexz1c
+가슴이 뛴다|케이윌|KFSzMegd7hs
+비밀정원|오마이걸|Lznx5A7fNto
+불꽃놀이|오마이걸|RrvdjyIL0fA
+짧은 치마|AOA|T0WC8yYHxoI
+여자 대통령|걸스데이|xF3MC8PWgJE
+한번만 안아줘|걸스데이|yebXjZA60OQ
+달이 차오른다, 가자|장기하와 얼굴들|wG2lDphHVR8
+풍문으로 들었소|장기하와 얼굴들|KcjjTWn8AVQ
+싸구려 커피|장기하와 얼굴들|bL-ueHzY2yM
+희재|성시경|-pPDEayEY4M
+내게 오는 길|성시경|xnH9T6WWznc
+눈물참기|QWER|pifz9JH1Re8
+내 이름 맑음|QWER|AlirzLFEHUI
+내 사랑 울보|전영록|THHWyFjijy8
+종이학|전영록|m_2KXrLGOt0
+저녁놀|전영록|WSTiQDAiVv4
+나도야 간다|김수철|VRvUOC_twg4
+모여라|송골매|yNONqt7QwlI
+너의 결혼식|윤종신|gjMXygAN6Ro
+오래전 그날|윤종신|UV2egmvSC3Y
+아름다운 밤이야|비스트|V5yPM4AzUI4
+픽션|비스트|ZAzWT8mRoR0
+매직 카펫 라이드|자우림|cvpU-7BO0JE
+미안해 널 미워해|자우림|mKRuFYik2YM
+미쳤어|손담비|F-T13qqxSlc
+김밥|자두|evzpzQeAivw
+나만 바라봐|태양|HekMm--rbBI
+삐딱하게|지드래곤|RKhsHGfrFmY
+비밀번호 486|윤하|r5MM2iI8-58
+이유 같지 않은 이유|박미경|qNkkbA-FX2E
+크게 라디오를 켜고|시나위|wcq1nZtzUw0
+샴푸의 요정|빛과 소금|5KyDUDNBnCA
+타잔|윤도현|bq1XF57F6Mw
+들었다 놨다|데이브레이크|Pgug64Qmb4U
+앵콜요청금지|브로콜리 너마저|a9MIRA7nt30
+순애보|유리상자|UZz1Ph9Id0c
+내가 저지른 사랑|임창정|IBzz4vord9U
+처음 그 느낌처럼|신승훈|2R89AMHOboQ
+어떻게 사랑이 그래요|이승환|W1HtwWMxTWk
+추억 만들기|김현식|8Dr4p8HlirY
+서울의 찬가|패티김|-cXTbVHcI6Q
+이별|패티김|FVw5grCWfPA
+동백 아가씨|이미자|l1I61-JTelM
+소금인형|안치환|HtjthW_oVX0
+밤차|이은하|e8Nab5V7k6g
+잃어버린 30년|설운도|oVNpjW2cH-0
+그대 모습은 장미|민해경|BrN4NX4JH0U
+이별여행|원미연|vTiHgdKLAgo
+모두 잠든 후에|김원준|36nLMEWYCOg
+포기하지 마|성진우|1XBh5pFQCnw
+아름다운 구속|김종서|BERKy9fy3A4
+대답 없는 너|김종서|o0J2qPjpzxI
+가나다라|송창식|AtWazGIQCgk
+세계로 가는 기차|들국화|xohLHEerZ0A
+밤하늘의 별을|경서|NuTNPV72rFo
+아주 나이스|세븐틴|J-wFp43XOrA
+사랑스러워|김종국|rPzajhAKAa0
+되돌리다|이승기|8tQD8gkaigE
+삭제|이승기|BbyCVUzB7qw
+보름달|선미|8BBF3vRY85M
+시든 꽃에 물을 주듯|HYNN|OtGuivruqlg
+오래된 노래|스탠딩 에그|bW3XExLBf7A
+별 보러 가자|적재|JLT8qOdpDPM
+슬퍼지려 하기 전에|쿨|JdeeJaHETfg
+슈퍼맨의 비애|DJ DOC|te-Dp4gfv5k
+너에게 난 나에게 넌|자전거 탄 풍경|SZkkZLSCv44
+작은 새|어니언스|rDDlvMp-Xl0
+노란 샤쓰의 사나이|한명숙|Gw6EIlcmZjY
+나비효과|신승훈|6lxeKwJ5GzI
+눈물샤워|배치기|OZmy01O6UIo
+영계백숙|애프터 쉐이빙|5NZtZyuQNO8
+한잔해|박군|3N5g9BgM1To
+여름비|여자친구|k7npTim4Xj4
+범 내려온다|이날치|RcrwSWw3bH8
+참새의 하루|송창식|9zpChjiZUvM
+유자차|브로콜리너마저|0mltlHQ5bCA
+여보세요|뉴이스트|9GdT1R2K6FE
+비에 젖은 터미널|주현미|eTXJJ5mzL98
+눈물의 부르스|주현미|dCvQgHG30GA
+잠도 오지 않는 밤에|이승철|3z6zOCA3BCk
+겨울을 걷는다|윤딴딴|D1X2NBnQKlY
+촛불|조용필|-bUVihzdcsU
+어제 내린 비|윤형주|ICQfN3DBHLE
+소우주|방탄소년단|qTFPke4CIW4
+청바지|세븐틴|Mt9SBZam4X4
+종소리|러블리즈|NNCE2IZXGbY
+비밀이야|우주소녀|_uJxJ7tSi1w
+우리의 꿈|코요태|ZoeEuH8Kaj4
+백전무패|클릭비|xT8LcS-NTBk
+슬픔활용법|김범수|VmV3y5HrAkI
+얼음들|악동뮤지션|sUCIzn0mRHc
+싸운날|볼빨간사춘기|1ri7I32Auhg
+나는 아픈 건 딱 질색이니까|(여자)아이들|4VBhJGzHcyc
+12시 30분|비스트|8hWDAf3EGEo
+천둥|FT아일랜드|_DIympjN8dA
+남자의 첫사랑은 무덤까지 간다|FT아일랜드|wnSPT2enNhU
+빗속에서|이문세|TrHazIgmuks
+미지의 세계|조용필|Ntz4W3EJhqE
+가을이 오면|이문세|wCJKpciyWgA
+여름아 부탁해|인디고|-Un2J8eCwCI
+사진을 보다가|바이브|cYdhmgFoCJo
+사랑은 맛있다|휘성|nL8dfpEsIDY
+술 한잔 해요|지아|R9gLvKpDvvg
+코끝에 겨울|어반자카파|r6k1v40oneY
+립스틱 짙게 바르고|임주리|GrY0Paydvdc
+결혼을 할 거라면|쿨|tiJJiKQv16U
+그녀의 웃음소리뿐|이문세|iH_X3E1qOKs
+하늘만 허락한 사랑|엄정화|ZzHQsXWwEMY
+난 행복해|이소라|XwYfa51CnqI
+금지된 사랑|김경호|zkFyJ-KYFzY
+감기|이기찬|R7U1pr26P1k
+기억상실|거미|OITvIzqCYPA
+사랑사랑 누가 말했나|남궁옥분|o662cxVL_Q8
+사랑을 위하여|김종환|9d9_BF0RUe0
+울고 싶어라|이남이|TmYi3r7SqyQ
+끝이 없는 길|박인희|boKCmGLADTQ
+모닥불|박인희|VSCOTA08e34
+길가에 앉아서|김세환|pLWOv5tk1qs
+사랑은 나비인가 봐|현철|HSyon6fxhaA
+거짓말 거짓말 거짓말|이적|2TK0eL50EkA
 `;
 const norm = s => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
 const LIST = VIDEOS.trim().split('\n').map(l => l.split('|')).map(([t, a, id]) => ({ t: norm(t), a: a.split(',').map(norm), id }));
