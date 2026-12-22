@@ -6,6 +6,7 @@
 - 곡 올리기, 파트에 이름 적기·빼기, 모든 파트가 차면 '오픈마이크 확정'
 - 곡별 대화방과 카카오톡 오픈채팅 링크
 - 년월별 보기 (2027년 1월 시작)
+- `game.html`: 기다리는 동안 혼자 하는 '이음 붕어빵집' 게임. 같은 구글 로그인으로 회원 랭킹(Firestore `gameScores`, 회원마다 최고 점수 하나)에 올라가요. 보안 규칙에 `gameScores` 블록이 있어야 해요
 
 데이터는 Firebase(Authentication + Firestore)에 저장되고, 접근 권한은 Firebase 콘솔의 Firestore 보안 규칙이 정해요.
 

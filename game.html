@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 붕어빵집</title>
+<meta name="claude:search" content="휴대폰에서 혼자 하는 붕어빵 굽기 장사 게임. 틀 12개에 반죽을 붓고 팥을 넣어 제때 뒤집고 꺼내 손님에게 판다. 손님마다 규칙이 다르고, 덤을 주면 콤보가 오르며, 생명이 다하면 끝난다. 번 돈으로 능력을 사고 총매출로 랭킹을 겨룬다. 겨울 저녁 포장마차 그림의 타이쿤, 요리 장사 시간 관리 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#d8432c;--deep:#8e2418;--cream:#fff3dc;--ink:#35191a;--mute:#7d5a50;--iron:#38343a;--iron2:#262329;--gold:#e8a03c;--plum:#5a3f6e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--plum)}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+svg{display:block}
+
+#game{height:100%;display:flex;flex-direction:column}
+.in{width:100%;max-width:560px;margin:0 auto;padding-inline:12px}
+
+/* 거리와 손님 */
+#street{flex:1 1 0;min-height:150px;position:relative;overflow:hidden;background:linear-gradient(#6b4a80,#d9788a 70%,#f2a58a)}
+#town{position:absolute;inset:auto 0 0;width:100%;height:78%}
+.flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(24px,70vh)}}
+#awning{position:absolute;inset:0 0 auto;height:22px;z-index:3;background:repeating-linear-gradient(90deg,var(--red) 0 28px,var(--cream) 28px 56px);-webkit-mask:radial-gradient(circle at 14px 8px,#000 13.5px,#0000 14px) 0 0/28px 100%;mask:radial-gradient(circle at 14px 8px,#000 13.5px,#0000 14px) 0 0/28px 100%}
+#hud{background:var(--red);color:#fff;z-index:4}
+#hud .in{display:grid;grid-template-columns:auto 1fr auto 44px;align-items:center;gap:12px;height:54px}
+#hud .jua{font-size:20px;white-space:nowrap}
+.bars{display:grid;grid-template-columns:16px minmax(0,1fr);gap:5px 6px;align-items:center}
+#clock,#life{height:12px;border-radius:9px;background:var(--deep);overflow:hidden}
+#clock i,#life i{display:block;height:100%;background:#ffd98a;transform-origin:left}
+#life i{background:#ffb3b8}#life.low i{background:#fff}#life.hit{animation:shake .1s 4 alternate}
+#combo{flex:none;font:19px/1 Jua,sans-serif;color:#fff;background:var(--plum);border-radius:10px;padding:5px 10px}
+#pause{height:44px;display:grid;place-items:center}
+#line{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
+.cust{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;visibility:hidden}
+.cust.on{visibility:visible;animation:come .35s ease-out}
+@keyframes come{from{transform:translateY(40px);opacity:0}}
+.cust .who{height:min(62%,190px);width:100%;flex:none}
+.cust .who svg{height:100%;width:100%;overflow:visible}
+.ask{background:#fff;border-radius:14px;padding:5px 9px 7px;margin-bottom:8px;position:relative;width:100%;max-width:132px}
+.ask::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid #0000;border-top-color:#fff;border-bottom:0}
+.ask div{display:flex;align-items:center;justify-content:center;gap:5px;font:20px/1.25 Jua,sans-serif;white-space:nowrap}
+.ask small{font:500 13px/1 "Noto Sans KR",sans-serif}
+.ask svg{width:34px;height:20px;flex:none}
+.pt{display:block;height:7px;border-radius:9px;background:#ead9cf;overflow:hidden;margin-top:4px}
+.pt i{display:block;height:100%;background:#3f9a62;transform-origin:left}
+.mid .pt i{background:#e8a03c}.bad .pt i{background:#d8432c}
+.can .ask{box-shadow:0 0 0 4px #ffd34d}.thx .ask{background:#ffe08a}.thx .ask::after{border-top-color:#ffe08a}.ask .word{font-size:22px;letter-spacing:1px}.ask.two-l div{flex-wrap:wrap;row-gap:0}.ask div>span:not(.word){font-size:17px}
+.calm .pt i{background:#e0708f}
+.mouth-ok,.mouth-mid,.mouth-bad,.brow{display:none}
+.cust .mouth-ok{display:block}.mid .mouth-ok,.bad .mouth-ok{display:none}
+.mid .mouth-mid{display:block}.bad .mouth-bad,.bad .brow{display:block}
+.pop{position:absolute;z-index:5;left:50%;top:34%;transform:translateX(-50%);font:22px/1.15 Jua,sans-serif;color:#fff;background:var(--plum);border-radius:12px;padding:6px 12px;white-space:pre;text-align:center;pointer-events:none;animation:up 1.1s ease-out forwards}
+.pop.no{background:var(--deep)}
+@keyframes up{0%{opacity:0;margin-top:20px}20%,70%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
+
+/* 진열대 */
+#counter{background:linear-gradient(#f6d9a4,#e5b974);border-top:6px solid #fbe9c5;box-shadow:0 5px 0 #a8662f;position:relative;z-index:3}
+#counter .in{display:flex;align-items:center;gap:10px;height:50px}
+#tray{flex:1;display:flex;align-items:center;height:44px;overflow:hidden}
+#tray button{flex:0 1 38px;height:44px;display:grid;align-items:center}#tray svg{width:42px;height:26px;overflow:visible}
+#tray span{color:#7a4a20;font-size:15px}
+#cnt{font:19px Jua,sans-serif;white-space:nowrap}
+
+/* 굽는 판 */
+#stove{background:var(--deep);padding:14px 0 max(12px,env(safe-area-inset-bottom,0px))}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;touch-action:none;background:var(--iron2);border-radius:18px;padding:8px;box-shadow:inset 0 3px 0 #57505a,0 6px 0 #571208}
+.mold{position:relative;height:clamp(62px,11vh,100px);touch-action:none;border-radius:12px;background:var(--iron);box-shadow:inset 0 -5px 0 #2b282d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px 6px;overflow:hidden}
+.mold:active{transform:scale(.97)}
+.mold svg{flex:1 1 0;min-height:0;width:92%}
+.mold b{font:15px/1.15 Jua,sans-serif;color:#f3e4d4;white-space:nowrap}
+.mold .pg{position:absolute;inset:auto 0 0;height:5px;background:#0000;overflow:hidden}
+.mold .pg i{display:block;height:100%;background:#ffb14a;transform-origin:left;transform:scaleX(0)}
+.mold g{display:none}
+.mold[data-s=empty] .g-empty,.mold[data-s=batter] .g-batter,.mold[data-s=bake] .g-bake,.mold[data-s=flip] .g-flip,.mold[data-s=ready] .g-ready,.mold[data-s=burnt] .g-burnt,.mold[data-s=dust] .g-dust,.mold[data-s=broken] .g-broken,.mold g.on{display:block}
+.mold[data-s=flip]{box-shadow:inset 0 0 0 3px #ffd34d}.mold[data-s=ready]{background:#8a4a1c;box-shadow:inset 0 0 0 3px #ffd34d}
+.mold.gold{background:#fff3b0;--b:#ffd21f;--l:#fffbd0;--d:#b07a00;animation:shine .35s infinite alternate}.mold.gold b{color:#7a4a00!important}
+@keyframes shine{to{box-shadow:inset 0 0 0 6px #fff}}
+.mold[data-s=flip] b,.mold[data-s=ready] b{color:#ffe9a8}
+.mold.late{box-shadow:inset 0 0 0 4px #ff6a45;animation:shake .18s infinite alternate}
+@keyframes shake{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.mold[data-s=broken]{background:#2d2a30;box-shadow:none}
+#stove{transition:background .2s}#stove.hot{background:#e0531f}
+.steam{animation:steam 1.2s ease-in-out infinite alternate}
+@keyframes steam{from{opacity:.25}to{opacity:.8}}
+#tools{height:52px;margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:10px;align-items:center;color:#ffe9d2}
+#hint{font-weight:500;line-height:1.35}
+#heat{position:relative;height:50px;border-radius:14px;background:#ffb14a;color:var(--ink);font:20px Jua,sans-serif;overflow:hidden;box-shadow:0 4px 0 #571208}
+#heat i{position:absolute;inset:0;background:#ffb14a;transform-origin:left}#heat span{position:relative}
+#heat:disabled{background:#c98a5e}#heat.hot,#heat.hot i{background:#fff0a8}
+
+/* 안내 화면 */
+#over{position:fixed;inset:0;z-index:20;overflow:auto;background:rgb(62 20 28/.72);display:grid;place-items:center;padding:16px;-webkit-user-select:auto;user-select:auto}
+.card{width:100%;max-width:460px;background:var(--cream);border-radius:24px;padding:22px 20px;display:grid;gap:16px;overflow:hidden}
+.card h1{font-size:44px;color:var(--red)}
+.card h2{font-size:32px;color:var(--red)}
+.hero{margin:-22px -20px 0;background:linear-gradient(#6b4a80,#d9788a 75%,#f2a58a)}
+.hero svg{width:100%;height:auto}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0;text-align:center;font-size:14px;line-height:1.35;font-weight:500}
+.steps svg{width:100%;height:46px;background:var(--iron);border-radius:10px;padding:5px;margin-bottom:6px}
+.go{min-height:54px;border-radius:16px;background:var(--red);color:#fff;font:22px Jua,sans-serif;padding:0 20px;box-shadow:0 4px 0 var(--deep)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+a.go{display:grid;place-items:center;text-decoration:none;text-align:center}.go:disabled{opacity:.6}.back{text-align:center;color:var(--mute);padding:10px}.err{background:#ffd9cf;border-radius:12px;padding:10px 12px}
+h3{font:20px/1.2 Jua,sans-serif;margin:0 0 4px;color:var(--red)}
+.folk{list-style:none;margin:0;padding:0;display:grid}.folk li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1.5px solid #ecd5ae}.folk span{background:#f2a58a;border-radius:12px;height:56px;overflow:hidden;padding-top:4px}.folk svg{width:52px;height:64px}.folk strong{font:18px/1.2 Jua,sans-serif;font-weight:400}.folk p{font-size:14px;line-height:1.4;color:var(--mute)}
+.sub{min-height:48px;border-radius:14px;border:2px solid #d9b98d;font:18px Jua,sans-serif;padding:0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:14px;color:var(--mute)}
+.sum b{display:block;font:24px/1.2 Jua,sans-serif;color:var(--ink)}
+.wal{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wal b{font:24px Jua,sans-serif;color:var(--red)}
+.shop{display:grid;margin:0;padding:0;list-style:none}
+.shop li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1.5px solid #ecd5ae}
+.shop strong{font:19px/1.2 Jua,sans-serif;font-weight:400}
+.shop p{font-size:14px;color:var(--mute);line-height:1.35}
+.dots{display:inline-flex;gap:3px;margin-left:7px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--red)}.dots i.f{background:var(--red)}
+.buy{min-height:44px;min-width:92px;border-radius:12px;background:var(--plum);color:#fff;font:17px Jua,sans-serif;padding:0 10px}
+.buy:disabled{background:#e7d3b4;color:#806551;cursor:default}
+.score{font:52px/1 Jua,sans-serif;color:var(--red);text-align:center}
+.mid-t{text-align:center}
+.name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.name input{border:2px solid #d9b98d;background:#fff;border-radius:14px;padding:0 14px;height:54px;font-size:17px;width:100%}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border-top:1.5px solid #ecd5ae}
+.rank li>b{font:20px Jua,sans-serif;color:var(--red)}
+.rank .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rank .s{font:19px Jua,sans-serif;white-space:nowrap}
+.rank .me{background:#ffd98a;border-color:#0000}
+.tiny{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}.flake{display:none}.pop{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shape" viewBox="0 0 100 60"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z"/></symbol>
+  <symbol id="fish" viewBox="0 0 100 60">
+    <path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="var(--b,#e39a3b)" stroke="var(--d,#a35a1a)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="var(--l,#f8c871)"/>
+    <g fill="none" stroke="var(--d,#a35a1a)" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M61 37c-1 3-3 5-6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g>
+    <circle cx="19" cy="27" r="3.2" fill="var(--d,#a35a1a)"/>
+  </symbol>
+</svg>
+
+<div id="game">
+  <header id="hud"><div class="in"><span class="jua" id="day">1일차</span><div class="bars"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#ffd98a" stroke-width="3"/><path d="M10 5v5l4 2" fill="none" stroke="#ffd98a" stroke-width="2.5" stroke-linecap="round"/></svg><div id="clock" role="img" aria-label="남은 장사 시간"><i></i></div><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C2 12 1 8 2 5c2-4 6-3 8 0 2-3 6-4 8 0 1 3 0 7-8 13Z" fill="#ffb3b8"/></svg><div id="life" role="img" aria-label="생명"><i></i></div></div><span class="jua" id="won">0원</span><button id="pause" aria-label="잠깐 멈추기"><svg width="22" height="22" viewBox="0 0 22 22" fill="#fff"><rect x="3" y="2" width="6" height="18" rx="2"/><rect x="13" y="2" width="6" height="18" rx="2"/></svg></button></div></header>
+  <section id="street" aria-label="손님">
+    <div id="awning"></div>
+    <svg id="town" viewBox="0 0 600 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 240V120h50V80h70v50h40V60h80v70h50V95h70v35h40V50h75v75h45V90h80v150Z" fill="#a4587e"/>
+      <path d="M0 240v-70h80v-25h70v35h60v-50h65v60h70v-45h90v30h55v-40h110v105Z" fill="#74406b"/>
+      <g fill="#ffd98a"><path d="M172 78h14v16h-14zM204 78h14v16h-14zM172 106h14v16h-14zM420 70h14v16h-14zM452 70h14v16h-14zM452 98h14v16h-14zM70 96h12v14H70zM96 96h12v14H96z"/><path d="M96 160h14v14H96zM226 146h14v14h-14zM250 146h14v14h-14zM362 160h14v14h-14zM392 160h14v14h-14zM514 152h14v14h-14zM544 152h14v14h-14z"/></g>
+      <path d="M0 240v-30c90-14 180 6 300-4s220-8 300 2v32Z" fill="#fbe6e2"/>
+    </svg>
+    <div class="in" id="line"></div>
+  </section>
+  <section id="counter"><div class="in"><div id="tray"></div><span id="combo" hidden></span><span id="cnt"></span></div></section>
+  <section id="stove"><div class="in"><div id="grid"></div><div id="tools"><p id="hint"></p><button id="heat"><i></i><span>화력 올리기</span></button></div></div></section>
+</div>
+<div id="over"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id), won = n => n.toLocaleString('ko-KR') + '원';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pick = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.random() * (b - a), int = (a, b) => Math.floor(rnd(a, b + 1));
+
+/* ── 숫자 조절은 여기서 ── */
+const DAY_SEC = 45, SLOTS = 3, TRAY = 16, LIFE = 20, MOLDS = 12;
+const BAD_LIFE = 1, LOST_LIFE = 3;              // 덜 익거나 탄 걸 꺼낼 때 / 손님이 화났을 때 줄어드는 생명
+const THANKS = 1.4;                             // 다 받은 손님이 덤을 기다려 주는 시간(초)
+const plan = d => ({ gap: Math.max(.7, 3.6 * .84 ** (d - 1)), hi: Math.min(5, 2 + Math.floor(d / 2)), lo: d > 4 ? 2 : 1, wait: 25 * .86 ** (d - 1) });
+const UP = [
+  { k: 'soup', n: '따끈한 어묵 국물', d: '손님이 20%씩 더 오래 기다려 줘요', c: [8000, 18000, 32000] },
+  { k: 'fire', n: '센 불', d: '화력 버튼을 더 자주 쓸 수 있어요', c: [6000, 14000, 26000] },
+  { k: 'iron', n: '두꺼운 무쇠 틀', d: '다 익은 뒤 1초씩 늦게 타요', c: [6000, 14000, 26000] },
+  { k: 'gold', n: '반짝이는 반죽', d: '황금 붕어빵이 더 자주 나와요', c: [7000, 16000, 30000] },
+  { k: 'bean', n: '국산 팥', d: '붕어빵 값이 200원씩 올라요', c: [10000, 22000, 40000] }];
+const tea = () => 8000 + 6000 * run.tea, TEA_LIFE = 7; // 살수록 비싸져요
+const BAKE = 3.2, hold = () => 3.6 + run.up.iron, price = () => 1000 + 200 * run.up.bean, goldP = () => .05 + .04 * run.up.gold, heatCd = () => 7 - 1.5 * run.up.fire;
+const SHINE = 2.4;
+
+/* ── 손님 (d: 처음 오는 날, r: 나오는 비율, p: 참을성) ── */
+const FOLK = {
+  a: { n: '동네 손님', d: 1, r: 3, p: 1, coat: '#2f7f86', hair: '#3a2430', note: '말한 개수만큼 주면 돼요. 덤을 주면 콤보가 올라가요.' },
+  b: { n: '건반 치는 손님', d: 1, r: 3, p: 1.1, coat: '#44558f', hair: '#241c28', kit: 'phones', note: '' },
+  kid: { n: '유치원생', d: 1, r: 2, p: 1, coat: '#f0c330', hair: '#4a2c22', cap: '#d8432c', kit: 'kid', note: '말한 개수보다 하나 더 줘야 만족해요.' },
+  aunt: { n: '성격 급한 이모', d: 2, r: 1.6, p: .9, coat: '#b0487a', hair: '#4b2f2a', kit: 'curl', note: '다른 손님에게 먼저 주면 삐져서 바로 가 버려요.' },
+  star: { n: '인기 보컬', d: 2, r: 1, p: 1.1, coat: '#d93d5e', hair: '#7a3b22', kit: 'long', note: '서 있는 동안 다른 손님은 화를 내지 않아요. 덤을 주면 생명이 가득 차요.' },
+  drum: { n: '마음 넓은 드러머', d: 2, r: 1.5, p: 1.3, coat: '#e08a2e', hair: '#5a3324', cap: '#3f6b4f', kit: 'stick', note: '덜 익거나 탄 것도 맛있게 먹어요. 가끔 더 달라고 해요.' },
+  gramp: { n: '할아버지', d: 3, r: 1.5, p: 1.3, coat: '#6f7f59', hair: '#d8d3d6', kit: 'old', note: '덜 익거나 탄 걸 하나라도 주면 울먹이며 가요.' },
+  gtr: { n: '변덕쟁이 기타리스트', d: 3, r: 1.5, p: 1.1, coat: '#7a5bb0', hair: '#c9893c', kit: 'guitar', note: '기다리면서 주문 개수를 마음대로 바꿔요.' },
+  trav: { n: '지갑 잃은 여행자', d: 3, r: 1.1, p: 1, coat: '#8a6a4a', hair: '#3a2a24', cap: '#5d7f9a', kit: 'bag', note: '돈은 못 내요. 그냥 보내면 재채기를 해서 틀에 먼지가 앉아요.' },
+  rock: { n: '욱하는 로커', d: 4, r: 1.1, p: .85, coat: '#2c2830', hair: '#d8432c', kit: 'mohawk', note: '화나면 틀을 망가뜨리고 다른 손님까지 모두 도망가요.' },
+  gent: { n: '붕어빵 신사', d: 4, r: 1.3, p: 1.2, coat: '#35343f', hair: '#2a2430', kit: 'hat', note: 'o와 O로만 말해요. 큰 O의 개수가 붕어빵 개수예요.' },
+  alien: { n: '외계인', d: 5, r: 1.2, p: 1.1, coat: '#4a6fa8', skin: '#9fd18b', hair: '#9fd18b', kit: 'alien', note: '몇 개라고 말하든 무조건 3개를 줘야 해요.' } };
+
+/* ── 이 기기에 저장 ── */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-bung2-' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('ieum-bung2-' + k, JSON.stringify(v)) } catch {} } };
+
+/* ── 랭킹: 이음 주소에서는 앱의 구글 로그인과 Firestore를 그대로 쓰고, 다른 곳(시험용)에서는 이 기기에만 저장해요 ── */
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; if (screen === 'final') final();
+  });
+}
+async function saveScore(name) {
+  const s = run.total, c = run.served;
+  if (!net.on) { const r = { id: Date.now(), n: name, s, c }; store.set('rank', [...store.get('rank', []), r].sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 20)); return { me: r.id, best: s }; }
+  const { F, db, uid } = net, ref = F.doc(db, 'gameScores', uid);
+  if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
+  const old = (await F.getDoc(ref)).data()?.s ?? -1;
+  if (s > old) await F.setDoc(ref, { s, c, at: F.serverTimestamp() });
+  return { me: uid, best: Math.max(s, old) };
+}
+async function loadRank() {
+  if (!net.on) return store.get('rank', []);
+  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'gameScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s }));
+}
+
+/* ── 그림 ── */
+function person(f) {
+  const k = f.kit, skin = f.skin || '#f6cda8', h = f.hair, al = k === 'alien';
+  return `<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${k === 'kid' ? 'transform="translate(12 30) scale(.8)"' : ''}>
+  ${k === 'guitar' ? '<path d="M88 150V62l-4-46 14-3 5 48c14 20 13 60 8 89Z" fill="#4a2b2a"/><path d="M92 60l-3-42 5-1 5 44Z" fill="#6d4340"/>' : ''}
+  ${k === 'bag' ? '<rect x="8" y="84" width="104" height="70" rx="20" fill="#4f7a5a"/>' : ''}
+  ${k === 'long' ? `<path d="M28 104c-6-30-4-80 32-80s38 50 32 80Z" fill="${h}"/>` : ''}
+  ${k === 'curl' ? `<g fill="${h}"><circle cx="60" cy="24" r="19"/><circle cx="36" cy="34" r="17"/><circle cx="84" cy="34" r="17"/><circle cx="27" cy="54" r="13"/><circle cx="93" cy="54" r="13"/></g>` : ''}
+  ${k === 'mohawk' ? `<path d="M46 40L42 8l12 14 6-20 8 20 12-12-5 32Z" fill="${h}"/>` : ''}
+  ${al ? '<g stroke="#7fb56c" stroke-width="4" fill="#ffd34d"><path d="M44 34L34 12M76 34l10-22"/><circle cx="33" cy="10" r="6" stroke="none"/><circle cx="87" cy="10" r="6" stroke="none"/></g>' : ''}
+  <path d="M12 156c0-42 18-58 48-58s48 16 48 58Z" fill="${f.coat}"/><path d="M60 98c30 0 48 16 48 58H84c2-28-6-46-24-58Z" fill="#000" opacity=".14"/>
+  <circle cx="60" cy="62" r="33" fill="${skin}"/>${al ? '' : `<circle cx="28" cy="66" r="6" fill="${skin}"/><circle cx="92" cy="66" r="6" fill="${skin}"/>`}
+  ${al || k === 'mohawk' ? '' : k === 'old' ? `<path d="M26 66c-4-12 0-22 7-26l3 18ZM94 66c4-12 0-22-7-26l-3 18Z" fill="${h}"/>` : `<path d="M27 60c-3-26 12-38 33-38s36 12 33 38c-7-3-12-9-14-16-12 7-34 8-40 3-2 6-6 10-12 13Z" fill="${h}"/>`}
+  ${f.cap ? `<path d="M26 48c0-22 14-32 34-32s34 10 34 32Z" fill="${f.cap}"/><rect x="23" y="42" width="74" height="12" rx="6" fill="#fff3dc"/><circle cx="60" cy="14" r="8" fill="#fff3dc"/>` : ''}
+  ${k === 'hat' ? '<path d="M36 40V6h48v34Z" fill="#35343f"/><path d="M36 30h48v9H36Z" fill="#d8432c"/><rect x="22" y="38" width="76" height="8" rx="4" fill="#35343f"/>' : ''}
+  ${k === 'phones' ? '<path d="M26 62c0-54 68-54 68 0" fill="none" stroke="#fff3dc" stroke-width="6"/><rect x="18" y="54" width="14" height="24" rx="7" fill="#d8432c"/><rect x="88" y="54" width="14" height="24" rx="7" fill="#d8432c"/>' : ''}
+  ${al ? '<ellipse cx="47" cy="64" rx="9" ry="12" fill="#26331f"/><ellipse cx="73" cy="64" rx="9" ry="12" fill="#26331f"/><circle cx="50" cy="59" r="3" fill="#fff"/><circle cx="76" cy="59" r="3" fill="#fff"/>' : '<circle cx="48" cy="66" r="3.6" fill="#35191a"/><circle cx="72" cy="66" r="3.6" fill="#35191a"/><ellipse cx="40" cy="76" rx="6" ry="4" fill="#f08a7a" opacity=".6"/><ellipse cx="80" cy="76" rx="6" ry="4" fill="#f08a7a" opacity=".6"/>'}
+  ${k === 'old' ? '<g fill="none" stroke="#6b5a4a" stroke-width="2.5"><circle cx="48" cy="66" r="9"/><circle cx="72" cy="66" r="9"/><path d="M57 66h6"/></g>' : ''}
+  ${k === 'hat' ? '<path d="M60 75c-5-4-14-3-17 4 7 2 13 1 17-2 4 3 10 4 17 2-3-7-12-8-17-4Z" fill="#2a2430"/>' : ''}
+  <g fill="none" stroke="#35191a" stroke-width="3" stroke-linecap="round"><path class="mouth-ok" d="M52 81c4 6 12 6 16 0"/><path class="mouth-mid" d="M54 84h12"/><path class="mouth-bad" d="M52 87c4-6 12-6 16 0"/><path class="brow" d="M42 53l10 4M78 53l-10 4"/></g>
+  <path d="M34 94c16 9 36 9 52 0l3 12c-18 10-40 10-58 0Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/><path d="M74 103l13-4 4 32-14 2Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/>
+  ${k === 'stick' ? '<g stroke="#f6d9a4" stroke-width="5" stroke-linecap="round"><path d="M22 140L8 92M32 140l-6-50"/></g>' : ''}</g></svg>`;
+}
+const COL = { good: '', bad: '--b:#6b4a3a;--l:#8d6a55;--d:#33211b', gold: '--b:#ffd21f;--l:#fff3a0;--d:#b07a00' };
+const fish = q => `<svg viewBox="0 0 100 60" style="${COL[q]}" aria-hidden="true"><use href="#fish"/></svg>`;
+const smoke = c => `<g class="steam on" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M34 14c-6-6 6-8 0-14M60 14c-6-6 6-8 0-14"/></g>`;
+const lid = '<rect x="2" y="2" width="96" height="56" rx="10" fill="#5d5762"/><rect x="2" y="2" width="96" height="9" rx="4.5" fill="#7f7885"/>';
+const moldArt = `<svg viewBox="0 0 100 60" aria-hidden="true">
+  <g class="g-empty"><use href="#shape" fill="#1d1b20"/><path d="M12 38c12 12 40 14 56 2" stroke="#5b555f" stroke-width="2" fill="none"/></g>
+  <g class="g-batter"><use href="#shape" fill="#ffe9ba"/><path d="M14 28c10-10 28-14 42-10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+  <g class="g-bake">${lid}<use href="#shape" x="14" y="9" width="72" height="43" fill="#46414b"/></g>
+  <g class="g-flip">${lid}<g class="on" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 36a22 16 0 0 1 42-7M72 14v16H56"/><path d="M70 42a24 15 0 0 1-32 6"/></g></g>
+  <g class="g-ready"><use href="#fish"/></g>
+  <g class="g-burnt" style="--b:#2b2023;--l:#4b3a3c;--d:#120c0e"><use href="#fish"/>${smoke('#cfc3c9')}</g>
+  <g class="g-dust"><use href="#shape" fill="#1d1b20"/><g class="on" fill="#b9a893"><circle cx="24" cy="30" r="9"/><circle cx="42" cy="22" r="11"/><circle cx="58" cy="34" r="12"/><circle cx="38" cy="40" r="9"/><circle cx="78" cy="26" r="7"/></g></g>
+  <g class="g-broken"><use href="#shape" fill="#1d1b20"/><path d="M50 0L40 18l16 10-18 12 12 20" fill="none" stroke="#ff8a5c" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+
+/* ── 상태 ── */
+let g = null, mode = 'menu', screen = '', last = 0, saveT = 0, sayT = 0;
+const freshRun = () => ({ day: 1, total: 0, wallet: 0, served: 0, lost: 0, best: 0, combo: 0, life: LIFE, tea: 0, up: { soup: 0, fire: 0, iron: 0, gold: 0, bean: 0 } });
+let run = freshRun();
+const save = () => store.set('run', { run, g });
+
+$('grid').innerHTML = Array.from({ length: MOLDS }, (_, i) => `<button class="mold" data-i="${i}">${moldArt}<b></b><span class="pg"><i></i></span></button>`).join('');
+$('line').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<button class="cust" data-i="${i}"></button>`).join('');
+$('street').insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, i) => `<i class="flake" style="left:${(i * 37) % 100}%;animation-duration:${6 + i % 5 * 1.3}s;animation-delay:-${i * 1.7}s"></i>`).join(''));
+const mEl = [...document.querySelectorAll('.mold')].map(e => ({ e, b: e.querySelector('b'), p: e.querySelector('.pg i') })), cEl = [...document.querySelectorAll('.cust')];
+
+const newDay = () => ({ t: DAY_SEC, next: .3, m: Array.from({ length: MOLDS }, () => ({ s: 'empty', t: 0 })), c: Array(SLOTS).fill(null), tray: [], earn: 0, served: 0, lost: 0, boost: 0, cd: 0, last: '', extra: 0, gold: 0 });
+function play() {
+  mode = 'play'; screen = ''; last = 0; $('over').hidden = true; $('game').inert = false;
+  g.c.forEach((c, i) => { cEl[i].className = 'cust'; cEl[i].innerHTML = ''; if (c) putCust(i); }); drawTray(); draw();
+}
+function startDay() { g = newDay(); save(); play(); }
+
+/* ── 손님 ── */
+function newCust(i) {
+  const p = plan(run.day), pool = Object.keys(FOLK).filter(k => FOLK[k].d <= run.day && k !== g.last && !(['star', 'rock'].includes(k) && g.c.some(c => c?.k === k)));
+  let x = Math.random() * pool.reduce((s, k) => s + FOLK[k].r * (FOLK[k].d === run.day && run.day > 1 ? 1.8 : 1), 0), k = pool[0];
+  for (k of pool) if ((x -= FOLK[k].r * (FOLK[k].d === run.day && run.day > 1 ? 1.8 : 1)) <= 0) break;
+  g.last = k; const n = int(p.lo, p.hi), w = p.wait * FOLK[k].p * (1 + .2 * run.up.soup) + n;
+  const c = { k, need: k === 'alien' ? 3 : k === 'kid' ? n + 1 : n, base: n, got: 0, bad: 0, w, max: w, ph: 'ask', t: 0, age: 0 };
+  if (k === 'alien') c.fake = pick([1, 2, 4, 5, 6, 7, 8, 9]);
+  if (k === 'gent') { const a = [...'O'.repeat(n) + 'o'.repeat(int(1, 4))]; for (let j = a.length - 1; j > 0; j--) { const q = int(0, j); [a[j], a[q]] = [a[q], a[j]]; } c.word = a.join(''); }
+  g.c[i] = c; putCust(i);
+}
+function putCust(i) {
+  cEl[i].innerHTML = `<div class="ask"><div></div><span class="pt"><i></i></span></div><div class="who">${person(FOLK[g.c[i].k])}</div>`;
+  cEl[i].className = 'cust'; void cEl[i].offsetWidth; cEl[i].classList.add('on'); drawAsk(i);
+}
+function drawAsk(i) {
+  const c = g.c[i], left = c.need - c.got, dots = c.got ? `<small>${c.got}개 받음</small>` : '';
+  const txt = c.ph === 'thx' ? '<span>덤도 줄래요?</span>' : c.k === 'gent' ? `<span class="word">${c.word}</span>${dots}` : c.k === 'alien' ? `${fish('good')}${c.fake}${dots}`
+    : c.k === 'kid' && c.got >= c.base ? '<span>하나 더!</span>' : c.more ? `<span>더 줘! ${left}</span>` : `${fish('good')}${c.k === 'kid' ? c.base - c.got : left}`;
+  const d = cEl[i].querySelector('.ask div'); d.innerHTML = txt; d.parentNode.classList.toggle('two-l', !!dots);
+  cEl[i].setAttribute('aria-label', `${FOLK[c.k].n}. ${d.textContent}. 눌러서 붕어빵 주기`);
+}
+function pop(i, txt, no) {
+  const p = document.createElement('div'); p.className = 'pop' + (no ? ' no' : ''); p.textContent = txt;
+  p.style.left = (i + .5) / SLOTS * 100 + '%'; $('line').append(p); setTimeout(() => p.remove(), 1200);
+}
+function hurt(n) { run.life = Math.max(0, run.life - n); const e = $('life'); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); buzz(40); }
+const gone = i => { g.c[i] = null; cEl[i].className = 'cust'; };
+function upset(i, txt) { // 만족하지 못하고 떠남: 생명이 줄고 콤보가 끊겨요
+  const k = g.c[i].k; gone(i); g.lost++; run.combo = 0; hurt(LOST_LIFE); pop(i, txt, 1);
+  if (k === 'rock') {
+    const m = pick(g.m.filter(m => m.s !== 'broken')); if (m) { m.s = 'broken'; m.t = 0; }
+    g.c.forEach((c, j) => { if (c) { gone(j); pop(j, '도망가자!', 1); } });
+  }
+  if (k === 'trav') { const a = g.m.filter(m => m.s !== 'broken'); for (let n = 0; n < 4 && a.length; n++) { const m = a.splice(int(0, a.length - 1), 1)[0]; m.s = 'dust'; m.t = 0; } }
+}
+function pay(i) { // 만족하고 떠남
+  const c = g.c[i], half = c.bad && c.k !== 'drum', sum = c.k === 'trav' ? 0 : Math.round((c.sold * price() * (half ? .5 : 1)) / 100) * 100, bonus = c.k === 'trav' ? 0 : Math.min(run.combo, 20) * 100;
+  g.earn += sum + bonus; g.served++; gone(i);
+  if (half) { run.combo = 0; hurt(1); return pop(i, `+${won(sum)}\n맛이 이상해요`, 1); }
+  pop(i, c.k === 'trav' ? '고마워요\n꼭 갚을게요' : c.extra ? `+${won(sum + bonus)}\n${run.combo}콤보` : `+${won(sum + bonus)}`);
+}
+function serve(i) {
+  if (mode !== 'play') return; const c = g.c[i]; if (!c) return;
+  if (!g.tray.length) return say('먼저 붕어빵을 구워 주세요');
+  // 드러머에게는 못난 것부터, 다른 손님에게는 잘 구운 것부터 줘요
+  const ord = c.k === 'drum' ? ['bad', 'good', 'gold'] : c.need - c.got > 1 ? ['gold', 'good', 'bad'] : ['good', 'gold', 'bad'], q = ord.find(q => g.tray.includes(q));
+  if (c.ph === 'thx' && q === 'bad' && c.k !== 'drum') return say('덤은 잘 구운 걸로 줘야 해요');
+  g.tray.splice(g.tray.indexOf(q), 1); drawTray(); if (q === 'bad') c.bad++;
+  c.got += q === 'gold' ? 2 : 1;
+  const star = g.c.some((o, j) => o && j !== i && o.k === 'star' && o.ph === 'ask');
+  g.c.forEach((o, j) => { if (o && j !== i && o.k === 'aunt' && o.ph === 'ask' && !o.got && o.age > 1 && !star) upset(j, '나 먼저 줬어야지!'); });
+  if (c.k === 'gramp' && q === 'bad') { upset(i, '흑… 탄 거잖아'); return draw(); }
+  if (c.got < c.need) { drawAsk(i); return draw(); }
+  if (c.ph === 'ask') { c.sold = c.need - (c.k === 'kid' ? 1 : 0); if (c.k === 'drum' && !c.more && c.got === c.need && Math.random() < .45) { c.more = 1; c.need += int(1, 2); c.w = Math.min(c.max, c.w + 5); drawAsk(i); return draw(); } }
+  if (c.k === 'kid' || c.got > c.need) { // 덤을 줬어요
+    c.extra = 1; run.combo++; g.extra++; run.best = Math.max(run.best, run.combo);
+    if (c.k === 'star') { run.life = LIFE; say('인기 보컬 덕분에 생명이 가득 찼어요!'); }
+    pay(i);
+  } else if (c.k === 'alien') pay(i);
+  else { c.ph = 'thx'; c.t = THANKS; drawAsk(i); }
+  draw();
+}
+
+/* ── 틀 ── */
+const view = m => m.s !== 'cook' ? m.s : m.t < BAKE ? 'bake' : m.t >= BAKE + hold() ? 'burnt' : m.side === 1 ? 'flip' : 'ready';
+const shining = m => m.gold && view(m) === 'ready' && m.t - BAKE < SHINE;
+function takeOut(m, q) {
+  if (g.tray.length >= TRAY) return say('진열대가 꽉 찼어요');
+  g.tray.push(q); m.s = 'empty'; m.t = 0; if (q === 'bad') hurt(BAD_LIFE); if (q === 'gold') { g.gold++; say('황금 붕어빵! 두 개로 쳐요'); } drawTray(); buzz(10);
+}
+function tapMold(i) {
+  if (mode !== 'play') return; const m = g.m[i], v = view(m);
+  if (v === 'empty') m.s = 'batter';
+  else if (v === 'batter') Object.assign(m, { s: 'cook', side: 1, t: 0, raw: false, gold: false });
+  else if (v === 'dust') m.s = 'empty';
+  else if (v === 'broken') return say('망가진 틀은 곧 고쳐져요');
+  else if (v === 'bake') {
+    if (m.t < .7) return; // 두 번 눌린 실수는 봐줘요
+    if (m.side === 1) { m.raw = true; m.side = 2; m.t = 0; say('너무 빨리 뒤집었어요. 덜 익었어요'); } else { takeOut(m, 'bad'); say('덜 익은 붕어빵이에요'); }
+  }
+  else if (v === 'flip') Object.assign(m, { side: 2, t: 0, gold: Math.random() < goldP() });
+  else if (v === 'ready') takeOut(m, m.raw ? 'bad' : shining(m) ? 'gold' : 'good');
+  else { takeOut(m, 'bad'); }
+  draw();
+}
+function heat() { if (mode !== 'play' || g.cd > 0) return; g.boost = 1; g.cd = heatCd(); buzz(20); draw(); }
+const buzz = n => { try { navigator.vibrate?.(n) } catch {} };
+function say(t) { $('hint').textContent = t; sayT = 1.6; }
+function autoHint() {
+  const vs = g.m.map(view), has = s => vs.includes(s);
+  return g.m.some(shining) ? '반짝일 때 꺼내면 황금 붕어빵!' : has('ready') ? '노릇해요. 타기 전에 꺼내요' : has('flip') ? '한쪽이 익었어요. 뒤집어요' : has('dust') ? '먼지 앉은 틀을 눌러 닦아요' : g.tray.length && g.c.some(Boolean) ? '손님을 눌러 하나씩 줘요' : has('batter') ? '한 번 더 눌러 팥을 넣어요' : has('empty') ? '빈 틀을 누르거나 쭉 밀어요' : '구워지는 중이에요';
+}
+
+/* ── 그리기 ── */
+function drawTray() {
+  $('tray').innerHTML = g.tray.length ? g.tray.map((q, i) => `<button data-t="${i}" ${q === 'bad' ? 'aria-label="못난 붕어빵 버리기"' : 'tabindex="-1" aria-hidden="true"'}>${fish(q)}</button>`).join('') : '<span>구운 붕어빵이 여기 놓여요</span>';
+  $('cnt').textContent = g.tray.reduce((s, q) => s + (q === 'gold' ? 2 : 1), 0) + '개';
+}
+const LABEL = { empty: '반죽', batter: '팥 넣기', bake: '굽는 중', flip: '뒤집기', ready: '꺼내기', burnt: '탔어요', dust: '닦기', broken: '고장' };
+function draw() {
+  $('day').textContent = run.day + '일차'; $('won').textContent = won(run.total + g.earn);
+  $('clock').firstChild.style.transform = `scaleX(${Math.max(0, g.t / DAY_SEC)})`; $('life').firstChild.style.transform = `scaleX(${run.life / LIFE})`; $('life').classList.toggle('low', run.life <= 6);
+  $('combo').hidden = !run.combo; $('combo').textContent = run.combo + '콤보';
+  g.m.forEach((m, i) => {
+    const { e, b, p } = mEl[i], v = view(m), sh = shining(m), key = v + sh;
+    if (e.dataset.k !== key) { e.dataset.k = key; e.dataset.s = v; b.textContent = sh ? '황금!' : LABEL[v]; e.classList.toggle('gold', !!sh); }
+    e.classList.toggle('late', (v === 'flip' || v === 'ready') && BAKE + hold() - m.t < 1.3);
+    p.style.transform = `scaleX(${v === 'bake' ? m.t / BAKE : 0})`;
+  });
+  const has = g.tray.length > 0, star = starOn();
+  g.c.forEach((c, i) => { if (!c) return; const r = c.w / c.max, e = cEl[i], cl = e.classList;
+    cl.toggle('mid', r <= .6 && r > .3); cl.toggle('bad', r <= .3); cl.toggle('can', has); cl.toggle('thx', c.ph === 'thx'); cl.toggle('calm', star && c.k !== 'star');
+    e.querySelector('.pt i').style.transform = `scaleX(${Math.max(0, c.ph === 'thx' ? c.t / THANKS : r)})`; });
+  const h = $('heat'); h.classList.toggle('hot', g.boost > 0); h.disabled = g.cd > 0; h.firstChild.style.transform = `scaleX(${1 - g.cd / heatCd()})`; $('stove').classList.toggle('hot', g.boost > 0);
+  if (sayT <= 0) { const t = autoHint(); if ($('hint').textContent !== t) $('hint').textContent = t; }
+}
+
+/* ── 시간 ── */
+const starOn = () => g.c.some(c => c?.k === 'star');
+function step(dt) {
+  g.t -= dt; g.next -= dt; sayT -= dt; g.cd = Math.max(0, g.cd - dt);
+  const cook = g.boost > 0 ? dt * 3.2 : dt; g.boost -= dt;
+  g.m.forEach(m => { if (m.s === 'cook') m.t += cook; else if (m.s === 'broken' && (m.t += dt) > 12) { m.s = 'empty'; m.t = 0; } });
+  const star = starOn();
+  g.c.forEach((c, i) => {
+    if (!c || g.c[i] !== c) return; c.age += dt;
+    if (c.ph === 'thx') { if ((c.t -= dt) <= 0) pay(i); return; }
+    if (!star || c.k === 'star') c.w -= dt;
+    if (c.k === 'gtr' && (c.sw = (c.sw ?? 3.5) - dt) <= 0) { c.sw = rnd(2.5, 4.5); const n = c.got + int(1, plan(run.day).hi); if (n !== c.need) { c.need = n; drawAsk(i); pop(i, '아니, 바꿀래요'); } }
+    if (c.w <= 0) upset(i, { kid: '으앙!', trav: '에… 에취!', rock: '다 부숴 버려!' }[c.k] || '그냥 갈래요');
+  });
+  if (run.life <= 0) return endDay(true);
+  if (g.next <= 0) { const free = g.c.flatMap((c, i) => c ? [] : [i]); if (free.length) { newCust(pick(free)); g.next = plan(run.day).gap * rnd(.75, 1.25); } }
+  if (g.t <= 0) return endDay();
+  if ((saveT += dt) > 2) { saveT = 0; save(); }
+  draw();
+}
+function frame(t) { if (mode === 'play') { const dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t; step(dt); } requestAnimationFrame(frame); }
+
+/* ── 화면들 ── */
+function show(name, html) { screen = name; if (mode === 'play') mode = 'menu'; $('game').inert = true; const o = $('over'); o.hidden = false; o.innerHTML = `<div class="card">${html}</div>`; o.scrollTop = 0; }
+function endDay(dead) {
+  run.total += g.earn; run.wallet += g.earn; run.served += g.served; run.lost += g.lost;
+  run.sum = { e: g.earn, s: g.served, l: g.lost }; mode = 'menu'; g = null;
+  if (dead) run.over = 1; else run.day++;
+  save(); dead ? final() : shop();
+}
+const who = k => `<li><span>${person(FOLK[k])}</span><div><strong>${FOLK[k].n}</strong><p>${FOLK[k].note}</p></div></li>`;
+function shop() {
+  const nw = Object.keys(FOLK).filter(k => FOLK[k].d === run.day), full = run.life >= LIFE;
+  show('shop', `<h2>${run.day - 1}일차 장사 끝</h2>
+  <div class="sum"><div><b>${won(run.sum.e)}</b>오늘 번 돈</div><div><b>${run.sum.s}명</b>만족한 손님</div><div><b>${run.sum.l}명</b>화난 손님</div></div>
+  <div class="wal"><span>쓸 수 있는 돈</span><b>${won(run.wallet)}</b></div>
+  <ul class="shop"><li><div><strong>쌍화차 한 잔</strong><p>생명을 채워요. 지금 ${run.life} / ${LIFE}</p></div><button class="buy" data-buy="tea" ${full || tea() > run.wallet ? 'disabled' : ''}>${full ? '가득해요' : won(tea())}</button></li>
+  ${UP.map(u => { const l = run.up[u.k], c = u.c[l]; return `<li><div><strong>${u.n}</strong><span class="dots">${u.c.map((_, i) => `<i class="${i < l ? 'f' : ''}"></i>`).join('')}</span><p>${u.d}</p></div><button class="buy" data-buy="${u.k}" ${!c || c > run.wallet ? 'disabled' : ''}>${c ? won(c) : '다 샀어요'}</button></li>` }).join('')}</ul>
+  <p class="tiny">능력을 사도 점수는 줄지 않아요. 점수는 지금까지 번 돈 전체예요.</p>
+  ${nw.length ? `<div><h3>내일 처음 오는 손님</h3><ul class="folk">${nw.map(who).join('')}</ul></div>` : ''}
+  <button class="go" data-a="day">${run.day}일차 장사 시작</button>`);
+}
+const TITLES = [[600000, '전설의 붕어빵 장인'], [350000, '줄 서는 맛집 사장님'], [200000, '동네 소문난 사장님'], [90000, '손에 익은 사장님'], [0, '이제 막 문 연 사장님']];
+function final(err) {
+  const typed = $('nick')?.value ?? store.get('nick', '');
+  const input = `<form class="name" id="nameForm"><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
+  const act = !net.on ? input : net.st === 'wait' ? '<p class="mid-t">로그인을 확인하고 있어요…</p>'
+    : net.st === 'out' ? '<a class="go" href="./">이음에서 구글로 로그인하기</a><p class="tiny mid-t">로그인한 뒤 이 게임을 다시 열면 점수를 올릴 수 있어요. 점수는 이 기기에 남아 있어요.</p>'
+    : net.st === 'err' ? '<p class="mid-t">랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요. 점수는 이 기기에 남아 있어요.</p>'
+    : net.name ? `<button class="go" data-a="send">${esc(net.name)} 이름으로 랭킹에 올리기</button>` : input;
+  show('final', `<h2 class="mid-t">장사 끝!</h2><div><p class="mid-t">${TITLES.find(t => run.total >= t[0])[1]}</p><p class="score">${won(run.total)}</p></div>
+  <div class="sum"><div><b>${run.day}일차</b>버틴 날</div><div><b>${run.served}명</b>만족한 손님</div><div><b>${run.best}</b>최고 콤보</div></div>
+  ${err ? `<p class="err" role="alert">${err}</p>` : ''}${act}<button class="sub" data-a="new">올리지 않고 다시 하기</button>`);
+}
+async function send(name) {
+  const b = $('over').querySelector('.go'); if (b.disabled) return; b.disabled = true; b.textContent = '올리는 중…';
+  try { const r = await saveScore(name), s = run.total; store.set('run', null); run.sent = 1; rankView(r.me, r.best > s ? r.best : 0); }
+  catch (e) { console.error(e); if (screen === 'final') final(e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요. 점수는 이 기기에 남아 있으니 나중에 다시 올려 주세요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+}
+async function rankView(me, best) {
+  const foot = `<div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="new">${me ? '한 번 더' : '장사 시작'}</button></div>`;
+  if (net.on && net.st !== 'in') return show('rank', `<h2>붕어빵 랭킹</h2><p>${net.st === 'wait' ? '로그인을 확인하고 있어요. 잠시 뒤 다시 열어 주세요.' : net.st === 'err' ? '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' : '이음에 로그인하면 회원 랭킹이 보여요.'}</p>${net.st === 'out' ? '<a class="go" href="./">이음에서 구글로 로그인하기</a>' : ''}${foot}`);
+  show('rank', `<h2>붕어빵 랭킹</h2><p>불러오는 중…</p>${foot}`);
+  let all; try { all = await loadRank(); } catch (e) { console.error(e); if (screen === 'rank') show('rank', `<h2>붕어빵 랭킹</h2><p>${e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>${foot}`); return; }
+  if (screen !== 'rank') return;
+  const id = me || net.uid, pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${won(r.s)}</span></li>`;
+  show('rank', `<h2>${me && pos >= 0 ? (best ? `내 최고 기록은 ${pos + 1}위` : `${pos + 1}위에 올랐어요!`) : '붕어빵 랭킹'}</h2>${best ? `<p>이번 점수보다 높은 최고 기록 ${won(best)}이 그대로 남아 있어요.</p>` : ''}
+  ${all.length ? `<ol class="rank">${all.slice(0, 10).map(row).join('')}${pos >= 10 ? row(all[pos], pos) : ''}</ol>` : '<p>아직 기록이 없어요. 첫 번째 사장님이 되어 보세요.</p>'}
+  <p class="tiny">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험용이라 이 기기에서 한 기록만 보여요.'}</p>${foot}`);
+}
+function folkView() { show('folk', `<h2>손님 도감</h2><ul class="folk">${Object.keys(FOLK).filter(k => FOLK[k].note).map(who).join('')}</ul><button class="go" data-a="${mode === 'pause' ? 'pauseV' : 'home'}">알겠어요</button>`); }
+function home() {
+  const s = store.get('run', null);
+  show('home', `<div class="hero"><svg viewBox="0 0 460 170" aria-hidden="true"><path d="M0 170V100h60V60h70v50h60V40h70v70h60V70h80v40h60v60Z" fill="#a4587e"/><path d="M0 170v-20c120-12 330-10 460 0v20Z" fill="#fbe6e2"/>
+    <path d="M100 72h260v98H100Z" fill="#8e2418"/><path d="M112 82h236v46H112Z" fill="#ffd98a"/><svg x="126" y="66" width="52" height="66" viewBox="0 0 120 150">${person(FOLK.a)}</svg>
+    <path d="M84 74l24-44h244l24 44Z" fill="#d8432c"/><path d="M108 30h35l-12 44H84ZM190 30h40v44h-52ZM270 30h42l14 44h-56Z" fill="#fff3dc"/><path d="M100 128h260v14H100Z" fill="#f6d9a4"/>
+    <svg x="215" y="84" width="140" height="84" viewBox="0 0 100 60"><use href="#fish"/></svg><svg x="116" y="128" width="62" height="38" viewBox="0 0 100 60" style="${COL.gold}"><use href="#fish"/></svg>
+    <g fill="#fff"><circle cx="40" cy="36" r="4"/><circle cx="410" cy="24" r="5"/><circle cx="430" cy="100" r="4"/><circle cx="70" cy="130" r="4"/><circle cx="220" cy="14" r="3"/><circle cx="20" cy="90" r="3"/></g></svg></div>
+  <h1>이음 붕어빵집</h1>
+  <ol class="steps"><li><svg viewBox="0 0 100 60"><use href="#shape" fill="#ffe9ba"/><ellipse cx="44" cy="31" rx="20" ry="10" fill="#6b2222"/></svg>반죽 붓고<br>팥 넣기</li><li><svg viewBox="0 0 100 60"><g style="--x:1">${lid}<g fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 36a22 16 0 0 1 42-7M72 14v16H56"/><path d="M70 42a24 15 0 0 1-32 6"/></g></g></svg>제때<br>뒤집기</li><li><svg viewBox="0 0 100 60"><use href="#fish"/></svg>타기 전에<br>꺼내기</li><li><svg viewBox="0 0 120 100">${person(FOLK.kid)}</svg>손님 눌러<br>하나씩 주기</li></ol>
+  <p>주문보다 하나 더 주면 콤보가 올라 더 벌어요. 손님을 화나게 하거나 덜 익은 것, 탄 것을 꺼내면 생명이 줄고, 생명이 다하면 장사가 끝나요.</p>
+  ${s ? `<button class="go" data-a="cont">${s.run.over ? '점수 올리러 가기' : `${s.run.day}일차 이어서 하기`}</button>` : '<button class="go" data-a="new">장사 시작</button>'}
+  <div class="two"><button class="sub" data-a="rank">랭킹 보기</button><button class="sub" data-a="folk">손님 도감</button></div>${s ? '<button class="sub" data-a="new">새로 시작</button>' : ''}${net.on ? '<a class="back" href="./">이음으로 돌아가기</a>' : ''}`);
+}
+function pauseV() { mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>손님들도 그대로 기다리고 있어요.</p><button class="go" data-a="back">계속하기</button><button class="sub" data-a="folk">손님 도감</button><div class="two"><button class="sub" data-a="home">처음으로</button><button class="sub" data-a="stop">여기서 끝내기</button></div>'); }
+function pause() { if (mode !== 'play') return; save(); pauseV(); }
+const ACT = {
+  new() { run = freshRun(); store.set('run', null); startDay(); }, day: startDay, back: play, pauseV, folk: folkView, rank: () => rankView(), send: () => send(net.name),
+  cont() { const s = store.get('run', null); if (!s) return home(); run = s.run; g = s.g; run.over ? final() : g ? play() : shop(); },
+  home() { mode = 'menu'; home(); }, stop() { endDay(true); } };
+
+/* ── 누르기: 두 엄지로 동시에 눌러도 되게 pointerdown으로 받고, 손가락을 밀면 같은 상태의 틀을 한 번에 처리해요. 키보드는 click ── */
+const drag = new Map(), SLIDE = ['empty', 'batter', 'flip', 'ready', 'dust'];
+function press(e) {
+  if (e.type === 'click' && e.detail) return;
+  const b = e.target.closest('button'); if (!b || !g) return;
+  if (b.classList.contains('mold')) { const i = +b.dataset.i, v = view(g.m[i]); if (e.pointerId != null && SLIDE.includes(v)) drag.set(e.pointerId, v); tapMold(i); }
+  else if (b.classList.contains('cust')) serve(+b.dataset.i);
+  else if (b.id === 'heat') heat();
+  else if (b.dataset.t && g.tray[b.dataset.t] === 'bad') { g.tray.splice(b.dataset.t, 1); drawTray(); draw(); }
+}
+$('game').addEventListener('pointerdown', press); $('game').addEventListener('click', press);
+addEventListener('pointermove', e => { const v = drag.get(e.pointerId); if (!v || mode !== 'play') return; const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('.mold'); if (b && view(g.m[b.dataset.i]) === v) tapMold(+b.dataset.i); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => drag.delete(e.pointerId));
+$('pause').addEventListener('click', pause);
+$('over').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.buy;
+  if (k) {
+    if (k === 'tea') { if (run.wallet < tea() || run.life >= LIFE) return; run.wallet -= tea(); run.tea++; run.life = Math.min(LIFE, run.life + TEA_LIFE); }
+    else { const c = UP.find(x => x.k === k).c[run.up[k]]; if (!(c <= run.wallet)) return; run.wallet -= c; run.up[k]++; }
+    save(); const y = $('over').scrollTop; shop(); $('over').scrollTop = y;
+  } else if (b.dataset.a) ACT[b.dataset.a]();
+});
+$('over').addEventListener('input', e => { if (e.target.id === 'nick') store.set('nick', e.target.value); });
+$('over').addEventListener('submit', e => { e.preventDefault(); const n = $('nick').value.trim(); n ? send(n) : $('nick').focus(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('pagehide', pause);
+addEventListener('contextmenu', e => { if (e.target.closest('#game')) e.preventDefault(); });
+
+g = newDay(); g.last = 'kid'; newCust(0); newCust(2); drawTray(); draw(); home();
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; if (screen === 'final') final(); });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
