@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>이음 듣기 평가</title>
-<meta name="claude:search" content="연주를 듣고 네 개의 보기 중에서 답을 고르는 음악 듣기 퀴즈. 드럼은 리듬 악보, 베이스는 타브 악보, 기타와 건반은 코드를 맞힌다. 분홍색 OMR 답안지와 시험지 모양이고, 열 문제를 풀면 성적표가 나온다. 청음, 귀 훈련, 코드 맞히기, 드럼 퀴즈, ear training quiz.">
+<meta name="claude:search" content="연주를 듣고 네 개의 보기 중에서 답을 고르는 음악 듣기 퀴즈. 건반과 기타는 코드, 베이스는 타브 악보, 드럼과 카혼은 리듬 악보, 오카리나와 멜로디카은 멜로디 악보를 맞힌다. 분홍색 OMR 답안지와 시험지 모양이고, 열 문제를 풀면 성적표가 나온다. 청음, 귀 훈련, 코드 맞히기, 드럼 퀴즈, ear training quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -114,8 +114,10 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-quiz-' + k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem('ieum-quiz-' + k, JSON.stringify(v)) } catch {} } };
 const PART = {
-  drum: ['드럼', '리듬 듣고 악보 고르기'], bass: ['베이스', '연주 듣고 타브 악보 고르기'],
-  guitar: ['기타', '코드와 코드 진행 맞히기'], keys: ['건반', '코드와 코드 진행 맞히기'], all: ['합주', '네 악기가 섞여서 나와요'] };
+  keys: ['건반', '코드와 코드 진행 맞히기'], guitar: ['기타', '코드와 코드 진행 맞히기'],
+  bass: ['베이스', '연주 듣고 타브 악보 고르기'], drum: ['드럼', '리듬 듣고 악보 고르기'],
+  cajon: ['카혼', '둥·탁 리듬 듣고 악보 고르기'], ocarina: ['오카리나', '멜로디 듣고 악보 고르기'], melodion: ['멜로디카', '멜로디 듣고 악보 고르기'],
+  all: ['합주', '일곱 악기가 섞여서 나와요'] }; // 첫 화면에 이 순서대로 보여요
 
 /* ══ 문제 만들기 ══
    한 회는 열 문제이고 n 은 0~9번째예요. 갑자기 어려워지지 않게 뒤로 갈수록 빠르기와 보기끼리의 차이를 조금씩만 바꿔요.
@@ -138,6 +140,35 @@ function drumQ(n) {
   const near = n < 3 ? 9 : n < 6 ? 3 : n < 8 ? 6 : 4, far = n < 3 ? 2 : n < 6 ? 1 : 2;
   const first = () => { let k; do k = make(); while (!tidy(k)); return k; };
   return { kind: 'drum', bpm: 70 + n * 2, opts: four(a => a ? make() : first(), (c, o) => tidy(c) && diff(c, o[0]) <= near && o.every(x => diff(x, c) >= far)) };
+}
+// 카혼: 16분음표 열여섯 칸에 1 둥(베이스), 2 탁(슬랩), 3 톡(손끝). 8분음표 자리는 늘 채워져서 쉼표가 없어요
+function cajonQ(n) {
+  const extra = n < 6 ? 0 : n < 8 ? 1 : 2;
+  const make = () => {
+    const k = Array.from({ length: 16 }, (_, i) => i % 8 === 4 ? 2 : i % 2 ? 0 : 3); k[0] = 1;
+    for (const s of mixed(K8).slice(0, 1 + rnd(3))) k[s] = 1;
+    if (n > 3 && rnd(2)) k[any([6, 10, 14])] = 2; // 네 번째쯤부터는 탁 자리도 바뀌어요
+    for (const s of mixed(K16).slice(0, extra)) k[s] = 1; return k;
+  };
+  const tidy = k => k.filter(v => v === 1).length <= 5 && !k.some((v, i) => v === 1 && k[i + 1] === 1 && k[i + 2] === 1);
+  const near = n < 3 ? 9 : n < 6 ? 3 : n < 8 ? 6 : 4, far = n < 3 ? 2 : n < 6 ? 1 : 2, first = () => { let k; do k = make(); while (!tidy(k)); return k; };
+  return { kind: 'cajon', bpm: 70 + n * 2, opts: four(a => a ? make() : first(), (c, o) => tidy(c) && diff(c, o[0]) <= near && o.every(x => diff(x, c) >= far)) };
+}
+// 오카리나·멜로디카: tone 은 아래 SCALE 의 자리. 옆 음으로 걷거나 조금만 건너뛰어요
+const SCALE = [['시', 71], ['도', 72], ['레', 74], ['미', 76], ['파', 77], ['솔', 79], ['라', 81]];
+function melodyQ(inst, n) {
+  const leap = n < 2 ? 4 : 3, walk = (k, from) => { const m = [from]; while (m.length < k) { const v = m.at(-1) + rnd(leap * 2 + 1) - leap; if (v >= 0 && v < 7) m.push(v); } return m; };
+  const lively = m => new Set(m).size > 2, from = any([1, 3, 5]), first = k => { let m; do m = walk(k, from); while (!lively(m)); return m; };
+  let opts;
+  if (n < 6) {
+    const len = n < 3 ? EVEN[0] : any(EASY), k = len.length, near = n < 4 ? 9 : 2, far = n < 4 ? 2 : 1;
+    opts = four(a => a ? walk(k, from) : first(k), (c, o) => diff(c, o[0]) <= near && o.every(x => diff(x, c) >= far)).map(tone => ({ len, tone }));
+  } else {
+    const [A, B] = n < 8 ? mixed(EASY) : [any(HARD.slice(0, 3)), any([...EASY, HARD[3]])], p = first(5), want = n < 8 ? 2 : 1;
+    let q; do q = walk(5, from); while (diff(p, q) !== want);
+    opts = [[A, p], [A, q], [B, p], [B, q]].map(([len, tone]) => ({ len, tone }));
+  }
+  return { kind: 'melody', inst, bpm: 70 + n * 2, opts };
 }
 // 베이스: len 은 16분음표 단위 길이, deg 는 으뜸음에서 몇 반음 위인지
 const BASS_AT = [[0, 3], [0, 5], [1, 3], [1, 5]]; // 으뜸음 자리 [줄, 프렛] = 솔, 라, 도, 레
@@ -173,12 +204,12 @@ function chordQ(part, n) {
     : four(a => { const c = [...(a || any(FAMOUS))]; if (a) c[1 + rnd(3)] = rnd(6); return c; }, (c, o) => ok(c) && diff(c, o[0]) === 1 && o.every(x => diff(x, c)));
   return { ...base, bpm: 88, prog: 1, opts: seqs.map(s => s.map(i => key[i])) };
 }
-const MAKE = { drum: drumQ, bass: bassQ, guitar: n => chordQ('guitar', n), keys: n => chordQ('keys', n) };
+const MAKE = { drum: drumQ, bass: bassQ, guitar: n => chordQ('guitar', n), keys: n => chordQ('keys', n), cajon: cajonQ, ocarina: n => melodyQ('ocarina', n), melodion: n => melodyQ('melodion', n) };
 function paper(part, mode) {
   const [, step, open] = MODE[mode];
-  const seen = new Set(), order = mixed(['drum', 'bass', 'guitar', 'keys']);
+  const seen = new Set(), order = mixed(Object.keys(MAKE));
   return Array.from({ length: 10 }, (_, n) => {
-    const p = part === 'all' ? order[n % 4] : part;
+    const p = part === 'all' ? order[n % order.length] : part;
     for (let k = 0; ; k++) {
       const q = MAKE[p](Math.floor(n * step)), right = q.opts[0], id = JSON.stringify([p, right]); if (seen.has(id) && k < 60) continue; seen.add(id);
       q.part = p; q.opts = mixed(q.opts); q.a = q.opts.indexOf(right); q.pick = null; q.cut = []; q.heard = 0; q.open = open; return q;
@@ -225,7 +256,22 @@ function piano(m) {
     let lp = 0; for (let i = 0; i < sr * .03; i++) { lp += (Math.random() * 2 - 1 - lp) * .15; d[i] = d[i] * Math.min(1, i / (sr * .003)) + lp * .25 * (1 - i / (sr * .03)); }
   });
 }
+// 오카리나: 거의 맑은 한 음에 숨소리와 가벼운 떨림. 멜로디카: 배음이 많은 리드 소리에 두 리드가 살짝 어긋난 울림
+function blown(inst, m) {
+  return buffer(inst + m, 2.4, (d, sr) => {
+    const f = hz(m), oca = inst === 'ocarina', H = oca ? [1, .05, .035] : [.55, .8, 1, .75, .6, .5, .32, .28, .2, .14, .1, .07]; let ph = 0, lp = 0, lp2 = 0;
+    for (let i = 0; i < d.length; i++) {
+      const t = i / sr, vib = oca ? .0035 * Math.sin(2 * Math.PI * 5.2 * t) * Math.min(1, t * 2.5) - .03 * Math.exp(-t * 45) : 0; ph += 2 * Math.PI * f * (1 + vib) / sr;
+      let v = 0; for (let h = 0; h < H.length; h++) { if (f * (h + 1) > sr / 2.3) break; v += H[h] * Math.sin(ph * (h + 1)); if (!oca) v += .35 * H[h] * Math.sin(ph * (h + 1) * 1.0015 + h); }
+      const w = Math.random() * 2 - 1; lp += (w - lp) * .35; lp2 += (lp - lp2) * .08; const air = lp - lp2;
+      d[i] = v * (1 - Math.exp(-t * (oca ? 70 : 90))) + air * (oca ? .05 + .35 * Math.exp(-t * 40) : .06 * Math.exp(-t * 30));
+    }
+  });
+}
 const HIT = {
+  둥: () => buffer('둥', .34, (d, sr) => { let ph = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += 2 * Math.PI * (78 + 45 * Math.exp(-t * 45)) / sr; d[i] = (Math.sin(ph) + .4 * Math.sin(ph * 2 + .4)) * Math.exp(-t * 14) + .35 * Math.sin(2 * Math.PI * 236 * t) * Math.exp(-t * 34) + (Math.random() * 2 - 1) * .18 * Math.exp(-t * 160); } }),
+  탁: () => buffer('탁', .2, (d, sr) => { let last = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, w = Math.random() * 2 - 1, h = w - last * .6; last = w; d[i] = h * (.6 * Math.exp(-t * 75) + .22 * Math.exp(-t * 24)) + (.5 * Math.sin(2 * Math.PI * 410 * t) + .4 * Math.sin(2 * Math.PI * 905 * t)) * Math.exp(-t * 48); } }),
+  톡: () => buffer('톡', .07, (d, sr) => { let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (Math.random() * 2 - 1 - lp) * .4; d[i] = lp * Math.exp(-t * 110) + .5 * Math.sin(2 * Math.PI * 620 * t) * Math.exp(-t * 90); } }),
   kick: () => buffer('kick', .32, (d, sr) => { let ph = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += 2 * Math.PI * (52 + 130 * Math.exp(-t * 38)) / sr; d[i] = (Math.sin(ph) + .28 * Math.sin(ph * 2)) * Math.exp(-t * 11) + (Math.random() * 2 - 1) * .5 * Math.exp(-t * 420) + .4 * Math.sin(2 * Math.PI * 1700 * t) * Math.exp(-t * 260); } }),
   snare: () => buffer('snare', .26, (d, sr) => { let last = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, w = Math.random() * 2 - 1, h = w - last * .7; last = w; d[i] = h * .55 * Math.exp(-t * 19) + (Math.sin(2 * Math.PI * 190 * t) + .6 * Math.sin(2 * Math.PI * 335 * t)) * .6 * Math.exp(-t * 32); } }),
   hat: () => buffer('hat', .09, (d, sr) => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; d[i] = (w - 2 * a + b) * Math.exp(-i / sr * 62); b = a; a = w; } }),
@@ -242,6 +288,7 @@ function strum(ev, inst, c, t, d, how) { // how: 1 이면 한 음씩, 2 면 진�
     if (how !== 1) ev.push({ t, b: piano(low), v: .3, d }); hi.forEach((m, i) => { const w = how === 1 ? .3 * i : 0; ev.push({ t: t + w, b: piano(m), v: .27, d: d - w }); });
   }
 }
+const CAJON = [, '둥', '탁', '톡'];
 function perform(q, o, asked) {
   const ev = [], at = [], beat = 60 / (q.bpm || 80), s = beat / 4; let t = 0;
   if (q.kind === 'chord' && !q.prog) {
@@ -260,6 +307,10 @@ function perform(q, o, asked) {
       if (i % 2 === 0) ev.push({ t: t + i * s, b: HIT.hat(), v: i % 4 ? .1 : .15 });
       if (i % 8 === 4) ev.push({ t: t + i * s, b: HIT.snare(), v: .42 });
       if (o[i]) ev.push({ t: t + i * s, b: HIT.kick(), v: .95 });
+    } else if (q.kind === 'cajon') {
+      o.forEach((v, i) => { if (v) ev.push({ t: t + i * s, b: HIT[CAJON[v]](), v: [0, .95, .6, .16][v] }); });
+    } else if (q.kind === 'melody') {
+      let p = 0; o.len.forEach((l, i) => { ev.push({ t: t + p * s, b: blown(q.inst, SCALE[o.tone[i]][1]), v: q.inst === 'ocarina' ? .26 : .5, d: l * s * .88 }); p += l; });
     } else {
       for (let i = 0; i < 4; i++) ev.push({ t: t + i * beat, b: HIT.hat(), v: .1 });
       let p = 0; o.len.forEach((l, i) => { const [str, fr] = o.at; ev.push({ t: t + p * s, b: string('b', 28 + str * 5 + fr + o.deg[i], 2.2, .22, 2.6), v: .85, d: l * s * .94 }); p += l; });
@@ -298,6 +349,7 @@ head: 'M3.9 5C7.4 5 11.8 1.7 11.8 -1.7C11.8 -3.7 10.2 -5 7.9 -5C3.5 -5 0 -1.8 0 
 x: 'M11.4 4 6.6 0 11.4 -4C11.5 -4.1 11.6 -4.3 11.6 -4.4C11.6 -4.8 11.3 -5 11.1 -5C11 -5 10.9 -5 10.8 -4.9L5.8 -0.7L0.8 -4.9C0.7 -5 0.6 -5 0.5 -5C0.2 -5 0 -4.7 0 -4.5C0 -4.3 0.1 -4.1 0.2 -4L5 0L0.2 4C0 4.1 0 4.2 0 4.4C0 4.7 0.2 5 0.5 5C0.6 5 0.7 5 0.8 4.9L5.8 0.7L10.8 4.9C10.9 5 11 5 11.1 5C11.4 5 11.6 4.7 11.6 4.4C11.6 4.2 11.5 4.1 11.4 4Z',
 f8: 'M9.6 -30.4C10.2 -28.7 10.4 -26.7 10.4 -24.9C10.4 -22.6 9.4 -19.2 8.8 -17.8C7.4 -14.5 5.4 -11.2 0 -9.4V-0C0 0.4 0.3 0.6 0.6 0.6C1 0.6 1.5 0.3 1.6 -0.3C2.3 -4.1 5.2 -7.6 7.3 -10.8C9.8 -14.7 12.2 -19.5 12.2 -24.5C12.2 -27.6 11.4 -30.4 11.1 -31.7C11 -32.2 10.8 -32.3 10.5 -32.3C9.9 -32.3 9.2 -31.6 9.6 -30.4Z',
 f16: 'M9.6 -31.4C10.2 -28.1 10.2 -24.4 8.7 -21.3C5.9 -15.7 2.7 -15.6 0.2 -15.5H0V-0C0 0.2 0.3 0.4 0.7 0.4C1 0.4 1.4 0.3 1.5 -0.2C2.4 -6.3 10.3 -8 11.3 -14.3C11.4 -14.8 11.4 -15.2 11.4 -15.8C11.4 -18.2 10.5 -20.6 10.4 -20.8C10.4 -20.9 10.4 -21 10.4 -21.1C10.4 -21.3 10.4 -21.4 10.4 -21.5C11.8 -24.5 11.9 -28.4 11.2 -31.6C11 -32.5 10.8 -32.5 10.3 -32.5C9.8 -32.4 9.5 -32.1 9.6 -31.4ZM9 -18.2C9.2 -18.2 9.5 -18.1 9.6 -18C9.8 -17.7 9.8 -17.3 9.8 -17C9.9 -16.7 9.9 -16.4 9.9 -16.2C9.9 -14.8 9.5 -13.6 8.8 -12.6C7.5 -10.6 4.9 -8.4 2.5 -8.4H2.2C1.8 -8.4 1.6 -8.6 1.6 -8.8C1.6 -8.8 1.6 -8.9 1.6 -8.9C2.5 -12.2 4.7 -13.1 6.6 -15.3C7.4 -16.2 8.1 -17 8.8 -18.1C8.8 -18.2 8.9 -18.2 9 -18.2Z',
+tre: 'M15 -16.6C15 -17.1 15 -17.1 15.3 -17.4C19.6 -21.4 22.9 -26.5 22.9 -32.6C22.9 -36.1 21.9 -39.5 20.3 -41.9C19.7 -42.8 18.6 -43.9 18.2 -43.9C17.6 -43.9 16.4 -42.9 15.6 -42C12.6 -38.7 11.7 -33.7 11.7 -29.6C11.7 -27.2 12 -24.6 12.2 -23C12.3 -22.5 12.4 -22.4 11.9 -22C6.1 -17.3 0 -11.6 0 -3.5C0 3.5 4.8 10.1 14.6 10.1C15.5 10.1 16.5 10 17.3 9.8C17.8 9.8 17.8 9.7 17.9 10.2C18.4 12.9 19 16.4 19 18.2C19 24.2 15 24.9 12.6 24.9C10.5 24.9 9.4 24.2 9.4 23.7C9.4 23.4 9.8 23.3 10.7 23C12 22.7 13.4 21.6 13.4 19.3C13.4 17.1 12 15.2 9.6 15.2C6.9 15.2 5.3 17.3 5.3 19.8C5.3 22.4 6.8 26.3 12.9 26.3C15.6 26.3 20.8 25.1 20.8 18.3C20.8 16 20 12.2 19.6 9.8C19.5 9.3 19.6 9.3 20.1 9.1C24.2 7.5 26.8 4.1 26.8 -0.4C26.8 -5.6 23.1 -10.1 17.2 -10.1C16.2 -10.1 16.2 -10.1 16 -10.8ZM18.8 -37.7C20.1 -37.7 21.2 -36.6 21.2 -34.4C21.2 -30 17.4 -26.4 14.2 -23.6C14 -23.4 13.8 -23.4 13.7 -24C13.6 -25 13.5 -26.4 13.5 -27.6C13.5 -33.9 16.4 -37.7 18.8 -37.7ZM14.4 -10.5C14.6 -9.7 14.6 -9.8 13.8 -9.5C10.3 -8.3 8 -5.2 8 -1.8C8 1.8 9.9 4.4 12.6 5.3C13 5.4 13.4 5.6 13.7 5.6C14 5.6 14.2 5.4 14.2 5.1C14.2 4.8 13.9 4.7 13.6 4.6C11.9 3.9 10.7 2.2 10.7 0.3C10.7 -2 12.3 -3.7 14.7 -4.4C15.4 -4.5 15.4 -4.5 15.5 -4L17.5 7.9C17.6 8.3 17.6 8.3 17 8.4C16.3 8.6 15.5 8.6 14.7 8.6C7.7 8.6 3.2 4.8 3.2 -0.8C3.2 -3.2 3.6 -6.3 6.9 -10.1C9.3 -12.8 11.2 -14.2 13 -15.8C13.4 -16.1 13.5 -16 13.6 -15.6ZM17.2 -4.1C17.1 -4.6 17.2 -4.7 17.6 -4.7C20.9 -4.4 23.6 -1.7 23.6 1.8C23.6 4.4 22 6.4 19.8 7.5C19.3 7.8 19.2 7.8 19.2 7.3Z',
 clef: 'M6.4 9.4V-9.4C6.4 -9.7 6.2 -10 5.8 -10H0.6C0.2 -10 0 -9.7 0 -9.4V9.4C0 9.7 0.2 10 0.6 10H5.8C6.2 10 6.4 9.7 6.4 9.4ZM15.3 -9.4C15.3 -9.7 15 -10 14.7 -10H9.4C9.1 -10 8.9 -9.7 8.9 -9.4V9.4C8.9 9.7 9.1 10 9.4 10H14.7C15 10 15.3 9.7 15.3 9.4Z',
 };
 const gl = (n, x, y, k = .8) => `<path transform="translate(${x} ${y}) scale(${k})" d="${G[n]}"/>`;
@@ -305,7 +357,7 @@ const X = s => 42 + s * 17, ln = (x1, y1, x2, y2, w = 1.3) => `<path d="M${x1} $
 const slab = (x1, x2, y) => `<path d="M${x1 - .6} ${y}H${x2 + .6}v4H${x1 - .6}Z"/>`, dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.8"/>`;
 const svg = (h, body, label) => `<svg class="m" viewBox="0 0 320 ${h}" width="320" height="${h}" role="img" aria-label="${label}">${body}<path class="hd" d="M0 0V${h}"/></svg>`;
 // 아래로 뻗는 기둥과 꼬리. notes: [칸, 길이]. 한 박 안의 짧은 음표끼리는 이어 붙여요
-function tails(notes, y0, y1, k) {
+function tails(notes, y0, y1, k, side = [6, 7]) { // y0 는 숫자이거나 칸마다 다른 높이. side 는 점 자리
   let o = '';
   for (let b = 0; b < 4; b++) {
     const g = notes.filter(([s, d]) => s >> 2 === b && d < 4);
@@ -314,7 +366,7 @@ function tails(notes, y0, y1, k) {
     o += slab(X(g[0][0]), X(g.at(-1)[0]), y1 - 4);
     g.forEach(([s, d], i) => { if (d !== 1) return; const next = g[i + 1], prev = g[i - 1]; if (next?.[1] === 1) o += slab(X(s), X(next[0]), y1 - 10); else if (prev?.[1] !== 1) o += prev ? slab(X(s) - 8, X(s), y1 - 10) : slab(X(s), X(s) + 8, y1 - 10); });
   }
-  for (const [s, d] of notes) { o += ln(X(s), y0, X(s), y1); if (d === 3 || d === 6) o += dot(X(s) + 6, y0 + 7); }
+  for (const [s, d] of notes) { const y = y0.call ? y0(s) : y0; o += ln(X(s) + .6, y, X(s) + .6, y1); if (d === 3 || d === 6) o += dot(X(s) + side[0], y + side[1]); }
   return o;
 }
 function drumScore(k) { // 하이햇·스네어·킥을 한 기둥에 모아 그려요. 도돌이표가 있으니 한 번 들을 때 두 마디가 나와요
@@ -332,13 +384,36 @@ function drumScore(k) { // 하이햇·스네어·킥을 한 기둥에 모아 그
   }
   return svg(62, o, '드럼 악보. 킥 자리: ' + k.map((v, i) => v ? i / 4 + 1 + '박' : '').filter(Boolean).join(', '));
 }
-function drumGrid(k) { // 악보가 낯선 사람을 위한 칸 그림
-  let o = ''; [['하이햇', i => i % 2 === 0], ['스네어', i => i % 8 === 4], ['킥', i => k[i]]].forEach(([n, on], r) => {
+function cajonScore(k) { // 줄 아래가 둥, 줄 위가 탁, 작은 x 가 톡
+  let o = ln(2, 36, 319, 36, 1.1) + gl('clef', 6, 36) + ln(25.5, 24, 25.5, 48, 3.5) + ln(29.5, 24, 29.5, 48) + dot(34, 31) + dot(34, 41) + ln(317.3, 24, 317.3, 48, 3.5) + ln(313, 24, 313, 48) + dot(309, 31) + dot(309, 41);
+  const R = i => X(i) + 9;
+  for (let b = 0; b < 16; b += 4) {
+    const on = [0, 1, 2, 3].map(i => b + i).filter(i => k[i]); o += slab(R(b), R(on.at(-1)), 1);
+    for (const i of on) {
+      const y = [0, 42, 28, 36][k[i]]; o += k[i] === 3 ? gl('x', X(i) + 2, y, .6) : gl('head', X(i), y);
+      o += ln(R(i), y - 1, R(i), 3) + `<text x="${X(i) + 5}" y="67" font-size="14" text-anchor="middle" font-weight="${k[i] === 3 ? 400 : 700}" fill="${k[i] === 3 ? '#5d5660' : '#17151a'}">${CAJON[k[i]]}</text>`; if (i % 2) o += slab(R(i - 1), R(i), 7);
+    }
+    if (on.length === 4) o += slab(R(b + 1), R(b + 2), 7);
+  }
+  return svg(72, o, '카혼 악보: ' + k.filter(Boolean).map(v => CAJON[v]).join(' '));
+}
+function melodyScore({ len, tone }) {
+  let o = '', p = 0; const at = [], notes = [], y = t => 36 - t * 4; for (let i = 0; i < 5; i++) o += ln(2, 20 + i * 8, 318, 20 + i * 8, .9);
+  o += gl('tre', 6, 44) + ln(317.5, 20, 317.5, 52, 1.6);
+  len.forEach((l, i) => {
+    const t = tone[i]; at[p] = y(t); notes.push([p, l]); if (t === 6) o += ln(X(p) - 3.5, 12, X(p) + 13, 12);
+    o += gl('head', X(p), y(t)) + `<text x="${X(p) + 5}" y="86" font-size="14" font-weight="500" text-anchor="middle" fill="#5d5660">${SCALE[t][0]}</text>`; p += l;
+  });
+  return svg(90, o + tails(notes, s => at[s] + 1, 70, .7, [14, -3]), '악보: ' + tone.map(t => SCALE[t][0]).join(' '));
+}
+const drumGrid = k => gridOf([['하이햇', i => i % 2 === 0], ['스네어', i => i % 8 === 4], ['킥', i => k[i]]]), cajonGrid = k => gridOf([['탁', i => k[i] === 2], ['톡', i => k[i] === 3], ['둥', i => k[i] === 1]]);
+function gridOf(rows) { // 악보가 낯선 사람을 위한 칸 그림
+  let o = ''; rows.forEach(([n, on], r) => {
     const y = 18 + r * 23; o += `<text x="0" y="${y + 14}" font-size="13" font-weight="700">${n}</text>`;
     for (let i = 0; i < 16; i++) o += `<rect x="${X(i)}" y="${y}" width="15" height="19" rx="3" fill="${on(i) ? '#17151a' : i >> 2 & 1 ? '#fbdde3' : '#fdecef'}"/>`;
   });
   for (let b = 0; b < 4; b++) o += `<text x="${X(b * 4) + 7.5}" y="12" font-size="13" text-anchor="middle" font-weight="700" fill="#cf3f63">${b + 1}</text>`;
-  return svg(88, o, '드럼 칸 그림');
+  return svg(88, o, '칸 그림');
 }
 const FING = { 0: [0, 0], 2: [0, 2], 3: [0, 3], 4: [1, -1], 5: [1, 0], 7: [1, 2], 9: [2, -1], 10: [2, 0], 12: [2, 2] }; // 으뜸음에서 [위로 몇 줄, 몇 프렛]
 const NAME = ['도', '도♯', '레', '미♭', '미', '파', '파♯', '솔', '라♭', '라', '시♭', '시'];
@@ -365,7 +440,7 @@ function pianoPic(c) {
   return `<svg viewBox="0 0 128 44" width="128" height="44" aria-hidden="true">${o}</svg>`;
 }
 let grid = store.get('grid', false);
-const pic = (q, o) => q.kind === 'drum' ? (grid ? drumGrid : drumScore)(o) : q.kind === 'bass' ? bassTab(o)
+const pic = (q, o) => q.kind === 'drum' ? (grid ? drumGrid : drumScore)(o) : q.kind === 'cajon' ? (grid ? cajonGrid : cajonScore)(o) : q.kind === 'melody' ? melodyScore(o) : q.kind === 'bass' ? bassTab(o)
   : q.prog ? `<span class="pg">${o.map(c => `<span class="ch">${c}</span>`).join('')}</span>` : `<span class="cd"><span class="ch">${o}</span>${q.inst === 'guitar' ? guitarPic(o) : pianoPic(o)}</span>`;
 
 /* ══ 화면 ══ */
@@ -376,8 +451,9 @@ const MODE = {
   mid: ['중간', .8, true, 'best-mid', '보기를 처음부터 보면서 들어요. 뒤로 가면 보기가 조금씩 비슷해져요.'],
   hard: ['어려움', 1, false, 'best', '보기 없이 먼저 들어요. 연주가 끝나면 보기가 나오고, 서로 많이 비슷해져요.'] };
 let mode = store.get('mode', 'easy'); if (!MODE[mode]) mode = 'easy';
-/* ══ 랭킹 ══ 이음 주소에서만 켜져요. 영역마다 최고 점수에 난이도 배수(쉬움 1, 중간 2, 어려움 3)를 곱한 값(0~300)과 그 합(s)을 Firestore quizScores 에 회원마다 하나씩 */
-const TIMESBY = { easy: 1, mid: 2, hard: 3 }, FIELD = { drum: 'd', bass: 'b', guitar: 'g', keys: 'k', all: 'e' };
+/* ══ 랭킹 ══ 이음 주소에서만 켜져요. 최고 점수에 난이도 배수(쉬움 1, 중간 2, 어려움 3)를 곱한 값(0~300)과 그 합(s)을 Firestore quizScores 에 회원마다 하나씩.
+   보안 규칙의 칸이 다섯 개(d b g k e)라서 비슷한 악기는 한 칸을 같이 쓰고, 그중 가장 높은 점수가 들어가요: d 드럼·카혼, k 건반·오카리나·멜로디카 */
+const TIMESBY = { easy: 1, mid: 2, hard: 3 }, FIELD = { drum: 'd', bass: 'b', guitar: 'g', keys: 'k', all: 'e', cajon: 'd', ocarina: 'k', melodion: 'k' };
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR');
 const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
 async function netStart() {
@@ -395,11 +471,12 @@ async function netStart() {
 const note = t => `<p class="empty">${t}</p>`;
 const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요. 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.';
 const pend = () => store.get('pend', {}); // 아직 못 올린 점수 {영역: 배수를 곱한 점수}
-const rankBox = () => net.on ? `<div><h3>듣기 평가 랭킹</h3><div id="rank">${note('불러오는 중…')}</div><p class="tiny" style="margin-top:6px">다섯 영역의 최고 점수를 더해요. 쉬움은 1배, 중간은 2배, 어려움은 3배이고 만점은 1,500점이에요.</p></div>` : '';
+const rankBox = () => net.on ? `<div><h3>듣기 평가 랭킹</h3><div id="rank">${note('불러오는 중…')}</div><p class="tiny" style="margin-top:6px">건반·기타·베이스·드럼·합주의 최고 점수를 더해요. 오카리나와 멜로디카은 건반과, 카혼은 드럼과 견줘서 높은 점수가 들어가요. 쉬움은 1배, 중간은 2배, 어려움은 3배, 만점은 1,500점이에요.</p></div>` : '';
 async function upload() {
   const { F, db, uid } = net, p = pend(); if (!Object.keys(p).length) return;
-  const ref = F.doc(db, 'quizScores', uid), old = (await F.getDoc(ref)).data(), row = { s: 0 };
-  for (const k in FIELD) row.s += row[FIELD[k]] = Math.max(old?.[FIELD[k]] || 0, p[k] || 0);
+  const ref = F.doc(db, 'quizScores', uid), old = (await F.getDoc(ref)).data(), row = {};
+  for (const k in FIELD) { const f = FIELD[k]; row[f] = Math.max(row[f] || 0, old?.[f] || 0, p[k] || 0); }
+  row.s = Object.values(row).reduce((a, b) => a + b);
   if (row.s > (old?.s ?? -1)) await F.setDoc(ref, { ...row, at: F.serverTimestamp() });
   const now = pend(); for (const k in p) if (now[k] === p[k]) delete now[k]; store.set('pend', now);
 }
@@ -426,7 +503,7 @@ let S = null; // 지금 푸는 시험 { part, qs, i, review }
 const RING = '<svg class="o" viewBox="0 0 54 54" aria-hidden="true"><path d="M31 5C15 2 4 14 5 28s13 23 26 20 20-16 17-28S32 3 18 9" fill="none" stroke="#e0142c" stroke-width="3.5" stroke-linecap="round"/></svg>';
 const ICON = { play: '<path d="M7 4v16l13-8Z" fill="#fff"/>', stop: '<path d="M6 6h12v12H6Z" fill="#fff"/>', ear: '<path d="M4 9v6h4l5 5V4L8 9Zm12-1q4 4 0 8m2.500-11q7 7 0 14" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>' }, icon = n => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const worth = q => q.pick !== q.a ? 0 : q.cut.length ? 5 : 10;
-const ask = q => ({ drum: '들리는 드럼 악보를 고르세요.', bass: '들리는 베이스 타브 악보를 고르세요.' })[q.kind]
+const ask = q => ({ drum: '들리는 드럼 악보를 고르세요.', bass: '들리는 베이스 타브 악보를 고르세요.', cajon: '들리는 카혼 악보를 고르세요.', melody: `들리는 ${PART[q.part][0]} 악보를 고르세요.` })[q.kind]
   || (q.prog ? `${PART[q.inst][0]} 코드 네 개가 차례로 나와요. 들리는 진행을 고르세요.` : `먼저 ${q.ref} 코드가 나와요. 그다음에 들리는 ${PART[q.inst][0]} 코드를 고르세요.`);
 
 function home() {
@@ -454,7 +531,7 @@ function show(auto) {
   app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 <small>${MODE[mode][0]}</small></h2><button data-a="${S.review ? 'result' : 'quit'}">${S.review ? '성적표로' : '그만하기'}</button></div><div class="omr" id="omr" role="img" aria-label="열 문제 중 ${S.i + 1}번째">${strip()}</div></header>
   <section id="body"><p class="q">${S.i + 1}. ${ask(q)}</p>
     <div class="play"><button id="pl" data-a="listen" aria-label="연주 듣기">${icon('play')}</button><div><div id="st">연주 듣기</div><div id="bar"><i></i></div></div></div>
-    <div class="tools">${q.kind === 'drum' ? `<button id="grid" data-a="grid"></button>` : ''}<button id="hint" data-a="hint">둘 지우기 (-5점)</button></div>
+    <div class="tools">${q.kind === 'drum' || q.kind === 'cajon' ? `<button id="grid" data-a="grid"></button>` : ''}<button id="hint" data-a="hint">둘 지우기 (-5점)</button></div>
     <div class="ops ${q.kind === 'chord' && !q.prog ? 'grid' : ''}" id="ops"></div></section>
   <footer id="foot" hidden><p id="say" aria-live="polite"></p><button class="go" data-a="next"></button></footer>`;
   draw(); scrollTo(0, 0); if (auto) listen();
@@ -503,7 +580,7 @@ function result() {
   const g = GRADE.find(g => pts >= g[0]);
   app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 성적표 <small>${MODE[mode][0]}</small></h2></div></header><div class="pad">
   <div class="score"><div class="pen" aria-label="${pts}점">${pts}<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5Q50 1 97 4M8 11q45-4 84-2" fill="none" stroke="#e0142c" stroke-width="2.500" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div><div class="gr"><span>평가</span><b>${g[1]}</b></div></div>
-  <p><b>${g[2]}</b> ${old < 0 ? '' : pts > old ? `지난 최고 ${old}점을 넘었어요.` : `내 최고 점수는 ${old}점이에요.`}${net.on ? ` 랭킹에는 ${pts * by}점(${pts} × ${by})으로 들어가요.` : ''}</p>
+  <p><b>${g[2]}</b> ${old < 0 ? '' : pts > old ? `지난 최고 ${old}점을 넘었어요.` : `내 최고 점수는 ${old}점이에요.`}${net.on ? ` 랭킹 점수로는 ${pts * by}점(${pts} × ${by})이에요.` : ''}</p>
   <div class="list">${S.qs.map((q, i) => `<button data-q="${i}" aria-label="${i + 1}번 ${q.pick === q.a ? '맞음' : '틀림'}, 다시 보기"><svg viewBox="0 0 54 54" aria-hidden="true">${q.pick === q.a ? RING.replace(/<\/?svg[^>]*>/g, '') : '<path d="M44 6 10 48" stroke="#e0142c" stroke-width="4" stroke-linecap="round"/>'}</svg>${i + 1}번</button>`).join('')}</div>
   <p class="tiny">번호를 누르면 그 문제를 다시 듣고 보기끼리 비교할 수 있어요.</p>
   <button class="go" data-a="again">새 문제로 한 번 더</button><button class="sub" data-a="home">다른 영역 고르기</button>${rankBox()}</div>`;
