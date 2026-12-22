@@ -137,14 +137,16 @@ dialog::backdrop{background:#0008}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-#p1{display:flex;flex-direction:column;gap:14px}#games{order:-1;display:grid;gap:12px}
+#p1{display:flex;flex-direction:column;gap:14px}#games{display:grid;gap:12px}
+/* 휴대폰 1부: 이음 소개를 팀 목록 위로, 게임은 맨 아래로 */
+@media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #p1:not([hidden]){display:contents}main.p1 #creed{order:-1;margin:0 0 16px;padding-top:26px;border-top:0;border-bottom:1px solid var(--line)}main.p1 #outRow{order:1;margin:14px 0}main.p1 #games{order:2;margin-bottom:16px}}
 .gcard{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:linear-gradient(120deg,#5f4377,#b4566f);color:#fff;text-decoration:none}
 .gcard svg{width:64px;height:40px;flex:none}.gcard span{flex:1}.gcard b{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}.gcard small{display:block;font-size:13px;line-height:1.4}
 .gcard.king{background:#ff5a36;color:#1d1a2b}.game:has(.gplay){order:-1}
 .gcard em{flex:none;font-style:normal;font-weight:700;background:#fff;color:#16171c;border-radius:12px;padding:10px 14px;font-size:15px}
 .gplay{border-radius:18px;overflow:hidden;background:#8e2418}.gplay iframe{display:block;width:100%;height:min(720px,100vh - 90px);border:0}.gplay button{width:100%;color:#fff;font-weight:700;font-size:15px}
 @media(max-width:519px){.gcard small{display:none}}
-@media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{order:0;position:sticky;top:14px}
+@media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}
 .gcard{flex-direction:column;text-align:center;padding:18px 20px}.gcard svg{width:min(150px,60%);height:auto;aspect-ratio:5/3}.gcard b{font-size:32px}.gcard small{font-size:15px;margin-top:6px}.gcard em{padding:12px 28px;font-size:17px}}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -325,7 +327,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.73 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.74 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -668,7 +670,7 @@ async function start() {
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
     const p1 = part === "1";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1; $("p2intro").hidden = p1; $("p1intro").hidden = !p1;
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1; $("p1intro").hidden = !p1;
     $("edgeL").hidden = p1; $("edgeR").hidden = !p1;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
