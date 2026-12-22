@@ -629,7 +629,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.144 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.145 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -780,15 +780,25 @@ async function start() {
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
   // 처음 들어온 분: 사용법 창을 닫으면 이용 안내를 한 번 보여 주고, 그다음 이름을 물어요
-  // 본 것은 이 기기에 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
+  // 본 것은 계정에 적어 둬서 기기를 바꿔도 다시 안 나와요. 나만 읽고 쓰는 noteBlocks/{나}/who 에 "about-칸 이름"으로 적어요
+  // (보안 규칙을 다시 게시하지 않으려고 이 자리를 같이 써요. 차단한 회원을 읽을 때는 빼요). 계정에 적지 못할 때를 위해 기기에도 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
-  const aboutDue = () => { let seen = []; try { seen = (localStorage.getItem(aboutKey()) || "").split(","); } catch (e) {} return aboutNew().some(k => !seen.includes(k)); };
-  const aboutSeen = () => { if (me) try { localStorage.setItem(aboutKey(), aboutNew().join(",")); } catch (e) {} };
+  const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
+  const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
+  const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
+  const aboutSave = keys => keys.forEach(k => { if (!aboutAcc?.includes(k)) F.setDoc(doc(db, "noteBlocks", me.uid, "who", ABOUT + k), { at: serverTimestamp() }).catch(() => {}); });
+  const aboutSeen = () => { if (!me) return; const keys = aboutNew(); try { localStorage.setItem(aboutKey(), [...new Set([...aboutHere(), ...keys])].join(",")); } catch (e) {} aboutSave(keys); };
+  // ids: noteBlocks 에서 읽은 것. 읽을 수 없으면(규칙 게시 전) null 이고, 그때는 기기에 적힌 것만 봐요
+  function aboutRead(ids) {
+    const first = !aboutAcc; aboutAcc = (ids || []).filter(k => k.startsWith(ABOUT)).map(k => k.slice(ABOUT.length));
+    if (ids && first) aboutSave(aboutHere()); // 전에 이 기기에서 확인한 것도 계정으로 옮겨요
+    welcome();
+  }
   function welcome() {
     if (!me || $("aboutDlg").open) return;
-    if (aboutDue() && !aboutShown) { if (!document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
+    if (aboutDue() && !aboutShown) { if (aboutAcc && !document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
   }
   var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
@@ -799,7 +809,7 @@ async function start() {
   ["aboutDlg", "guideDlg", "installDlg"].forEach(i => $(i).addEventListener("close", welcome));
 
   function enter(u) {
-    me = u; gotNames = aboutShown = false;
+    me = u; gotNames = aboutShown = false; aboutAcc = null;
     ["appBar", "meBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
@@ -1464,7 +1474,7 @@ async function start() {
     unNotes = [
       onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
-      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { blocks = snap.docs.map(d => d.id); drawNotes(); }, off),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT)); drawNotes(); if (!snap.metadata.fromCache) aboutRead(ids); }, e => { off(e); aboutRead(null); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
     ];
   }
