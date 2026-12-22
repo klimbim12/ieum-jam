@@ -239,10 +239,12 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 <div class="net" id="net" popover="manual" role="status" hidden></div>
 <p class="notice" id="notice" role="status" hidden></p>
 <div class="acct"><button type="button" id="meBtn" aria-label="내 메뉴" aria-expanded="false" aria-controls="meMenu" hidden></button>
-  <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. 이음마일리지는 "내 프로필 수정" 바로 아래 자리예요 -->
+  <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. -->
   <div id="meMenu" hidden>
     <div class="mewho"><b id="meName"></b><small id="meMail"></small></div>
     <button type="button" data-me="name"><i aria-hidden="true">✏️</i>내 프로필 수정</button>
+    <button type="button" data-me="look" data-mile hidden><i aria-hidden="true">🎨</i>내 캐릭터 꾸미기</button>
+    <button type="button" data-me="mile" data-mile hidden><i aria-hidden="true">🪙</i>이음마일리지<b id="mileN" style="margin-left:auto;color:var(--acc)"></b></button>
     <button type="button" data-me="note" id="noteBtn" hidden><i aria-hidden="true">✉️</i>쪽지<span id="noteN" class="tag" hidden></span></button>
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
@@ -392,6 +394,9 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">추가</button></div>
 </form></dialog>
 
+<!-- 내 캐릭터와 이음마일리지. 속은 mile.js 가 채워요 -->
+<dialog id="avDlg" aria-labelledby="avT"></dialog>
+
 <!-- 관리자 화면: 운영자에게만 보여요. 관리할 것을 더할 때는 details.adm 을 하나 더 붙이고 drawAdmin() 에서 채워요 -->
 <dialog id="admDlg" aria-labelledby="admT"><div class="admbar"><div><h2 id="admT">관리자 화면</h2><button type="button" data-close>‹ 이음으로 돌아가기</button></div></div><div class="dl">
   <p class="hint">운영자에게만 보여요. 여기서 바꾸면 회원 모두의 화면에 바로 나타나요.</p>
@@ -416,6 +421,16 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요. 완전히 지운 곡은 되살릴 수 없어요.</p>
     <div id="trash"></div>
   </div></details>
+  <details class="adm" id="admMile" hidden><summary><b>🪙 이음마일리지 적립표</b><span id="mlS"></span></summary><form id="mlForm">
+    <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
+      <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
+      <label>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
+      <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
+      <label>첫 선물<input type="number" data-r="gift" min="0" max="1000" required></label>
+    </div>
+    <div class="row"><button class="pri">적립표 바꾸기</button></div>
+  </form></details>
   <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
     <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
     <div id="nrList" style="display:grid;gap:10px"></div>
@@ -514,7 +529,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.132 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.133 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -545,10 +560,11 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F] = await Promise.all([
+  const [{ initializeApp }, A, F, ML] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+    import("./mile.js?v=1").catch(e => { console.error(e); return null; }) // 못 불러와도 이음은 그대로 열려요
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -651,7 +667,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
@@ -671,7 +687,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes();
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid);
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -758,6 +774,9 @@ async function start() {
     $("dayS").textContent = dayText(b);
     setHtml($("dayM"), ks.map(k => `<option value="${k}">${k.slice(0, 4)}년 ${dayText(k)}${days[k] ? " (바꿈)" : ""}</option>`).join(""));
     drawDay();
+    // 이음마일리지 적립표
+    $("admMile").hidden = !mile?.ratesReady();
+    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} · 후기 ${c.review} · 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -793,7 +812,7 @@ async function start() {
       .then(() => { ok(`${Number(k.slice(5))}월 오픈마이크를 ${dText(dateOf(k, d))}로 바꿨어요`); if ($("dayM").value === k) fillDay(); }).catch(fail);
   }
   $("admBtn").onclick = () => {
-    opArmed = null; $("admDlg").showModal(); fillNotice();
+    opArmed = null; mlEdit = false; $("admDlg").showModal(); fillNotice();
     if (notice === null) { checkAdmin(); watchAdmin(); }
     drawAdmin(); $("dayM").selectedIndex = 0; fillDay(); trashArmed = null; drawTrash();
   };
@@ -806,6 +825,12 @@ async function start() {
   };
   $("ntWhen").onchange = $("ntA").oninput = $("ntB").oninput = drawSpan;
   $("ntOff").onclick = () => deleteDoc(doc(db, "settings", "notice")).then(() => { fillNotice(); alertBox("✓ 공지를 내렸어요", true); }).catch(fail);
+  let mlEdit = false;
+  $("mlForm").oninput = () => { mlEdit = true; };
+  $("mlForm").onsubmit = e => {
+    e.preventDefault(); const v = Object.fromEntries([...$("mlForm").querySelectorAll("[data-r]")].map(i => [i.dataset.r, Math.round(Number(i.value))]));
+    setDoc(doc(db, "settings", "mileage"), { ...v, by: me.uid, at: serverTimestamp() }).then(() => { mlEdit = false; document.activeElement?.blur(); alertBox("✓ 적립표를 바꿨어요", true); drawAdmin(); }).catch(fail);
+  };
   $("dayM").onchange = fillDay; $("dayIn").oninput = $("dayIn").onchange = drawDay;
   $("dayForm").onsubmit = e => { e.preventDefault(); const d = pickedDay(); if (d) saveDay($("dayM").value, d); };
   $("dayBase").onclick = () => { const k = $("dayM").value; saveDay(k, baseDay(k)); };
@@ -867,7 +892,9 @@ async function start() {
   function toTrash(c, s) {
     const patch = { m: `0-${s.m}|${Date.now()}` };
     if (c === "songs") { if (!s.order) patch.order = order(s); if (s.link == null) patch.link = ""; } // 보안 규칙이 두 칸을 꼭 확인해요
-    return updateDoc(doc(db, c, s.id), patch).then(() => alertBox(`✓ 곡을 지웠어요. 잘못 지웠다면 ${KEEP}일 안에 운영자에게 말해 주세요`, true)).catch(fail);
+    const ref = doc(db, c, s.id), paid = s.by === me.uid && mile?.paid(c, s.id); // 내 곡으로 받은 마일리지는 함께 빼야 지워져요
+    return (paid ? mile.drop(c, s.id, tx => tx.update(ref, patch)) : updateDoc(ref, patch).then(() => 0))
+      .then(n => alertBox(`✓ 곡을 지웠어요. ${n ? `이음마일리지 ${n}도 사라졌어요. ` : ""}잘못 지웠다면 ${KEEP}일 안에 운영자에게 말해 주세요`, true)).catch(fail);
   }
   function sweepTrash() {
     if (!admin) return;
@@ -1152,7 +1179,7 @@ async function start() {
     if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
     $("rvList").innerHTML = list.length ? list.map(r => {
       const h = r.h || [], on = h.includes(me.uid), mine = r.u === me.uid, id = esc(r.id);
-      return `<article class="rvc"><div class="who"><b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
+      return `<article class="rvc"><div class="who">${face(r.u, 32)}<b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
       <div class="act"><button class="hb" data-rv="heart" data-id="${id}" aria-pressed="${on}" aria-label="공감 ${h.length}개">${on ? "♥" : "♡"} ${h.length || "공감"}</button>${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></article>`; }).join("")
       : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
   }
@@ -1179,7 +1206,8 @@ async function start() {
     if (act === "del" && rvArmed !== r.id) { rvArmed = r.id; return render(); }
     rvArmed = null;
     if (act === "heart") updateDoc(ref, { h: (r.h || []).includes(me.uid) ? arrayRemove(me.uid) : arrayUnion(me.uid) }).catch(fail);
-    if (act === "del") deleteDoc(ref).then(() => ok("후기를 지웠어요")).catch(fail);
+    if (act === "del") (r.u === me.uid && mile?.paid("reviews", r.id) ? mile.drop("reviews", r.id, tx => tx.delete(ref)) : deleteDoc(ref).then(() => 0))
+      .then(n => ok("후기를 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
     if (act === "edit") { rvEditId = r.id; $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
     render();
   });
@@ -1385,7 +1413,8 @@ async function start() {
     paint();
     if (!me) return;
     drawAdmin(); drawNotes();
-    $("meName").textContent = myName() || "이름을 정해 주세요"; $("meBtn").textContent = [...(myName() || "나")][0].toUpperCase();
+    $("meName").textContent = myName() || "이름을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
+    tellMile();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -1418,9 +1447,9 @@ async function start() {
       ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 고치기 보이기</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" >고치기 숨기기</button>`}</div>` : ""}
       ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m > START && !ended(shift(s.m, -1)) ? "" : "disabled"}>${armed === "prev:" + s.id ? `${Number(shift(s.m, -1).slice(5))}월로 옮길까요?` : "‹ 이전 달"}</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">${armed === "next:" + s.id ? `${Number(shift(s.m, 1).slice(5))}월로 옮길까요?` : "다음 달 ›"}</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
-      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}${canDel && !v.length && ks.length > 1 ? `<button class="mdel" data-act="rmpart" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)} 파트 빼기">${armed === "rmpart:" + s.id + ":" + k ? "뺄까요?" : "×"}</button>` : ""}</div><div class="ppl">${v.map(u => u === me.uid && tidy ? `<span class="chip mine lock" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>` : u === me.uid
-        ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
-        : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) || s.closed || over ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}${s.closed || tidy ? "" : `<div class="part" style="border-top:1px dashed var(--line)"><div></div><div><button class="join" style="--pc:var(--mute)" data-act="addpart" data-id="${esc(s.id)}">+ 파트 추가</button></div></div>`}</div>
+      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}${canDel && !v.length && ks.length > 1 ? `<button class="mdel" data-act="rmpart" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)} 파트 빼기">${armed === "rmpart:" + s.id + ":" + k ? "뺄까요?" : "×"}</button>` : ""}</div><div class="ppl">${v.map(u => u === me.uid && tidy ? `<span class="chip mine lock" style="display:inline-flex;align-items:center">${face(u)}${esc(nm(u))}</span>` : u === me.uid
+        ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${face(u)}${esc(nm(u))}</button>`
+        : `<span class="chip" style="display:inline-flex;align-items:center">${face(u)}${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) || s.closed || over ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}${s.closed || tidy ? "" : `<div class="part" style="border-top:1px dashed var(--line)"><div></div><div><button class="join" style="--pc:var(--mute)" data-act="addpart" data-id="${esc(s.id)}">+ 파트 추가</button></div></div>`}</div>
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
         <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
@@ -1522,9 +1551,22 @@ async function start() {
     const at = document.querySelector(goP === "r" ? `#rvList [data-id="${CSS.escape(id)}"]` : `${goP === "1" ? "#p1List" : "#list"} [data-sid="${CSS.escape(id)}"]`);
     if (at) (at.closest("article.rvc") || at).scrollIntoView({ block: "center", behavior: "smooth" });
   });
+  // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
+  // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
+  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
+    go: to => { goPart(to === "review" ? "r" : to === "song" ? "2" : "1"); (to === "game" ? $("games") : document.body).scrollIntoView({ behavior: "smooth" }); } }), mileT;
+  function face(u, size) { return mile?.face(u, size) || ""; }
+  // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요
+  function tellMile() {
+    if (!mile) return;
+    document.querySelectorAll("[data-mile]").forEach(b => b.hidden = !mile.ready()); $("mileN").textContent = mile.balance();
+    const at = x => x.at?.toMillis?.() ?? 0, my = (c, l) => l.filter(s => s.by === me.uid && /^\d{4}-\d{2}$/.test(s.m)).map(s => ({ c, id: s.id, at: at(s) }));
+    const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
+    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), names });
+  }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });

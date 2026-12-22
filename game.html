@@ -312,9 +312,9 @@ async function loadRank() {
 }
 async function readRank() {
   if (!net.on) return store.get('rank', []);
-  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'gameScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const { F, db } = net, [sc, us, fc] = await Promise.all([F.getDocs(F.query(F.collection(db, 'gameScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users')), window.ieumFaces?.(F, db)]);
   const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
-  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s }));
+  return sc.docs.map(d => ({ id: d.id, f: fc?.[d.id], n: nm[d.id] || '알 수 없음', s: d.data().s }));
 }
 
 /* ── 그림 ── */
@@ -574,7 +574,7 @@ function reviews() {
 }
 function endDay(dead) {
   run.total += g.earn; run.wallet += g.earn; run.served += g.served; run.lost += g.lost;
-  run.sum = { e: g.earn, s: g.served, l: g.lost, rev: reviews() }; mode = 'menu'; g = null;
+  run.sum = { e: g.earn, s: g.served, l: g.lost, rev: reviews() }; mode = 'menu'; g = null; window.ieumPlayed?.();
   if (dead) run.over = 1; else run.day++;
   save(); dead ? final() : shop();
 }
@@ -596,7 +596,7 @@ const TITLES = [[600000, '전설의 헤드라이너 붕어빵 장인'], [350000,
 const NOPE = { wait: '랭킹을 불러오는 중…', out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' };
 const why = e => e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.';
 const rankList = (all, id, top) => {
-  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${won(r.s)}</span></li>`;
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${r.f ? r.f + ' ' : ''}${esc(r.n)}</span><span class="s">${won(r.s)}</span></li>`;
   return all.length ? `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>` : '<p>아직 기록이 없어요. 첫 번째 사장님이 되어 보세요.</p>';
 };
 async function board(top, me) { // 첫 화면과 끝난 화면 안에 랭킹을 채워요

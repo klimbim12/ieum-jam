@@ -219,9 +219,9 @@ async function saveScore(name, { k, t }) {
 }
 async function loadRank(k) {
   if (!net.on) return store.get('rank-' + k, []);
-  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'ppikScores'), F.orderBy(k), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const { F, db } = net, [sc, us, fc] = await Promise.all([F.getDocs(F.query(F.collection(db, 'ppikScores'), F.orderBy(k), F.limit(50))), F.getDocs(F.collection(db, 'users')), window.ieumFaces?.(F, db)]);
   const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
-  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', t: d.data()[k] }));
+  return sc.docs.map(d => ({ id: d.id, f: fc?.[d.id], n: nm[d.id] || '알 수 없음', t: d.data()[k] }));
 }
 const clock = t => { const m = Math.floor(t / 600), s = ((t % 600) / 10).toFixed(1); return m ? `${m}분 ${s}초` : `${s}초`; };
 
@@ -283,6 +283,7 @@ function dig(list) {
   paint(); if (!g.left) win();
 }
 function lose() {
+  window.ieumPlayed?.();
   g.end = 'lose'; mode = 'menu'; paint(); navigator.vibrate?.(120); squeak();
   document.querySelector('[data-a=pause]').hidden = true;
   $('foot').innerHTML = `${crowd('oops')}<p role="status">${OOPS[Math.floor(Math.random() * OOPS.length)]}</p><div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-lv="${g.k}">다시 하기</button></div><div><h3>삑사리 찾기 랭킹 (${g.L.n})</h3>${RULE}<div id="board"><p>${WAIT}</p></div></div>`;
@@ -291,6 +292,7 @@ function lose() {
   bd.classList.add('shake'); bd.insertAdjacentHTML('beforeend', `<div class="bang" role="img" aria-label="삐익!" style="--y:${row < .5 ? 72 : 28}%">${BANG}</div>`);
 }
 function win() {
+  window.ieumPlayed?.();
   g.end = 'win'; mode = 'menu';
   document.querySelector('[data-a=pause]').hidden = true; $('foot').innerHTML = `${crowd('yay')}<p class="ju" role="status" style="font-size:24px">앙코르! 앙코르!</p>`; cheer();
   g.map.mine.forEach((m, i) => { g.flag[i] = m; }); paint();
@@ -322,7 +324,7 @@ const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_to
 const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
 function rankList(all, id, top, k) {
   if (!all.length) return `<p class="none">아직 ${LEVEL[k].n} 판을 깬 사람이 없어요. 지금 깨면 1위예요!</p>`;
-  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${clock(r.t)}</span></li>`;
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${r.f ? r.f + ' ' : ''}${esc(r.n)}</span><span class="s">${clock(r.t)}</span></li>`;
   return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
 }
 async function board(k, top, me) {
