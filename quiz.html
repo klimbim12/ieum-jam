@@ -506,10 +506,10 @@ async function drawRank() { // 로그인한 회원은 점수가 저절로 올라
   if (net.st === 'err') throw new Error('firebase');
   if (net.st === 'out') { $('rank').innerHTML = note('이음에 로그인하면 회원 랭킹이 보이고 내 점수도 올라가요.') + '<a class="sub" style="margin-top:10px" href="./" target="_top">이음에서 구글로 로그인하기</a>'; return; }
   if (net.name) await upload();
-  const { F, db, uid } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'quizScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const { F, db, uid } = net, [sc, us, fc] = await Promise.all([F.getDocs(F.query(F.collection(db, 'quizScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users')), window.ieumFaces?.(F, db)]);
   const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
-  const all = sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s })), pos = all.findIndex(r => r.id === uid);
-  const row = (r, i) => `<li class="${r.id === uid ? 'me' : ''}"><b>${i + 1}</b><span>${esc(r.n)}</span><b>${num(r.s)}</b></li>`;
+  const all = sc.docs.map(d => ({ id: d.id, f: fc?.[d.id], n: nm[d.id] || '알 수 없음', s: d.data().s })), pos = all.findIndex(r => r.id === uid);
+  const row = (r, i) => `<li class="${r.id === uid ? 'me' : ''}"><b>${i + 1}</b><span>${r.f ? r.f + ' ' : ''}${esc(r.n)}</span><b>${num(r.s)}</b></li>`;
   const form = !net.name && Object.keys(pend()).length ? '<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off"><button class="go">랭킹에 올리기</button></form>' : '';
   if ($('rank')) $('rank').innerHTML = form + (all.length ? `<ol>${all.slice(0, 5).map(row).join('')}${pos >= 5 ? row(all[pos], pos) : ''}</ol>` : note('아직 기록이 없어요. 첫 번째 주인공이 되어 보세요.'));
 }
@@ -593,6 +593,7 @@ function choose(i) {
 }
 const GRADE = [[90, '수', '귀가 정말 밝으시네요!'], [80, '우', '합주할 때 든든한 귀예요.'], [70, '미', '소리를 잘 듣고 있어요.'], [60, '양', '조금만 더 들으면 금방 늘어요.'], [0, '가', '이제 시작이에요. 한 번 더 들어 봐요.']];
 function result() {
+  if (!S.review) window.ieumPlayed?.();
   stop(); S.review = false; const pts = S.qs.reduce((a, q) => a + worth(q), 0), best = store.get(MODE[mode][3], {}), old = S.old ??= best[S.part] ?? -1;
   if (pts > (best[S.part] ?? -1)) store.set(MODE[mode][3], { ...best, [S.part]: pts });
   const by = TIMESBY[mode], p = pend(); if (net.on && !S.sent) { S.sent = true; store.set('pend', { ...p, [S.part]: Math.max(p[S.part] || 0, pts * by) }); }
