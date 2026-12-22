@@ -165,7 +165,11 @@ dialog::backdrop{background:#0008}
 .gcard.king{background:#ff5a36;color:#1d1a2b}.gcard.emoji{background:#ffc22e;color:#1d1a2b}.gcard.cho{background:#128f86}
 .gcard em{flex:none;font-style:normal;font-weight:700;background:#fff;color:#16171c;border-radius:12px;padding:8px 18px;font-size:15px}
 .gcard.soon svg{opacity:.75}.gcard.soon em{background:none;color:inherit;border:1.5px dashed}
-.gplay{border-radius:18px;overflow:hidden;background:#8e2418}.gplay iframe{display:block;width:100%;height:min(720px,100vh - 90px);border:0}.gplay button{width:100%;color:#fff;font-weight:700;font-size:15px}
+/* 게임은 가·가·가 화면 크기의 영향을 받지 않게 되돌려요 (--uz = 1/배율). 사파리는 배율 안의 iframe 을 작게 그려서 흰 여백이 생겨요 */
+.gplay{zoom:var(--uz,1);border-radius:18px;overflow:hidden;background:#8e2418;display:flex;flex-direction:column}.gplay iframe{display:block;width:100%;height:min(720px,100vh - 90px);border:0}
+.gbar{display:grid;grid-template-columns:1fr 1fr;flex:none}.gbar button{min-height:48px;border-radius:0;color:#fff;font-weight:700;font-size:16px}.gbar button+button{border-left:1px solid #ffffff40}
+.gplay.full{border-radius:0;width:100%;height:100%;max-width:none}.gplay.full iframe{flex:1;height:auto;min-height:0}
+.gplay.fix{position:fixed;inset:0;z-index:99;height:auto}#games:has(.fix){position:static}body:has(.fix){overflow:hidden}
 @media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -364,7 +368,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.82 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.83 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -516,12 +520,24 @@ async function start() {
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = rvOpen() ? ["1", "2", "r"] : ["1", "2"]; return o[o.indexOf(part) + n]; };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
+  // 전체화면: 브라우저가 못 하면 창 안을 가득 채워요. Esc 나 같은 버튼으로 돌아와요
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const setFull = (g, on, fix) => { g.classList.toggle("full", on); g.classList.toggle("fix", on && !!fix); g.querySelector("[data-g=full]").textContent = on ? "작은 화면으로" : "⛶ 전체화면"; g.querySelector("iframe").focus(); };
+  async function gameFull(g) {
+    if (fsEl()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (g.classList.contains("fix")) return setFull(g, false);
+    const go = g.requestFullscreen || g.webkitRequestFullscreen;
+    try { if (!go) throw 0; await go.call(g); } catch (er) { setFull(g, true, true); }
+  }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => document.querySelectorAll(".gplay").forEach(g => { if (!g.classList.contains("fix")) setFull(g, fsEl() === g); })));
+  addEventListener("keydown", e => { const g = e.key === "Escape" && document.querySelector(".gplay.fix"); if (g) setFull(g, false); });
   $("games").addEventListener("click", e => {
-    const a = e.target.closest("a.gcard"), x = e.target.closest(".gplay button");
+    const a = e.target.closest("a.gcard"), x = e.target.closest("[data-g=close]"), f = e.target.closest("[data-g=full]");
+    if (f) return gameFull(f.closest(".gplay"));
     if (x) { const box = x.closest(".game"); box.querySelector(".gplay").remove(); box.querySelector(".gcard").hidden = false; return; }
     if (!a || !matchMedia("(min-width:1060px)").matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); a.hidden = true;
-    a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><button type="button">게임 닫기</button></div>`);
+    a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><div class="gbar"><button type="button" data-g="full">⛶ 전체화면</button><button type="button" data-g="close">게임 닫기</button></div></div>`);
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   $("edgeL").onclick = () => { goPart(sidePart(-1)); scrollTo({ top: 0, behavior: "smooth" }); };
@@ -1039,7 +1055,7 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
 </script>
 <script>
 {const zs=document.querySelectorAll(".zoom button");
- const setZ=z=>{document.body.style.zoom=z;zs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));try{localStorage.setItem("om-zoom",z)}catch(e){}};
+ const setZ=z=>{document.body.style.zoom=z;document.body.style.setProperty("--uz",1/z);zs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));try{localStorage.setItem("om-zoom",z)}catch(e){}};
  let z="1";try{z=localStorage.getItem("om-zoom")||"1"}catch(e){}
  setZ(z);zs.forEach(b=>b.onclick=()=>setZ(b.dataset.z));}
 </script>
