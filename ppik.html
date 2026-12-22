@@ -52,7 +52,7 @@ h3{font-size:24px}
 .board{flex:1;min-height:200px;container-type:size;display:grid;place-items:center}
 .board .grid{--s:min(100cqw/var(--cols),100cqh/var(--rows),52px);border-radius:12px;overflow:hidden}
 .foot{flex:none;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
-.foot p{text-align:center}
+.foot>p{text-align:center}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;background:var(--dusk)}
 .seg button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
 .seg button+button{border-left:3px solid var(--night)}
@@ -92,6 +92,8 @@ ol{list-style:none;margin:0;padding:0;background:var(--sand);color:var(--ink);bo
 @keyframes hop{to{transform:translateY(-7px)}}
 @keyframes jolt{40%{transform:translateY(-10px)}}
 .board{position:relative}
+.over{height:auto}.over .board{flex:none;height:42vh}.over .foot>div:last-child{margin-top:8px}
+.none{background:var(--dusk);border-radius:14px;padding:12px 14px}
 .board.shake .grid{animation:shake .4s}
 @keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 .bang{position:absolute;left:50%;top:var(--y);width:min(300px,82%);transform:translate(-50%,-50%) rotate(-7deg);pointer-events:none;animation:bang 1.5s forwards}
@@ -283,7 +285,8 @@ function dig(list) {
 function lose() {
   g.end = 'lose'; mode = 'menu'; paint(); navigator.vibrate?.(120); squeak();
   document.querySelector('[data-a=pause]').hidden = true;
-  $('foot').innerHTML = `${crowd('oops')}<p role="status">${OOPS[Math.floor(Math.random() * OOPS.length)]}</p><div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-lv="${g.k}">다시 하기</button></div>`;
+  $('foot').innerHTML = `${crowd('oops')}<p role="status">${OOPS[Math.floor(Math.random() * OOPS.length)]}</p><div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-lv="${g.k}">다시 하기</button></div><div><h3>삑사리 찾기 랭킹 (${g.L.n})</h3>${RULE}<div id="board"><p>${WAIT}</p></div></div>`;
+  document.querySelector('.page').classList.add('over'); board(g.k, 5);
   const bd = document.querySelector('.board'), row = Math.floor(g.boom / g.L.w) / g.L.h; // 삑사리가 난 칸을 가리지 않게 반대쪽에 띄워요
   bd.classList.add('shake'); bd.insertAdjacentHTML('beforeend', `<div class="bang" role="img" aria-label="삐익!" style="--y:${row < .5 ? 72 : 28}%">${BANG}</div>`);
 }
@@ -314,10 +317,11 @@ function frame(now) { const dt = Math.min(250, now - before); before = now; if (
 
 /* ── 화면들 ── */
 function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="page ${cls}">${html}</div>`; $('app').scrollTop = 0; }
+const RULE = '<p class="tiny" style="margin:4px 0 10px">단계마다 판을 가장 빨리 깬 사람이 1위예요.</p>';
 const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
 const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
-function rankList(all, id, top) {
-  if (!all.length) return '<p>아직 아무도 없어요. 첫 번째 기록을 남겨 보세요.</p>';
+function rankList(all, id, top, k) {
+  if (!all.length) return `<p class="none">아직 ${LEVEL[k].n} 판을 깬 사람이 없어요. 지금 깨면 1위예요!</p>`;
   const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${clock(r.t)}</span></li>`;
   return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
 }
@@ -325,10 +329,10 @@ async function board(k, top, me) {
   const el = $('board'); if (!el) return;
   if (net.on && net.st !== 'in') { el.innerHTML = `<p>${{ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]}</p>`; return; }
   const here = el.dataset.k = k, ok = () => el.isConnected && el.dataset.k === here;
-  try { const all = await loadRank(k); if (ok()) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  try { const all = await loadRank(k); if (ok()) el.innerHTML = rankList(all, me || net.uid, top, k); return all; }
   catch (e) { console.error(e); if (ok()) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
 }
-const refresh = () => ({ home, final })[screen]?.();
+const refresh = () => screen === 'play' ? g.end === 'lose' && board(g.k, 5) : ({ home, final })[screen]?.();
 const canSend = () => net.on && net.st === 'in' && net.name;
 async function final(err) {
   const mine = last, L = LEVEL[mine.k], up = KEYS[KEYS.indexOf(mine.k) + 1];
@@ -338,7 +342,7 @@ async function final(err) {
   const act = mine.sent || mine.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 기록이 올라가요.</p>' : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">기록 다시 올리기</button>' : input;
   show('final', `${crowd('yay')}<div><h2>앙코르! 앙코르!</h2><p class="ju pts">${clock(mine.t)}</p><p>삑사리 ${L.m}개를 모두 피해서 ${{ a: '리허설을', b: '본 공연을', c: '앙코르 무대까지' }[mine.k]} 무사히 마쳤어요.</p></div>${act}${err ? `<p class="err" role="alert">${err}</p>` : ''}
   <div class="two"><button class="sub" data-lv="${mine.k}">${L.n} 다시 하기</button>${up ? `<button class="go" data-lv="${up}">${LEVEL[up].n} 하기</button>` : '<button class="go" data-a="home">처음으로</button>'}</div>
-  <div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${mine.busy ? '기록을 올리는 중…' : `${L.n} 랭킹`}</h3><div id="board"><p>${WAIT}</p></div></div>${up ? '<button class="back" data-a="home">처음으로</button>' : ''}`);
+  <div><h3 id="place" aria-live="polite">${mine.busy ? '기록을 올리는 중…' : `삑사리 찾기 랭킹 (${L.n})`}</h3>${RULE}<div id="board"><p>${WAIT}</p></div></div>${up ? '<button class="back" data-a="home">처음으로</button>' : ''}`);
   if (mine.busy) return;
   const all = await board(mine.k, 10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
   const pos = all.findIndex(r => r.id === mine.me);
@@ -368,9 +372,10 @@ async function home() {
   <h1>이음 삑사리 찾기</h1>
   <p>공연 전 무대 바닥에 삑사리가 숨어 있어요. 밟지 말고 나머지 칸을 모두 열어 주세요. 숫자는 둘레 여덟 칸에 숨은 삑사리 수예요.</p>
   <div class="lvs">${KEYS.map(k => { const L = LEVEL[k]; return `<button class="lv" data-lv="${k}"><span class="ju">${L.n}<small>${L.sub}</small></span><span><b>삑사리 ${L.m}개</b>${L.w}×${L.h}칸</span></button>`; }).join('')}</div>
+  <div><h3>삑사리 찾기 랭킹</h3>${RULE}<div class="seg" role="group" aria-label="랭킹 단계" style="margin-bottom:10px">${KEYS.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${LEVEL[k].n}</button>`).join('')}</div><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>
   <p>수상한 칸은 꾹 눌러 피크를 꽂아 두세요. 컴퓨터에서는 마우스 오른쪽 버튼을 누르면 돼요.</p>
   <div class="seg" role="group" aria-label="소리"><button data-s="" aria-pressed="${!sound}">소리 끄기</button><button data-s="1" aria-pressed="${sound}">삑 소리 켜기</button></div>
-  <div><h3 style="margin-bottom:8px">가장 빠른 기록</h3><div class="seg" role="group" aria-label="랭킹 단계" style="margin-bottom:10px">${KEYS.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${LEVEL[k].n}</button>`).join('')}</div><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  ${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
   await flush(); if (screen === 'home') board(tab, 5);
 }
 function pause() {
