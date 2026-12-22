@@ -21,20 +21,48 @@ export function birthDates(b, y) {
   return [iso(new Date(Date.UTC(y, b.m - 1, Math.min(b.d, last))))];
 }
 
+// 공휴일: 「관공서의 공휴일에 관한 규정」(2026. 5. 11. 시행) 제2조·제3조대로 계산해요. 선거일과 임시공휴일은 관리자 화면에서 더해요
+// 대체공휴일: sub 가 1 이면 토·일요일과, 2 면 일요일과 겹칠 때. 둘 다 평일에 다른 공휴일과 겹칠 때도 생겨요. 0 이면 없어요
+const FIXED = [["01-01", "신정", 0], ["03-01", "삼일절", 1], ["05-01", "노동절", 1], ["05-05", "어린이날", 1], ["06-06", "현충일", 0], ["07-17", "제헌절", 1], ["08-15", "광복절", 1], ["10-03", "개천절", 1], ["10-09", "한글날", 1], ["12-25", "성탄절", 1]];
+const cache = {};
+export function holidays(y) {
+  if (cache[y]) return cache[y];
+  const add = (d, n) => iso(new Date(Date.parse(d + "T00:00:00Z") + n * DAY)), dow = d => new Date(d + "T00:00:00Z").getUTCDay();
+  const all = FIXED.map(([d, n, sub]) => [`${y}-${d}`, n, sub]), three = (m, d, n) => { const c = lunarDate(y, m, d); if (c) [-1, 0, 1].forEach(i => all.push([add(iso(c), i), i ? n + " 연휴" : n, 2])); };
+  three(1, 1, "설날"); three(8, 15, "추석"); const b = lunarDate(y, 4, 8); if (b) all.push([iso(b), "부처님 오신 날", 1]);
+  all.sort((a, b) => a[0].localeCompare(b[0]));
+  const out = {}, subs = []; all.forEach(([d, n]) => (out[d] = out[d] || []).push(n));
+  for (const d of Object.keys(out)) {
+    const here = all.filter(h => h[0] === d), w = dow(d);
+    if (w % 6) { if (here.length > 1 && here.some(h => h[2])) subs.push([d, here.find(h => h[2] === 1)?.[1] || here[0][1]]); }
+    else here.forEach(h => { if (h[2] === 1 || (h[2] === 2 && !w)) subs.push([d, h[1]]); });
+  }
+  subs.forEach(([d, n]) => { let t = d; do t = add(t, 1); while (dow(t) % 6 === 0 || out[t]); out[t] = [`대체공휴일 (${n.replace(" 연휴", "")})`]; });
+  return cache[y] = out;
+}
+
 const CSS = `
-.mon #calBtn{display:inline-block;width:auto;height:auto;min-height:44px;margin-top:8px;padding:0 16px;border-radius:99px;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff);font-size:16px;font-weight:700}
+#calBtn{display:block;width:100%;min-height:52px;margin-top:14px;padding:0 16px;border-radius:16px;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff);font-size:19px;font-weight:700}
+.calf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.calf button{min-height:48px;padding:4px 8px;font-size:15px;line-height:1.3}.calf button:last-child:nth-child(odd){grid-column:1/-1}
+.cal td button{display:block;width:100%;min-height:0;padding:0;border-radius:6px;font:inherit;line-height:1.3;color:inherit;overflow-wrap:anywhere}.call button{min-height:40px;margin:-6px 0;padding:0 8px 0 0;text-align:left;border-radius:8px}.call button u{color:var(--acc);font-size:14px;font-weight:700;text-underline-offset:3px;white-space:nowrap}
+#calDlg.full{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain}.full .dl{padding:calc(12px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.full .cal td{height:max(70px,calc((100dvh - 250px) / var(--rows)));border:1px solid var(--line)}.full .cal td button{font-size:12px;font-weight:700;letter-spacing:-.3px;color:var(--ink);background:var(--bg);margin-top:3px;padding:3px 1px}.full .call{order:9}
+@media(min-width:720px){.full .cal td{font-size:22px}.full .cal td>span{min-width:36px;border-radius:18px}.full .cal td>em{font-size:16px}.full .cal td button{font-size:17px;padding:6px}.full .cal i{font-size:24px}.full .calh h2{font-size:36px}}
+#wiL p{white-space:pre-wrap;overflow-wrap:anywhere}#wiX{min-height:80px;resize:vertical;line-height:1.6}#wishDlg h3{margin:6px 0 0;font-size:16px}#wiL{margin:0;border:0;padding:0;max-height:38vh;overflow:auto}
+#calSave .dl>a{display:grid;place-items:center;min-height:48px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);color:var(--ink)}
 #bdIn{border:0;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}#bdIn legend{float:left;padding:0;font-weight:700;font-size:16px}#bdIn.only{border:0;padding:0}#bdIn legend small{font-weight:400;color:var(--mute);font-size:14px}
 #bdIn .pick{clear:both}#bdIn .sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdIn select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#bdIn label{--pc:var(--acc)}#bdIn .hint{font-size:14px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh h2{font:400 26px/1.2 "Black Han Sans",sans-serif;text-align:center}.calh button{flex:none;width:48px;height:48px;border:1.5px solid var(--line);font-size:22px;line-height:1}.calh button:disabled{opacity:.3;cursor:default}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal th{font-size:14px;font-weight:500;color:var(--mute);padding:4px 0}.cal td{height:56px;padding:4px 0;border-top:1px solid var(--line);text-align:center;vertical-align:top;font-size:16px;line-height:1.3}
-.cal td>span{display:inline-block;min-width:26px;border-radius:13px}.cal .now>span{background:var(--ink);color:var(--bg);font-weight:700}.cal i{display:block;font-style:normal;font-size:17px;line-height:1.3;white-space:nowrap}.cal i small{font-size:12px;font-weight:700}
+.cal td>span{display:inline-block;min-width:26px;border-radius:13px}.cal .red{color:light-dark(#c92a2a,#ff9b9b)}.cal td>em{display:block;font-style:normal;font-size:11px;line-height:1.25;letter-spacing:-.4px;word-break:keep-all}.cal .now>span{background:var(--ink);color:var(--bg);font-weight:700}.cal i{display:block;font-style:normal;font-size:17px;line-height:1.3;white-space:nowrap}.cal i small{font-size:12px;font-weight:700}
 .cal td.om{background:var(--accbg);font-weight:700;color:var(--acc)}.cal td.om.now>span{background:var(--acc);color:var(--card)}
-.call{list-style:none;margin:0;padding:0}.call li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.call time{color:var(--mute)}.call .om b{color:var(--acc)}.call small{display:inline-block;color:var(--mute);font-size:14px}.call .fc{margin-right:6px;vertical-align:middle}`;
+.call{list-style:none;margin:0;padding:0}.call li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.call time{color:var(--mute)}.call .red{color:light-dark(#c92a2a,#ff9b9b)}.call .om b{color:var(--acc)}.call small{display:inline-block;color:var(--mute);font-size:14px}.call .fc{margin-right:6px;vertical-align:middle}`;
 
-// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit, banner, ready }
+// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit, banner, ready, changed, needName, canNote, note, fail, isAdmin }
 export function createCal(o) {
   const $ = i => document.getElementById(i), { doc, collection, onSnapshot } = o.F, setDoc = o.track(o.F.setDoc), deleteDoc = o.track(o.F.deleteDoc);
   const today = () => iso(new Date(Date.now() + 9 * 36e5)), shift = (k, n) => iso(new Date(Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5)) - 1 + n, 1))).slice(0, 7);
+  let unH = null, extra = null; // extra: 운영자가 더한 공휴일 { 날짜: 이름 }. null 이면 아직 못 읽음
   let uid = null, un = null, all = null, cur = null, timer = null; // all: 회원마다 생일. null 이면 아직 못 읽음 (규칙 게시 전이거나 불러오는 중)
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
 
@@ -45,8 +73,13 @@ export function createCal(o) {
       draw();
     }, () => { un = null; all = null; o.ready(false); draw(); });
   }
-  const start = u => { uid = u; watch(); };
-  function stop() { un?.(); un = all = uid = null; clearTimeout(timer); o.ready(false); $("bdIn").hidden = true; }
+  function watchDays() {
+    unH = unH || onSnapshot(collection(o.db, "holidays"), s => { extra = {}; s.forEach(d => { extra[d.id] = d.data().n; }); draw(); o.changed(); }, () => { unH = null; extra = null; draw(); o.changed(); });
+  }
+  // 그날의 공휴일 이름들. 계산한 것과 운영자가 더한 것
+  const offs = d => [...(holidays(Number(d.slice(0, 4)))[d] || []), ...(extra?.[d] ? [extra[d]] : [])];
+  const start = u => { uid = u; watch(); watchDays(); };
+  function stop() { un?.(); unH?.(); unH = extra = null; un = all = uid = null; clearTimeout(timer); o.ready(false); $("bdIn").hidden = true; closeWish(); }
 
   // 그 달의 생일: [날짜, 회원] 을 날짜와 이름 순서로
   function births(k) {
@@ -59,7 +92,7 @@ export function createCal(o) {
   function banner() {
     clearTimeout(timer); if (!uid) return;
     const t = today(), who = births(t.slice(0, 7)).filter(x => x[0] === t).map(x => x[1]), names = o.names(), rest = who.filter(u => u !== uid);
-    o.banner([who.includes(uid) && `🎂 ${names[uid]} 님, 생일을 진심으로 축하해요! 🎉`, rest.length && `🎂 오늘은 ${rest.map(u => names[u] + " 님").join(", ")} 생일이에요. 함께 축하해 주세요! 🎉`].filter(Boolean));
+    o.banner([who.includes(uid) && [`🎂 ${names[uid]} 님, 생일을 진심으로 축하해요! 🎉`, [uid]], rest.length && [`🎂 오늘은 ${rest.map(u => names[u] + " 님").join(", ")} 생일이에요. 함께 축하해 주세요! 🎉`, rest]].filter(Boolean));
     timer = setTimeout(draw, Math.min(DAY - (Date.now() + 9 * 36e5) % DAY + 500, 6 * 36e5));
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
@@ -72,7 +105,8 @@ export function createCal(o) {
 
   // ----- 달력 창 -----
   const first = () => [today().slice(0, 7), o.start].sort()[0];
-  function open(k) { cur = k; watch(); $("calDlg").showModal(); grid(); $("calDlg").scrollTop = 0; }
+  let full = false;
+  function open(k = today().slice(0, 7)) { cur = [k, first()].sort()[1]; setFull(false); watch(); watchDays(); $("calDlg").showModal(); grid(); $("calDlg").scrollTop = 0; }
   function grid() {
     const [y, m] = cur.split("-").map(Number), now = today(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), names = o.names(), list = births(cur), by = {};
     list.forEach(([d, u]) => (by[d] = by[d] || []).push(u));
@@ -80,21 +114,75 @@ export function createCal(o) {
     $("calT").textContent = `${y}년 ${m}월`; $("calP").disabled = cur <= first(); $("calN").disabled = cur >= LAST + "-12";
     const cells = Array(new Date(Date.UTC(y, m - 1, 1)).getUTCDay()).fill("<td></td>");
     for (let i = 1; i <= n; i++) {
-      const d = `${cur}-${String(i).padStart(2, "0")}`, b = by[d];
-      cells.push(`<td class="${[d === om && "om", d === now && "now"].filter(Boolean).join(" ")}"${d === now ? ' aria-current="date"' : ""}><span>${i}</span>${d === om || b ? `<i>${d === om ? '<span role="img" aria-label="오픈마이크">🎤</span>' : ""}${b ? `<span role="img" aria-label="생일 ${b.length}명">🎂</span>${b.length > 1 ? `<small>${b.length}</small>` : ""}` : ""}</i>` : ""}</td>`);
+      const d = `${cur}-${String(i).padStart(2, "0")}`, b = by[d], off = offs(d);
+      cells.push(`<td class="${[d === om && "om", d === now && "now", (off.length || cells.length % 7 === 0) && "red"].filter(Boolean).join(" ")}"${d === now ? ' aria-current="date"' : ""}><span>${i}</span>${off.length ? `<em>${o.esc(off.map(x => x.replace(/ \(.*/, "").replace("대체공휴일", "대체 공휴일")).join(" "))}</em>` : ""}${d === om || (b && !full) ? `<i>${d === om ? '<span role="img" aria-label="오픈마이크">🎤</span>' : ""}${b && !full ? `<button type="button" data-w="${b.length > 1 ? "" : o.esc(b[0])}" data-d="${d}" aria-label="${i}일 생일 ${b.length}명">🎂${b.length > 1 ? `<small>${b.length}</small>` : ""}</button>` : ""}</i>` : ""}${b && full ? b.map(u => `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.esc(names[u])}</button>`).join("") : ""}</td>`);
     }
     while (cells.length % 7) cells.push("<td></td>");
-    $("calG").innerHTML = `<thead><tr>${[..."일월화수목금토"].map(w => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${cells.map((c, i) => (i % 7 ? "" : "<tr>") + c + (i % 7 === 6 ? "</tr>" : "")).join("")}</tbody>`;
-    const rows = list.map(([d, u]) => [d, 1, `🎂 ${o.face(u, 24)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""}`]);
+    $("calG").style.setProperty("--rows", cells.length / 7);
+    $("calG").innerHTML = `<thead><tr>${[..."일월화수목금토"].map(w => `<th scope="col"${w === "일" ? ' class="red"' : ""}>${w}</th>`).join("")}</tr></thead><tbody>${cells.map((c, i) => (i % 7 ? "" : "<tr>") + c + (i % 7 === 6 ? "</tr>" : "")).join("")}</tbody>`;
+    const rows = list.map(([d, u]) => [d, 1, `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.face(u, 24)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""} <u>${u === uid ? "축하 보기" : "축하하기"}</u></button>`]);
+    for (let i = 1; i <= n; i++) { const d = `${cur}-${String(i).padStart(2, "0")}`; offs(d).forEach(x => rows.push([d, -1, `<b class="red">${o.esc(x)}</b>`])); }
     if (om) rows.push([om, 0, `🎤 <b>${m}월 오픈마이크</b> <small>${o.rnd(cur)}회</small>`]);
     rows.sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
-    $("calL").innerHTML = rows.map(([d, b, h]) => `<li${b ? "" : ' class="om"'}><time datetime="${d}">${Number(d.slice(8))}일 ${week(d)}요일</time><span>${h}</span></li>`).join("")
+    $("calL").innerHTML = rows.map(([d, b, h]) => `<li${b === 0 ? ' class="om"' : ""}><time datetime="${d}">${Number(d.slice(8))}일 ${week(d)}요일</time><span>${h}</span></li>`).join("")
       + (all && !list.length ? '<li style="display:block"><small>이 달에는 아직 적어 둔 생일이 없어요.</small></li>' : "");
-    $("calMe").hidden = !all; $("calMe").textContent = all?.[uid] ? "🎂 내 생일 고치기" : "🎂 내 생일 적기";
+    $("calSv").hidden = !om; $("calMe").hidden = !all; $("calMe").textContent = all?.[uid] ? "🎂 내 생일 고치기" : "🎂 내 생일 적기";
   }
   $("calP").onclick = () => { cur = shift(cur, -1); grid(); };
   $("calN").onclick = () => { cur = shift(cur, 1); grid(); };
   $("calMe").onclick = () => o.edit();
+  // 전체화면: 칸이 화면에 꽉 차고, 생일인 분 이름이 칸 안에 보여요
+  function setFull(on) { full = on; $("calDlg").classList.toggle("full", on); $("calFull").textContent = on ? "작게 보기" : "⛶ 전체화면 보기"; }
+  $("calFull").onclick = () => { setFull(!full); grid(); $("calDlg").scrollTop = 0; };
+  $("calDlg").addEventListener("click", e => {
+    const b = e.target.closest("[data-w]"); if (!b) return;
+    if (b.dataset.w) return wish(b.dataset.w, b.dataset.d);
+    $("calL").querySelector(`[data-d="${b.dataset.d}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }); // 여러 명이면 아래 목록에서 골라요
+  });
+
+  // ----- 오픈마이크를 내 휴대폰 캘린더에 저장 -----
+  // 시작 시각은 달마다 달라서 하루 종일 일정으로 넣어요. 날짜가 바뀌어도 저장한 일정은 따라 바뀌지 않아요
+  let icsUrl = "";
+  $("calSv").onclick = () => {
+    const d = iso(o.openDay(cur)), a = d.replace(/-/g, ""), b = iso(new Date(Date.parse(d) + DAY)).replace(/-/g, ""), t = `이음 오픈마이크 (${o.rnd(cur)}회)`, url = location.origin + location.pathname;
+    $("csT").textContent = `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 오픈마이크를 내 캘린더에 저장`;
+    $("csG").href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: t, dates: a + "/" + b, details: url });
+    URL.revokeObjectURL(icsUrl);
+    icsUrl = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ieum//openmic//KO", "BEGIN:VEVENT", `UID:openmic-${cur}@ieum-jam`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${a}`, `DTEND;VALUE=DATE:${b}`, `SUMMARY:${t}`, `URL:${url}`, "TRANSP:TRANSPARENT", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+    $("csI").href = icsUrl; $("csI").download = `ieum-openmic-${cur}.ics`; $("calSave").showModal();
+  };
+  $("csG").onclick = $("csI").onclick = () => setTimeout(() => $("calSave").close(), 300);
+
+  // ----- 생일 축하: 쪽지(둘만)와 댓글(모두) -----
+  // 댓글은 wishes/{자동} { to 생일인 회원, d 생일 날짜, u 쓴 회원, x 글, at }. 쓴 사람, 받은 사람, 운영자가 지울 수 있어요
+  let unW = null, wTo = null, wDay = null, wishes = null, wArm = null;
+  function closeWish() { unW?.(); unW = wTo = wishes = wArm = null; if ($("wishDlg").open) $("wishDlg").close(); }
+  function wish(u, d) {
+    closeWish(); wTo = u; wDay = d;
+    const name = o.names()[u] || "", mine = u === uid;
+    $("wiT").textContent = mine ? "🎂 내 생일을 축하해요!" : `🎂 ${name} 님의 생일`;
+    $("wiS").textContent = `${d.slice(0, 4)}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
+    $("wiNote").hidden = mine || !o.canNote(u); $("wiX").value = ""; $("wiX").placeholder = mine ? "고마운 마음을 남겨 보세요." : "생일을 축하하는 한마디를 남겨 주세요.";
+    const w = o.F.query(collection(o.db, "wishes"), o.F.where("to", "==", u));
+    unW = onSnapshot(w, s => { wishes = s.docs.map(x => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) })).filter(x => x.d === d).sort((a, b) => a.at.toMillis() - b.at.toMillis()); drawWish(); }, () => { wishes = null; drawWish(); });
+    drawWish(); $("wishDlg").showModal();
+  }
+  function drawWish() {
+    $("wiBox").hidden = !wishes; if (!wishes) return;
+    const names = o.names();
+    $("wiL").innerHTML = wishes.map(w => `<li><div class="who">${o.face(w.u, 24)}<b>${o.esc(names[w.u] || "알 수 없음")}</b>${w.u === uid || wTo === uid || o.isAdmin() ? `<button type="button" data-del="${o.esc(w.id)}">${wArm === w.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${o.esc(w.x)}</p></li>`).join("") || '<li><p class="hint">아직 댓글이 없어요. 첫 축하를 남겨 주세요!</p></li>';
+  }
+  $("wishDlg").addEventListener("close", () => { if (wTo) closeWish(); });
+  $("wiL").onclick = e => {
+    const id = e.target.closest("[data-del]")?.dataset.del; if (!id) return;
+    if (wArm !== id) { wArm = id; return drawWish(); }
+    wArm = null; deleteDoc(doc(o.db, "wishes", id)).then(() => o.say("✓ 댓글을 지웠어요", true)).catch(o.fail);
+  };
+  $("wiNote").onclick = () => o.needName(() => o.note(wTo));
+  $("wishForm").onsubmit = e => {
+    e.preventDefault(); const x = $("wiX").value.trim(), to = wTo, d = wDay; if (!x || !wishes) return;
+    o.needName(() => { $("wiX").value = ""; o.track(o.F.addDoc)(collection(o.db, "wishes"), { to, d, u: uid, x, at: o.F.serverTimestamp() }).then(() => o.say("✓ 축하를 남겼어요 · 모두에게 보여요", true)).catch(er => { if (wTo === to && !$("wiX").value) $("wiX").value = x; o.fail(er); }); });
+  };
 
   // ----- 이름 창 안의 생일 칸 -----
   const picked = () => { const m = Number($("bdM").value), d = Number($("bdD").value); return { m, d, l: $("bdL").checked }; };
@@ -129,5 +217,5 @@ export function createCal(o) {
     if (was && was.m === b.m && was.d === b.d && was.l === b.l) return;
     await setDoc(ref, b); o.say("✓ 생일을 저장했어요", true);
   }
-  return { start, stop, draw, open, fill, check, save };
+  return { start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today };
 }

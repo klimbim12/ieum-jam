@@ -234,7 +234,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 #notice{position:sticky;top:0;z-index:8;box-shadow:0 1px 4px #0003}#notice li+li{border-top:1px solid #0001}
 /* 나머지 공지와 생일 축하는 한 자리에 겹쳐 두고 5초마다 오른쪽으로 넘겨요. 높이는 가장 긴 글에 맞춰서 화면이 들썩이지 않아요 */
 #roll{display:grid;overflow:hidden;background:#fff0b8}#roll li{grid-area:1/1;align-self:center;transform:translateX(-100%);visibility:hidden}
-#roll .on{transform:none;visibility:visible}#roll .out{transform:translateX(100%)}
+#roll button{display:block;width:100%;min-height:32px;padding:0;border-radius:6px;font:inherit;color:inherit}#roll .on{transform:none;visibility:visible}#roll .out{transform:translateX(100%)}
 @media(prefers-reduced-motion:no-preference){#roll .on{transition:transform .6s ease}#roll .out{transition:transform .6s ease,visibility 0s .6s}}
 #admDlg[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--bg);overscroll-behavior:contain}
 .admbar{position:sticky;top:0;z-index:1;background:var(--stage);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}.admbar>div{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.admbar h2{margin:0;font:400 24px/1.2 "Black Han Sans",sans-serif}.admbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 16px}
@@ -295,7 +295,8 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
   </div>
   <div id="appBar" hidden>
-    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span><button type="button" id="calBtn" hidden>📅 캘린더</button></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <button type="button" id="calBtn" hidden>📅 캘린더 보기</button>
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
@@ -389,8 +390,23 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div>
   <table class="cal" id="calG" aria-labelledby="calT"></table>
   <ul class="call" id="calL"></ul>
-  <div class="row"><button type="button" class="ghost" id="calMe" style="margin-right:auto" hidden></button><button type="button" class="pri" data-close>닫기</button></div>
+  <div class="calf"><button type="button" class="ghost" id="calFull"></button><button type="button" class="ghost" id="calSv" hidden>📥 내 캘린더에 저장</button><button type="button" class="ghost" id="calMe" hidden></button><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
+<dialog id="calSave" aria-labelledby="csT"><div class="dl">
+  <h2 id="csT"></h2>
+  <a id="csG" target="_blank" rel="noopener">구글 캘린더에 저장</a>
+  <a id="csI">아이폰·다른 캘린더에 저장</a>
+  <p class="hint">하루 종일 일정으로 저장돼요. 나중에 오픈마이크 날짜가 바뀌면 다시 저장해 주세요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+<!-- 생일 축하: 쪽지와 모두가 보는 댓글. 속은 cal.js 가 채워요 -->
+<dialog id="wishDlg" aria-labelledby="wiT"><form class="dl" id="wishForm">
+  <h2 id="wiT"></h2><p class="hint" id="wiS"></p>
+  <button type="button" class="pri" id="wiNote" style="min-height:48px" hidden>✉️ 축하 쪽지 보내기 (둘만 보여요)</button>
+  <section id="wiBox" style="display:grid;gap:10px" hidden><h3>💬 축하 댓글 <small class="hint">회원 모두에게 보여요</small></h3><ul class="rcs" id="wiL"></ul>
+    <textarea id="wiX" maxlength="200" required aria-label="축하 댓글"></textarea><button class="pri" style="min-height:48px">축하 댓글 남기기</button></section>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</form></dialog>
 
 <dialog id="songDlg"><form class="dl" id="songForm">
   <p class="monl" id="songM"></p>
@@ -489,6 +505,14 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <label>새 날짜<input type="date" id="dayIn" required></label>
     <p class="hint" id="dayInfo" role="status"></p>
     <div class="row"><button type="button" class="ghost" id="dayBase">원래 날짜로</button><button class="pri" id="dayOk">날짜 바꾸기</button></div>
+  </form></details>
+  <details class="adm" id="admHol" hidden><summary><b>🎌 캘린더 공휴일</b><span id="hoS"></span></summary><form id="hoForm">
+    <p class="hint">공휴일과 대체공휴일은 저절로 나와요. 정부가 새로 정한 임시공휴일이나 선거일만 여기서 더해 주세요.</p>
+    <ul class="my" id="hoList"></ul>
+    <label>날짜<input type="date" id="hoD" min="2027-01-01" max="2050-12-31" required></label>
+    <label>이름<input id="hoN" maxlength="12" required autocomplete="off" placeholder="예: 임시공휴일"></label>
+    <p class="hint" id="hoH" role="status"></p>
+    <div class="row"><button class="pri">공휴일 더하기</button></div>
   </form></details>
   <details class="adm"><summary><b>🎵 지운 곡 되살리기</b><span id="trashS"></span></summary><div>
     <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요. 완전히 지운 곡은 되살릴 수 없어요.</p>
@@ -604,7 +628,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.141 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.142 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -640,7 +664,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=1").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=2").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
@@ -818,7 +842,7 @@ async function start() {
   function drawNotice() {
     clearTimeout(noticeT); if (!me) return;
     const list = allNotices(), on = list.filter(n => noticeAt(n) === "on"), li = t => `<li>${esc(t)}</li>`;
-    const top = on.filter(n => n.top).map(n => li("📌 " + n.x)).join(""), roll = [...bdays, ...on.filter(n => !n.top).map(n => "📢 " + n.x)].map(li).join("");
+    const top = on.filter(n => n.top).map(n => li("📌 " + n.x)).join(""), roll = bdays.map(([t, w]) => `<li><button type="button" data-w="${esc(w.join(" "))}">${esc(t)}</button></li>`).join("") + on.filter(n => !n.top).map(n => li("📢 " + n.x)).join("");
     if ($("notice")._h !== top) setHtml($("notice"), top);
     $("notice").hidden = !top;
     if ($("roll")._h !== roll) { setHtml($("roll"), roll); rollAt = 0; $("roll").firstElementChild?.classList.add("on"); rollGo(); }
@@ -835,7 +859,10 @@ async function start() {
     b.classList.remove("out"); void b.offsetWidth; // 막 나간 것도 왼쪽에서 다시 들어오게
     a.className = "out"; b.className = "on"; setTimeout(() => a.classList.remove("out"), 700);
   }
-  $("roll").onclick = () => { if ($("roll").children.length > 1) { rollNext(); rollGo(); } };
+  $("roll").onclick = e => {
+    const w = e.target.closest("[data-w]")?.dataset.w.split(" "); // 생일 축하를 누르면 축하 창으로. 여러 명이면 캘린더에서 골라요
+    if (w) return w.length === 1 ? cal.wish(w[0], cal.today()) : cal.open();
+    if ($("roll").children.length > 1) { rollNext(); rollGo(); } };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawNotice(); drawAdmin(); } });
   // 공지 기간: 날짜는 모두 한국 시각. 시작하는 날 0시부터 끝나는 날 밤 12시까지
   const kDay = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), kStart = (d, n = 0) => Date.parse(d + "T00:00:00Z") + n * 864e5 - 9 * 36e5;
@@ -888,6 +915,10 @@ async function start() {
     $("dayS").textContent = dayText(b);
     setHtml($("dayM"), ks.map(k => `<option value="${k}">${k.slice(0, 4)}년 ${dayText(k)}${days[k] ? " (바꿈)" : ""}</option>`).join(""));
     drawDay();
+    // 운영자가 더한 공휴일
+    const ex = cal?.extra(), ed = Object.keys(ex || {}).sort(), dl = d => `${d.slice(0, 4)}년 ${dText(new Date(d + "T00:00:00Z"))}`;
+    $("admHol").hidden = !ex; $("hoS").textContent = ed.length ? `더한 날 ${ed.length}일` : "";
+    setHtml($("hoList"), ed.map(d => `<li><span>${dl(d)} <b>${esc(ex[d])}</b></span><button type="button" class="ghost" data-ho="${esc(d)}" style="min-height:40px;color:var(--acc)">빼기</button></li>`).join(""));
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
     if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} · 후기 ${c.review} · 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
@@ -940,6 +971,12 @@ async function start() {
     commit(b).then(() => { fillNotice(); return later ? alertBox(`✓ 공지를 저장했어요. ${dText(new Date(v.a + "T00:00:00Z"))}부터 보여요`, true) : ok(id === null ? "공지를 띄웠어요" : "공지를 바꿨어요"); }).catch(fail);
   };
   $("ntWhen").onchange = $("ntA").oninput = $("ntB").oninput = drawSpan;
+  $("hoD").oninput = () => { const d = $("hoD").value, x = d && cal ? cal.offs(d) : []; $("hoH").textContent = x.length ? `이 날은 이미 ${x.join(", ")}이에요.` : ""; };
+  $("hoForm").onsubmit = e => {
+    e.preventDefault(); const d = $("hoD").value, n = $("hoN").value.trim(); if (!d || !n) return;
+    setDoc(doc(db, "holidays", d), { n, by: me.uid, at: serverTimestamp() }).then(() => { $("hoForm").reset(); $("hoH").textContent = ""; ok("캘린더에 공휴일을 더했어요"); }).catch(fail);
+  };
+  $("hoList").onclick = e => { const b = e.target.closest("[data-ho]"); if (b) deleteDoc(doc(db, "holidays", b.dataset.ho)).then(() => alertBox("✓ 캘린더에서 뺐어요", true)).catch(fail); };
   $("ntOff").onclick = () => fillNotice();
   $("ntList").onclick = e => {
     const b = e.target.closest("[data-nt]"), n = b && allNotices().find(x => x.id === b.dataset.id); if (!n) return;
@@ -1748,7 +1785,8 @@ async function start() {
     if (at) (at.closest("article.rvc") || at).scrollIntoView({ block: "center", behavior: "smooth" });
   });
   // ===== 캘린더와 생일 (cal.js) =====
-  var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, edit: () => askName(null, true), banner: l => { bdays = l; drawNotice(); },
+  var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, edit: () => askName(null, true), changed: () => drawAdmin(), needName: f => needName(f), fail: e => fail(e), isAdmin: () => admin,
+    canNote: u => noteOn && !!names[u], note: u => { writeNote(u); if ($("noteTo").value === u) $("noteX").value = "생일 축하해요! 🎂 "; }, banner: l => { bdays = l; drawNotice(); },
     ready: on => { ["abBdGet", "abBdUse", "abBdSee"].forEach(i => $(i).hidden = !on); if (on) welcome(); } }); // 생일 칸이 열리면 이용 안내에도 생일을 적고 한 번 더 보여 줘요
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
