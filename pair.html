@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>악기 짝 맞추기</title>
+<meta name="claude:search" content="뒤집힌 카드를 두 장씩 열어 같은 악기를 찾는 휴대폰 기억력 게임(메모리 카드 게임). 혼자 하면 카드가 6장에서 16장까지 한 판에 두 장씩 늘고, 둘이 하면 한 화면에서 번갈아 뒤집는다. 하늘색 바탕에 기타, 드럼, 카혼, 오카리나 같은 악기 그림 카드가 나오고 소리는 없다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#6ccbf5;--lite:#a5e1fb;--ink:#15244d;--blue:#2f55d4;--red:#ff5d47;--sun:#ffd23f;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+h1,h2,h3,.ju{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0}
+p{margin:0}
+svg{display:block}
+#app{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.page{width:100%;max-width:560px;min-height:100%;margin:0 auto;padding:14px 16px max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.mid{justify-content:center}
+h1{font-size:clamp(38px,11.5vw,52px)}
+h2{font-size:34px}
+h3{font-size:24px}
+
+/* 카드 한 장: --w 는 카드 너비 */
+.c{position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.22);perspective:600px}
+.c i{position:absolute;inset:0;border:max(2.5px,calc(var(--w)*.035)) solid var(--ink);border-radius:calc(var(--w)*.15);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .28s;font-style:normal}
+.c .b{background:var(--blue)}
+.c .b svg{width:100%;height:100%}
+.c .f{background:var(--paper);transform:rotateY(180deg);display:flex;flex-direction:column}
+.c .f svg{flex:1;width:100%;min-height:0;padding:5% 5% 2%;background:var(--bg)}
+.c .f b{font:400 clamp(12px,calc(var(--w)*.18),23px)/1 "Jua","Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;padding:calc(var(--w)*.06) 0 calc(var(--w)*.05)}
+.c.up .b{transform:rotateY(-180deg)}.c.up .f{transform:none}
+.c.ok{cursor:default}
+.c.ok .f{border-color:#fff}
+.c.ok.pop{animation:pop .4s}
+.c.no{animation:no .3s .25s}
+.c.p1 .f{border-color:var(--red)}.c.p2 .f{border-color:var(--blue)}
+@keyframes pop{45%{transform:scale(1.12)}}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* 첫 화면 그림 */
+.hero{position:relative;flex:none;height:clamp(196px,54vw,270px);margin:-14px -16px 0;overflow:hidden;background:radial-gradient(ellipse 62% 74% at 50% 100%,var(--lite) 99%,#0000)}
+@media(min-width:560px){.hero{border-radius:0 0 28px 28px}}
+.hero .c{position:absolute;--w:clamp(94px,27vw,132px);left:50%;top:50%;margin:calc(var(--w)*-.56) 0 0 calc(var(--w)*-.5)}
+.hero .c:nth-child(1){transform:translate(-103%,16%) rotate(-13deg)}
+.hero .c:nth-child(2){transform:translate(103%,16%) rotate(13deg)}
+.hero .c:nth-child(3){transform:translate(0,0)}
+
+/* 놀이판 */
+.play{height:100%;gap:10px}
+.top{display:flex;align-items:center;gap:10px;height:44px;flex:none}
+.top .ju{font-size:23px}.top .ju:first-child{flex:1}
+.top button{width:44px;height:44px;display:grid;place-items:center;margin-right:-8px}
+.dots{display:flex;gap:5px;flex:none}
+.dots i{flex:var(--n);height:8px;border-radius:9px;background:#15244d30}.dots i.o{background:var(--ink)}.dots i.now{background:var(--red)}
+.board{flex:1;min-height:230px;container-type:size}
+.rows{--w:min((100cqw - (var(--cols) - 1)*var(--gap))/var(--cols),(100cqh - (var(--rows) - 1)*var(--gap))/var(--rows)/1.22,150px);--gap:9px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}
+.row{display:flex;justify-content:center;gap:var(--gap)}
+.say{flex:none;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--paper);border-radius:14px;padding:7px 14px;line-height:1.4}
+.go,.sub{display:flex;align-items:center;justify-content:center;flex:none;min-height:56px;padding:8px 14px;border-radius:16px;font-weight:700;font-size:18px;text-align:center;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--ink);line-height:1.25}
+.go{background:var(--ink);color:#fff}
+.sub{font-size:16px;min-height:50px}
+.go small,.sub small{display:block;font-weight:500;font-size:14px}
+:disabled{opacity:.5;cursor:default}.c:disabled{opacity:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.who{padding:8px 14px;border-radius:14px;border:3px solid #0000;background:#ffffff59;display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.who b{font-weight:400;font-size:28px}
+.who.on{color:#fff;background:var(--blue);border-color:var(--ink)}.who.on:first-child{background:var(--red);color:var(--ink)}
+.sum{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 16px}
+.sum p{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.sum p+p{border-top:1px solid #15244d26}
+.sum b{font:400 21px/1.2 "Jua",sans-serif;white-space:nowrap}
+.fan{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;--w:clamp(54px,17vw,82px)}
+.err{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px}
+.pts{font-size:clamp(56px,18vw,80px);font-variant-numeric:tabular-nums}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+input{font-size:16px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px;-webkit-user-select:text;user-select:text}
+ol{list-style:none;margin:0;padding:0;background:var(--paper);border:3px solid var(--ink);border-radius:14px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 14px}
+.rank b,.rank .s{font:400 21px/1.2 "Jua",sans-serif}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rank .me{background:var(--sun)}
+.tiny{font-size:14px}
+.back{color:var(--ink);text-align:center;font-weight:700;padding:10px}
+@media(max-height:620px){.play{gap:7px}.say{min-height:50px;font-size:15px;padding-block:4px}.rows{--gap:6px}}
+@media(prefers-reduced-motion:reduce){.c i{transition:none}.c.ok.pop,.c.no{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => n.toLocaleString('ko-KR');
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ── 악기 카드 ──
+   n 이름, bg 카드 바탕색, d 짝을 찾았을 때 나오는 한마디, s 그림(100×100 안에 그려요).
+   like 가 같은 악기끼리는 모양이 비슷해서, 앞 판에는 하나만 나오고 뒤로 갈수록 같이 나와요. */
+const INST = [
+  { n: '마이크', bg: '#ffc9d6', d: '보컬의 단짝이에요.', s: '<g transform="rotate(32 50 50)"><path d="M41 46h18l-4 46H45Z" fill="#3a4a7c"/><circle cx="50" cy="27" r="20" fill="#eef2fa"/><path d="M32 20q18 11 36 0M31 32q19 11 38 0M43 9q-6 18 1 37M57 9q6 18-1 37" fill="none" stroke-width="2.5"/><rect x="34" y="42" width="32" height="10" rx="5" fill="#ff5d47"/><path d="M50 62v7" stroke="#ffd23f"/></g>' },
+  { n: '통기타', like: 1, bg: '#cdeccb', d: '울림통이 있어서 전기 없이도 소리가 나요.', s: '<g transform="rotate(32 50 50)"><path d="M50 43C66 43 69 54 63 61C76 67 78 95 50 95C22 95 24 67 37 61C31 54 34 43 50 43Z" fill="#f2a24a"/><rect x="46" y="12" width="8" height="46" fill="#8a4b22"/><rect x="43" y="1" width="14" height="14" rx="3" fill="#8a4b22"/><circle cx="50" cy="64" r="7" fill="#5b2d12"/><path d="M41 82h18" stroke-width="6"/></g>' },
+  { n: '일렉기타', like: 1, bg: '#ffe08a', d: '앰프에 연결해서 소리를 크게 키워요.', s: '<g transform="rotate(32 50 50)"><path d="M50 55C43 56 44 41 34 41C24 42 27 54 32 61C24 70 24 95 49 95C76 95 77 73 68 62C74 55 75 43 66 43C57 43 58 55 50 55Z" fill="#ff5d47"/><path d="M57 60c9 6 9 20 1 27-3-8-5-15-1-27Z" fill="#fffaf0" stroke-width="2.5"/><rect x="46" y="14" width="8" height="50" fill="#f2c48a"/><path d="M45 16 43 3l16-3-3 16Z" fill="#f2c48a"/><path d="M41 71h18M41 81h18" stroke-width="5"/></g>' },
+  { n: '베이스', like: 1, bg: '#d9d0fb', d: '굵은 줄 네 개로 낮은 음을 맡아요.', s: '<g transform="rotate(32 50 50)"><path d="M52 62C44 63 43 45 33 47C24 50 30 60 34 67C27 76 30 97 51 97C74 97 74 79 66 69C70 63 70 54 63 55C58 56 58 62 52 62Z" fill="#1fa79a"/><rect x="45" y="13" width="10" height="56" fill="#5b2d12"/><path d="M43 14V1h14v13Z" fill="#5b2d12"/><path d="M41 4h-5M41 11h-5M59 4h5M59 11h5" stroke-width="5"/><path d="M48 17v63M52 17v63" stroke="#fffaf0" stroke-width="1.6"/><rect x="41" y="75" width="18" height="8" rx="2" fill="#15244d"/></g>' },
+  { n: '드럼', bg: '#bfe6fb', d: '두 손과 두 발을 모두 써서 박자를 잡아요.', s: '<path d="M18 32v56M10 93l8-12 8 12M82 32v56M74 93l8-12 8 12" fill="none"/><ellipse cx="18" cy="30" rx="15" ry="5" fill="#ffd23f" transform="rotate(-8 18 30)"/><ellipse cx="82" cy="30" rx="15" ry="5" fill="#ffd23f" transform="rotate(8 82 30)"/><path d="M29 24h19v17H29ZM52 24h19v17H52Z" fill="#ff5d47"/><ellipse cx="38.500" cy="24" rx="9.500" ry="4" fill="#fffaf0"/><ellipse cx="61.500" cy="24" rx="9.500" ry="4" fill="#fffaf0"/><circle cx="50" cy="66" r="27" fill="#ff5d47"/><circle cx="50" cy="66" r="19" fill="#fffaf0"/><path d="M47 72V58l10-3v14" fill="none" stroke-width="3"/><circle cx="44.500" cy="72" r="2.500" fill="#15244d"/><circle cx="54.500" cy="69" r="2.500" fill="#15244d"/>' },
+  { n: '건반', bg: '#ffd3b8', d: '멜로디와 화음을 한꺼번에 낼 수 있어요.', s: '<path d="M26 74 16 94M74 74l10 20M26 94l48-20M74 94 26 74" fill="none" stroke-width="5"/><rect x="4" y="26" width="92" height="50" rx="7" fill="#3a4a7c"/><rect x="11" y="33" width="22" height="8" rx="2" fill="#8ff0d0" stroke-width="2"/><path d="M44 37h1M54 37h1M64 37h1" stroke="#ffd23f" stroke-width="6"/><path d="M78 37h9" stroke="#ff5d47" stroke-width="5"/><rect x="10" y="47" width="80" height="24" fill="#fffaf0" stroke-width="3"/><path d="M21.400 47v24M32.800 47v24M44.200 47v24M55.600 47v24M67 47v24M78.400 47v24" stroke-width="2"/><path d="M21.400 48v10M32.800 48v10M55.600 48v10M67 48v10M78.400 48v10" stroke-width="7" stroke-linecap="butt"/>' },
+  { n: '오카리나', bg: '#fff0a8', d: '흙으로 구워 만든 악기가 많아요.', s: '<g transform="rotate(-14 50 50)"><path d="M40 42 34 18l17-4 7 25Z" fill="#1fa79a"/><path d="M5 60C8 42 30 34 54 36c22 2 38 12 41 22 2 9-10 14-26 18-28 8-67 10-64-16Z" fill="#2fc4b2"/><path d="M14 57c6-9 18-13 30-13" fill="none" stroke="#b9f3e8" stroke-width="5"/><g fill="#15244d" stroke="none"><circle cx="30" cy="62" r="4"/><circle cx="43" cy="66" r="4"/><circle cx="56" cy="65" r="4"/><circle cx="69" cy="61" r="4"/><circle cx="62" cy="50" r="3"/><circle cx="76" cy="50" r="3"/></g></g>' },
+  { n: '카혼', bg: '#c9d8ff', d: '걸터앉아서 손으로 두드리는 나무 상자예요.', s: '<path d="M20 22 34 8h50v70L70 93Z" fill="#b8692c"/><path d="M20 22 34 8h50L70 22Z" fill="#ffcf8f"/><path d="M20 22h50v71H20Z" fill="#f2a24a"/><circle cx="45" cy="50" r="13" fill="#5b2d12"/><path d="M27 78h36M27 85h22" stroke="#d07f2e" stroke-width="3"/><path d="M26 28h.1M64 28h.1M26 70h.1M64 70h.1" stroke-width="5"/>' },
+  { n: '바이올린', like: 1, bg: '#ffd9ec', d: '활로 네 줄을 문질러 소리를 내요.', s: '<g transform="rotate(24 50 50)"><path d="M46 38C62 38 65 47 61 55C55 60 56 66 63 70C70 82 63 95 46 95C29 95 22 82 29 70C36 66 37 60 31 55C27 47 30 38 46 38Z" fill="#c4562a"/><path d="M42 12h8l1 54H41Z" fill="#15244d"/><path d="M41 13c-4-9 8-14 11-7 2 5-3 8-6 5" fill="#c4562a"/><path d="M36 69c-3 4 2 6-1 11M56 69c3 4-2 6 1 11" fill="none" stroke-width="2.5"/><path d="M39 76h14" stroke="#ffd23f" stroke-width="4"/><path d="M80 5v88" stroke="#8a4b22" stroke-width="5"/><path d="M75 10v78" stroke-width="2"/></g>' },
+  { n: '트럼펫', bg: '#cfc6ff', d: '입술을 떨어서 소리를 내는 금관 악기예요.', s: '<g transform="rotate(-12 50 50)"><rect x="24" y="44" width="46" height="26" rx="13" fill="none" stroke-width="12"/><rect x="24" y="44" width="46" height="26" rx="13" fill="none" stroke="#ffc22e" stroke-width="5"/><path d="M6 44h62c12 0 18-8 25-18v36c-7-10-13-12-25-12H6Z" fill="#ffc22e"/><path d="M3 41v12" stroke-width="7"/><ellipse cx="93" cy="44" rx="4" ry="18" fill="#e09a12"/><path d="M34 34h8v40h-8ZM45 34h8v40h-8ZM56 34h8v40h-8Z" fill="#ffe08a"/><path d="M38 34v-7M49 34v-7M60 34v-7M34 26h8M45 26h8M56 26h8"/></g>' },
+  { n: '색소폰', bg: '#c4f0e4', d: '반짝이는 금속이지만 목관 악기예요.', s: '<path d="M15 22 28 11c10-4 15 0 17 9l9 48c2 12 16 12 17 0l1-18" fill="none" stroke-width="18"/><path d="M71 60 62 36h30L80 68c-3 16-12 22-19 22" fill="#ffc22e"/><path d="M15 22 28 11c10-4 15 0 17 9l9 48c2 12 16 12 17 0l1-18" fill="none" stroke="#ffc22e" stroke-width="10"/><path d="M6 27l9-6" stroke-width="9"/><ellipse cx="77" cy="36" rx="16" ry="5.500" fill="#e09a12"/><g fill="#fffaf0" stroke-width="2.500"><circle cx="46" cy="32" r="4"/><circle cx="48.500" cy="45" r="4"/><circle cx="51" cy="58" r="4"/></g>' },
+  { n: '탬버린', bg: '#ffcf9e', d: '흔들면 찰찰, 치면 짝 하고 울려요.', s: '<circle cx="50" cy="50" r="40" fill="#ff5d47"/><circle cx="50" cy="50" r="28" fill="#fffaf0"/>' + [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 50 50)"><rect x="41" y="7" width="18" height="12" rx="5" fill="#ffd23f" stroke-width="3"/><path d="M50 5v16" stroke-width="2.500"/></g>`).join('') + '<path d="m50 36 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#6ccbf5" stroke-width="3"/>' },
+  { n: '실로폰', bg: '#dff3b0', d: '막대가 길수록 낮은 소리가 나요.', s: '<path d="M4 32 96 42M4 76l92-10" stroke-width="6"/>' + ['#ff5d47', '#ff9f3f', '#ffd23f', '#3fbf78', '#46a8f0', '#8a6be8'].map((c, i) => `<rect x="${6 + i * 15}" y="${20 + i * 4}" width="12" height="${68 - i * 8}" rx="4" fill="${c}"/>`).join('') + '<path d="M94 96 52 60" stroke="#15244d" stroke-width="7"/><path d="M94 96 52 60" stroke="#f2c48a" stroke-width="3"/><circle cx="50" cy="58" r="7" fill="#fffaf0"/>' },
+  { n: '하모니카', bg: '#ffc4b8', d: '숨을 내쉴 때도 들이쉴 때도 소리가 나요.', s: '<g transform="rotate(-10 50 50)"><path d="M10 34q40-14 80 0v10H10Z" fill="#c8d4ea"/><path d="M10 58h80v8q-40 14-80 0Z" fill="#9fb0d2"/><rect x="4" y="40" width="92" height="22" rx="5" fill="#2f55d4"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${11.500 + i * 11.500}" y="46" width="8" height="10" fill="#fffaf0" stroke-width="2.500"/>`).join('') + '<path d="M26 33q24-6 48 0" fill="none" stroke="#fffaf0"/></g>' },
+  { n: '아코디언', bg: '#b9e4ff', d: '주름상자를 접었다 펴며 바람으로 연주해요.', s: '<path d="M32 24l6-6 6 6 6-6 6 6 6-6 6 6v54l-6 6-6-6-6 6-6-6-6 6-6-6Z" fill="#ffd23f"/><path d="M38 18v66M44 24v54M50 18v66M56 24v54M62 18v66" stroke-width="2.500"/><rect x="6" y="16" width="27" height="70" rx="7" fill="#ff5d47"/><rect x="67" y="16" width="27" height="70" rx="7" fill="#ff5d47"/><path d="M14 28h.1M14 40h.1M14 52h.1M14 64h.1M14 75h.1M25 28h.1M25 40h.1M25 52h.1M25 64h.1M25 75h.1" stroke="#fffaf0" stroke-width="7"/><rect x="74" y="24" width="13" height="54" fill="#fffaf0" stroke-width="3"/><path d="M74 35h13M74 46h13M74 57h13M74 68h13" stroke-width="2.500"/>' },
+  { n: '트라이앵글', bg: '#e6d2ff', d: '끈에 매달아 들고 쳐야 맑게 울려요.', s: '<path d="M46 20C44 6 54 2 54 12q0 5-5 8" fill="none" stroke="#ff5d47"/><path d="M66 82H14L48 22 74 68" fill="none" stroke-width="13"/><path d="M66 82H14L48 22 74 68" fill="none" stroke="#dce6f7" stroke-width="6"/><path d="M58 60 94 34" stroke-width="9"/><path d="M58 60 94 34" stroke="#ffd23f" stroke-width="3.500"/>' },
+];
+const art = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#15244d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round">${INST[k].s}</g></svg>`;
+const BACK = '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 32 32-10M-10 72 72-10M-10 112 112-10M-10 152 122 20M28 152 122 60M68 152 122 100" stroke="#4a72ee" stroke-width="9"/><path d="M50 97C38 88 20 60 22 42c1-13 55-13 56 0 2 18-16 46-28 55Z" fill="#ffd23f" stroke="#15244d" stroke-width="4" stroke-linejoin="round"/><path d="M45 70V47l17-5v22" fill="none" stroke="#15244d" stroke-width="5" stroke-linejoin="round"/><ellipse cx="40" cy="70" rx="6.500" ry="5" fill="#15244d"/><ellipse cx="57" cy="64" rx="6.500" ry="5" fill="#15244d"/></svg>';
+const both = k => `<i class="b">${BACK}</i><i class="f" style="--bg:${INST[k].bg}" aria-hidden="true">${art(k)}<b>${INST[k].n}</b></i>`;
+const pic = (k, up = 1) => `<div class="c ${up ? 'up' : ''}">${both(k)}</div>`;
+
+/* ── 판 ── 한 판에 짝이 하나씩만 늘어요. rows: 줄마다 놓는 카드 수, like: 비슷하게 생긴 악기를 몇 가지까지 섞을지 */
+const ROUND = [{ rows: [3, 3], like: 1 }, { rows: [4, 4], like: 1 }, { rows: [3, 4, 3], like: 1 }, { rows: [4, 4, 4], like: 2 }, { rows: [3, 4, 4, 3], like: 2 }, { rows: [4, 4, 4, 4], like: 3 }]
+  .map(r => ({ ...r, pairs: r.rows.reduce((a, b) => a + b) / 2 }));
+const DUO = ROUND[5];
+// 점수: 짝 하나에 200점. 기억력 점수는 짝마다 100점에서 시작해 깜빡할 때마다 50점씩 줄고, 빠르기 점수는 짝마다 최대 50점이에요 (여섯 판 만점 11,550점)
+const PAIR = 200, MEMO = 100, SLIP = 50, FAST = 50, LOOK = 100;
+const peekFor = p => 1200 + p * 300; // 처음에 다 보여 주는 시간
+
+/* ── 이 기기에 저장 ── */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-pair-' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('ieum-pair-' + k, JSON.stringify(v)) } catch {} } };
+
+/* ── 랭킹: 이음 주소에서는 앱의 구글 로그인과 Firestore를 그대로 쓰고, 다른 곳(시험용)에서는 이 기기에만 저장해요 ── */
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; refresh();
+  });
+}
+async function saveScore(name, { s, c }) {
+  if (!net.on) { const r = { id: Date.now(), n: name, s, c }; store.set('rank', [...store.get('rank', []), r].sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 20)); return { me: r.id, best: s }; }
+  const { F, db, uid } = net, ref = F.doc(db, 'pairScores', uid);
+  if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
+  const old = (await F.getDoc(ref)).data()?.s ?? -1;
+  if (s > old) await F.setDoc(ref, { s, c, at: F.serverTimestamp() });
+  return { me: uid, best: Math.max(s, old) };
+}
+async function loadRank() {
+  if (!net.on) return store.get('rank', []);
+  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'pairScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s }));
+}
+
+/* ── 한 판 ── */
+let g = null, t = null, mode = 'menu', screen = '', last = null, timer = 0;
+function deal(r) {
+  let used = g.used, got = [], like = 0;
+  for (const k of [...mix(INST.map((_, k) => k).filter(k => !used.includes(k))), ...mix(used)]) { // 앞 판에 안 나온 악기부터
+    if (got.length === r.pairs) break;
+    if (INST[k].like && like >= r.like) continue;
+    if (INST[k].like) like++;
+    got.push(k);
+  }
+  g.used = got;
+  return mix([...got, ...got]).map(k => ({ k, seen: 0, ok: 0 }));
+}
+function begin(duo) { g = { duo, i: 0, sum: 0, slips: 0, used: [], wins: [0, 0], turn: 0 }; round(); }
+function round() {
+  const r = g.duo ? DUO : ROUND[g.i];
+  t = { r, cards: deal(r), open: [], found: 0, slip: 0, ms: 0, look: 0, peek: !g.duo, say: g.duo ? '빨강부터 두 장을 뒤집어 보세요. 짝을 찾으면 한 번 더 해요.' : '카드를 잠깐 보여 드릴게요. 자리를 기억하세요!' };
+  mode = 'play'; draw(); if (t.peek) peek();
+}
+function peek() { t.peek = true; paint(); clearTimeout(timer); timer = setTimeout(() => { t.peek = false; if (!t.found && !t.look) say('같은 악기 두 장을 찾아보세요.'); else say('이제 찾아보세요.'); paint(); }, peekFor(t.r.pairs)); }
+const PAUSE = '<button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#15244d"/></svg></button>';
+function draw() {
+  let n = 0;
+  const rows = t.r.rows.map(c => `<div class="row">${Array.from({ length: c }, () => { const i = n++; return `<button class="c" data-c="${i}">${both(t.cards[i].k)}</button>`; }).join('')}</div>`).join('');
+  show('play', `<div class="top"><span class="ju">${g.duo ? '둘이 하기' : `${g.i + 1}판`} <span id="left"></span></span>${g.duo ? '' : `<span class="ju">${num(g.sum)}점</span>`}${PAUSE}</div>
+  ${g.duo ? '<div class="two" id="who"></div>' : dots()}
+  <div class="board"><div class="rows" style="--cols:${Math.max(...t.r.rows)};--rows:${t.r.rows.length}">${rows}</div></div>
+  <p class="say" id="say" role="status">${t.say}</p>
+  ${g.duo ? '' : `<button class="sub" data-a="look" id="look">한 번 더 보기 (${LOOK}점 줄어요)</button>`}`, 'play');
+  paint();
+}
+const dots = () => `<div class="dots" role="img" aria-label="${ROUND.length}판 중 ${g.i + 1}판">${ROUND.map((r, i) => `<i style="--n:${r.pairs}" class="${i < g.i ? 'o' : i === g.i ? 'now' : ''}"></i>`).join('')}</div>`;
+const say = s => { t.say = s; const el = $('say'); if (el) el.textContent = s; };
+function paint() {
+  if (screen !== 'play') return;
+  document.querySelectorAll('[data-c]').forEach((el, i) => {
+    const c = t.cards[i], up = c.ok || t.peek || t.open.includes(i);
+    el.classList.toggle('up', !!up); el.classList.toggle('ok', !!c.ok); el.classList.toggle('no', !c.ok && t.open.length === 2 && t.open.includes(i));
+    if (g.duo && c.ok) el.classList.add('p' + c.ok);
+    el.setAttribute('aria-disabled', !!(c.ok || t.peek)); el.setAttribute('aria-label', `${i + 1}번 카드, ${up ? INST[c.k].n : '뒷면'}`);
+  });
+  $('left').textContent = `(짝 ${t.found}/${t.r.pairs})`;
+  if (g.duo) $('who').innerHTML = ['빨강', '파랑'].map((n, i) => `<div class="who ju ${g.turn === i ? 'on' : ''}"><span>${n}${g.turn === i ? ' 차례' : ''}</span><b>${g.wins[i]}</b></div>`).join('');
+  else $('look').disabled = !!(t.look || t.peek || t.found === t.r.pairs);
+}
+function shut() { // 틀린 두 장 덮기
+  clearTimeout(timer); if (t.open.length < 2) return; t.open = [];
+  if (g.duo) { g.turn = 1 - g.turn; say(`${['빨강', '파랑'][g.turn]} 차례예요.`); }
+  paint();
+}
+function flip(i) {
+  const c = t.cards[i]; if (t.peek || c.ok || t.found === t.r.pairs) return;
+  if (t.open.length === 2) { const duo = g.duo; shut(); if (duo) return; } // 기다리지 않고 바로 다음 카드를 눌러도 돼요 (둘이 할 때는 덮기만)
+  if (t.open.includes(i)) return;
+  t.open.push(i);
+  if (t.open.length === 1) { t.known = t.cards.some((x, j) => j !== i && x.k === c.k && x.seen); c.seen = 1; return paint(); }
+  const a = t.cards[t.open[0]], was = c.seen; c.seen = 1;
+  if (a.k === c.k) {
+    a.ok = c.ok = g.duo ? g.turn + 1 : 1; const pair = t.open; t.open = []; t.found++; if (g.duo) g.wins[g.turn]++;
+    say(`${INST[c.k].n}! ${INST[c.k].d}`); paint();
+    document.querySelectorAll('[data-c]').forEach((el, j) => pair.includes(j) && el.classList.add('pop'));
+    if (t.found === t.r.pairs) timer = setTimeout(finish, 1300);
+    return;
+  }
+  // 깜빡: 짝이 어디 있는지 이미 뒤집어 봤거나, 이미 본 다른 카드를 또 고른 경우만 세요. 처음 보는 카드는 틀려도 괜찮아요
+  if (!g.duo && (t.known || was)) { t.slip++; say('앗, 한 번 봤던 카드예요. 천천히 떠올려 보세요.'); } else say('다른 악기네요. 자리를 기억해 두세요.');
+  paint(); timer = setTimeout(shut, 1300);
+}
+function look() { if (t.look || t.peek || t.found === t.r.pairs) return; t.open = []; t.look = 1; say('남은 카드를 한 번 더 보여 드려요.'); peek(); }
+function finish() {
+  if (g.duo) { mode = 'menu'; return duoEnd(); }
+  const p = t.r.pairs, sec = t.ms / 1000, base = p * PAIR, memo = Math.max(0, p * MEMO - t.slip * SLIP), fast = Math.round(p * FAST * Math.min(1, Math.max(0, 1 - (sec - p * 2.5) / (p * 7.5))) / 10) * 10, all = base + memo + fast - t.look * LOOK;
+  g.sum += all; g.slips += t.slip; mode = 'answer';
+  const next = ROUND[g.i + 1];
+  show('answer', `${dots()}<h2>${t.slip ? `${g.i + 1}판을 마쳤어요!` : '한 번도 안 깜빡했어요!'}</h2><div class="fan">${g.used.map(k => pic(k)).join('')}</div>
+  <div class="sum"><p><span>찾은 짝 ${p}개</span><b>+${num(base)}</b></p><p><span>기억력${t.slip ? ` (깜빡 ${t.slip}번)` : ''}</span><b>+${num(memo)}</b></p><p><span>빠르기 (${Math.round(sec)}초)</span><b>+${num(fast)}</b></p>${t.look ? `<p><span>한 번 더 보기</span><b>-${LOOK}</b></p>` : ''}<p><span>지금까지</span><b>${num(g.sum)}점</b></p></div>
+  <button class="go" data-a="next">${next ? `<span>다음 판<small>카드가 ${next.pairs * 2}장이에요</small></span>` : '결과 보기'}</button>`, 'mid');
+}
+function next() {
+  if (++g.i < ROUND.length) return round();
+  last = { s: g.sum, c: g.slips }; mode = 'menu';
+  if (net.on && !(store.get('last', null)?.s >= last.s)) store.set('last', { s: last.s, c: last.c });
+  final();
+}
+let before = 0;
+function frame(now) { const dt = Math.min(250, now - before); before = now; if (mode === 'play' && !t.peek && t.found < t.r.pairs) t.ms += dt; requestAnimationFrame(frame); }
+
+/* ── 화면들 ── */
+function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="page ${cls}">${html}</div>`; $('app').scrollTop = 0; }
+const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+function rankList(all, id, top) {
+  if (!all.length) return '<p>아직 아무도 없어요. 첫 번째 기록을 남겨 보세요.</p>';
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${num(r.s)}</span></li>`;
+  return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
+}
+async function board(top, me) {
+  const el = $('board'); if (!el) return;
+  if (net.on && net.st !== 'in') { el.innerHTML = `<p>${{ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]}</p>`; return; }
+  try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  catch (e) { console.error(e); if (el.isConnected) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
+}
+const refresh = () => ({ home, final })[screen]?.();
+const canSend = () => net.on && net.st === 'in' && net.name;
+const TITLES = [[10500, '사진처럼 다 기억하시네요'], [9500, '합주실 악기 자리를 다 외우겠어요'], [8500, '눈썰미가 정말 좋아요'], [7300, '악기들과 많이 친해졌어요'], [0, '한 판 더 하면 더 잘돼요']];
+async function final(err) {
+  const mine = last;
+  if (canSend() && !mine.sent && !mine.busy && !err) return send(net.name);
+  const typed = $('nick')?.value ?? store.get('nick', '');
+  const input = `<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
+  const act = mine.sent || mine.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수가 올라가요.</p>' : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">점수 다시 올리기</button>' : input;
+  show('final', `<div><h2>${TITLES.find(x => mine.s >= x[0])[1]}</h2><p class="ju pts">${num(mine.s)}</p><p>여섯 판에서 짝 ${ROUND.reduce((a, r) => a + r.pairs, 0)}개를 모두 찾았어요. ${mine.c ? `깜빡한 건 <b>${mine.c}번</b>이에요.` : '<b>한 번도 깜빡하지 않았어요!</b>'}</p></div>${act}${err ? `<p class="err" role="alert">${err}</p>` : ''}
+  <div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="solo">다시 하기</button></div>
+  <div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${mine.busy ? '점수를 올리는 중…' : '랭킹'}</h3><div id="board"><p>${WAIT}</p></div></div>`);
+  if (mine.busy) return;
+  const all = await board(10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
+  const pos = all.findIndex(r => r.id === mine.me);
+  if (pos >= 0) $('place').textContent = mine.best > mine.s ? `내 최고 기록 ${num(mine.best)}점은 ${pos + 1}위예요` : `${pos + 1}위에 올랐어요!`;
+}
+function duoEnd() {
+  const [a, b] = g.wins, mineOf = w => t.cards.filter((c, i) => c.ok === w && t.cards.findIndex(x => x.k === c.k) === i).map(c => pic(c.k)).join('');
+  show('duo', `<h2>${a === b ? '비겼어요! 한 판 더?' : `${a > b ? '빨강' : '파랑'}이 이겼어요!`}</h2>
+  ${['빨강', '파랑'].map((n, i) => `<div><h3 style="margin-bottom:8px">${n} ${g.wins[i]}짝</h3><div class="fan" style="justify-content:flex-start">${mineOf(i + 1) || '<p>다음 판에는 꼭 찾을 거예요.</p>'}</div></div>`).join('')}
+  <div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="duo">다시 하기</button></div>`, 'mid');
+}
+async function send(name) {
+  const mine = last; if (mine.busy || mine.sent) return; mine.busy = 1; if (canSend()) final(); else { const b = document.querySelector('form .go'); if (b) { b.disabled = true; b.textContent = '올리는 중…'; } }
+  let err; try { Object.assign(mine, await saveScore(name, mine), { sent: 1 }); store.set('last', null); }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  mine.busy = 0; if (last === mine && screen === 'final') final(err);
+}
+// 전에 못 올린 점수가 이 기기에 있으면 첫 화면을 열 때 올려요
+let flushed = 0;
+async function flush() { const left = store.get('last', null); if (flushed || !canSend() || !left) return; flushed = 1; try { await saveScore(net.name, left); store.set('last', null); } catch (e) { console.error(e); } }
+async function home() {
+  mode = 'menu'; clearTimeout(timer);
+  show('home', `<div class="hero" aria-hidden="true">${pic(1)}${pic(1)}${pic(0, 0)}</div>
+  <h1>악기 짝 맞추기</h1>
+  <p>카드를 두 장씩 뒤집어 같은 악기를 찾으세요. 카드 6장으로 시작해서 한 판에 두 장씩만 늘어요. 시간제한도 소리도 없어요.</p>
+  <div class="two"><button class="go" data-a="solo"><span>혼자 하기<small>여섯 판, 랭킹 도전</small></span></button><button class="go" data-a="duo" style="background:var(--red);color:var(--ink)"><span>둘이 하기<small>번갈아 뒤집기</small></span></button></div>
+  <p class="tiny">처음 보는 카드는 틀려도 점수가 그대로예요. 봤던 카드를 깜빡했을 때만 조금 줄어요.</p>
+  <div><h3 style="margin-bottom:8px">랭킹</h3><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  await flush(); if (screen === 'home') board(5);
+}
+function pause() {
+  if (mode !== 'play' || t.found === t.r.pairs) return; clearTimeout(timer); if (t.open.length === 2) shut();
+  mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid');
+}
+const ACT = { solo: () => begin(false), duo: () => begin(true), next, home, pause, look, send: () => send(net.name), resume() { mode = 'play'; draw(); if (t.peek) peek(); } };
+
+$('app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.a) ACT[d.a](); else if (d.c && mode === 'play') flip(+d.c);
+});
+$('app').addEventListener('input', e => { if (e.target.id === 'nick') store.set('nick', e.target.value); });
+$('app').addEventListener('submit', e => { e.preventDefault(); const n = $('nick').value.trim(); n ? send(n) : $('nick').focus(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+home();
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; refresh(); });
+requestAnimationFrame(frame);
+}
+</script>
+<script src="full.js"></script>
+</body>
+</html>
