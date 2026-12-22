@@ -11,19 +11,23 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
   let working = false, authAt = 0, has = null;
 
   const rows = q => F.getDocsFromServer(q).then(s => s.docs.map(d => ({ ...d.data(), id: d.id, ref: d.ref }))); // 곡에는 ref(참고 링크) 칸이 있어서 문서 주소를 뒤에 적어요
+  const maybe = q => rows(q).catch(e => { if (e.code === "permission-denied") return []; throw e; }); // 규칙에 아직 없는 자리는 건너뛰어요
   // 내가 남긴 것을 모두 찾아요 (지운 곡과 지난달 것까지)
   async function gather(u) {
-    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, ...wish] = await Promise.all([Promise.all([
+    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, ...wish] = await Promise.all([Promise.all([
       collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
       query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
     ].map(rows)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()),
-      ...["u", "to"].map(k => rows(query(collection(db, "wishes"), where(k, "==", u))).catch(e => { if (e.code === "permission-denied") return []; throw e; }))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것 (규칙에 없으면 건너뛰어요)
+      maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 라운지 글과 댓글
+      ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
-    const myRevs = revs.filter(r => r.u === u);
+    // 후기와 라운지: 내 글(달린 댓글과 함께)과, 남의 글에 단 내 댓글
+    const board = (posts, coms) => { const my = posts.filter(p => p.u === u); return [my.map(p => ({ ...p, coms: coms.filter(c => c.r === p.id) })), coms.filter(c => c.u === u && !my.some(p => p.id === c.r))]; };
+    const [myRevs, myComs] = board(revs, coms), [myTalk, myTalkComs] = board(lounge, talk);
     return {
       songs: songs.filter(s => mine.has(s.id)), stage: stage.filter(s => s.by === u),
       joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
-      revs: myRevs.map(r => ({ ...r, coms: coms.filter(c => c.r === r.id) })), coms: coms.filter(c => c.u === u && !myRevs.some(r => r.id === c.r)),
+      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: lounge.filter(p => p.u !== u && (p.h || []).includes(u)),
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
       chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, wishes: wish.flat()
     };
@@ -42,12 +46,13 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     });
     await each(x.chat, del);
     await each(x.files, (b, f) => { for (let i = 0; i < (f.n || 0); i++) b.delete(doc(f.ref, "chunks", String(i))); del(b, f); }, null, 5);
-    step("후기와 댓글을 지우는 중");
+    step("후기와 라운지 글, 댓글을 지우는 중");
     await each(x.hearts, (b, r) => b.update(r.ref, { h: F.arrayRemove(u) }), noMile);
     await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
     await each(x.coms, del, noMile);
     await each(x.wishes, del);
-    for (const r of x.revs) { // 후기와 거기 달린 댓글은 함께 지워야 규칙이 받아 줘요
+    await each(x.likes, (b, p) => b.update(p.ref, { h: F.arrayRemove(u) })); await each(x.talkComs, del);
+    for (const r of [...x.revs, ...x.talk]) { // 글과 거기 달린 댓글은 함께 지워야 규칙이 받아 줘요
       const b = F.writeBatch(db); noMile(b); del(b, r); r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
       await each(r.coms.slice(400), del);
     }
@@ -74,6 +79,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     const li = [
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
+      [line(n(x.talk, "라운지 글 #개"), n(x.talkComs, "라운지 댓글 #개"), n(x.likes, "하트 누른 글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
