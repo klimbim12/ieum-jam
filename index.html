@@ -372,7 +372,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.93 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.94 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -414,7 +414,13 @@ async function start() {
   const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField, collectionGroup, getDocs, getCountFromServer } = F;
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
-  const defMonth = () => { const d = new Date(); let y = d.getFullYear(), m = d.getMonth() + 1; if (d.getDate() > 28) { m++; if (m > 12) { m = 1; y++; } } const k = ym(y, m); return k < START ? START : k; };
+  // 처음 보여 줄 달: 오픈마이크는 매달 넷째 주 금요일. 끝나고 4일 뒤(화요일) 0시부터 다음 달을 보여 줘요 (한국 시각)
+  // 예: 2027년 1월은 22일(금)에 열려서 26일(화)부터 2월이 나와요
+  const defMonth = (now = Date.now()) => {
+    const d = new Date(now + 9 * 36e5 - 4 * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; // 4일 전 한국 날짜
+    const fri4 = 22 + (5 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 7) % 7;
+    const k = shift(ym(y, m), d.getUTCDate() >= fri4 ? 1 : 0); return k < START ? START : k;
+  };
   const shift = (k, n) => { let [y, m] = k.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return ym(y, m); };
   const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
@@ -774,7 +780,7 @@ async function start() {
   function render() {
     if (!me) return;
     $("meName").textContent = myName() || "정하기";
-    const [yy, mm] = month.split("-").map(Number), d0 = defMonth(), cur = month === d0;
+    const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
