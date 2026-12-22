@@ -38,7 +38,7 @@ h1 b{color:var(--acc);font-weight:400}
 .bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .tab{background:#2a2c34;color:#d9d7d0;padding:0 14px;font-size:15px}
 .tab[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
-.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}/* 달 화살표: 테마가 있는 달에는 그 달의 강조색 (--t-…) */#prevM,#nextM{background:var(--t-hacc,var(--acc));color:var(--t-haccink,#fff);box-shadow:0 2px 8px #0003}.mon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}@media(min-width:720px){.mon{justify-content:center;gap:14px}.mon div{flex:0 1 auto;min-width:520px}}@media(max-width:719px){.mon button{width:46px;height:46px}}@media(max-width:389px){.mon strong{font-size:28px}.seg em{font-size:13px !important}}
+.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}#monD{display:block;margin-top:4px;font-size:19.3px;font-weight:700;line-height:1.3;color:var(--t-hink,#f6f4ef)}/* 달 화살표: 테마가 있는 달에는 그 달의 강조색 (--t-…) */#prevM,#nextM{background:var(--t-hacc,var(--acc));color:var(--t-haccink,#fff);box-shadow:0 2px 8px #0003}.mon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}@media(min-width:720px){.mon{justify-content:center;gap:14px}.mon div{flex:0 1 auto;min-width:520px}}@media(max-width:719px){.mon button{width:46px;height:46px}}@media(max-width:389px){.mon strong{font-size:28px}.seg em{font-size:13px !important}}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
@@ -207,7 +207,7 @@ dialog::backdrop{background:#0008}
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
   <div id="appBar" hidden>
-    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
@@ -392,7 +392,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.117 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.118 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -434,13 +434,13 @@ async function start() {
   const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField, collectionGroup, getDocs, getCountFromServer } = F;
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
-  // 처음 보여 줄 달: 오픈마이크는 매달 넷째 주 금요일. 끝나고 4일 뒤(화요일) 0시부터 다음 달을 보여 줘요 (한국 시각)
+  // 오픈마이크 날: 매달 넷째 주 금요일. 다른 날에 여는 달만 여기에 적어요. 예: "2027-05": 21
+  const DAYS = {};
+  const openDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, DAYS[k] || 22 + (12 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay()) % 7)); };
+  const dayText = k => { const d = openDay(k); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`; };
+  // 처음 보여 줄 달: 오픈마이크가 끝나고 4일 뒤 0시부터 다음 달을 보여 줘요 (한국 시각)
   // 예: 2027년 1월은 22일(금)에 열려서 26일(화)부터 2월이 나와요
-  const defMonth = (now = Date.now()) => {
-    const d = new Date(now + 9 * 36e5 - 4 * 864e5), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; // 4일 전 한국 날짜
-    const fri4 = 22 + (5 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 7) % 7;
-    const k = shift(ym(y, m), d.getUTCDate() >= fri4 ? 1 : 0); return k < START ? START : k;
-  };
+  const defMonth = (now = Date.now()) => { let k = START; while (now + 9 * 36e5 >= openDay(k).getTime() + 4 * 864e5) k = shift(k, 1); return k; };
   const shift = (k, n) => { let [y, m] = k.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return ym(y, m); };
   const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
@@ -846,6 +846,7 @@ async function start() {
     $("meName").textContent = myName() || "정하기";
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
+    $("monD").textContent = dayText(month);
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
