@@ -572,11 +572,20 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<dialog id="keyDlg" aria-labelledby="keyT"><form class="dl" id="keyForm">
+  <h2 id="keyT">이음 입장 비밀번호는?</h2>
+  <p id="keyTip" style="margin:0"><b>힌트</b> 숫자 네 자리</p>
+  <p class="hint" id="keyH">악보는 모임 안에서만 봐요. 한 번 맞히면 다음부터는 묻지 않아요.</p>
+  <input id="keyIn" required maxlength="10" inputmode="numeric" autocomplete="off" aria-labelledby="keyT" aria-describedby="keyTip keyH keyE">
+  <p class="hint" id="keyE" role="alert" style="color:var(--acc)"></p>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="keyOk">확인</button></div>
+</form></dialog>
+
 <dialog id="fileDlg"><div class="dl">
   <h2 id="fileTitle">악보</h2>
   <div id="files"></div>
   <label class="pri" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;cursor:pointer">PDF 올리기<input type="file" id="fileIn" accept="application/pdf,.pdf" hidden></label>
-  <p class="hint">PDF 한 개에 5MB까지 올릴 수 있어요. 로그인한 회원 누구나 올리고 열어 볼 수 있고, 올린 사람·곡 올린 사람·운영자가 지울 수 있어요.</p>
+  <p class="hint">PDF 한 개에 5MB까지 올릴 수 있어요. 로그인한 회원 누구나 올릴 수 있고, 열어 볼 때는 처음 한 번 비밀번호를 물어요. 올린 사람·곡 올린 사람·운영자가 지울 수 있어요.</p>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
@@ -629,7 +638,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.146 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.148 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1896,7 +1905,36 @@ async function start() {
       try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); usageSoon(); } catch (er) { fail(er); }
     }
   });
-  async function pdfOpen(sid, f, o) {
+  // 악보 비밀번호: 정답은 공개된 이 코드에 적지 않고 보안 규칙에만 있어요. 맞히면 scoreKey/{내 uid} 가 저장되고, 그래야 악보 조각(chunks)을 읽을 수 있어요
+  let keyFor = "", keyThen = null; // keyFor: 비밀번호를 맞힌 회원
+  async function withKey(fn) {
+    const u = me.uid; if (keyFor === u) return fn();
+    let good;
+    try { good = (await F.getDocFromServer(doc(db, "scoreKey", u))).exists(); }
+    catch (er) {
+      if (er.code !== "permission-denied") { console.error(er); return alertBox("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
+      good = true; // 새 보안 규칙을 게시하기 전에는 예전처럼 바로 열어요
+    }
+    if (me?.uid !== u) return;
+    if (good) { keyFor = u; return fn(); }
+    askKey(fn);
+  }
+  function askKey(fn) { if ($("keyDlg").open) return; keyThen = fn; $("keyForm").reset(); $("keyE").textContent = ""; $("keyDlg").showModal(); $("keyIn").focus(); }
+  $("keyIn").oninput = () => { $("keyE").textContent = ""; };
+  $("keyForm").onsubmit = async e => {
+    e.preventDefault(); const u = me.uid, a = $("keyIn").value.normalize("NFKC").replace(/\s/g, ""), b = $("keyOk"); if (!a || b.disabled) return;
+    b.disabled = true;
+    try {
+      await setDoc(doc(db, "scoreKey", u), { a });
+      if (me?.uid !== u) return;
+      keyFor = u; const fn = keyThen, open = $("keyDlg").open; $("keyDlg").close(); if (open && fn) fn();
+    } catch (er) {
+      const no = er.code === "permission-denied"; if (!no) console.error(er);
+      $("keyE").textContent = no ? "비밀번호가 달라요. 다시 적어 주세요." : "확인하지 못했어요. 잠시 뒤 다시 눌러 주세요."; $("keyIn").select();
+    } finally { b.disabled = false; }
+  };
+  const pdfOpen = (sid, f, o) => withKey(() => pdfLoad(sid, f, o));
+  async function pdfLoad(sid, f, o) {
       o.textContent = "불러오는 중…"; o.disabled = true;
       try {
         let b64 = ""; for (let i = 0; i < f.n; i++) { const c = await F.getDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))); b64 += c.data().d; }
@@ -1904,18 +1942,22 @@ async function start() {
         const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
         const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none;color:#fff"; a.download = f.name;
         o.replaceWith(a);
-      } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
+      } catch (er) {
+        console.error(er); o.textContent = "다시 시도"; o.disabled = false;
+        if (er.code === "permission-denied") { keyFor = ""; askKey(() => pdfLoad(sid, f, o)); } // 비밀번호가 바뀌었거나, 화면을 열어 둔 사이 새 규칙이 게시됐어요
+      }
   }
   // 📁 악보 보기: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
   let libFiles = [];
-  $("libBtn").onclick = async () => {
+  $("libBtn").onclick = () => withKey(openLib);
+  async function openLib() {
     $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();
     try {
       const snap = await getDocs(collectionGroup(db, "files"));
       libFiles = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
     } catch (er) { console.error(er); $("lib").innerHTML = '<p class="hint">불러오지 못했어요. Firestore 규칙을 최신으로 게시했는지 확인해 주세요.</p>'; return; }
     drawLib();
-  };
+  }
   let libSort = "abc";
   $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort = b.dataset.sort; drawLib(); });
   function drawLib() {
