@@ -648,7 +648,7 @@ function pauseV() { mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>손�
 function pause() { if (mode !== 'play') return; save(); pauseV(); }
 const ACT = {
   new() { run = freshRun(); store.set('run3', null); startDay(); }, day: startDay, back: play, pauseV, folk: folkView, rank: () => rankView(), send: () => send(net.name),
-  cont() { const s = store.get('run3', null); if (!s) return home(); run = s.run; g = s.g; run.over ? final() : g ? play() : shop(); },
+  cont() { const s = store.get('run3', null); if (!s) return home(); run = s.run; g = s.g && { ...newDay(), ...s.g }; run.over ? final() : g ? play() : shop(); },
   home() { mode = 'menu'; home(); }, stop() { endDay(true); } };
 
 /* ── 누르기: 두 엄지로 동시에 눌러도 되게 pointerdown으로 받고, 손가락을 밀면 같은 상태의 틀을 한 번에 처리해요. 키보드는 click ── */
