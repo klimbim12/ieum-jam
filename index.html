@@ -138,9 +138,6 @@ dialog::backdrop{background:#0008}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
 .rvf textarea,#rvEdit textarea{min-height:110px;resize:vertical;line-height:1.6}
 .rvf .row{align-items:center}.rvf .row .hint{margin-right:auto}
-.rvs{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:0 10px;min-height:44px;font:inherit;font-size:16px;max-width:100%}
-.rvh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.rvm{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:18px 0 10px}
 .rvc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .rvc p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .rvc .who{font-size:14px;color:var(--mute)}.rvc .who b{color:var(--ink);font-size:15px}
@@ -224,11 +221,9 @@ dialog::backdrop{background:#0008}
   </section>
   <section id="rv" hidden>
     <form class="rvf" id="rvForm">
-      <select class="rvs" id="rvM" aria-label="어느 오픈마이크의 후기인가요?"></select>
       <textarea id="rvX" maxlength="1000" required aria-label="후기" placeholder="좋았던 무대, 함께한 사람들, 하고 싶은 말을 편하게 적어 주세요."></textarea>
       <div class="row"><p class="hint">로그인한 회원에게만 보여요.</p><button class="pri" id="rvSend">후기 남기기</button></div>
     </form>
-    <div class="rvh"><select class="rvs" id="rvF" aria-label="달별로 보기"></select></div>
     <div id="rvList"></div>
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
@@ -280,7 +275,6 @@ dialog::backdrop{background:#0008}
 
 <dialog id="rvDlg"><form class="dl" id="rvEdit">
   <h2>후기 수정</h2>
-  <select class="rvs" id="rvEM" aria-label="어느 오픈마이크의 후기인가요?"></select>
   <textarea id="rvEX" maxlength="1000" required aria-label="후기"></textarea>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -364,7 +358,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.77 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.78 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -642,51 +636,39 @@ async function start() {
   // ===== 후기: 1부·2부 구분 없이 자유롭게 쓰는 소감 게시판 =====
   // reviews/{id} = { m: 어느 달 오픈마이크, x: 글, u: 쓴 사람, h: 하트 누른 사람들, at: 쓴 때, ed: 고쳤는지 }
   const RSTART = "2026-12"; // 후기는 2026년 12월(101회)부터
-  var revs, unRev, revErr, revF, rvArmed, rvEditId;
+  var revs, unRev, revErr, rvArmed, rvEditId;
   function watchReviews() {
     if (unRev || !me) return;
     revErr = false;
     unRev = onSnapshot(query(collection(db, "reviews"), orderBy("at", "desc")), snap => { revs = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
       e => { console.error(e); unRev = null; revs = null; revErr = true; render(); });
   }
-  const mName = k => { const [y, m] = k.split("-").map(Number); return `${y}년 ${m}월 오픈마이크 (${rnd(k)}회)`; };
-  // 고를 수 있는 달: 이번 달부터 거꾸로. 넷째 주(22일) 전이면 지난달 오픈마이크가 먼저 골라져 있어요
-  function fillMonths(sel, val) {
-    const d = new Date(), now = ym(d.getFullYear(), d.getMonth() + 1), ks = [];
-    for (let k = now; k >= RSTART; k = shift(k, -1)) ks.push(k);
-    if (val && !ks.includes(val)) ks.push(val);
-    const def = val || (d.getDate() < 22 && ks[1]) || ks[0];
-    sel.innerHTML = ks.map(k => `<option value="${esc(k)}"${k === def ? " selected" : ""}>${esc(mName(k))}</option>`).join("");
-  }
+  // 후기는 달마다 따로 써요. 처음에는 가장 최근 오픈마이크 달을 보여 줘요 (넷째 주인 22일 전이면 지난달)
+  let revMonth = (() => { const d = new Date(), now = ym(d.getFullYear(), d.getMonth() + 1), k = d.getDate() < 22 ? shift(now, -1) : now; return k < RSTART ? RSTART : k; })();
   function renderReviews() {
-    if (!$("rvM").options.length) fillMonths($("rvM"));
     $("rvForm").hidden = revErr;
-    const all = revs || [], ms = [...new Set(all.map(r => r.m))].sort().reverse();
-    if (revF && !ms.includes(revF)) revF = "";
-    $("rvF").hidden = ms.length < 2;
-    $("rvF").innerHTML = `<option value="">모든 달 후기 보기</option>` + ms.map(k => `<option value="${esc(k)}"${k === revF ? " selected" : ""}>${esc(mName(k))}</option>`).join("");
+    const list = (revs || []).filter(r => r.m === revMonth), mo = Number(revMonth.slice(5));
     if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
-    $("rvList").innerHTML = all.length ? ms.filter(k => !revF || k === revF).map(k => `<h2 class="rvm">${esc(mName(k))}</h2>` + all.filter(r => r.m === k).map(r => {
+    $("rvList").innerHTML = list.length ? list.map(r => {
       const h = r.h || [], on = h.includes(me.uid), mine = r.u === me.uid, id = esc(r.id);
       return `<article class="rvc"><div class="who"><b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
-      <div class="act"><button class="hb" data-rv="heart" data-id="${id}" aria-pressed="${on}" aria-label="공감 ${h.length}개">${on ? "♥" : "♡"} ${h.length || "공감"}</button>${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></article>`; }).join("")).join("")
-      : '<p class="empty">아직 후기가 없어요. 첫 소감을 남겨 주세요!</p>';
+      <div class="act"><button class="hb" data-rv="heart" data-id="${id}" aria-pressed="${on}" aria-label="공감 ${h.length}개">${on ? "♥" : "♡"} ${h.length || "공감"}</button>${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></article>`; }).join("")
+      : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
   function renderPeek() {
     $("rvPeek").hidden = part === "r" || !revs; if (!revs) return;
     $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
-      + revs.slice(0, 3).map(r => `<button type="button" class="pk"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${(r.h || []).length ? ` · ♥ ${r.h.length}` : ""}</small></button>`).join("");
+      + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${(r.h || []).length ? ` · ♥ ${r.h.length}` : ""}</small></button>`).join("");
   }
-  $("rvPeek").addEventListener("click", e => { if (e.target.closest("button")) { goPart("r"); scrollTo({ top: 0, behavior: "smooth" }); } });
-  $("rvF").onchange = () => { revF = $("rvF").value; render(); };
+  $("rvPeek").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { revMonth = b.dataset.m || revs?.[0]?.m || revMonth; goPart("r"); scrollTo({ top: 0, behavior: "smooth" }); } });
   $("rvForm").onsubmit = e => {
     e.preventDefault(); if (!$("rvX").value.trim()) return;
     needName(() => {
-      const x = $("rvX").value.trim(), m = $("rvM").value; $("rvSend").disabled = true;
+      const x = $("rvX").value.trim(), m = revMonth; $("rvSend").disabled = true;
       // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
       addDoc(collection(db, "reviews"), { m, x, u: me.uid, h: [], at: serverTimestamp() })
-        .then(() => { $("rvX").value = ""; revF = ""; ok("후기를 남겼어요"); render(); }).catch(fail).finally(() => { $("rvSend").disabled = false; });
+        .then(() => { if ($("rvX").value.trim() === x) $("rvX").value = ""; ok("후기를 남겼어요"); }).catch(fail).finally(() => { $("rvSend").disabled = false; });
     });
   };
   $("rvList").addEventListener("click", e => {
@@ -696,12 +678,12 @@ async function start() {
     rvArmed = null;
     if (act === "heart") updateDoc(ref, { h: (r.h || []).includes(me.uid) ? arrayRemove(me.uid) : arrayUnion(me.uid) }).catch(fail);
     if (act === "del") deleteDoc(ref).then(() => ok("후기를 지웠어요")).catch(fail);
-    if (act === "edit") { rvEditId = r.id; fillMonths($("rvEM"), r.m); $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
+    if (act === "edit") { rvEditId = r.id; $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
     render();
   });
   $("rvEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rvEX").value.trim(); if (!x || !rvEditId) return;
-    updateDoc(doc(db, "reviews", rvEditId), { x, m: $("rvEM").value, ed: true }).then(() => { ok("후기를 고쳤어요"); $("rvDlg").close(); }).catch(fail);
+    updateDoc(doc(db, "reviews", rvEditId), { x, ed: true }).then(() => { ok("후기를 고쳤어요"); $("rvDlg").close(); }).catch(fail);
   };
 
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
@@ -780,12 +762,11 @@ async function start() {
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv;
     [["edgeL", -1], ["edgeR", 1]].forEach(([id, n]) => { const to = sidePart(n), t = to === "r" ? "후기" : to + "부"; $(id).hidden = !to; $(id).querySelector("small").textContent = t; $(id).setAttribute("aria-label", t + "로 가기"); });
-    // 후기는 모든 달을 함께 봐서 위쪽 달 넘기기를 쉬어요
-    $("prevM").style.visibility = $("nextM").style.visibility = rv ? "hidden" : ""; if (rv) $("monT").textContent = "오픈마이크 후기";
+    if (rv) { const [y, m] = revMonth.split("-").map(Number), first = revMonth <= RSTART; $("monT").innerHTML = `${y}년 ${m}월 후기 <span class="rnd">(${rnd(revMonth)}회)</span>`; $("prevM").disabled = first; $("prevM").style.opacity = first ? .3 : 1; }
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
-    $("rvn").textContent = revs ? (revs.length ? `소감 ${revs.length}개` : "첫 소감을 기다려요") : "";
+    $("rvn").textContent = revs ? (revs.length ? `모두 ${revs.length}개` : "첫 소감을 기다려요") : "";
     renderPeek();
     if (rv) return renderReviews();
     if (p1) return renderP1();
@@ -888,8 +869,10 @@ async function start() {
   };
   $("partIn").oninput = () => $("partIn").setCustomValidity("");
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
-  $("prevM").onclick = () => { if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
-  $("nextM").onclick = () => { month = shift(month, 1); armed = null; watchMonth(); };
+  // 후기 화면의 화살표는 후기 달만 넘겨요 (1부·2부에서 보던 달은 그대로)
+  const moveRev = n => { const k = shift(revMonth, n); if (k >= RSTART) { revMonth = k; rvArmed = null; render(); } };
+  $("prevM").onclick = () => { if (part === "r") return moveRev(-1); if (month <= START) return; month = shift(month, -1); armed = null; watchMonth(); };
+  $("nextM").onclick = () => { if (part === "r") return moveRev(1); month = shift(month, 1); armed = null; watchMonth(); };
   $("meBtn").onclick = () => askName();
   $("nameForm").onsubmit = async e => {
     e.preventDefault(); const v = $("nameIn").value.trim(); if (!v) return;
