@@ -131,6 +131,25 @@ dialog::backdrop{background:#0008}
 .seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:14px 16px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
 .seg small{font-size:13px;opacity:.75}.seg b{font:400 34px/1 "Black Han Sans",sans-serif}.seg span{font-size:15px;font-weight:700}.seg em{font-style:normal;font-size:13px;opacity:.8;min-height:1.2em}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
+/* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로 */
+@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px}.seg .rvb small{display:none}.seg .rvb b{font-size:22px}.seg .rvb em{margin-left:auto}}
+@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:repeat(3,1fr)}}
+#rv{max-width:760px;margin:18px auto 0}
+.rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
+.rvf textarea,#rvEdit textarea{min-height:110px;resize:vertical;line-height:1.6}
+.rvf .row{align-items:center}.rvf .row .hint{margin-right:auto}
+.rvs{border:1.5px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:0 10px;min-height:44px;font:inherit;font-size:16px;max-width:100%}
+.rvh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.rvm{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:18px 0 10px}
+.rvc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.rvc p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rvc .who{font-size:14px;color:var(--mute)}.rvc .who b{color:var(--ink);font-size:15px}
+.rvc .act{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rvc .act button{min-height:40px;padding:0 12px;font-size:14px;color:var(--mute)}
+.rvc .act .hb{border:1.5px solid var(--line);border-radius:99px;margin-right:auto}.rvc .act .hb[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+#rvPeek{max-width:760px;margin:28px auto 0}
+.pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
+.pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+.pk span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.pk small{color:var(--mute);font-size:13px}
 .edge{position:fixed;top:50%;transform:translateY(-50%);z-index:6;width:48px;height:72px;border-radius:14px;background:var(--acc);color:#fff;font:700 40px/1 sans-serif;box-shadow:0 4px 14px #0004;display:flex;align-items:center;justify-content:center;opacity:.92}
 .edge.l{left:6px}.edge.r{right:6px}.edge small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
 @media(max-width:719px){.edge{top:auto;bottom:14px;transform:none;width:auto;height:44px;padding:0 14px;font-size:22px;gap:4px;border-radius:99px}.edge.l{left:10px}.edge.r{right:10px}.edge small{position:static;font-size:14px;color:#fff;font-weight:700}body{padding-bottom:72px}}
@@ -139,7 +158,7 @@ dialog::backdrop{background:#0008}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
 #p1{display:flex;flex-direction:column;gap:14px}#games{display:grid;gap:12px}
 /* 휴대폰 1부: 이음 소개를 팀 목록 위로, 게임은 맨 아래로 */
-@media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #p1:not([hidden]){display:contents}main.p1 #creed{order:-1;margin:0 0 16px;padding-top:26px;border-top:0;border-bottom:1px solid var(--line)}main.p1 #outRow{order:1;margin:14px 0}main.p1 #games{order:2;margin-bottom:16px}}
+@media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek{order:-1;width:100%;margin:18px auto 4px}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{order:-1;margin:0 0 16px;padding-top:26px;border-top:0;border-bottom:1px solid var(--line)}main.p1 #outRow{order:1;margin:14px 0}main.p1 #games{order:2;margin-bottom:16px}}
 .gcard{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:linear-gradient(120deg,#5f4377,#b4566f);color:#fff;text-decoration:none}
 .gcard svg{width:64px;height:40px;flex:none}.gcard span{flex:1}.gcard b{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}.gcard small{display:block;font-size:13px;line-height:1.4}
 .gcard.king{background:#ff5a36;color:#1d1a2b}.game:has(.gplay){order:-1}
@@ -173,8 +192,9 @@ dialog::backdrop{background:#0008}
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="false"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="true"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="false"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="true"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro"><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
+    <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
     <div id="p1intro" hidden><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
       <div class="bar"><button class="add" id="p1Add">+ 공연 곡 올리기</button></div></div>
     <div class="bar" id="tabs">
@@ -202,6 +222,16 @@ dialog::backdrop{background:#0008}
       <div class="game"><a class="gcard" href="game.html"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="#e39a3b" stroke="#a35a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="#f8c871"/><g fill="none" stroke="#a35a1a" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g><circle cx="19" cy="27" r="3.2" fill="#a35a1a"/></svg><span><b>이음 붕어빵집</b><small>오픈마이크를 기다리는 동안 붕어빵을 구워 팔아요. 회원끼리 점수를 겨뤄요.</small></span><em>게임 하기</em></a></div>
     </aside>
   </section>
+  <section id="rv" hidden>
+    <form class="rvf" id="rvForm">
+      <select class="rvs" id="rvM" aria-label="어느 오픈마이크의 후기인가요?"></select>
+      <textarea id="rvX" maxlength="1000" required aria-label="후기" placeholder="좋았던 무대, 함께한 사람들, 하고 싶은 말을 편하게 적어 주세요."></textarea>
+      <div class="row"><p class="hint">로그인한 회원에게만 보여요.</p><button class="pri" id="rvSend">후기 남기기</button></div>
+    </form>
+    <div class="rvh"><select class="rvs" id="rvF" aria-label="달별로 보기"></select></div>
+    <div id="rvList"></div>
+  </section>
+  <section id="rvPeek" aria-label="최근 후기" hidden></section>
   <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>한 사람의 음악이 또 한 사람의 음악을 만나는 곳.</p><p>더 많은 사람이, 더 다양한 조합으로<br>함께 연주할 수 있도록 서로의 자리를 나눠요.</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><p style="margin-top:16px"><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a></p><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
@@ -247,6 +277,13 @@ dialog::backdrop{background:#0008}
   <div id="hist" style="max-height:60vh;overflow:auto"></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
+
+<dialog id="rvDlg"><form class="dl" id="rvEdit">
+  <h2>후기 수정</h2>
+  <select class="rvs" id="rvEM" aria-label="어느 오픈마이크의 후기인가요?"></select>
+  <textarea id="rvEX" maxlength="1000" required aria-label="후기"></textarea>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
+</form></dialog>
 
 <dialog id="p1Dlg"><form class="dl" id="p1Form">
   <h2 id="p1H">1부 공연 곡 올리기</h2>
@@ -327,7 +364,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.76 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.77 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -402,7 +439,8 @@ async function start() {
   if (standalone) A.getRedirectResult(auth).catch(e => { if (!/no-auth-event|redirect-cancelled/.test(e.code || "")) $("gateMsg").textContent = "로그인하지 못했어요 (" + e.code + "). 다시 눌러 주세요."; });
 
   A.onAuthStateChanged(auth, u => {
-    me = u; [unSongs, unUsers, unChat].forEach(f => f && f());
+    me = u; [unSongs, unUsers, unChat, unRev].forEach(f => f && f());
+    unRev = null; revs = null; revErr = false; $("rv").hidden = $("rvPeek").hidden = true;
     stopChats();
     unSongs = unUsers = unChat = null; songs = []; names = {}; loaded = false;
     $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = $("stats").hidden = $("creed").hidden = !u;
@@ -420,7 +458,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     });
-    watchMonth(); watchStage(); watchOrders();
+    watchMonth(); watchStage(); watchOrders(); watchReviews();
   });
 
   // 안 읽은 글: 곡마다 대화 목록을 듣고, 이 기기에서 마지막으로 본 시각과 비교해요
@@ -472,7 +510,10 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
   }
-  const goPart = v => { part = v; try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
+  // 후기 화면은 기억하지 않아요: 앱을 다시 열면 마지막으로 본 1부·2부에서 시작
+  const goPart = v => { part = v; if (v === "r") watchReviews(); else try { localStorage.setItem("om-part", part); } catch (er) {} render(); };
+  // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
+  const rvOpen = () => !revErr || admin, sidePart = n => { const o = rvOpen() ? ["1", "2", "r"] : ["1", "2"]; return o[o.indexOf(part) + n]; };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
   $("games").addEventListener("click", e => {
@@ -483,13 +524,13 @@ async function start() {
     a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><button type="button">게임 닫기</button></div>`);
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-  $("edgeL").onclick = () => { goPart("1"); scrollTo({ top: 0, behavior: "smooth" }); };
-  $("edgeR").onclick = () => { goPart("2"); scrollTo({ top: 0, behavior: "smooth" }); };
-  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부
+  $("edgeL").onclick = () => { goPart(sidePart(-1)); scrollTo({ top: 0, behavior: "smooth" }); };
+  $("edgeR").onclick = () => { goPart(sidePart(1)); scrollTo({ top: 0, behavior: "smooth" }); };
+  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기
   let sw = null;
-  addEventListener("touchstart", e => { sw = e.target.closest(".grip, dialog, input, textarea") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  addEventListener("touchstart", e => { sw = e.target.closest(".grip, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
-    if (Math.abs(dx) > 90 && Math.abs(dy) < 60) goPart(dx < 0 ? "2" : "1"); }, { passive: true });
+    if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
   function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); if (!dragging) render(); }, e => console.error(e)); }
@@ -598,6 +639,71 @@ async function start() {
     $("p1Dlg").close();
   };
 
+  // ===== 후기: 1부·2부 구분 없이 자유롭게 쓰는 소감 게시판 =====
+  // reviews/{id} = { m: 어느 달 오픈마이크, x: 글, u: 쓴 사람, h: 하트 누른 사람들, at: 쓴 때, ed: 고쳤는지 }
+  const RSTART = "2026-12"; // 후기는 2026년 12월(101회)부터
+  var revs, unRev, revErr, revF, rvArmed, rvEditId;
+  function watchReviews() {
+    if (unRev || !me) return;
+    revErr = false;
+    unRev = onSnapshot(query(collection(db, "reviews"), orderBy("at", "desc")), snap => { revs = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+      e => { console.error(e); unRev = null; revs = null; revErr = true; render(); });
+  }
+  const mName = k => { const [y, m] = k.split("-").map(Number); return `${y}년 ${m}월 오픈마이크 (${rnd(k)}회)`; };
+  // 고를 수 있는 달: 이번 달부터 거꾸로. 넷째 주(22일) 전이면 지난달 오픈마이크가 먼저 골라져 있어요
+  function fillMonths(sel, val) {
+    const d = new Date(), now = ym(d.getFullYear(), d.getMonth() + 1), ks = [];
+    for (let k = now; k >= RSTART; k = shift(k, -1)) ks.push(k);
+    if (val && !ks.includes(val)) ks.push(val);
+    const def = val || (d.getDate() < 22 && ks[1]) || ks[0];
+    sel.innerHTML = ks.map(k => `<option value="${esc(k)}"${k === def ? " selected" : ""}>${esc(mName(k))}</option>`).join("");
+  }
+  function renderReviews() {
+    if (!$("rvM").options.length) fillMonths($("rvM"));
+    $("rvForm").hidden = revErr;
+    const all = revs || [], ms = [...new Set(all.map(r => r.m))].sort().reverse();
+    if (revF && !ms.includes(revF)) revF = "";
+    $("rvF").hidden = ms.length < 2;
+    $("rvF").innerHTML = `<option value="">모든 달 후기 보기</option>` + ms.map(k => `<option value="${esc(k)}"${k === revF ? " selected" : ""}>${esc(mName(k))}</option>`).join("");
+    if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
+    $("rvList").innerHTML = all.length ? ms.filter(k => !revF || k === revF).map(k => `<h2 class="rvm">${esc(mName(k))}</h2>` + all.filter(r => r.m === k).map(r => {
+      const h = r.h || [], on = h.includes(me.uid), mine = r.u === me.uid, id = esc(r.id);
+      return `<article class="rvc"><div class="who"><b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
+      <div class="act"><button class="hb" data-rv="heart" data-id="${id}" aria-pressed="${on}" aria-label="공감 ${h.length}개">${on ? "♥" : "♡"} ${h.length || "공감"}</button>${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></article>`; }).join("")).join("")
+      : '<p class="empty">아직 후기가 없어요. 첫 소감을 남겨 주세요!</p>';
+  }
+  // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
+  function renderPeek() {
+    $("rvPeek").hidden = part === "r" || !revs; if (!revs) return;
+    $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
+      + revs.slice(0, 3).map(r => `<button type="button" class="pk"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${(r.h || []).length ? ` · ♥ ${r.h.length}` : ""}</small></button>`).join("");
+  }
+  $("rvPeek").addEventListener("click", e => { if (e.target.closest("button")) { goPart("r"); scrollTo({ top: 0, behavior: "smooth" }); } });
+  $("rvF").onchange = () => { revF = $("rvF").value; render(); };
+  $("rvForm").onsubmit = e => {
+    e.preventDefault(); if (!$("rvX").value.trim()) return;
+    needName(() => {
+      const x = $("rvX").value.trim(), m = $("rvM").value; $("rvSend").disabled = true;
+      // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
+      addDoc(collection(db, "reviews"), { m, x, u: me.uid, h: [], at: serverTimestamp() })
+        .then(() => { $("rvX").value = ""; revF = ""; ok("후기를 남겼어요"); render(); }).catch(fail).finally(() => { $("rvSend").disabled = false; });
+    });
+  };
+  $("rvList").addEventListener("click", e => {
+    const b = e.target.closest("[data-rv]"), r = b && (revs || []).find(x => x.id === b.dataset.id); if (!r) return;
+    const ref = doc(db, "reviews", r.id), act = b.dataset.rv;
+    if (act === "del" && rvArmed !== r.id) { rvArmed = r.id; return render(); }
+    rvArmed = null;
+    if (act === "heart") updateDoc(ref, { h: (r.h || []).includes(me.uid) ? arrayRemove(me.uid) : arrayUnion(me.uid) }).catch(fail);
+    if (act === "del") deleteDoc(ref).then(() => ok("후기를 지웠어요")).catch(fail);
+    if (act === "edit") { rvEditId = r.id; fillMonths($("rvEM"), r.m); $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
+    render();
+  });
+  $("rvEdit").onsubmit = e => {
+    e.preventDefault(); const x = $("rvEX").value.trim(); if (!x || !rvEditId) return;
+    updateDoc(doc(db, "reviews", rvEditId), { x, m: $("rvEM").value, ed: true }).then(() => { ok("후기를 고쳤어요"); $("rvDlg").close(); }).catch(fail);
+  };
+
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
   let usageT = null;
   // 곡을 지우면 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
@@ -668,13 +774,20 @@ async function start() {
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    const p1 = part === "1";
+    if (part === "r" && !rvOpen()) part = "2";
+    document.querySelector("#seg .rvb").hidden = !rvOpen();
+    const p1 = part === "1", rv = part === "r";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1; $("p1intro").hidden = !p1;
-    $("edgeL").hidden = p1; $("edgeR").hidden = !p1;
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv;
+    [["edgeL", -1], ["edgeR", 1]].forEach(([id, n]) => { const to = sidePart(n), t = to === "r" ? "후기" : to + "부"; $(id).hidden = !to; $(id).querySelector("small").textContent = t; $(id).setAttribute("aria-label", t + "로 가기"); });
+    // 후기는 모든 달을 함께 봐서 위쪽 달 넘기기를 쉬어요
+    $("prevM").style.visibility = $("nextM").style.visibility = rv ? "hidden" : ""; if (rv) $("monT").textContent = "오픈마이크 후기";
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
+    $("rvn").textContent = revs ? (revs.length ? `소감 ${revs.length}개` : "첫 소감을 기다려요") : "";
+    renderPeek();
+    if (rv) return renderReviews();
     if (p1) return renderP1();
     renderStats();
     const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
