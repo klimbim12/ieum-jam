@@ -178,6 +178,7 @@ dialog::backdrop{background:#0008}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
 .ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
+#list.sorting{grid-template-columns:minmax(0,1fr)}.sorting .song{padding:8px 16px}.sorting :is(.song>:not(.head),.head>:not(:first-child),.by,.ref){display:none}
 .dragging{opacity:.9;box-shadow:0 8px 24px #0003;position:relative;z-index:5;transition:none}.drop-b{box-shadow:0 -4px 0 var(--acc)}.drop-a{box-shadow:0 4px 0 var(--acc)}
 @media(max-width:719px){.grip{padding:8px 12px;font-size:18px}}.team li.dragging{background:var(--bg);border-radius:8px}
 #libBtn{min-height:28px;padding:0 10px;font-size:13px;background:#2a2c34;color:#fff;border-radius:99px}
@@ -243,7 +244,7 @@ dialog::backdrop{background:#0008}
     </form>
   </div>
   <section class="stats" id="stats" hidden></section>
-  <div class="p1top" id="p2top" hidden><button type="button" id="showBtn2" class="showgo">⛶ 곡과 연주자 전체화면 보기</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
@@ -408,7 +409,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.121 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.122 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -603,8 +604,9 @@ async function start() {
   // 모든 달의 곡을 한 번에 듣고(1년에 백여 곡 규모), 보고 있는 달만 골라 보여 줘요. 누적 참여 현황에도 써요
   let allSongs = [];
   const pickMonth = () => {
-    songs = allSongs.filter(s => s.m === month)
-      .sort((a, b) => (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now()));
+    // 공연 순서를 정했으면 그 순서대로(그 뒤에 올라온 곡은 맨 끝), 아직이면 최근에 올린 곡부터
+    const ord = orders[p2Key()]?.songs || [], at = s => s.at?.toMillis?.() ?? Date.now(), ix = s => { const i = ord.indexOf(s.id); return i < 0 ? ord.length : i; };
+    songs = allSongs.filter(s => s.m === month).sort((a, b) => ix(a) - ix(b) || (ord.length ? at(a) - at(b) : at(b) - at(a)));
   };
   function watchMonth() {
     stopChats();
@@ -660,8 +662,10 @@ async function start() {
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
-  function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); if (!dragging) render(); }, e => console.error(e)); }
-  const saveOrder = (patch) => { orders[month] = { ...(orders[month] || {}), ...patch }; setDoc(doc(db, "stageOrder", month), patch, { merge: true }).catch(fail); };
+  function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); pickMonth(); if (!dragging) render(); }, e => console.error(e)); }
+  // 1부 순서는 stageOrder/2027-01, 2부 순서는 stageOrder/2027-01-2 에 저장해요 (보안 규칙은 같아요)
+  const p2Key = () => month + "-2";
+  const saveOrder = (patch, key = month) => { orders[key] = { ...(orders[key] || {}), ...patch }; setDoc(doc(db, "stageOrder", key), patch, { merge: true }).catch(fail); };
   // 이번 달 1부 팀과 곡을 공연 순서대로
   function p1Order() {
     const o = orders[month] || {}, rows = stage.filter(x => x.m === month);
@@ -690,7 +694,7 @@ async function start() {
   function renderShow() {
     if ($("show").hidden) return;
     const p2 = part === "2", rows = p2 ? p2List().map(showSong) : p1Order().teams.map(showTeam);
-    const what = p2 ? "2부 자유무대 " + ({ open: "모집 중인 곡", done: "확정 곡", mine: "내 곡" }[filter] || "곡과 연주자") : "1부 여는무대 공연 순서";
+    const what = p2 ? "2부 자유무대 " + ({ open: "모집 중인 곡", done: "확정 곡", mine: "내 곡" }[filter] || "공연 순서") : "1부 여는무대 공연 순서";
     $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>${what}</span>`;
     $("showList").innerHTML = rows.map((x, i) => `<li><span class="n">${i + 1}</span>${x}</li>`).join("") || `<li><span></span><b>해당하는 곡이 없어요</b></li>`;
     fitShow();
@@ -732,17 +736,29 @@ async function start() {
   ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => { if (!fsEl()) closeShow(); }));
   addEventListener("keydown", e => { if (e.key === "Escape") closeShow(); });
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 끄는 동안엔 따라 움직이기만 하고, 손을 떼면 그 자리로 옮겨요
+  // 2부 카드는 길어서, 끄는 동안에는 제목만 한 줄씩 보이게 접어요. 접혀도 잡은 카드가 손 아래에 있게 화면을 맞추고, 못 맞춘 만큼을 돌려줘요
+  function foldP2(g) {
+    const y = g.getBoundingClientRect().top;
+    $("list").classList.add("sorting"); scrollBy(0, g.getBoundingClientRect().top - y);
+    return g.getBoundingClientRect().top - y;
+  }
+  // 모집 중·확정·내 곡만 보며 옮겼을 때는, 안 보이는 곡의 자리는 그대로 두고 보이는 곡끼리만 바꿔요
+  function saveP2() {
+    const now = [...$("list").querySelectorAll(".song")].map(x => x.dataset.sid); let j = 0;
+    saveOrder({ songs: songs.map(s => now.includes(s.id) ? now[j++] : s.id) }, p2Key()); pickMonth();
+  }
   function dragStart(g, y0) {
     let item, list, done;
     if (g.classList.contains("sg")) { item = g.closest("li"); const ol = item.parentElement; list = () => ol; done = () => saveOrder({ songs: [...$("p1List").querySelectorAll("li[data-sid]")].map(x => x.dataset.sid) }); }
+    else if (g.closest(".song")) { item = g.closest(".song"); list = () => $("list"); done = saveP2; y0 += foldP2(g); }
     else { item = g.closest(".team"); list = () => $("p1List"); done = () => saveOrder({ teams: [...$("p1List").querySelectorAll(".team")].map(x => x.dataset.team) }); }
     dragging = true; item.classList.add("dragging");
-    const s0 = scrollY; let tgt = null, after = false;
+    const s0 = scrollY, z = Number(document.body.style.zoom) || 1; let tgt = null, after = false; // 가·가·가로 키운 화면에서도 손을 그대로 따라가게
     const clear = () => list().querySelectorAll(".drop-b,.drop-a").forEach(x => x.classList.remove("drop-b", "drop-a"));
     return {
       move(y) {
         if (y < 70) scrollBy(0, -10); else if (y > innerHeight - 70) scrollBy(0, 10);
-        item.style.transform = `translateY(${y - y0 + scrollY - s0}px)`;
+        item.style.transform = `translateY(${(y - y0 + scrollY - s0) / z}px)`;
         const sib = [...list().children].filter(x => x !== item && x.tagName === item.tagName); tgt = null;
         for (const x of sib) { const r = x.getBoundingClientRect(); if (y < r.top + r.height / 2) { tgt = x; after = false; break; } }
         if (!tgt && sib.length) { tgt = sib[sib.length - 1]; after = true; }
@@ -752,24 +768,27 @@ async function start() {
         clear(); item.style.transform = ""; item.classList.remove("dragging"); dragging = false;
         if (commit && tgt) { after ? tgt.after(item) : tgt.before(item); done(); }
         render();
+        if (list().classList.contains("sorting")) { list().classList.remove("sorting"); [...list().children].find(x => x.dataset.sid === item.dataset.sid)?.scrollIntoView({ block: "center" }); }
       }
     };
   }
+  ["p1List", "list"].forEach(id => {
   // 마우스
-  $("p1List").addEventListener("pointerdown", e => {
+  $(id).addEventListener("pointerdown", e => {
     const g = e.target.closest(".grip"); if (!g || e.pointerType === "touch") return;
     e.preventDefault(); const d = dragStart(g, e.clientY);
     const mv = ev => d.move(ev.clientY), up = ev => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); d.end(ev.type === "pointerup"); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   });
   // 휴대폰(손가락)
-  $("p1List").addEventListener("touchstart", e => {
+  $(id).addEventListener("touchstart", e => {
     const g = e.target.closest(".grip"); if (!g || e.touches.length > 1) return;
     e.preventDefault(); const d = dragStart(g, e.touches[0].clientY);
     const mv = ev => { ev.preventDefault(); d.move(ev.touches[0].clientY); };
     const up = ev => { g.removeEventListener("touchmove", mv); g.removeEventListener("touchend", up); g.removeEventListener("touchcancel", up); d.end(ev.type === "touchend"); };
     g.addEventListener("touchmove", mv, { passive: false }); g.addEventListener("touchend", up); g.addEventListener("touchcancel", up);
   }, { passive: false });
+  });
 
   function openP1(r, team) {
     p1Edit = r ? r.id : null; $("p1Form").reset(); if (team) $("p1Team").value = team;
@@ -955,13 +974,14 @@ async function start() {
     renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
     if (p1) return renderP1();
+    if (dragging) return;
     renderStats();
     const list = p2List(); $("p2top").hidden = !list.length; renderShow();
-    $("list").innerHTML = list.length ? list.map(s => {
+    $("list").innerHTML = list.length ? list.map((s, i) => {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const own = true, inS = own || myRoles(s).length > 0, tidy = inS && tidySet().has(s.id), canDel = own && !tidy;
-      return `<article class="song${d ? " done" : ""}">
-      <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      return `<article class="song${d ? " done" : ""}" data-sid="${esc(s.id)}">
+      <div class="head"><div><div class="title"><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${i + 1}</span>${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 고치기 보이기</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" >고치기 숨기기</button>`}</div>` : ""}
       ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>${armed === "prev:" + s.id ? `${Number(shift(s.m, -1).slice(5))}월로 옮길까요?` : "‹ 이전 달"}</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">${armed === "next:" + s.id ? `${Number(shift(s.m, 1).slice(5))}월로 옮길까요?` : "다음 달 ›"}</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
