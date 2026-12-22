@@ -372,7 +372,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.92 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.93 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -785,7 +785,7 @@ async function start() {
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv;
     [["edgeL", -1], ["edgeR", 1]].forEach(([id, n]) => { const to = sidePart(n), t = to === "r" ? "후기" : to + "부"; $(id).hidden = !to; $(id).querySelector("small").textContent = t; $(id).setAttribute("aria-label", t + "로 가기"); });
-    if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 후기 <span class="rnd">(${rnd(month)}회)</span>`;
+    if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
