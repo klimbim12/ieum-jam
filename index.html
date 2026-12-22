@@ -169,11 +169,11 @@ dialog::backdrop{background:#0008}
 #lgBar{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;min-height:60px;margin:18px auto 0;padding:8px 18px;border-radius:99px;border:2px solid #3a3d47;background:#2a2c34;color:#d9d7d0;text-align:left;box-shadow:0 4px 14px #0002}
 #lgBar b{flex:none;font:400 26px/1.1 "Black Han Sans",sans-serif}#lgBar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}#lgBar i{font-style:normal;font-weight:700}#lgBar em{flex:none;font-style:normal;font-weight:700;font-size:15px}
 #lgBar.new em{background:var(--acc);color:var(--t-haccink,#fff);border-radius:99px;padding:3px 10px}#lgBar[aria-pressed=true]{border-color:var(--acc)}
-#lg{max-width:760px;margin:18px auto 0;scroll-margin-top:60px}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgh h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.lgh h2:focus{outline:none}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
+#lg{max-width:760px;margin:18px auto 0;scroll-margin-top:var(--nt,0px)}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgt{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 8px;background:var(--bg)}.lgt:focus{outline:none}.lgt button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0;text-align:left;font:400 30px/1.2 "Black Han Sans",sans-serif}.lgt span{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card);font:700 15px/1.4 "Noto Sans KR",sans-serif}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
 .lgs{margin:12px 0;min-height:48px;-webkit-appearance:none;appearance:none}.lgw{display:flex;gap:12px;align-items:flex-start}.lgw textarea{border:0;padding:8px 0;resize:vertical;min-height:84px;line-height:1.6;background:none}.lgw textarea:focus-visible{outline:none}.lgf:focus-within{border-color:var(--acc)}
 .lgme{flex:none;display:inline-flex}.lgi{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--acc);color:var(--t-caccink,#fff);font-style:normal;font-weight:700;line-height:1}
 .lgf .row .pri{margin-left:auto}#lg .who span{display:grid;line-height:1.35}#lg .who small{font-size:13px}.lgv{display:flex;align-items:flex-end;gap:10px}.lgv img{max-width:min(240px,60%);max-height:200px;border-radius:12px}
-#lg .rvc{scroll-margin-top:60px}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+#lg .rvc{scroll-margin-top:calc(var(--nt,0px) + 60px)}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .lge,.lga{margin:8px 0 0}.lge:not([hidden]){display:grid;gap:8px}.lge textarea{line-height:1.6;resize:vertical}.lga{display:flex;gap:8px}.lga .pri{flex:none}.lgn:not(:empty){margin:0 0 14px;font-size:15px;text-align:center}.lgm{display:block;margin:0 auto;padding:0 24px}
 .lgd{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}.lgd span{flex:1;overflow-wrap:anywhere}.lgd small{color:var(--mute)}.lgd :is(button,a){flex:none}.lgo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}
 .lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
@@ -629,7 +629,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.145 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.146 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -666,7 +666,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
     import("./cal.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=2").catch(e => { console.error(e); return null; })
+    import("./lounge.js?v=3").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1667,7 +1667,7 @@ async function start() {
     document.querySelector("#seg .rvb").hidden = !rvOpen();
     const p1 = part === "1", rv = part === "r", lg = part === "l";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg);
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); $("lg").style.setProperty("--nt", $("notice").offsetHeight + "px");
     $("prevM").style.visibility = $("nextM").style.visibility = lg ? "hidden" : ""; // 라운지는 달마다 나누지 않아요
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
@@ -1803,10 +1803,12 @@ async function start() {
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
     changed: () => { clearTimeout(lgT); lgT = setTimeout(render, 50); } });
-  // 한 번 더 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
-  $("lgBar").onclick = () => { if (part === "l") { goPart(lgFrom); return $("lgBar").scrollIntoView({ block: "nearest" }); } goPart("l"); $("lg").scrollIntoView({ behavior: "smooth" }); $("lgT").focus({ preventScroll: true }); };
+  // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
+  // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
+  function lgClose() { goPart(lgFrom); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
+  $("lgBar").onclick = () => { if (part === "l") return lgClose(); goPart("l"); $("lg").scrollIntoView({ behavior: "smooth" }); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
