@@ -1,7 +1,8 @@
 /* 월별 테마의 모양. 색(--t-…)과 그림은 theme.js 가 달마다 넣어요. 테마가 없는 달에는 아무것도 안 바뀌어요 */
 [data-theme-on]{color-scheme:light;--bg:var(--t-bg);--ink:var(--t-ink);--mute:var(--t-mute);--card:var(--t-card);--line:var(--t-cline);--acc:var(--t-pacc);--teal:var(--t-teal);--tealbg:color-mix(in oklab,var(--t-teal) 16%,var(--t-card));--accbg:color-mix(in oklab,var(--t-cacc) 14%,var(--t-card))}
 /* 머리 */
-[data-theme-on] header{position:relative;overflow:hidden;background:var(--t-stage);color:var(--t-hink);padding:44px 16px max(112px,16.7vw);--acc:var(--t-hacc)}
+[data-theme-on] header{position:relative;overflow:hidden;background:var(--t-stage);color:var(--t-hink);--acc:var(--t-hacc)}
+[data-theme-on] header:has(#art){padding:44px 16px max(112px,16.7vw)}
 [data-theme-on] header .wrap{position:relative;z-index:2}
 #art{position:absolute;left:0;right:0;bottom:-1px;height:max(112px,16.7vw);z-index:1;pointer-events:none}
 #art svg{width:100%;height:100%;display:block;overflow:visible}

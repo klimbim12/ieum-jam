@@ -1,5 +1,5 @@
 // 월별 테마: 보고 있는 달에 따라 배경, 그림, 글씨 색이 바뀌어요 (모양은 theme.css)
-// 예약: 앱의 첫 화면이 그 달로 넘어가는 날(앞 달 오픈마이크 4일 뒤 화요일 0시)부터 보여요. 그전에는 달을 넘겨 봐도 원래 모습이에요
+// 예약: 그림(art)과 내리는 것(fall), 전구(lights)는 앱의 첫 화면이 그 달로 넘어가는 날(앞 달 오픈마이크 4일 뒤 화요일 0시)부터 보여요. 그전에는 그 달의 배경색과 글씨 색만 입혀요
 // THEMES 에 달 번호로 하나씩 있어요. 한 달만 바꾸려면 그 달 덩어리만 고치고, 지우면 그 달은 원래 모습이에요
 //   color: stage 머리 배경, h… 머리 글씨와 버튼, bg·ink·mute·pacc 바탕과 그 위 글씨, card·c… 카드, teal 확정 색
 //   fall: 머리에 내리는 것 (FALL), lights: 맨 위 전구 색, dark: 카드까지 어두운 달
@@ -127,9 +127,9 @@
 
   const bar = document.querySelector("meta[name=theme-color]"), barColor = bar.content;
   let now = "";
-  // month: "2027-01" 같은 글자, open: 그 달이 시작됐는지. 달이나 예약 상태가 바뀔 때만 다시 그려요
+  // month: "2027-01" 같은 글자, open: 그 달이 시작됐는지 (아니면 색만). 달이나 예약 상태가 바뀔 때만 다시 그려요
   window.setTheme = (month, open) => {
-    const m = Number(month.slice(5)), t = open ? THEMES[m] : null, b = document.body, key = t ? "t" + m : "none";
+    const m = Number(month.slice(5)), t = THEMES[m], b = document.body, key = t ? m + (open ? "" : " 색만") : "none";
     if (key === now) return;
     now = key;
     document.querySelectorAll("#art, #fall, #lights").forEach(e => e.remove());
@@ -139,6 +139,7 @@
     bar.content = t ? t.color.stage : barColor;
     if (!t) return;
     for (const k in t.color) b.style.setProperty("--t-" + k, t.color[k]);
+    if (!open) return;
     const fall = t.fall ? `<div id="fall" aria-hidden="true">${many(innerWidth < 720 ? 16 : 30, i =>
       `<svg width="1" height="1" style="left:${(i * 61.8 + 7) % 100}%;top:${i * 37 % 92}%;opacity:${.35 + i % 4 * .12};--d:${15 + i * 7 % 12}s;--w:-${(i * 3.1).toFixed(1)}s;--x:${(i % 5 - 2) * 22}px"><g transform="scale(${.7 + i % 3 * .35})">${FALL[t.fall]}</g></svg>`)}</div>` : "";
     const lights = t.lights ? `<div id="lights" aria-hidden="true">${bulbs(t.lights, t.color.hbtnink)}</div>` : "";
