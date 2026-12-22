@@ -21,12 +21,17 @@
 [data-theme-on] .seg button[aria-pressed=true]{border-color:var(--t-hacc)}
 [data-theme-on] .seg button[aria-pressed=true] b{color:var(--t-cacc)}
 [data-theme-on] header .add{background:var(--t-hacc);color:var(--t-haccink)}
+/* 라운지 입구. 위의 규칙에 섞으면 id 때문에 다른 단추 색까지 바뀌어서 따로 둬요 */
+[data-theme-on] #lgBar{background:var(--t-hbtn);color:var(--t-hbtnink);border-color:color-mix(in oklab,var(--t-hbtn) 75%,var(--t-hink))}
+[data-theme-on] #lgBar[aria-pressed=true]{background:var(--t-hon);color:var(--t-honink);border-color:var(--t-hacc)}
+[data-theme-on] #lgBar[aria-pressed=true] b{color:var(--t-cacc)}
 /* 카드와 창 */
 [data-theme-on] :is(.song,.team,.st,.rvf,.over,.rvc,.pk,dialog){--ink:var(--t-cink);--mute:var(--t-cmute);--acc:var(--t-cacc);--bg:var(--t-cbg);color:var(--ink)}
 [data-theme-on] :is(.pri,.chat.unread){background:var(--t-cacc);color:var(--t-caccink)}
 /* 카드까지 어두운 달 (dark) */
 [data-theme-dark]{color-scheme:dark}
 [data-theme-dark] .seg button[aria-pressed=true] b{color:var(--t-honink)}
+[data-theme-dark] #lgBar[aria-pressed=true] b{color:var(--t-honink)}
 [data-theme-dark] .chat:not(.unread){color:#10231f}
 [data-theme-dark] :is(.part .pn,.part .join,.roles i,.pick label:has(input:checked)){color:color-mix(in oklab,var(--pc) 45%,#fff)}
 [data-theme-dark] :is(.part .chip,.part .join){border-color:color-mix(in oklab,var(--pc) 70%,#fff)}
