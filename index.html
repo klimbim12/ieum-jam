@@ -171,7 +171,8 @@ dialog::backdrop{background:#0008}
 #lg .rvc{scroll-margin-top:60px}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .lge,.lga{margin:8px 0 0}.lge:not([hidden]){display:grid;gap:8px}.lge textarea{line-height:1.6;resize:vertical}.lga{display:flex;gap:8px}.lga .pri{flex:none}.lgn:not(:empty){margin:0 0 14px;font-size:15px;text-align:center}.lgm{display:block;margin:0 auto;padding:0 24px}
 .lgd{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}.lgd span{flex:1;overflow-wrap:anywhere}.lgd small{color:var(--mute)}.lgd :is(button,a){flex:none}.lgo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}
-.lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
+.lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
+.lgu a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;border-radius:12px;color:inherit;text-decoration:none}
 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
 #rvPeek{max-width:760px;margin:28px auto 0}
@@ -808,15 +809,25 @@ async function start() {
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
   // 처음 들어온 분: 사용법 창을 닫으면 이용 안내를 한 번 보여 주고, 그다음 이름을 물어요
-  // 본 것은 이 기기에 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
+  // 본 것은 계정에 적어 둬서 기기를 바꿔도 다시 안 나와요. 나만 읽고 쓰는 noteBlocks/{나}/who 에 "about-칸 이름"으로 적어요
+  // (보안 규칙을 다시 게시하지 않으려고 이 자리를 같이 써요. 차단한 회원을 읽을 때는 빼요). 계정에 적지 못할 때를 위해 기기에도 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
-  const aboutDue = () => { let seen = []; try { seen = (localStorage.getItem(aboutKey()) || "").split(","); } catch (e) {} return aboutNew().some(k => !seen.includes(k)); };
-  const aboutSeen = () => { if (me) try { localStorage.setItem(aboutKey(), aboutNew().join(",")); } catch (e) {} };
+  const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
+  const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
+  const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
+  const aboutSave = keys => keys.forEach(k => { if (!aboutAcc?.includes(k)) F.setDoc(doc(db, "noteBlocks", me.uid, "who", ABOUT + k), { at: serverTimestamp() }).catch(() => {}); });
+  const aboutSeen = () => { if (!me) return; const keys = aboutNew(); try { localStorage.setItem(aboutKey(), [...new Set([...aboutHere(), ...keys])].join(",")); } catch (e) {} aboutSave(keys); };
+  // ids: noteBlocks 에서 읽은 것. 읽을 수 없으면(규칙 게시 전) null 이고, 그때는 기기에 적힌 것만 봐요
+  function aboutRead(ids) {
+    const first = !aboutAcc; aboutAcc = (ids || []).filter(k => k.startsWith(ABOUT)).map(k => k.slice(ABOUT.length));
+    if (ids && first) aboutSave(aboutHere()); // 전에 이 기기에서 확인한 것도 계정으로 옮겨요
+    welcome();
+  }
   function welcome() {
     if (!me || $("aboutDlg").open) return;
-    if (aboutDue() && !aboutShown) { if (!document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
+    if (aboutDue() && !aboutShown) { if (aboutAcc && !document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
   }
   var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
@@ -827,7 +838,7 @@ async function start() {
   ["aboutDlg", "guideDlg", "installDlg"].forEach(i => $(i).addEventListener("close", welcome));
 
   function enter(u) {
-    me = u; gotNames = aboutShown = false;
+    me = u; gotNames = aboutShown = false; aboutAcc = null;
     ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
@@ -1156,7 +1167,8 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = untrash("stage1", snap); render(); }, e => console.error(e));
   }
-  const goPart = v => { part = v; if (v === "r") watchReviews(); render(); };
+  let lgFrom = "1"; // 무대 뒤 수다를 열기 전에 보던 화면
+  const goPart = v => { if (v === "l" && part !== "l") lgFrom = part; part = v; if (v === "r") watchReviews(); render(); };
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
@@ -1493,7 +1505,7 @@ async function start() {
     unNotes = [
       onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
-      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { blocks = snap.docs.map(d => d.id); drawNotes(); }, off),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT)); drawNotes(); if (!snap.metadata.fromCache) aboutRead(ids); }, e => { off(e); aboutRead(null); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
     ];
   }
@@ -1900,7 +1912,8 @@ async function start() {
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
   var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
     changed: () => { clearTimeout(lgT); lgT = setTimeout(render, 50); } });
-  $("lgBar").onclick = () => { goPart("l"); $("lg").scrollIntoView({ behavior: "smooth" }); $("lgT").focus({ preventScroll: true }); };
+  // 한 번 더 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
+  $("lgBar").onclick = () => { if (part === "l") { goPart(lgFrom); return $("lgBar").scrollIntoView({ block: "nearest" }); } goPart("l"); $("lg").scrollIntoView({ behavior: "smooth" }); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },

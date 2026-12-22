@@ -10,6 +10,7 @@ const OLD = 365 * 864e5;                // 사진은 1년이 지나면 저절로
 const FILE_MAX = 5 * 1048576, PIECE = 900000, GAL = 30; // 악보 PDF 크기와 나누어 저장하는 조각 크기, 갤러리에서 한 번에 보여 주는 사진
 // 글 쓰는 칸에 날마다 하나씩 나오는 가벼운 질문. 자유롭게 더하고 빼도 돼요
 const ASK = ["요즘 가장 많이 듣는 노래는 무엇인가요?", "처음 배운 악기는 무엇이었나요?", "언젠가 꼭 합주해 보고 싶은 곡은요?", "오늘 하루는 어떤 노래와 어울렸나요?", "가장 기억에 남는 공연은 무엇인가요?", "요즘 연습하고 있는 곡이 있나요?", "비 오는 날 듣고 싶은 노래는요?", "노래방에 가면 꼭 부르는 곡은요?", "내 악기에게 이름을 지어 준다면요?", "연습실에 꼭 챙겨 가는 간식은요?", "새로 배워 보고 싶은 악기가 있나요?", "학창 시절에 좋아했던 가수는요?", "무대에 오르기 전에 꼭 하는 일이 있나요?", "주말에 가장 하고 싶은 일은요?"];
+const PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const KST = 9 * 36e5, dayNo = t => Math.floor((t + KST) / 864e5);
 
 // root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
@@ -91,7 +92,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     if (!me || !posts) return;
     const p = posts[0], fresh = on ? 0 : posts.filter(x => x.u !== me && ms(x.at) > seen).length;
     bar.hidden = false; bar.setAttribute("aria-pressed", on);
-    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
+    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : on ? "닫기 ✕" : "›"}</em>`);
     bar.classList.toggle("new", fresh > 0);
     if (!on) return;
     if (posts.length) look(ms(posts[0].at));
@@ -121,7 +122,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   }
   function make(x) {
     const e = document.createElement("article"); e.className = "rvc"; e.dataset.id = x.id;
-    e.innerHTML = `<div class="who"></div><p class="lgx"></p><div class="lgy"></div>${x.p && gone(x) ? `<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>` : x.p ? `<img class="lgp" data-l="zoom" tabindex="0" role="button" data-id="${esc(x.id)}" width="${Number(x.p.w)}" height="${Number(x.p.h)}" alt="${esc(nm(x.u))} 님이 올린 사진, 크게 보기">` : ""}${x.f ? `<div class="lgd"><span>📄 ${esc(x.f.name)} <small>${size(x.f.size)}</small></span><button type="button" class="ghost" data-l="read">열기</button></div>` : ""}<form class="lge" hidden><textarea maxlength="1000" rows="4" aria-label="글 고치기"></textarea><div class="row"><button type="button" class="ghost" data-l="noedit">취소</button><button class="pri">저장</button></div></form>
+    e.innerHTML = `<div class="who"></div><p class="lgx"></p><div class="lgy"></div><div class="lgu"></div>${x.p && gone(x) ? `<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>` : x.p ? `<img class="lgp" data-l="zoom" tabindex="0" role="button" data-id="${esc(x.id)}" width="${Number(x.p.w)}" height="${Number(x.p.h)}" alt="${esc(nm(x.u))} 님이 올린 사진, 크게 보기">` : ""}${x.f ? `<div class="lgd"><span>📄 ${esc(x.f.name)} <small>${size(x.f.size)}</small></span><button type="button" class="ghost" data-l="read">열기</button></div>` : ""}<form class="lge" hidden><textarea maxlength="1000" rows="4" aria-label="글 고치기"></textarea><div class="row"><button type="button" class="ghost" data-l="noedit">취소</button><button class="pri">저장</button></div></form>
       <div class="act"></div><div class="lgc"></div><form class="lga" hidden><input maxlength="300" placeholder="댓글을 적어 주세요" aria-label="댓글" autocomplete="off"><button class="pri">남기기</button></form>`;
     if (e.querySelector(".lgp")) near.observe(e.querySelector(".lgp"));
     return e;
@@ -131,6 +132,8 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     set(q(".who"), `${who(x.u, 40)}<span><b>${esc(nm(x.u))}</b><small>${ago(x.at)}${x.ed ? " · 수정됨" : ""}</small></span>`);
     set(q(".lgx"), link(x.x)); q(".lgx").hidden = !x.x || !q(".lge").hidden;
     const v = tube(x.x); set(q(".lgy"), v ? `<button type="button" data-l="play" data-v="${v}" aria-label="유튜브 영상 보기"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true">▶</i></button>` : "");
+    // 휴대폰에서는 이 주소가 유튜브 앱으로 열리고, 앱이 없거나 컴퓨터면 유튜브 누리집이 새 창으로 열려요
+    set(q(".lgu"), v ? `<a class="ghost" data-l="app" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${PHONE ? "유튜브 앱에서 보기" : "유튜브에서 보기"} ↗</a>` : "");
     set(q(".act"), `<button type="button" class="hb" data-l="heart" aria-pressed="${hit}" aria-label="공감 ${h.length}개" title="${esc(h.map(nm).join(", ") || "공감")}">${hit ? "♥" : "♡"} ${h.length || "공감"}</button><button type="button" class="hb" data-l="com" aria-expanded="${!q(".lga").hidden}">💬 댓글 ${l.length || "달기"}</button><span class="gap">${my ? `<button type="button" data-l="edit">수정</button>` : ""}${my || isAdmin() ? `<button type="button" data-l="del" style="color:var(--acc)">${armed === x.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span>`);
     set(q(".lgc"), l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-l="all">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${who(c.u, 30)}<span><b>${esc(nm(c.u))}</b><small>${ago(c.at)}</small></span>${c.u === me || isAdmin() ? `<button type="button" data-l="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${link(c.x)}</p></li>`).join("")}</ul>` : "");
   }
@@ -262,6 +265,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     if (k === "read") return void readPdf(x, b);
     if (k === "zoom") return void open1([x.id], 0);
     if (k === "play") { b.outerHTML = `<iframe src="https://www.youtube.com/embed/${b.dataset.v}?autoplay=1&playsinline=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
+    if (k === "app") { const y = q(".lgy"); if (y.querySelector("iframe")) { y._h = null; draw(); } return; } // 여기서 틀던 영상은 멈춰요
     armed = null;
     if (k === "del") wipe(x).then(() => say("✓ 글을 지웠어요", true)).catch(fail);
     if (k === "cdel") del(doc(COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
@@ -307,7 +311,10 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
       me = posts = unPosts = want = armed = mine = gal = galEnd = null; galN++; on = full = swept = false; lim = show = STEP; tab = "new"; pics.clear(); els.clear(); all.clear(); list.textContent = ""; clearFind(); setPic(null); setPdf(null); text.value = ""; bar.hidden = root.hidden = true;
     },
     // 라운지 화면을 열고 닫을 때 (바깥 render 가 불러요)
-    open(v) { on = v; root.hidden = !v; draw(); },
+    open(v) {
+      if (on && !v) root.querySelectorAll(".lgy iframe").forEach(f => { const y = f.parentNode; y._h = null; y.textContent = ""; }); // 화면을 떠나면 틀어 둔 영상도 멈춰요
+      on = v; root.hidden = !v; draw();
+    },
     go(id) { want = id || null; tab = "new"; clearFind(); draw(); if (id && posts && !posts.some(p => p.id === id) && full) grow(lim + 200); },
     // 내가 쓴 글 창에 넣을 것. 창을 열 때 한 번 읽어요
     loadMine() {
