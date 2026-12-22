@@ -43,6 +43,13 @@ h1{font-size:clamp(38px,11.5vw,54px);line-height:1.05}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg button:focus-visible{outline-offset:-6px;outline-color:var(--line)}
 
+h3{font:800 22px/1.3 "Nanum Myeongjo",serif;margin:0 0 8px}
+ol{list-style:none;margin:0;padding:0;border:2px solid var(--line);border-bottom:0}
+ol li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:9px 14px;border-bottom:2px solid var(--line)}ol span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol .me{background:var(--pale);font-weight:700}
+.empty{border:2px solid var(--rose);border-radius:10px;padding:12px 14px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}form .go{width:auto;font-size:16px}input{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:10px;padding:8px 14px;background:#fff}
+.back{display:block;width:100%;min-height:48px;padding:11px;text-align:center;font-weight:700;color:var(--ink);text-decoration:none}
+
 /* 답안지 동그라미 */
 .bb{width:26px;height:36px;border:2px solid var(--line);border-radius:13px;display:grid;place-items:center;color:var(--line);font-weight:700;font-size:15px;line-height:1;position:relative;flex:none;background:#fff}
 .on>.bb,.bb.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -369,6 +376,52 @@ const MODE = {
   mid: ['중간', .8, true, 'best-mid', '보기를 처음부터 보면서 들어요. 뒤로 가면 보기가 조금씩 비슷해져요.'],
   hard: ['어려움', 1, false, 'best', '보기 없이 먼저 들어요. 연주가 끝나면 보기가 나오고, 서로 많이 비슷해져요.'] };
 let mode = store.get('mode', 'easy'); if (!MODE[mode]) mode = 'easy';
+/* ══ 랭킹 ══ 이음 주소에서만 켜져요. 영역마다 최고 점수에 난이도 배수(쉬움 1, 중간 2, 어려움 3)를 곱한 값(0~300)과 그 합(s)을 Firestore quizScores 에 회원마다 하나씩 */
+const TIMESBY = { easy: 1, mid: 2, hard: 3 }, FIELD = { drum: 'd', bass: 'b', guitar: 'g', keys: 'k', all: 'e' };
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR');
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; rank();
+  });
+}
+const note = t => `<p class="empty">${t}</p>`;
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요. 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.';
+const pend = () => store.get('pend', {}); // 아직 못 올린 점수 {영역: 배수를 곱한 점수}
+const rankBox = () => net.on ? `<div><h3>듣기 평가 랭킹</h3><div id="rank">${note('불러오는 중…')}</div><p class="tiny" style="margin-top:6px">다섯 영역의 최고 점수를 더해요. 쉬움은 1배, 중간은 2배, 어려움은 3배이고 만점은 1,500점이에요.</p></div>` : '';
+async function upload() {
+  const { F, db, uid } = net, p = pend(); if (!Object.keys(p).length) return;
+  const ref = F.doc(db, 'quizScores', uid), old = (await F.getDoc(ref)).data(), row = { s: 0 };
+  for (const k in FIELD) row.s += row[FIELD[k]] = Math.max(old?.[FIELD[k]] || 0, p[k] || 0);
+  if (row.s > (old?.s ?? -1)) await F.setDoc(ref, { ...row, at: F.serverTimestamp() });
+  const now = pend(); for (const k in p) if (now[k] === p[k]) delete now[k]; store.set('pend', now);
+}
+let job = Promise.resolve();
+const rank = () => job = job.then(drawRank).catch(e => { console.error(e); if ($('rank')) $('rank').innerHTML = note(e.code === 'permission-denied' ? SHUT : '랭킹에 연결하지 못했어요. 인터넷을 확인하고 다시 열어 주세요. 점수는 이 기기에 남아 있어요.'); });
+async function drawRank() { // 로그인한 회원은 점수가 저절로 올라가요
+  if (!net.on || !$('rank') || net.st === 'wait') return;
+  if (net.st === 'err') throw new Error('firebase');
+  if (net.st === 'out') { $('rank').innerHTML = note('이음에 로그인하면 회원 랭킹이 보이고 내 점수도 올라가요.') + '<a class="sub" style="margin-top:10px" href="./" target="_top">이음에서 구글로 로그인하기</a>'; return; }
+  if (net.name) await upload();
+  const { F, db, uid } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'quizScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  const all = sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s })), pos = all.findIndex(r => r.id === uid);
+  const row = (r, i) => `<li class="${r.id === uid ? 'me' : ''}"><b>${i + 1}</b><span>${esc(r.n)}</span><b>${num(r.s)}</b></li>`;
+  const form = !net.name && Object.keys(pend()).length ? '<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off"><button class="go">랭킹에 올리기</button></form>' : '';
+  if ($('rank')) $('rank').innerHTML = form + (all.length ? `<ol>${all.slice(0, 5).map(row).join('')}${pos >= 5 ? row(all[pos], pos) : ''}</ol>` : note('아직 기록이 없어요. 첫 번째 주인공이 되어 보세요.'));
+}
+app.addEventListener('submit', e => {
+  e.preventDefault(); const n = $('nick').value.trim(); if (!n) return $('nick').focus();
+  job = job.then(async () => { if (net.name) return; await net.F.setDoc(net.F.doc(net.db, 'users', net.uid), { name: n }); net.name = n; }).catch(e => console.error(e)); rank();
+});
+
 let S = null; // 지금 푸는 시험 { part, qs, i, review }
 const RING = '<svg class="o" viewBox="0 0 54 54" aria-hidden="true"><path d="M31 5C15 2 4 14 5 28s13 23 26 20 20-16 17-28S32 3 18 9" fill="none" stroke="#e0142c" stroke-width="3.5" stroke-linecap="round"/></svg>';
 const ICON = { play: '<path d="M7 4v16l13-8Z" fill="#fff"/>', stop: '<path d="M6 6h12v12H6Z" fill="#fff"/>', ear: '<path d="M4 9v6h4l5 5V4L8 9Zm12-1q4 4 0 8m2.500-11q7 7 0 14" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>' }, icon = n => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -390,8 +443,8 @@ function home() {
   <div class="mode"><div class="seg" role="group" aria-label="난이도">${Object.entries(MODE).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${k === mode}">${m[0]}</button>`).join('')}</div><p class="tiny">${MODE[mode][4]}</p></div>
   <div class="parts">${Object.entries(PART).map(([k, [n, d]], i) => `<button data-part="${k}"><span class="bb">${i + 1}</span><span><b>${n} 영역</b><small>${d}</small></span>${best[k] != null ? `<em aria-label="최고 ${best[k]}점">${best[k]}점</em>` : '<i>시작</i>'}</button>`).join('')}</div>
   <p class="tiny">문제마다 연주를 세 번까지 들을 수 있어요. 문제는 매번 새로 만들어져요.</p>
-  ${location.hostname === 'klimbim12.github.io' ? '<a class="sub" href="./" target="_top">이음으로 돌아가기</a>' : ''}</div>`;
-  scrollTo(0, 0);
+  ${rankBox()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}</div>`;
+  scrollTo(0, 0); rank();
 }
 function begin(part) { S = { part, qs: paper(part, mode), i: 0 }; show(true); }
 const strip = () => S.qs.map((q, i) => `<span class="bb ${i === S.i ? 'now' : ''} ${q.pick != null && i !== S.i ? 'on' : ''} ${q.pick != null && q.pick !== q.a ? 'bad' : ''}">${i + 1}</span>`).join('');
@@ -446,14 +499,15 @@ const GRADE = [[90, '수', '귀가 정말 밝으시네요!'], [80, '우', '합�
 function result() {
   stop(); S.review = false; const pts = S.qs.reduce((a, q) => a + worth(q), 0), best = store.get(MODE[mode][3], {}), old = S.old ??= best[S.part] ?? -1;
   if (pts > (best[S.part] ?? -1)) store.set(MODE[mode][3], { ...best, [S.part]: pts });
+  const by = TIMESBY[mode], p = pend(); if (net.on && !S.sent) { S.sent = true; store.set('pend', { ...p, [S.part]: Math.max(p[S.part] || 0, pts * by) }); }
   const g = GRADE.find(g => pts >= g[0]);
   app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 성적표 <small>${MODE[mode][0]}</small></h2></div></header><div class="pad">
   <div class="score"><div class="pen" aria-label="${pts}점">${pts}<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5Q50 1 97 4M8 11q45-4 84-2" fill="none" stroke="#e0142c" stroke-width="2.500" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div><div class="gr"><span>평가</span><b>${g[1]}</b></div></div>
-  <p><b>${g[2]}</b> ${old < 0 ? '' : pts > old ? `지난 최고 ${old}점을 넘었어요.` : `내 최고 점수는 ${old}점이에요.`}</p>
+  <p><b>${g[2]}</b> ${old < 0 ? '' : pts > old ? `지난 최고 ${old}점을 넘었어요.` : `내 최고 점수는 ${old}점이에요.`}${net.on ? ` 랭킹에는 ${pts * by}점(${pts} × ${by})으로 들어가요.` : ''}</p>
   <div class="list">${S.qs.map((q, i) => `<button data-q="${i}" aria-label="${i + 1}번 ${q.pick === q.a ? '맞음' : '틀림'}, 다시 보기"><svg viewBox="0 0 54 54" aria-hidden="true">${q.pick === q.a ? RING.replace(/<\/?svg[^>]*>/g, '') : '<path d="M44 6 10 48" stroke="#e0142c" stroke-width="4" stroke-linecap="round"/>'}</svg>${i + 1}번</button>`).join('')}</div>
   <p class="tiny">번호를 누르면 그 문제를 다시 듣고 보기끼리 비교할 수 있어요.</p>
-  <button class="go" data-a="again">새 문제로 한 번 더</button><button class="sub" data-a="home">다른 영역 고르기</button></div>`;
-  scrollTo(0, 0);
+  <button class="go" data-a="again">새 문제로 한 번 더</button><button class="sub" data-a="home">다른 영역 고르기</button>${rankBox()}</div>`;
+  scrollTo(0, 0); rank();
 }
 const ACT = {
   home, result, quit: home, again: () => begin(S.part), listen,
@@ -476,7 +530,9 @@ addEventListener('pagehide', stop);
 
 home();
 requestAnimationFrame(frame);
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; rank(); });
 }
 </script>
+<script src="full.js"></script>
 </body>
 </html>
