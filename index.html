@@ -130,13 +130,14 @@ dialog::backdrop{background:#0008}
 .tab2{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:14px}.tab2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:16px 12px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
-.seg small{font-size:14px;opacity:.75}.seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
+.seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
+.seg b i{font-style:normal}@media(max-width:719px){.seg b i{display:block;font-size:28px;line-height:1.2}}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 .hides{display:flex;gap:6px;flex-wrap:wrap}.hides button{font-size:14px}@media(max-width:600px){.hides{flex:1 0 100%}.hides button{flex:1;padding:4px;line-height:1.35}#guideRow .pri{flex:1}}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로. 글씨 크기는 1부·2부와 똑같이 */
-@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb small{display:none}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
-@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg small,.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
-@media(min-width:720px) and (max-width:1059px){.seg button{padding:18px 16px}.seg small,.seg em{font-size:14px}.seg span{font-size:20px}}
+@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
+@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
+@media(min-width:720px) and (max-width:1059px){.seg button{padding:18px 16px}.seg em{font-size:14px}.seg b{font-size:36px}.seg span{font-size:20px}}
 #rv{max-width:760px;margin:18px auto 0}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
 .rvf textarea,#rvEdit textarea{min-height:110px;resize:vertical;line-height:1.6}
@@ -211,7 +212,7 @@ dialog::backdrop{background:#0008}
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
     <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p>
@@ -317,7 +318,7 @@ dialog::backdrop{background:#0008}
 </form></dialog>
 
 <dialog id="p1Dlg"><form class="dl" id="p1Form">
-  <h2 id="p1H">1부 공연 곡 올리기</h2>
+  <h2 id="p1H">1부 여는무대 곡 올리기</h2>
   <input id="p1Team" placeholder="팀 이름 (예: 이음밴드)" required maxlength="30" list="p1Teams" autocomplete="off"><datalist id="p1Teams"></datalist>
   <input id="p1T" placeholder="곡 제목 (예: 그대에게)" required maxlength="60">
   <input id="p1A" placeholder="아티스트 (예: 유다빈밴드)" required maxlength="40">
@@ -396,7 +397,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.112 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.113 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -615,7 +616,7 @@ async function start() {
   let showLock = null;
   function renderShow(teams) {
     if ($("show").hidden) return;
-    $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>1부 공연 순서</span>`;
+    $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>1부 여는무대 공연 순서</span>`;
     $("showList").innerHTML = teams.map(({ k, rs }, i) => `<li><span class="n">${i + 1}</span><b>${esc(k)}</b><ol>${rs.map(r => `<li>${esc(r.t)} <small>- ${esc(r.a)}</small></li>`).join("") || "<li><small>아직 올린 곡이 없어요</small></li>"}</ol></li>`).join("");
     fitShow();
   }
@@ -691,7 +692,7 @@ async function start() {
 
   function openP1(r, team) {
     p1Edit = r ? r.id : null; $("p1Form").reset(); if (team) $("p1Team").value = team;
-    $("p1H").textContent = r ? "1부 공연 곡 수정" : "1부 공연 곡 올리기";
+    $("p1H").textContent = r ? "1부 여는무대 곡 수정" : "1부 여는무대 곡 올리기";
     const tn = [...new Set(TEAMS.concat(stage.map(x => x.team)))].sort((a, b) => a.localeCompare(b, "ko"));
     $("p1Teams").innerHTML = tn.map(t => `<option value="${esc(t)}">`).join("");
     if (r) { $("p1Team").value = r.team; $("p1T").value = r.t; $("p1A").value = r.a; }
