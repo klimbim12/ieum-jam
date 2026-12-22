@@ -8,7 +8,7 @@
 - 년월별 보기 (2027년 1월 시작)
 - `game.html`: 기다리는 동안 혼자 하는 '이음 붕어빵집' 게임. 같은 구글 로그인으로 회원 랭킹(Firestore `gameScores`, 회원마다 최고 점수 하나)에 올라가요. 보안 규칙에 `gameScores` 블록이 있어야 해요
 - `rhythm.html`: 같은 자리에서 하는 '이음 리듬왕 뽑기' 리듬 게임. 랭킹은 Firestore `rhythmScores` (회원마다 최고 점수 하나)
-- `quiz.html`: 연주를 듣고(문제마다 두 번까지) 네 보기 중에 고르는 '이음 듣기 평가' 퀴즈. 드럼·베이스는 악보, 기타·건반은 코드. 아직 시험판이라 index.html 에 카드가 없고, 최고 점수는 기기에만 저장돼요. 음표 모양은 Bravura 글꼴(SIL OFL 1.1)
+- `quiz.html`: 연주를 듣고(문제마다 세 번까지, 쉬움·중간은 보기가 처음부터 보임) 네 보기 중에 고르는 '이음 듣기 평가' 퀴즈. 드럼·베이스는 악보, 기타·건반은 코드. 아직 시험판이라 index.html 에 카드가 없고, 최고 점수는 기기에만 저장돼요. 음표 모양은 Bravura 글꼴(SIL OFL 1.1)
 
 데이터는 Firebase(Authentication + Firestore)에 저장되고, 접근 권한은 Firebase 콘솔의 Firestore 보안 규칙이 정해요.
 
