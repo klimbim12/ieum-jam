@@ -44,6 +44,7 @@ h1 b{color:var(--acc);font-weight:400}
 .gate p{color:var(--mute)}
 /* 저장되지 않은 것이 있을 때 맨 위에 뜨는 안내 (popover 라서 열린 창보다도 위에 보여요) */
 .net{position:fixed;inset:12px 12px auto;width:auto;margin:0;border:0;border-radius:12px;padding:12px 16px;background:#fee500;color:#191919;font-size:16px;font-weight:500;box-shadow:0 4px 14px #0004;z-index:100}
+.undo{position:fixed;inset:auto 12px 12px;width:auto;max-width:640px;margin:0 auto;border:0;border-radius:12px;z-index:9;display:flex;align-items:center;gap:12px}.undo span{flex:1;overflow-wrap:anywhere}.undo small{display:block;font-size:13px;font-weight:400;margin-top:2px}.undo button{flex:none;background:#fff;color:#16171c;padding:0 16px;min-height:44px;font-weight:700}
 .toast{background:var(--teal);color:#fff;padding:12px 16px;font-size:15px;font-weight:500}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
 #guideTabs .gtab{background:#eee;color:#555;border:0}#guideTabs .gtab[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:700}
@@ -544,7 +545,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.136 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.137 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -682,7 +683,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
     unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
@@ -910,7 +911,22 @@ async function start() {
     if (c === "songs") { if (!s.order) patch.order = order(s); if (s.link == null) patch.link = ""; } // 보안 규칙이 두 칸을 꼭 확인해요
     const ref = doc(db, c, s.id), paid = s.by === me.uid && mile?.paid(c, s.id); // 내 곡으로 받은 마일리지는 함께 빼야 지워져요
     return (paid ? mile.drop(c, s.id, tx => tx.update(ref, patch)) : updateDoc(ref, patch).then(() => 0))
-      .then(n => alertBox(`✓ 곡을 지웠어요. ${n ? `이음마일리지 ${n}도 사라졌어요. ` : ""}잘못 지웠다면 ${KEEP}일 안에 운영자에게 말해 주세요`, true)).catch(fail);
+      .then(n => askUndo(c, s, n)).catch(fail);
+  }
+  // 지운 사람에게 잠깐 보이는 되돌리기 단추. 빠졌던 내 마일리지는 곡이 목록에 돌아오면 mile.js 가 다시 줘요
+  const UNDO = 10; let undoEnd = () => {};
+  function askUndo(c, s, n) {
+    undoEnd(); const who = me; if (!who) return;
+    const p = document.createElement("div"); p.id = "undo"; p.className = "toast undo"; p.setAttribute("role", "status"); p.popover = "manual";
+    p.innerHTML = `<span>✓ "${esc(s.t)}" 곡을 지웠어요.${n ? ` 이음마일리지 ${n}도 사라졌어요.` : ""}<small>단추가 사라진 뒤에는 ${KEEP}일 안에 운영자에게 말해 주세요</small></span><button type="button">되돌리기</button>`;
+    document.body.append(p); try { p.showPopover(); } catch (e) {}
+    const tm = setTimeout(() => undoEnd(), UNDO * 1000);
+    undoEnd = () => { clearTimeout(tm); p.remove(); undoEnd = () => {}; };
+    p.querySelector("button").onclick = () => {
+      undoEnd(); if (me !== who) return;
+      if ((c === "songs" ? allSongs : stage).some(x => x.id === s.id)) return alertBox("이미 되살아난 곡이에요.", true);
+      updateDoc(doc(db, c, s.id), { m: s.m }).then(() => ok(`"${s.t}" 곡을 되돌렸어요`)).catch(e => { console.error(e); alertBox("되돌리지 못했어요. 운영자에게 되살려 달라고 말해 주세요."); });
+    };
   }
   function sweepTrash() {
     if (!admin) return;
@@ -1533,7 +1549,7 @@ async function start() {
   const fail = e => { console.error(e); alertBox("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const tooLate = () => { alertBox(`${mName(month)} 오픈마이크가 끝나서 저장하지 못했어요. ${mName(defMonth())}에 올려 주세요.`); render(); };
   const ok = t => alertBox("✓ " + t + " · 모두에게 바로 보여요", true);
-  function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;inset:auto 12px 12px;width:auto;border:0;border-radius:12px;margin:0;z-index:9"; p.textContent = t; p.popover = "manual"; document.body.append(p); try { p.showPopover(); } catch (e) {} /* 열린 창보다 위에 */ setTimeout(() => p.remove(), 3500); }
+  function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;inset:auto 12px 12px;width:auto;border:0;border-radius:12px;margin:0;z-index:9"; p.textContent = t; p.popover = "manual"; if ($("undo")) p.style.bottom = $("undo").offsetHeight + 20 + "px"; /* 되돌리기 단추를 가리지 않게 */ document.body.append(p); try { p.showPopover(); } catch (e) {} /* 열린 창보다 위에 */ setTimeout(() => p.remove(), 3500); }
 
   $("list").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
