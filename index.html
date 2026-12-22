@@ -133,10 +133,10 @@ dialog::backdrop{background:#0008}
 .seg small{font-size:14px;opacity:.75}.seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 .hides{display:flex;gap:6px;flex-wrap:wrap}.hides button{font-size:14px}@media(max-width:600px){.hides{flex:1 0 100%}.hides button{flex:1;padding:4px;line-height:1.35}#guideRow .pri{flex:1}}
-/* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로 */
-@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px}.seg .rvb small{display:none}.seg .rvb b{font-size:22px}.seg .rvb span{font-size:15px}.seg .rvb em{margin-left:auto}}
-@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg small,.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}
-.seg .rvb{padding:20px 18px;align-content:center}.seg .rvb small,.seg .rvb em{font-size:14px}.seg .rvb b{font-size:27px}.seg .rvb span{font-size:17px}}
+/* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로. 글씨 크기는 1부·2부와 똑같이 */
+@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb small{display:none}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
+@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg small,.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
+@media(min-width:720px) and (max-width:1059px){.seg button{padding:18px 16px}.seg small,.seg em{font-size:14px}.seg span{font-size:20px}}
 #rv{max-width:760px;margin:18px auto 0}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
 .rvf textarea,#rvEdit textarea{min-height:110px;resize:vertical;line-height:1.6}
@@ -396,7 +396,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.111 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.112 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
