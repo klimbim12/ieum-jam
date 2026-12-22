@@ -594,7 +594,7 @@ function shop() {
 }
 const TITLES = [[600000, '전설의 헤드라이너 붕어빵 장인'], [350000, '앙코르가 끊이지 않는 사장님'], [200000, '동네 무대를 접수한 사장님'], [90000, '박자가 맞기 시작한 사장님'], [0, '첫 무대를 마친 사장님']];
 const NOPE = { wait: '랭킹을 불러오는 중…', out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' };
-const why = e => e.code === 'permission-denied' ? '랭킹은 이음 첫 화면에서 모임 질문에 답한 회원에게만 보여요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.';
+const why = e => e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.';
 const rankList = (all, id, top) => {
   const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${won(r.s)}</span></li>`;
   return all.length ? `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>` : '<p>아직 기록이 없어요. 첫 번째 사장님이 되어 보세요.</p>';
@@ -624,7 +624,7 @@ async function send(name) {
     let pos = -1; try { pos = (await loadRank()).findIndex(r => r.id === me); } catch (e) { console.error(e); }
     mine.place = (best > mine.total ? `내 최고 기록 ${won(best)}` : pos < 0 ? '점수를 올렸어요!' : '') + (pos >= 0 ? `${best > mine.total ? '은 ' : ''}${pos + 1}위${best > mine.total ? '예요' : '에 올랐어요!'}` : '');
     if (run === mine && screen === 'final') final();
-  } catch (e) { console.error(e); mine.busy = 0; if (run === mine && screen === 'final') final(e.code === 'permission-denied' ? '랭킹은 이음 첫 화면에서 모임 질문에 답한 회원만 쓸 수 있어요. 점수는 이 기기에 남아 있으니 답한 뒤에 다시 올려 주세요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+  } catch (e) { console.error(e); mine.busy = 0; if (run === mine && screen === 'final') final(e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요. 점수는 이 기기에 남아 있으니 나중에 다시 올려 주세요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
 }
 function rankView() {
   show('rank', `<h2>붕어빵 랭킹</h2><div id="board"><p>${NOPE.wait}</p></div>${net.on && net.st === 'out' ? '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>' : ''}
