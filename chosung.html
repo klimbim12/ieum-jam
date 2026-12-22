@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 초성 노래방</title>
+<meta name="claude:search" content="초성만 보고 국내 가요 제목을 맞히는 혼자 하는 퀴즈 게임. 화면의 초성에 맞는 글자 타일을 골라 제목을 완성하고, 시간이 지나면 시대, 가수, 첫 글자 힌트가 차례로 열린다. 열 문제로 만 점에 도전하며 노래 500곡 가운데 나오고, 시대를 골라 연습할 수도 있다. 분홍색 노래방에 텔레비전과 노래하는 마이크 캐릭터가 있는 화면. 노래 제목 초성 퀴즈.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#321028;--pink:#ff6f9c;--deep:#e0447a;--sun:#ffdc3d;--milk:#fff8ee;--tv:#1b3fae;--sky:#8fdcf2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(38px,12vw,52px)}h2{font-size:32px}h3{font-size:23px}
+p{margin:0}svg{display:block}
+#app{max-width:520px;min-height:100%;margin:0 auto;padding:16px 16px max(20px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.hero{margin:-16px -16px 0}.hero svg{width:100%;height:auto}
+.go,.sub{text-decoration:none;color:inherit;text-align:center;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;border:3px solid var(--ink);background:var(--milk);font-weight:700}
+.go{background:var(--ink);color:var(--milk);font:400 22px/1.2 Jua,"Noto Sans KR",sans-serif;min-height:60px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiny{font-size:14px}
+.back{color:var(--ink);text-align:center;font-weight:700;padding:10px}
+
+.hud{display:grid;min-height:44px;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:10px}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;max-width:22px;height:14px;border-radius:7px;border:2px solid var(--ink);background:#0000}
+.dots .ok{background:var(--sun)}.dots .no{background:var(--deep)}.dots .now{background:var(--milk)}
+.score{font-size:26px;font-variant-numeric:tabular-nums}
+.stop{width:44px;height:44px;display:grid;place-items:center}
+.tv{container-type:inline-size;background:var(--ink);border-radius:26px;padding:12px;position:relative}
+.glass{background:var(--tv);border-radius:16px;color:var(--milk);padding:14px 10px 16px;display:flex;flex-direction:column;gap:14px;min-height:clamp(250px,42vh,330px)}
+.time{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 6px;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#0f2673;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+#worth{font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right;font-weight:700}
+.word{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px 18px}
+.word span{display:flex;gap:5px}
+.slot{width:min(var(--w,60px),calc(86cqw/var(--n) - 6px));aspect-ratio:1/1.1;border-radius:12px;border:3px solid var(--sky);color:var(--sky);font:400 min(38px,calc(56cqw/var(--n)))/1 Jua,"Noto Sans KR",sans-serif;display:grid;place-items:center}
+.word em{font:400 min(38px,calc(56cqw/var(--n)))/1.6 Jua,"Noto Sans KR",sans-serif;align-self:center;color:var(--milk)}
+.long{--w:46px;gap:8px 14px}.long .slot,.long em{font-size:min(29px,calc(56cqw/var(--n)))}
+.slot.in{background:var(--milk);border-color:var(--milk);color:var(--ink)}
+.slot.fix,.slot.win{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.hints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.hints div{border-radius:10px;background:#0f2673;padding:7px 4px;font-size:13px;line-height:1.3;color:#c5d3ff;display:flex;flex-direction:column;justify-content:center;min-height:54px}
+.hints b{color:var(--sun);font-size:15px;overflow-wrap:anywhere}
+.tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.tray.many{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 7px}
+.tray button{height:56px;border-radius:14px;background:var(--milk);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:400 27px/1 Jua,"Noto Sans KR",sans-serif}
+.tray button:active{transform:translateY(4px);box-shadow:none}
+.tray button:disabled{opacity:.22;box-shadow:none;transform:translateY(4px)}
+.say{min-height:24px;text-align:center;font-weight:700}
+.pass{align-self:center;min-height:44px;padding:0 18px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.reveal{text-align:center;display:flex;flex-direction:column;gap:12px}
+.reveal .plus{font-size:44px}
+
+.pts{font-size:clamp(56px,18vw,78px);font-variant-numeric:tabular-nums}
+ol{list-style:none;margin:0;padding:0;background:var(--milk);border:3px solid var(--ink);border-radius:18px;overflow:hidden}
+li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 14px}
+li+li{border-top:2px solid #f3dcd6}
+li b{font:400 20px/1.2 Jua,sans-serif;font-variant-numeric:tabular-nums}
+li small{display:block;font-size:14px;line-height:1.3}
+li .n{font-weight:700}li.me{background:var(--sun)}li.miss b{color:#b3204f}
+.empty{background:var(--milk);border:3px solid var(--ink);border-radius:18px;padding:14px 16px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+form .go{width:auto;min-height:52px;font-size:19px}
+input{font-size:16px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 14px}
+@media(max-height:700px){.glass{min-height:220px;gap:10px}.tray.many{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 7px}
+.tray button{height:50px}}
+@media(prefers-reduced-motion:reduce){.bad{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => n.toLocaleString('ko-KR');
+
+/* ── 노래: 제목|가수|시대|난이도(1 쉬움, 2 보통, 3 어려움). 제목의 숫자, 영어, 문장부호는 문제에 그대로 보여요 ── */
+const SONGS = `아침 이슬|양희은|70|1
+미인|신중현과 엽전들|70|2
+고래사냥|송창식|70|1
+왜 불러|송창식|70|2
+나 어떡해|샌드페블즈|70|1
+그때 그 사람|심수봉|70|2
+님과 함께|남진|70|1
+아니 벌써|산울림|70|2
+내 마음에 주단을 깔고|산울림|70|3
+그건 너|이장희|70|2
+한잔의 추억|이장희|70|2
+나 그대에게 모두 드리리|이장희|70|3
+나는 못난이|딕훼밀리|70|3
+긴 머리 소녀|둘다섯|70|2
+밤배|둘다섯|70|2
+가는 세월|서유석|70|2
+당신은 모르실 거야|혜은이|70|2
+감수광|혜은이|70|2
+제3한강교|혜은이|70|2
+진짜 진짜 좋아해|혜은이|70|3
+밤차|이은하|70|2
+아리송해|이은하|70|3
+봄비|이은하|70|2
+오동잎|최헌|70|1
+해뜰날|송대관|70|1
+피리 부는 사나이|송창식|70|2
+한동안 뜸했었지|사랑과 평화|70|3
+꽃밭에서|정훈희|70|2
+여러분|윤복희|70|2
+물 좀 주소|한대수|70|3
+고향역|나훈아|70|1
+마음 약해서|들고양이들|70|2
+십오야|들고양이들|70|3
+여고 시절|이수미|70|2
+모모|김만준|70|2
+탈춤|활주로|70|2
+영일만 친구|최백호|70|2
+입영 전야|최백호|70|3
+사랑하는 마음|김세환|70|2
+토요일 밤에|김세환|70|2
+사랑해|라나에로스포|70|2
+열애|윤시내|70|2
+돌아와요 부산항에|조용필|70|1
+아내에게 바치는 노래|하수영|70|2
+사랑만은 않겠어요|윤수일|70|2
+창밖의 여자|조용필|80|2
+고추잠자리|조용필|80|2
+여행을 떠나요|조용필|80|1
+킬리만자로의 표범|조용필|80|2
+잊혀진 계절|이용|80|1
+아파트|윤수일|80|1
+어쩌다 마주친 그대|송골매|80|1
+모두 다 사랑하리|송골매|80|3
+바람 바람 바람|김범룡|80|1
+젊은 그대|김수철|80|2
+못다 핀 꽃 한 송이|김수철|80|3
+그것만이 내 세상|들국화|80|2
+행진|들국화|80|2
+비처럼 음악처럼|김현식|80|1
+사랑하기 때문에|유재하|80|1
+소녀|이문세|80|2
+붉은 노을|이문세|80|1
+광화문 연가|이문세|80|1
+나 항상 그대를|이선희|80|2
+그대에게|무한궤도|80|1
+담다디|이상은|80|1
+희망사항|변진섭|80|2
+홀로 된다는 것|변진섭|80|3
+어젯밤 이야기|소방차|80|2
+리듬 속의 그 춤을|김완선|80|3
+개똥벌레|신형원|80|1
+만남|노사연|80|1
+가시나무|시인과 촌장|80|3
+불놀이야|옥슨80|80|2
+꿈의 대화|이범용, 한명훈|80|2
+청춘|산울림|80|2
+독백|산울림|80|3
+목로주점|이연실|80|2
+그대 그리고 나|소리새|80|2
+못 찾겠다 꾀꼬리|조용필|80|1
+나는 너 좋아|조용필|80|3
+친구여|조용필|80|1
+허공|조용필|80|2
+모나리자|조용필|80|1
+미워 미워 미워|조용필|80|2
+일편단심 민들레야|조용필|80|2
+서울 서울 서울|조용필|80|2
+J에게|이선희|80|1
+알고 싶어요|이선희|80|2
+아! 옛날이여|이선희|80|1
+갈바람|이선희|80|3
+한바탕 웃음으로|이선희|80|2
+아름다운 강산|이선희|80|1
+빙글빙글|나미|80|1
+널 그리며|박남정|80|2
+사랑의 불시착|박남정|80|2
+종이학|전영록|80|1
+불티|전영록|80|2
+저녁놀|전영록|80|3
+사랑은 연필로 쓰세요|전영록|80|2
+동행|최성수|80|2
+해후|최성수|80|3
+남자는 배 여자는 항구|심수봉|80|2
+멍에|김수희|80|2
+남행열차|김수희|80|1
+사랑의 미로|최진희|80|1
+사랑으로|해바라기|80|1
+행복을 주는 사람|해바라기|80|1
+모두가 사랑이에요|해바라기|80|2
+밤이면 밤마다|인순이|80|1
+사랑이여|유심초|80|2
+올가을엔 사랑할 거야|방미|80|2
+독도는 우리 땅|정광태|80|1
+도요새의 비밀|정광태|80|3
+아! 대한민국|정수라|80|1
+환희|정수라|80|2
+난 너에게|정수라|80|2
+바람이려오|이용|80|2
+바위섬|김원중|80|2
+바다에 누워|높은음자리|80|2
+젊음의 노트|유미리|80|2
+참새와 허수아비|조정희|80|2
+내일이 찾아와도|서울패밀리|80|2
+호랑나비|김흥국|80|1
+화개장터|조영남|80|1
+삼포로 가는 길|강은철|80|2
+아빠와 크레파스|배따라기|80|2
+담배가게 아가씨|송창식|80|1
+가나다라|송창식|80|2
+칠갑산|주병선|80|1
+신사동 그 사람|주현미|80|1
+비 내리는 영동교|주현미|80|1
+무시로|나훈아|80|1
+갈무리|나훈아|80|2
+옥경이|태진아|80|1
+봉선화 연정|현철|80|1
+사랑은 나비인가 봐|현철|80|2
+잃어버린 30년|설운도|80|2
+희나리|구창모|80|2
+토요일은 밤이 좋아|김종찬|80|1
+집시 여인|이치현과 벗님들|80|2
+이 밤을 다시 한번|조하문|80|2
+사랑하기에|이정석|80|2
+바람아 멈추어다오|이지연|80|1
+누구 없소|한영애|80|2
+골목길|이재민|80|2
+오늘밤|김완선|80|2
+크게 라디오를 켜고|시나위|80|2
+하얀 목련|양희은|80|2
+옛 시인의 노래|한경애|80|2
+연인들의 이야기|임수정|80|2
+사랑사랑 누가 말했나|남궁옥분|80|2
+인생은 미완성|이진관|80|2
+촛불잔치|이재성|80|2
+첫차|서울시스터즈|80|2
+파란 나라|혜은이|80|1
+논개|이동기|80|2
+아름다워|윤수일|80|2
+어머니와 고등어|김창완|80|2
+나는 행복한 사람|이문세|80|2
+비 오는 날의 수채화|강인원, 권인하, 김현식|80|2
+어떤 이의 꿈|봄여름가을겨울|80|2
+안녕이라고 말하지 마|이승철|80|2
+춘천 가는 기차|김현철|80|2
+제주도의 푸른 밤|최성원|80|1
+수요일엔 빨간 장미를|다섯손가락|80|1
+사계|노래를 찾는 사람들|80|2
+내 사랑 내 곁에|김현식|90|1
+서른 즈음에|김광석|90|1
+이등병의 편지|김광석|90|1
+옛사랑|이문세|90|2
+보이지 않는 사랑|신승훈|90|2
+난 알아요|서태지와 아이들|90|1
+하여가|서태지와 아이들|90|3
+교실 이데아|서태지와 아이들|90|3
+발해를 꿈꾸며|서태지와 아이들|90|3
+흐린 기억 속의 그대|현진영|90|2
+핑계|김건모|90|1
+잘못된 만남|김건모|90|1
+세상은 요지경|신신애|90|2
+나를 돌아봐|듀스|90|2
+여름 안에서|듀스|90|1
+마법의 성|더 클래식|90|1
+칵테일 사랑|마로니에|90|2
+기억의 습작|전람회|90|1
+천일동안|이승환|90|2
+이 밤의 끝을 잡고|솔리드|90|2
+달팽이|패닉|90|1
+왼손잡이|패닉|90|2
+날개 잃은 천사|룰라|90|2
+꿍따리 샤바라|클론|90|1
+캔디|H.O.T.|90|1
+거위의 꿈|카니발|90|1
+말해줘|지누션|90|2
+폼생폼사|젝스키스|90|2
+커플|젝스키스|90|2
+해변의 여인|쿨|90|1
+애상|쿨|90|2
+아주 오래된 연인들|015B|90|3
+백만 송이 장미|심수봉|90|1
+애모|김수희|90|1
+다 함께 차차차|설운도|90|1
+쌈바의 여인|설운도|90|2
+사랑의 트위스트|설운도|90|2
+차표 한 장|송대관|90|1
+찬찬찬|편승엽|90|1
+타타타|김국환|90|2
+낭만에 대하여|최백호|90|1
+남자라는 이유로|조항조|90|2
+사랑일 뿐야|김민우|90|2
+입영열차 안에서|김민우|90|1
+오직 하나뿐인 그대|심신|90|2
+보랏빛 향기|강수지|90|1
+삐에로는 우릴 보고 웃지|김완선|90|2
+가장무도회|김완선|90|2
+사랑 그 쓸쓸함에 대하여|양희은|90|2
+미소 속에 비친 그대|신승훈|90|1
+널 사랑하니까|신승훈|90|2
+그 후로 오랫동안|신승훈|90|2
+오랜 이별 뒤에|신승훈|90|3
+환상 속의 그대|서태지와 아이들|90|2
+이젠 안녕|015B|90|1
+신인류의 사랑|015B|90|2
+모두 잠든 후에|김원준|90|2
+너 없는 동안|김원준|90|2
+난 멈추지 않는다|잼|90|2
+사는 게 뭔지|이무송|90|2
+첫인상|김건모|90|2
+스피드|김건모|90|2
+잠 못 드는 밤 비는 내리고|김건모|90|3
+먼 훗날에|박정운|90|2
+너의 마음을 내게 준다면|최연제|90|3
+아라비안 나이트|김준선|90|2
+너는 왜|철이와 미애|90|2
+하늘 아래서|김민종|90|2
+착한 사랑|김민종|90|2
+걸어서 하늘까지|장현철|90|2
+방황|이승철|90|3
+겨울비|김종서|90|2
+너에게 원한 건|노이즈|90|2
+상상 속의 너|노이즈|90|1
+그대와 함께|더 블루|90|2
+마지막 승부|김민교|90|1
+비창|이상우|90|2
+난 널 사랑해|신효범|90|2
+너 하나만을 위해|구본승|90|2
+하얀 겨울|미스터 투|90|1
+난 단지 나일 뿐|미스터 투|90|3
+사랑할수록|부활|90|2
+사랑과 우정 사이|피노키오|90|1
+달의 몰락|김현철|90|2
+서시|신성우|90|2
+그냥 걸었어|임종환|90|2
+일과 이분의 일|투투|90|1
+자유시대|모자이크|90|2
+넌 언제나|모노|90|2
+날 떠나지 마|박진영|90|2
+그녀는 예뻤다|박진영|90|1
+이유 같지 않은 이유|박미경|90|2
+포기하지 마|성진우|90|2
+흥보가 기가 막혀|육각수|90|1
+고요 속의 외침|R.ef|90|2
+난 행복해|이소라|90|2
+나 어릴 적 꿈|터보|90|1
+검은 고양이 네로|터보|90|2
+슈퍼맨의 비애|DJ DOC|90|2
+겨울 이야기|DJ DOC|90|1
+여름 이야기|DJ DOC|90|1
+말하자면|김성재|90|1
+슬픈 언약식|김정민|90|1
+마지막 약속|김정민|90|3
+준비 없는 이별|녹색지대|90|2
+사랑을 할 거야|녹색지대|90|1
+내 눈물 모아|서지원|90|1
+환생|윤종신|90|1
+조조할인|이문세|90|2
+배반의 장미|엄정화|90|1
+하늘만 허락한 사랑|엄정화|90|3
+초대|엄정화|90|2
+행복|H.O.T.|90|1
+전사의 후예|H.O.T.|90|2
+애송이의 사랑|양파|90|1
+날개|언타이틀|90|2
+그때 또다시|임창정|90|1
+결혼해 줘|임창정|90|2
+뿌요뿌요|유피|90|1
+버스 안에서|자자|90|1
+현명한 선택|소찬휘|90|2
+기다려 늑대|줄리엣|90|2
+슬퍼지려 하기 전에|쿨|90|2
+가질 수 없는 너|뱅크|90|1
+인형의 꿈|일기예보|90|1
+말 달리자|크라잉넛|90|1
+미안해 널 미워해|자우림|90|2
+챠우챠우|델리스파이스|90|3
+천년의 사랑|박완규|90|1
+고해|임재범|90|1
+어머님께|god|90|1
+그녀와의 이별|김현정|90|1
+헤어진 다음 날|이현우|90|1
+언젠가는|이상은|90|1
+라구요|강산에|90|1
+넌 할 수 있어|강산에|90|1
+사람이 꽃보다 아름다워|안치환|90|1
+벌써 일년|브라운 아이즈|00|1
+낭만 고양이|체리필터|00|1
+보고 싶다|김범수|00|1
+체념|빅마마|00|2
+하늘을 달리다|이적|00|1
+다행이다|이적|00|1
+나는 나비|윤도현밴드|00|1
+넌 내게 반했어|노브레인|00|1
+눈의 꽃|박효신|00|1
+어머나|장윤정|00|1
+응급실|izi|00|1
+가시|버즈|00|2
+겁쟁이|버즈|00|1
+남자를 몰라|버즈|00|3
+살다가|SG워너비|00|3
+내 사람|SG워너비|00|3
+사랑 안 해|백지영|00|2
+총 맞은 것처럼|백지영|00|1
+거짓말|빅뱅|00|1
+하루하루|빅뱅|00|2
+텔미|원더걸스|00|1
+사랑의 배터리|홍진영|00|1
+화장을 고치고|왁스|00|1
+안 되나요|휘성|00|1
+한 남자|김종국|00|1
+제자리 걸음|김종국|00|2
+사랑스러워|김종국|00|1
+사랑했나 봐|윤도현|00|1
+사랑합니다|팀|00|1
+몽환의 숲|키네틱 플로우|00|2
+만약에|태연|00|1
+그 남자 그 여자|바이브|00|1
+아이처럼|김동률|00|2
+사랑했잖아|린|00|2
+사랑인걸|모세|00|1
+둘이서|채연|00|1
+라라라|SG워너비|00|1
+죄와 벌|SG워너비|00|2
+세 글자|엠투엠|00|3
+사랑은 가슴이 시킨다|버즈|00|2
+내 여자라니까|이승기|00|1
+하기 힘든 말|이승기|00|2
+비행기|거북이|00|1
+가슴아 그만해|엠씨더맥스|00|2
+까만 안경|이루|00|1
+흰 눈|이루|00|2
+미친 사랑의 노래|씨야|00|1
+사랑의 인사|씨야|00|2
+유혹의 소나타|아이비|00|1
+사랑앓이|FT아일랜드|00|1
+마지막 인사|빅뱅|00|1
+가지 마 가지 마|브라운 아이즈|00|2
+사랑과 전쟁|다비치|00|2
+외톨이|아웃사이더|00|1
+사랑비|김태우|00|1
+너 때문에|애프터스쿨|00|2
+보통날|god|00|2
+아시나요|조성모|00|1
+바람이 분다|이소라|00|1
+걱정 말아요 그대|전인권|00|1
+소주 한 잔|임창정|00|1
+쏘리 쏘리|슈퍼주니어|00|1
+소원을 말해봐|소녀시대|00|1
+진달래꽃|마야|00|1
+사랑에 빠지고 싶다|김조한|00|2
+땡벌|강진|00|1
+짠짜라|장윤정|00|1
+애인 있어요|이은미|00|1
+좋은 날|아이유|10|1
+너랑 나|아이유|10|2
+금요일에 만나요|아이유|10|3
+밤편지|아이유|10|1
+벚꽃 엔딩|버스커 버스커|10|1
+여수 밤바다|버스커 버스커|10|1
+강남스타일|싸이|10|1
+내가 제일 잘 나가|2NE1|10|2
+좋니|윤종신|10|2
+양화대교|자이언티|10|1
+야생화|박효신|10|2
+위잉위잉|혁오|10|3
+예뻤어|데이식스|10|2
+봄날|방탄소년단|10|1
+피 땀 눈물|방탄소년단|10|2
+사랑을 했다|아이콘|10|1
+롤린|브레이브걸스|10|2
+잔소리|아이유|10|1
+내 손을 잡아|아이유|10|1
+나만 몰랐던 이야기|아이유|10|2
+하루 끝|아이유|10|2
+분홍신|아이유|10|2
+스물셋|아이유|10|2
+팔레트|아이유|10|2
+삐삐|아이유|10|2
+봄 사랑 벚꽃 말고|하이포, 아이유|10|1
+외톨이야|씨엔블루|10|1
+죽어도 못 보내|2AM|10|1
+밥만 잘 먹더라|옴므|10|1
+별빛달빛|시크릿|10|1
+그 남자|현빈|10|1
+끝사랑|김범수|10|1
+못해|포맨|10|1
+나 혼자|씨스타|10|1
+있다 없으니까|씨스타19|10|2
+처음엔 사랑이란 게|버스커 버스커|10|2
+정말로 사랑한다면|버스커 버스커|10|3
+바람기억|나얼|10|1
+봄봄봄|로이킴|10|1
+그때 헤어지면 돼|로이킴|10|1
+미스코리아|이효리|10|2
+이름이 뭐예요?|포미닛|10|1
+가슴이 뛴다|케이윌|10|3
+선물|멜로망스|10|1
+내일은 없어|트러블메이커|10|2
+그대가 분다|엠씨더맥스|10|3
+어디에도|엠씨더맥스|10|1
+너를 너를 너를|플라이 투 더 스카이|10|2
+한여름 밤의 꿀|산이, 레이나|10|1
+공허해|위너|10|2
+신촌을 못 가|포스트맨|10|2
+시간과 낙엽|악동뮤지션|10|2
+오랜 날 오랜 밤|악동뮤지션|10|1
+위아래|EXID|10|1
+꺼내 먹어요|자이언티|10|2
+취향저격|아이콘|10|2
+와리가리|혁오|10|2
+시간을 달려서|여자친구|10|1
+오늘부터 우리는|여자친구|10|1
+별이 빛나는 밤|마마무|10|1
+봄이 좋냐??|10CM|10|1
+널 사랑하지 않아|어반자카파|10|1
+마지막처럼|블랙핑크|10|2
+뚜두뚜두|블랙핑크|10|1
+우주를 줄게|볼빨간사춘기|10|1
+좋다고 말해|볼빨간사춘기|10|1
+여행|볼빨간사춘기|10|2
+나만, 봄|볼빨간사춘기|10|2
+너였다면|정승환|10|1
+비도 오고 그래서|헤이즈|10|1
+내가 저지른 사랑|임창정|10|1
+또다시 사랑|임창정|10|2
+그날처럼|장덕철|10|1
+지나오다|닐로|10|2
+너를 만나|폴킴|10|1
+모든 날, 모든 순간|폴킴|10|1
+24시간이 모자라|선미|10|1
+아낙네|송민호|10|1
+멍청이|화사|10|1
+옥탑방|엔플라잉|10|1
+주저하는 연인들을 위해|잔나비|10|1
+작은 것들을 위한 시|방탄소년단|10|1
+사랑에 연습이 있었다면|임재현|10|2
+헤어져줘서 고마워|벤|10|2
+첫눈처럼 너에게 가겠다|에일리|10|1
+스물다섯, 스물하나|자우림|10|1
+으르렁|엑소|10|1
+말하는 대로|처진 달팽이|10|1
+어땠을까|싸이|10|1
+나 이런 사람이야|DJ DOC|10|2
+삐딱하게|지드래곤|10|1
+눈, 코, 입|태양|10|1
+뱅뱅뱅|빅뱅|10|1
+너의 모든 순간|성시경|10|1
+그중에 그대를 만나|이선희|10|1
+한 페이지가 될 수 있게|데이식스|10|1
+아모르 파티|김연자|10|1
+보릿고개|진성|10|1
+고맙소|조항조|10|2
+산다는 건|홍진영|10|2
+빠빠빠|크레용팝|10|1
+사랑은 늘 도망가|임영웅|20|2
+신호등|이무진|20|1
+밤양갱|비비|20|1
+고민중독|QWER|20|2
+나는 반딧불|황가람|20|1
+마음을 드려요|아이유|20|2
+에잇|아이유|20|2
+라일락|아이유|20|1
+아무노래|지코|20|1
+시작|가호|20|1
+다시 여기 바닷가|싹쓰리|20|1
+사랑하게 될 줄 알았어|전미도|20|2
+바라만 본다|MSG워너비|20|2
+취중고백|김민석|20|1
+사건의 지평선|윤하|20|1
+봄여름가을겨울|빅뱅|20|2
+녹아내려요|데이식스|20|2
+소나기|이클립스|20|2
+에피소드|이무진|20|1
+헤어지자 말해요|박재정|20|1
+사랑인가 봐|멜로망스|20|1
+후라이의 꿈|악뮤|20|2
+모래 알갱이|임영웅|20|2
+우리들의 블루스|임영웅|20|2
+너에게 닿기를|10CM|20|1
+그때 그 순간 그대로|WSG워너비|20|3
+다정히 내 이름을 부르면|경서예지, 전건호|20|3`.split('\n').map(l => { const [t, a, y, lv] = l.split('|'); return { t, a, y, lv: +lv }; });
+const ERA = { 70: '1970년대', 80: '1980년대', 90: '1990년대', '00': '2000년대', 10: '2010년대', 20: '2020년대' };
+const PICK = [['7080', ['70', '80']], ['90년대', ['90']], ['2000년대', ['00']], ['2010년대부터', ['10', '20']]];
+
+const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], cho = c => CHO[(c.charCodeAt(0) - 44032) / 588 | 0];
+const han = t => t.match(/[가-힣]/g);
+const BAG = {}; // 초성마다 섞어 놓을 글자
+for (const c of new Set([...han(SONGS.map(s => s.t).join('')), ...'가기고구길까꼭꿈끝나난너노눈다달대도돌따때또떠라로리를마말물밤바별불비빛빵뻔뿐사새손시쌍써씨아안오우이저정조주지짜짝쪽찬처춤친카코콩키타토통틀파편풀피하한해희'])) (BAG[cho(c)] ??= []).push(c);
+
+/* ── 난이도: 네 문제는 쉬운 노래로 시작하고, 섞인 글자가 조금씩 늘어나요. 시간은 끝까지 같아요 ── */
+const LV = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3], EXTRA = [2, 2, 3, 3, 4, 4, 5, 5, 6, 6], LIMIT = 45, HINT = [10, 18, 28], FULLTIME = 4;
+const worth = () => Math.max(100, Math.round(1000 - 600 * Math.max(0, g.time - FULLTIME) / (LIMIT - FULLTIME)) - g.wrong * 50);
+const shuffle = a => { for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-chosung-' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('ieum-chosung-' + k, JSON.stringify(v)) } catch {} } };
+
+/* ── 랭킹: 이음 주소에서는 앱의 구글 로그인과 Firestore를 그대로 쓰고, 다른 곳(시험용)에서는 이 기기에만 저장해요 ── */
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; refresh();
+  });
+}
+async function saveScore(name, { s, c }) {
+  if (!net.on) { const r = { id: Date.now(), n: name, s }; store.set('rank', [...store.get('rank', []), r].sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 20)); return { me: r.id, best: s }; }
+  const { F, db, uid } = net, ref = F.doc(db, 'chosungScores', uid);
+  if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
+  const old = (await F.getDoc(ref)).data()?.s ?? -1;
+  if (s > old) await F.setDoc(ref, { s, c, at: F.serverTimestamp() });
+  return { me: uid, best: Math.max(s, old) };
+}
+async function loadRank() {
+  if (!net.on) return store.get('rank', []);
+  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'chosungScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s }));
+}
+
+let g = null, screen = 'home', last = null;
+function choose(eras) { // 요즘 나온 문제는 뒤로 미뤄서 판마다 다른 노래가 나와요
+  const seen = store.get('seen', []), pool = shuffle(SONGS.filter(s => !eras || eras.includes(s.y))).sort((a, b) => seen.indexOf(a.t) - seen.indexOf(b.t));
+  const out = [];
+  for (const lv of LV) { const s = [0, 1, 2].flatMap(d => pool.filter(s => Math.abs(s.lv - lv) === d)).find(s => !out.includes(s)); out.push(s); }
+  out.sort((a, b) => a.lv - b.lv);
+  store.set('seen', [...seen.filter(t => !out.some(s => s.t === t)), ...out.map(s => s.t)].slice(-300));
+  return out;
+}
+function start(era) { g = { era, list: choose(era == null ? null : PICK[era][1]), i: -1, score: 0, log: [] }; next(); }
+function next() {
+  if (++g.i >= LV.length) return finish();
+  const s = g.list[g.i], ans = han(s.t), bad = [], key = ans.map(cho).join('');
+  const twin = SONGS.flatMap(o => han(o.t).map(cho).join('') === key ? han(o.t) : []); // 초성이 같은 다른 노래의 글자는 섞지 않아요
+  for (let k = 0, order = shuffle([...ans]); bad.length < EXTRA[g.i] && k < 60; k++) {
+    const c = shuffle([...BAG[cho(order[k % order.length])]]).find(c => !twin.includes(c) && !bad.includes(c)); if (c) bad.push(c);
+  }
+  Object.assign(g, { s, ans, tiles: shuffle([...ans, ...bad]), put: ans.map(() => -1), fix: -1, time: 0, wrong: 0, hint: 0, live: true, at: performance.now() });
+  play();
+}
+const HOLD = ['시대', '가수', '첫 글자'];
+function hintBox() { const v = [ERA[g.s.y], g.s.a, g.ans[0]]; return HOLD.map((h, i) => `<div>${g.hint > i ? `<b>${esc(v[i])}</b>` : `${h}<span>${HINT[i]}초 뒤</span>`}</div>`).join(''); }
+function slots() {
+  const words = g.s.t.split(' '); let k = 0;
+  return `<div class="word${g.ans.length > 7 ? ' long' : ''}" id="word" style="--n:${Math.max(4, ...words.map(w => w.length))}">${words.map(w => `<span>${[...w].map(c => { if (!han(c)) return `<em>${esc(c)}</em>`; const i = k++, p = g.put[i], on = p >= 0;
+    return `<button class="slot${on ? ' in' : ''}${g.fix === i ? ' fix' : ''}" data-s="${i}" aria-label="${on ? g.tiles[p] + ' 빼기' : '초성 ' + cho(c)}">${on ? g.tiles[p] : cho(c)}</button>`; }).join('')}</span>`).join('')}</div>`;
+}
+const hud = () => `<div class="hud"><div class="dots" role="img" aria-label="${LV.length}문제 중 ${g.i + 1}번째">${LV.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'ok' : 'no' : i === g.i ? 'now' : ''}"></i>`).join('')}</div><div class="score jua">${num(g.score)}점</div>
+  <button class="stop" data-a="pause" aria-label="잠깐 멈춤"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="#321028"/></svg></button></div>`;
+function play() {
+  show('play', `${hud()}<div class="tv"><div class="glass"><div class="time"><div class="bar"><i id="bar"></i></div><span id="worth"></span></div><div id="slots" style="flex:1;display:flex">${slots()}</div><div class="hints" id="hints" aria-live="polite">${hintBox()}</div></div></div>
+  <p class="say" id="say" aria-live="polite">${g.i ? '' : '초성에 맞는 글자를 눌러 제목을 채워 보세요'}</p><div class="tray${g.tiles.length > 10 ? ' many' : ''}" id="tray">${tray()}</div><button class="pass" data-a="pass">모르겠어요, 정답 보기</button>`);
+  clock();
+}
+const tray = () => g.tiles.map((c, i) => `<button data-t="${i}"${g.put.includes(i) ? ' disabled' : ''}>${c}</button>`).join('');
+function paint() { $('slots').innerHTML = slots(); $('tray').querySelectorAll('button').forEach((b, i) => b.disabled = g.put.includes(i)); }
+function clock() { $('bar').style.transform = `scaleX(${1 - g.time / LIMIT})`; $('worth').textContent = worth() + '점'; }
+function tap(i) {
+  if (!g.live || g.put.includes(i)) return;
+  const c = cho(g.tiles[i]), at = g.put.findIndex((p, k) => p < 0 && cho(g.ans[k]) === c);
+  if (at < 0) { $('say').textContent = `${c} 자리가 다 찼어요. 채운 글자를 누르면 빠져요`; return; }
+  g.put[at] = i; $('say').textContent = ''; paint(); check();
+}
+function check() {
+  if (g.put.includes(-1)) return;
+  if (g.ans.every((c, k) => g.tiles[g.put[k]] === c)) return done(worth());
+  g.wrong++; g.put = g.put.map((p, k) => g.tiles[p] === g.ans[k] ? p : -1); // 맞은 글자는 남겨요
+  const left = g.put.filter(p => p < 0).length; paint(); $('word').classList.add('bad'); $('say').textContent = `아깝다! ${left}글자만 다시 골라요`; clock();
+}
+function openFirst() {
+  const t = g.put[0] >= 0 && g.tiles[g.put[0]] === g.ans[0] ? g.put[0] : g.tiles.findIndex((c, i) => c === g.ans[0] && !g.put.some((p, k) => p === i && g.tiles[p] === g.ans[k]));
+  g.put = g.put.map(p => p === t ? -1 : p); g.put[0] = t; g.fix = 0; paint(); check();
+}
+function done(p) {
+  g.live = false; g.score += p; g.log.push({ s: g.s, p });
+  const end = g.i === LV.length - 1;
+  show('done', `${hud().replace(/<button class="stop"[\s\S]*<\/button>/, '<span></span>')}<div class="tv"><div class="glass" style="justify-content:center">${slots().replace(/<button class="slot[^>]*>([^<]*)<\/button>/g, () => '<b class="slot win">\0</b>').replace(/\0/g, (k => () => g.ans[k++])(0))}<p style="text-align:center;font-size:20px;font-weight:700">${esc(g.s.a)}, ${ERA[g.s.y]}</p></div></div>
+  <div class="reveal"><p class="jua plus" role="status">${p ? '+' + num(p) + '점' : '다음엔 맞혀요'}</p><button class="go" data-a="next" id="next">${end ? '결과 보기' : '다음 노래'}</button></div>`);
+  $('next').focus({ preventScroll: true });
+}
+const TITLES = [[8500, '노래방 사장님이에요!'], [6500, '걸어 다니는 노래책이에요!'], [4000, '노래방 단골이에요!'], [0, '이제 목 풀었어요!']];
+// 랭킹 표: 첫 화면과 끝난 화면이 같이 써요
+const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+const note = t => `<p class="empty">${t}</p>`;
+function rankList(all, id, top) {
+  if (!all.length) return note('아직 기록이 없어요. 첫 번째 주인공이 되어 보세요.');
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><b>${num(r.s)}</b></li>`;
+  return `<ol>${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
+}
+async function board(top, me) {
+  const el = $('board'); if (!el) return;
+  if (net.on && net.st !== 'in') { el.innerHTML = note({ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]); return; }
+  try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  catch (e) { console.error(e); if (el.isConnected) el.innerHTML = note(e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'); }
+}
+const refresh = () => ({ home, final: result })[screen]?.();
+const canSend = () => net.on && net.st === 'in' && net.name;
+function finish() {
+  last = { s: g.score, c: g.log.filter(x => x.p).length, log: g.log, era: g.era };
+  if (net.on && last.era == null && !(store.get('last', null)?.s >= last.s)) store.set('last', { s: last.s, c: last.c }); // 못 올린 점수는 이 기기에 남겨 둬요
+  result();
+}
+async function result(err) { // 로그인한 회원은 점수가 저절로 올라가고, 바로 아래에 랭킹이 보여요
+  const L = last, play = L.era == null;
+  if (play && canSend() && !L.sent && !L.busy && !err) return send(net.name);
+  const input = `<form id="save"><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc($('nick')?.value ?? store.get('nick', ''))}"><button class="go">랭킹에 올리기</button></form>`;
+  const act = L.sent || L.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수가 올라가요. 점수는 이 기기에 남아 있어요.</p>'
+    : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">점수 다시 올리기</button>' : input;
+  show('final', `<div><h2>${TITLES.find(t => L.s >= t[0])[1]}</h2><p class="jua pts">${num(L.s)}점</p><p>${LV.length}곡 가운데 ${L.c}곡을 맞혔어요.</p></div>
+  ${play ? `${act}${err ? `<p class="empty" role="alert">${err}</p>` : `<div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${L.busy ? '점수를 올리는 중…' : '초성 노래방 랭킹'}</h3><div id="board">${note(WAIT)}</div></div>`}` : `<p>${PICK[L.era][0]} 연습이라 랭킹에는 올라가지 않아요.</p>`}
+  <div class="two"><button class="sub" data-a="home">처음으로</button><button class="sub" data-a="again">다시 하기</button></div>
+  <h3>오늘 나온 노래</h3><ol>${L.log.map((x, i) => `<li class="${x.p ? '' : 'miss'}"><b>${i + 1}</b><span class="n">${esc(x.s.t)}<small style="font-weight:400">${esc(x.s.a)}, ${ERA[x.s.y]}</small></span><b>${x.p ? num(x.p) : '놓침'}</b></li>`).join('')}</ol>`);
+  if (!play || L.busy || err) return;
+  const all = await board(10, L.me); if (!all || !L.sent || last !== L || screen !== 'final') return;
+  const pos = all.findIndex(r => r.id === L.me);
+  if (pos >= 0) $('place').textContent = L.best > L.s ? `내 최고 기록 ${num(L.best)}점은 ${pos + 1}위예요` : `${pos + 1}위에 올랐어요!`;
+}
+async function send(name) {
+  const L = last; if (L.busy || L.sent) return; L.busy = 1; result(); let err;
+  try { Object.assign(L, await saveScore(name, net.on && store.get('last', null) || L), { sent: 1 }); store.set('last', null); }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  L.busy = 0; if (last === L && screen === 'final') result(err);
+}
+// 전에 못 올린 점수가 이 기기에 있으면 첫 화면을 열 때 올려요
+let flushed = 0;
+async function flush() { const p = store.get('last', null); if (flushed || !canSend() || !p) return; flushed = 1; try { await saveScore(net.name, p); store.set('last', null); } catch (e) { console.error(e); } }
+const mic = (x, y, r, c, face) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-13 34 -8 104Q0 112 8 104L13 34Z" fill="#321028"/><path d="M3 34 4 107 8 104 13 34Z" fill="#5a2a4b"/><circle r="36" fill="${c}"/><path d="M12-34A36 36 0 0 1-20 30 40 40 0 0 0 12-34Z" fill="#321028" opacity=".13"/><path d="M-35 8Q0 24 35 8L33 17Q0 33-33 17Z" fill="#321028"/>${face}</g>`;
+const EYES = '<path d="M-17-8q5-7 10 0M7-8q5-7 10 0" fill="none" stroke="#321028" stroke-width="4" stroke-linecap="round"/>';
+const HERO = `<svg viewBox="0 0 520 300" role="img" aria-label="노래방 텔레비전 앞에서 마이크 두 개가 노래하는 그림"><path d="M0 0h520v300H0Z" fill="#e0447a"/><path d="M120 0 0 230V0ZM400 0 520 230V0Z" fill="#ff6f9c"/><path d="M190 0 90 300H430L330 0Z" fill="#ff8fb2"/>
+  <path d="M0 246Q260 214 520 246V300H0Z" fill="#ff6f9c"/><ellipse cx="260" cy="262" rx="190" ry="14" fill="#e0447a"/>
+  <path d="M176 232h168l14 28H162Z" fill="#5a2a4b"/><rect x="108" y="34" width="304" height="204" rx="26" fill="#321028"/><rect x="122" y="48" width="276" height="176" rx="16" fill="#1b3fae"/>
+  <path d="M122 176Q190 128 262 172T398 156V208a16 16 0 0 1-16 16H138a16 16 0 0 1-16-16Z" fill="#2f63d8"/><circle cx="352" cy="88" r="20" fill="#ffdc3d"/>
+  <g font-family="Jua,'Noto Sans KR',sans-serif" font-size="56" text-anchor="middle" fill="#fff8ee"><text x="168" y="156" fill="#ffdc3d">ㄴ</text><text x="222" y="156" fill="#ffdc3d">ㄹ</text><text x="298" y="156">ㅈ</text><text x="352" y="156">ㅁ</text></g>
+  ${mic(70, 150, 14, '#ffdc3d', EYES + '<ellipse cy="2" rx="9" ry="7" fill="#321028"/>')}${mic(452, 160, -14, '#8fdcf2', EYES + '<path d="M-9 0q9 10 18 0Z" fill="#321028"/>')}
+  <g fill="#fff8ee"><path d="M40 40v34a9 8 0 1 1-5-7V34l26-7v32a9 8 0 1 1-5-7V37Z"/><path d="M462 44v32a9 8 0 1 1-5-7V36l18 6v9Z"/></g></svg>`;
+async function home() {
+  g = null;
+  show('home', `<div class="hero">${HERO}</div><h1>이음 초성 노래방</h1>
+  <p>초성만 보고 노래 제목을 맞혀요. 500곡 가운데 열 곡이 나와요. 막히면 기다려 보세요. 시대, 가수, 첫 글자가 차례로 열려요. 빨리 맞힐수록 점수가 높고, 소리는 나지 않아요.</p>
+  <button class="go" data-a="all">열 곡 맞히기</button>
+  <div><h3 style="margin-bottom:8px">초성 노래방 랭킹</h3><div id="board">${note(WAIT)}</div><p class="tiny" style="margin-top:6px">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험판이라 이 기기에서 한 기록만 보여요.'}</p></div>
+  <div><h3 style="margin-bottom:8px">좋아하는 시대만 연습하기</h3><div class="two">${PICK.map((p, i) => `<button class="sub" data-e="${i}">${p[0]}</button>`).join('')}</div></div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  await flush(); if (screen === 'home') board(5);
+}
+function pause() {
+  if (screen !== 'play') return; g.live = false;
+  show('pause', `<div class="hero">${HERO}</div><h2>잠깐 쉬는 중</h2><p>${g.i + 1}번째 노래에서 멈췄어요. 시간도 멈춰 있어요.</p><button class="go" data-a="back">계속하기</button><button class="sub" data-a="home">그만하기</button>`);
+}
+function show(name, html) { screen = name; app.innerHTML = html; if (name !== 'play') scrollTo(0, 0); }
+const ACT = { all: () => start(), again: () => start(last.era), home, next, pause, pass: () => g.live && done(0), send: () => send(net.name), back() { g.live = true; g.at = performance.now(); play(); } };
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.a) ACT[d.a](); else if (d.e) start(+d.e); else if (d.t) tap(+d.t);
+  else if (d.s && g?.live && +d.s !== g.fix && g.put[d.s] >= 0) { g.put[d.s] = -1; $('say').textContent = ''; paint(); }
+});
+app.addEventListener('submit', e => {
+  e.preventDefault(); const n = $('nick').value.trim(); if (!n) return $('nick').focus();
+  store.set('nick', n); send(n);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+function frame(now) {
+  if (g?.live) {
+    g.time += Math.max(0, now - g.at) / 1000; g.at = now;
+    if (g.time >= LIMIT) done(0);
+    else { clock(); if (g.hint < 3 && g.time >= HINT[g.hint]) { g.hint++; $('hints').innerHTML = hintBox(); if (g.hint === 3) openFirst(); } }
+  }
+  requestAnimationFrame(frame);
+}
+home();
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; refresh(); });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
