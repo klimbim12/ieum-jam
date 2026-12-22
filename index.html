@@ -170,7 +170,7 @@ dialog::backdrop{background:#0008}
 .gplay{zoom:var(--uz,1);border-radius:18px;overflow:hidden;background:#8e2418;display:flex;flex-direction:column}.gplay iframe{display:block;width:100%;height:min(720px,100vh - 90px);border:0}
 .gbar{display:grid;grid-template-columns:1fr 1fr;flex:none}.gbar button{min-height:48px;border-radius:0;color:#fff;font-weight:700;font-size:16px}.gbar button+button{border-left:1px solid #ffffff40}
 .gplay.full{border-radius:0;width:100%;height:100%;max-width:none}.gplay.full iframe{flex:1;height:auto;min-height:0}
-.gplay.fix{position:fixed;inset:0;z-index:99;height:auto}#games:has(.fix){position:static}body:has(.fix){overflow:hidden}
+.gplay.fix{position:fixed;inset:0;z-index:99;height:auto}#games:has(.fix){position:static}body:has(.fix){overflow:hidden}html:has(.fix){overscroll-behavior:none}.fix .gbar{touch-action:none}
 @media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -373,7 +373,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.105 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.106 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -533,11 +533,13 @@ async function start() {
   // 전체화면: 브라우저가 못 하면 창 안을 가득 채워요. Esc 나 같은 버튼으로 돌아와요
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const setFull = (g, on, fix) => { g.classList.toggle("full", on); g.classList.toggle("fix", on && !!fix); g.querySelector("[data-g=full]").textContent = on ? "작은 화면으로" : "⛶ 전체화면"; g.querySelector("iframe").focus(); };
+  // 아이패드 사파리의 진짜 전체화면은 화면을 아래로 쓸면 닫혀 버리고 막을 방법이 없어서, 창 안을 가득 채우는 방식(.fix)만 써요. 아이패드는 자기를 Mac 이라고 알리기도 해요
+  const iPad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   async function gameFull(g) {
     if (fsEl()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     if (g.classList.contains("fix")) return setFull(g, false);
     const go = g.requestFullscreen || g.webkitRequestFullscreen;
-    try { if (!go) throw 0; await go.call(g); } catch (er) { setFull(g, true, true); }
+    try { if (!go || iPad) throw 0; await go.call(g); } catch (er) { setFull(g, true, true); }
   }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => document.querySelectorAll(".gplay").forEach(g => { if (!g.classList.contains("fix")) setFull(g, fsEl() === g); })));
   addEventListener("keydown", e => { const g = e.key === "Escape" && document.querySelector(".gplay.fix"); if (g) setFull(g, false); });
@@ -554,7 +556,7 @@ async function start() {
   $("edgeR").onclick = () => { goPart(sidePart(1)); scrollTo({ top: 0, behavior: "smooth" }); };
   // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기
   let sw = null;
-  addEventListener("touchstart", e => { sw = e.target.closest(".grip, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
