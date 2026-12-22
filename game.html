@@ -36,7 +36,16 @@ svg{display:block}
 #clock,#life{height:12px;border-radius:9px;background:var(--deep);overflow:hidden}
 #clock i,#life i{display:block;height:100%;background:#ffd98a;transform-origin:left}
 #life i{background:#ffb3b8}#life.low i{background:#fff}#life.hit{animation:shake .1s 4 alternate}
-#combo{flex:none;font:19px/1 Jua,sans-serif;color:#fff;background:var(--plum);border-radius:10px;padding:5px 10px}
+#combo{flex:none;font:16px/1.1 Jua,sans-serif;color:#fff;background:var(--plum);border-radius:10px;padding:4px 8px;text-align:center}
+#combo span{display:flex;gap:2px;margin-top:3px}#combo i{display:block;opacity:.25;filter:grayscale(1)}#combo i.on{opacity:1;filter:none}#combo svg{width:15px;height:15px}
+.talk{position:absolute;left:0;right:0;bottom:5px;z-index:2;background:#fffaf0;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:3px 5px;font:500 13px/1.3 "Noto Sans KR",sans-serif;text-align:center;pointer-events:none;animation:talk 3.4s both}
+@keyframes talk{0%,100%{opacity:0}6%,88%{opacity:1}}
+#tools{position:relative}.cue{position:absolute;z-index:6;left:0;right:130px;top:-3px;bottom:-3px;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:#35173b;color:#fff;border:3px solid #ffd34d;border-radius:14px;padding:0 8px;pointer-events:none;animation:talk 2.6s both}
+.cue b{font:17px/1.15 Jua,sans-serif;font-weight:400}.cue .band{display:flex;gap:2px;flex:none}.cue .band svg{width:22px;height:22px;animation:hop .3s ease-in-out infinite alternate}.cue .band svg:nth-child(2n){animation-delay:-.3s}
+@keyframes hop{to{transform:translateY(-4px)}}.cue .mc{flex:none;width:40px;height:44px;align-self:end;overflow:hidden}.cue .mc svg{width:40px;height:52px}
+.pop small{display:block;font:500 14px/1.3 "Noto Sans KR",sans-serif;white-space:normal;max-width:124px}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rev li{background:#fff;border-radius:14px;padding:9px 12px;font-weight:500;line-height:1.4}.rev small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tag{color:var(--mute);margin-top:5px}
 #pause{height:44px;display:grid;place-items:center}
 #line{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 .cust{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;visibility:hidden}
@@ -143,7 +152,7 @@ h3{font:20px/1.2 Jua,sans-serif;margin:0 0 4px;color:var(--red)}
 .rank .s{font:19px Jua,sans-serif;white-space:nowrap}
 .rank .me{background:#ffd98a;border-color:#0000}
 .tiny{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}.flake{display:none}.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.talk,.cue{animation:none!important}*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}.flake{display:none}.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -165,6 +174,11 @@ h3{font:20px/1.2 Jua,sans-serif;margin:0 0 4px;color:var(--red)}
       <path d="M0 240V120h50V80h70v50h40V60h80v70h50V95h70v35h40V50h75v75h45V90h80v150Z" fill="#a4587e"/>
       <path d="M0 240v-70h80v-25h70v35h60v-50h65v60h70v-45h90v30h55v-40h110v105Z" fill="#74406b"/>
       <g fill="#ffd98a"><path d="M172 78h14v16h-14zM204 78h14v16h-14zM172 106h14v16h-14zM420 70h14v16h-14zM452 70h14v16h-14zM452 98h14v16h-14zM70 96h12v14H70zM96 96h12v14H96z"/><path d="M96 160h14v14H96zM226 146h14v14h-14zM250 146h14v14h-14zM362 160h14v14h-14zM392 160h14v14h-14zM514 152h14v14h-14zM544 152h14v14h-14z"/></g>
+      <path d="M206 240V92h188v148Z" fill="#4a2350"/><path d="M196 96l18-22h172l18 22Z" fill="#35173b"/>
+      <rect x="214" y="98" width="172" height="42" rx="8" fill="#fff3dc" stroke="#ffd34d" stroke-width="5"/><text x="300" y="129" text-anchor="middle" font-family="Jua,sans-serif" font-size="29" fill="#d8432c">오픈마이크</text>
+      <path d="M272 240v-76a28 28 0 0 1 56 0v76Z" fill="#ffcf7a"/><path d="M222 160h32v34h-32zM346 160h32v34h-32z" fill="#ffb86b"/>
+      <path d="M0 58c60 34 140 34 206 26M394 84c70 8 140 6 206-26" fill="none" stroke="#35173b" stroke-width="2.5"/>
+      <g fill="#ffe08a"><circle cx="40" cy="76" r="6"/><circle cx="84" cy="86" r="6"/><circle cx="130" cy="89" r="6"/><circle cx="176" cy="88" r="6"/><circle cx="424" cy="88" r="6"/><circle cx="470" cy="89" r="6"/><circle cx="516" cy="86" r="6"/><circle cx="560" cy="76" r="6"/></g>
       <path d="M0 240v-30c90-14 180 6 300-4s220-8 300 2v32Z" fill="#fbe6e2"/>
     </svg>
     <div class="in" id="line"></div>
@@ -212,18 +226,52 @@ const openFill = () => Object.keys(FILL).filter(f => FILL[f].d <= run.day);
 
 /* ── 손님 (d: 처음 오는 날, r: 나오는 비율, p: 참을성) ── */
 const FOLK = {
-  a: { n: '동네 손님', d: 1, r: 3, p: 1, coat: '#2f7f86', hair: '#3a2430', note: '원하는 맛을 말한 개수만큼 주면 돼요. 덤을 주면 콤보가 올라가요.' },
-  b: { n: '건반 치는 손님', d: 1, r: 3, p: 1.1, coat: '#44558f', hair: '#241c28', kit: 'phones', note: '' },
-  kid: { n: '유치원생', d: 1, r: 2, p: 1, coat: '#f0c330', hair: '#4a2c22', cap: '#d8432c', kit: 'kid', note: '말한 개수보다 하나 더 줘야 만족해요. 덤은 아무 맛이나 좋아요.' },
-  aunt: { n: '성격 급한 이모', d: 7, r: 1.6, p: .9, coat: '#b0487a', hair: '#4b2f2a', kit: 'curl', note: '다른 손님에게 먼저 주면 삐져서 바로 가 버려요.' },
-  star: { n: '인기 보컬', d: 2, r: 1, p: 1.1, coat: '#d93d5e', hair: '#7a3b22', kit: 'long', note: '서 있는 동안 다른 손님은 화를 내지 않아요. 덤을 주면 생명이 가득 차요.' },
-  drum: { n: '마음 넓은 드러머', d: 3, r: 1.5, p: 1.3, coat: '#e08a2e', hair: '#5a3324', cap: '#3f6b4f', kit: 'stick', note: '덜 익거나 탄 것도 맛있게 먹어요. 가끔 더 달라고 해요.' },
-  gramp: { n: '할아버지', d: 4, r: 1.5, p: 1.3, coat: '#6f7f59', hair: '#d8d3d6', kit: 'old', note: '덜 익거나 탄 걸 하나라도 주면 울먹이며 가요.' },
+  a: { n: '말수 적은 베이시스트', d: 1, r: 3, p: 1, coat: '#2f7f86', hair: '#3a2430', kit: 'bass', note: '원하는 맛을 말한 개수만큼 주면 돼요. 앙코르로 하나 더 주면 콤보가 올라가요.' },
+  b: { n: '건반 연주자', d: 1, r: 3, p: 1.1, coat: '#44558f', hair: '#241c28', kit: 'phones', note: '원하는 맛을 말한 개수만큼 주면 돼요.' },
+  kid: { n: '꼬마 드러머', d: 1, r: 2, p: 1, coat: '#f0c330', hair: '#4a2c22', cap: '#d8432c', kit: 'kid', hold: 'stick', note: '말한 개수보다 하나 더 줘야 만족해요. 앙코르는 아무 맛이나 좋아요.' },
+  aunt: { n: '성격 급한 매니저', d: 7, r: 1.6, p: .9, coat: '#b0487a', hair: '#4b2f2a', kit: 'curl', hold: 'clip', note: '다른 손님에게 먼저 주면 삐져서 바로 가 버려요.' },
+  star: { n: '인기 보컬', d: 2, r: 1, p: 1.1, coat: '#d93d5e', hair: '#7a3b22', kit: 'long', hold: 'mic', note: '서 있는 동안 다른 손님은 화를 내지 않아요. 앙코르를 주면 생명이 가득 차요.' },
+  drum: { n: '마음 넓은 드러머', d: 3, r: 1.5, p: 1.3, coat: '#e08a2e', hair: '#5a3324', cap: '#3f6b4f', kit: '', hold: 'stick', note: '덜 익거나 탄 것도 맛있게 먹어요. 가끔 더 달라고 해요.' },
+  gramp: { n: '색소폰 할아버지', d: 4, r: 1.5, p: 1.3, coat: '#6f7f59', hair: '#d8d3d6', kit: 'old', hold: 'sax', note: '덜 익거나 탄 걸 하나라도 주면 울먹이며 가요.' },
   gtr: { n: '변덕쟁이 기타리스트', d: 6, r: 1.5, p: 1.1, coat: '#7a5bb0', hair: '#c9893c', kit: 'guitar', note: '기다리면서 맛과 개수를 마음대로 바꿔요.' },
-  trav: { n: '지갑 잃은 여행자', d: 8, r: 1.1, p: 1, coat: '#8a6a4a', hair: '#3a2a24', cap: '#5d7f9a', kit: 'bag', note: '돈은 못 내요. 그냥 보내면 재채기를 해서 틀에 먼지가 앉아요.' },
+  trav: { n: '지갑 잃은 버스커', d: 8, r: 1.1, p: 1, coat: '#8a6a4a', hair: '#3a2a24', cap: '#5d7f9a', kit: 'bag', hold: 'harp', note: '돈은 못 내요. 그냥 보내면 재채기를 해서 틀에 먼지가 앉아요.' },
   rock: { n: '욱하는 로커', d: 10, r: 1.1, p: .85, coat: '#2c2830', hair: '#d8432c', kit: 'mohawk', note: '화나면 틀을 망가뜨리고 다른 손님까지 모두 도망가요.' },
-  gent: { n: '붕어빵 신사', d: 5, r: 1.3, p: 1.2, coat: '#35343f', hair: '#2a2430', kit: 'hat', note: 'o와 O로만 말해요. 큰 O의 개수가 붕어빵 개수예요. 맛은 옆의 그림이에요.' },
-  alien: { n: '외계인', d: 9, r: 1.2, p: 1.1, coat: '#4a6fa8', skin: '#9fd18b', hair: '#9fd18b', kit: 'alien', note: '몇 개라고 말하든 무조건 3개를 줘야 해요.' } };
+  gent: { n: '오카리나 신사', d: 5, r: 1.3, p: 1.2, coat: '#35343f', hair: '#2a2430', kit: 'hat', hold: 'oca', note: 'o와 O로만 말해요. 큰 O의 개수가 붕어빵 개수예요. 맛은 옆의 그림이에요.' },
+  alien: { n: '외계인 디제이', d: 9, r: 1.2, p: 1.1, coat: '#4a6fa8', skin: '#9fd18b', hair: '#9fd18b', kit: 'alien', note: '몇 개라고 말하든 무조건 3개를 줘야 해요.' } };
+
+/* ── 대사 (hi: 와서, wait: 기다리다가, yes: 만족, no: 화나서) ── 한 바퀴 다 돌 때까지 같은 말은 다시 안 나와요 */
+const TALK = {
+  a: { hi: ['...', '...안녕하세요', '낮은 소리로 주문할게요', '네 줄이면 충분해요', '...여기 줄 맞죠?'], wait: ['...저 왔었는데요', '...아직 있어요', '저 원래 잘 안 들려요', '...둥'], yes: ['...최고예요', '묵직하네요', '...둥둥!'], no: ['...갈게요', '...들리셨나요?'] },
+  b: { hi: ['흰 건반만큼 배고파요', '검은 건반은 탄 거 아니죠?', '두 손 다 비었어요', '화음 넣어 주세요', '여든여덟 개는 농담이에요'], wait: ['페달 밟고 기다려요', '쉼표가 기네요', '도돌이표인가요?', '손이 시려요'], yes: ['완벽한 화음!', '도, 미, 솔깃해요', '손끝까지 따뜻해요'], no: ['마침표 찍을게요', '다음 곡으로 넘어가요'] },
+  kid: { hi: ['저 세 살부터 쳤어요!', '형아들보다 잘 쳐요', '둥둥 탁! 주세요', '엄마가 먹고 가도 된대요', '오늘 첫 공연이에요!'], wait: ['언제 돼요?', '배에서 북소리 나요', '쿵쿵 발 굴러도 돼요?'], yes: ['와아, 앙코르다!', '심벌즈만큼 좋아요!', '또 올게요!'], no: ['으앙!', '엄마아!'] },
+  star: { hi: ['뜨거운 건 안 돼요, 목 관리 중', '아아, 마이크 테스트', '팬 여러분, 천천히요', '고음 전엔 단 게 최고죠', '호호 불어 주실래요?'], wait: ['발성 연습하고 있을게요', '라라라, 아직인가요?', '다들 화내지 마세요~'], yes: ['이 노래를 바칠게요!', '목이 확 풀렸어요', '고음이 나올 것 같아요!'], no: ['오늘은 립싱크로...', '목이 다 식었어요'] },
+  drum: { hi: ['쿵짝쿵짝, 두 박자 안에 주세요!', '타도 괜찮아요, 스틱도 타요', '박자만 맞으면 다 좋아요', '하나 둘 셋 넷!', '모양은 상관없어요'], wait: ['쿵... 짝... 쿵...', '제가 박자 세고 있어요', '느린 곡도 좋아해요'], yes: ['쿵짝! 맛있다!', '이 맛에 두드리죠', '필인 들어갑니다!'], no: ['박자가 나갔네요', '다음 마디에 올게요'] },
+  gramp: { hi: ['내가 재즈를 좀 불었지', '이가 약하니 잘 구워 주게', '옛날엔 한 봉지 백 원이었지', '숨이 차니 천천히 하게', '노릇한 게 좋다네'], wait: ['긴 솔로도 들어 봤네', '허허, 기다리는 맛이지', '무릎이 스윙을 하는구먼'], yes: ['젊은 날의 맛이구먼', '이게 바로 스윙이지', '한 곡 불어 주겠네'], no: ['내 솔로는 여기까지네', '허허, 다음에 보세'] },
+  gent: { hi: [], wait: [], yes: ['오오오!', '오~ 오!'], no: ['오...', '오오...'] },
+  gtr: { hi: ['튜닝 좀 하고 고를게요', '이 맛, 아니 저 맛?', '줄 하나 끊어져서 왔어요', '솔로처럼 즉흥 주문할게요', '메뉴판이 악보 같네요'], wait: ['잠깐, 키를 바꿀까?', '이펙터는 뭐 있어요?', '아직 고민 중이에요'], yes: ['이 톤이야!', '솔로가 나온다!', '역시 처음 고른 게 최고'], no: ['다른 코드로 갈게요', '줄 갈러 가요'] },
+  aunt: { hi: ['저 먼저요! 리허설 늦어요', '밴드가 굶고 있어요', '일정표에 붕어빵 넣었어요', '3분 뒤 무대예요!', '빨리빨리 부탁해요'], wait: ['시계 보고 있어요', '큐시트가 밀려요!', '전화가 계속 와요'], yes: ['섭외하고 싶네요', '딱 맞춰 됐어요!', '오늘 일정 성공!'], no: ['일정이 꼬였어요!', '다음 스케줄 갑니다'] },
+  trav: { hi: ['지갑을 기차에 두고 왔어요', '노래로 갚아도 될까요?', '기타 가방엔 동전 하나뿐', '역 앞에서 불다 왔어요', '바람이 차네요, 훌쩍'], wait: ['코가 간질간질해요', '훌쩍, 춥네요', '한 곡 부르고 있을게요'], yes: ['꼭 갚을게요!', '노래로 만들게요', '따뜻한 도시네요'], no: ['에… 에취!', '에에… 엣취!'] },
+  alien: { hi: ['삐빅, 지구 비트 좋다', '우리 별은 셋이 하나다', '삐리삐리, 붕어 신호 잡힘', '은하 투어 중이다', '숫자가 자꾸 바뀐다, 삐빅'], wait: ['삐... 삐...', '우주는 넓고 줄은 길다', '접시 돌리며 기다린다'], yes: ['삐빅! 은하 1위!', '우리 별에 틀겠다', '셋! 완벽하다!'], no: ['신호 끊김, 삐-', '다른 별로 간다'] },
+  rock: { hi: ['소리 질러어어!', '배고픔은 록이 아니야!', '앰프처럼 뜨겁게!', '볼륨 최대로 줘!', '로큰롤과 붕어빵!'], wait: ['슬슬 끓는다...', '앰프가 과열된다!', '헤드뱅잉으로 참는 중'], yes: ['이게 록이다!', '붕어빵 만세!', '기타 안 부술게요'], no: ['다 부숴 버려!', '으아아아!'] } };
+const SAYS = {
+  raw: ['덜 익었어요. 아직 리허설이네요', '덜 익었어요. 튜닝이 덜 됐네요', '덜 익었어요. 조금 이른 입장이에요', '덜 익었어요. 아직 데모 버전이네요'],
+  burnt: ['탔어요. 앙코르가 너무 길었어요', '탔어요. 무대가 너무 뜨거웠네요', '탔어요. 솔로가 길었네요', '탔어요. 불꽃 효과가 과했어요'],
+  gold: ['황금 붕어빵, 이건 명반이다! 2개로 쳐요', '황금 붕어빵, 기립 박수! 2개로 쳐요', '황금 붕어빵, 차트 1위! 2개로 쳐요', '황금 붕어빵, 오늘의 대상! 2개로 쳐요'],
+  half: ['음이 살짝 나갔네요', '리허설 맛이에요', '조율이 필요해요'],
+  flee: ['도망가자!', '귀 막아!', '무대 뒤로!'],
+  swap: ['아니, 바꿀래요', '즉흥으로 바꿔요', '편곡할게요'] };
+const HOST = ['다음 순서 5분 전입니다!', '곧 다음 팀 올라갑니다!', '쉬는 시간이에요, 배고프시죠?', '박수 연습하고 가실게요!', '무대 바꾸는 동안 붕어빵 어때요?', '마이크 테스트, 붕어 하나 둘!'];
+// 하루 끝 관객 후기. {f}는 그날 가장 많이 판 맛
+const REVIEW = {
+  any: ['{f}가 꽉 찬 무대였습니다', '{f} 솔로가 인상적이었어요', '{f} 한입에 앙코르를 외쳤어요', '{f} 향이 객석 끝까지 왔어요', '첫 곡보다 첫입이 더 좋았어요', '공연 보러 왔다가 붕어빵 팬 됐어요', '바삭 소리가 타악기 같았어요', '머리부터 먹어도 꼬리까지 명곡', '굿즈로 붕어빵 인형 내주세요', '옆자리 분과 반씩 나눠 먹고 친해졌어요', '박수 치느라 두 손이 모자랐어요', '다음 달 오픈마이크도 예약이요', '붕어빵이 노래보다 먼저 매진됐어요', '따뜻한 봉지가 난로보다 좋았어요'],
+  gold: ['황금 붕어빵 본 사람? 저요!', '황금빛 조명인 줄 알았는데 붕어빵'],
+  lost: ['줄이 길어 한 곡 놓쳤지만 향은 들었어요', '다음엔 조금 더 일찍 줄 설게요'],
+  burnt: ['살짝 탄 것도 록 정신이었습니다', '스모크 효과가 실감 났어요'],
+  combo: ['연주도 장사도 호흡이 척척!', '밴드 합주를 보는 줄 알았어요'] };
+const FANS = ['객석 셋째 줄 관객', '맨 앞줄 단골', '드러머 어머니', '지나가던 비둘기 팬', '음향 담당자', '늦게 온 관객', '박수 소리 큰 분', '우산 두고 간 관객', '베이시스트 친구', '처음 온 관객'];
+const bags = {};
+const draw1 = (key, all) => { if (!bags[key]?.length) bags[key] = [...all].sort(() => Math.random() - .5); return bags[key].pop() || ''; };
+const line = (k, m) => draw1(k + m, TALK[k][m]);
 
 /* ── 이 기기에 저장 ── */
 const store = {
@@ -267,10 +315,25 @@ async function readRank() {
 }
 
 /* ── 그림 ── */
+const HOLD = { // 손에 든 것
+  stick: '<g stroke="#f6d9a4" stroke-width="5" stroke-linecap="round"><path d="M22 140L8 92M32 140l-6-50"/></g>',
+  mic: '<path d="M26 146l6-34" stroke="#2b2630" stroke-width="8" stroke-linecap="round"/><circle cx="33" cy="104" r="10" fill="#d9d5dc"/><path d="M26 100l14 8M27 108l12-9" stroke="#8b8592" stroke-width="2"/>',
+  sax: '<path d="M24 92c8 0 8 6 8 14v24c0 16 26 16 26 0v-8" fill="none" stroke="#c98a12" stroke-width="11" stroke-linecap="round"/><path d="M24 92c8 0 8 6 8 14v24c0 16 26 16 26 0v-8" fill="none" stroke="#ffcf4a" stroke-width="7" stroke-linecap="round"/><path d="M50 122l2-10h14l2 10Z" fill="#ffcf4a"/>',
+  oca: '<path d="M16 124c4-14 30-20 48-8 6 4 4 14-4 18-18 8-42 6-44-10Z" fill="#2f8f8a"/><path d="M32 114l-4-12 10-2 4 12Z" fill="#2f8f8a"/><g fill="#123f3d"><circle cx="34" cy="124" r="3"/><circle cx="44" cy="121" r="3"/><circle cx="54" cy="124" r="3"/><circle cx="42" cy="131" r="2.5"/></g>',
+  clip: '<rect x="16" y="104" width="32" height="40" rx="4" fill="#8a5a34"/><rect x="20" y="110" width="24" height="31" fill="#fff"/><path d="M24 118h16M24 125h16M24 132h10" stroke="#b0487a" stroke-width="3"/><rect x="26" y="100" width="12" height="8" rx="3" fill="#cfc8d2"/>',
+  harp: '<rect x="14" y="112" width="44" height="17" rx="5" fill="#d9d5dc"/><path d="M18 120h36" stroke="#6b6472" stroke-width="5" stroke-dasharray="4 3"/>' };
+const HOSTMAN = { coat: '#7b1f3a', hair: '#2a1d22', hold: 'mic', kit: 'bow' };
+// 콤보로 모이는 밴드
+const BAND = [['드럼', 3, '<circle cx="20" cy="26" r="10" fill="#d8432c" stroke="#fff3dc" stroke-width="2.5"/><path d="M5 14h13M24 12h12M11 14v18M30 12v20" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>'],
+  ['베이스', 6, '<path d="M8 34c-5-6 0-13 7-14L31 4l5 5-16 16c1 8-7 14-12 9Z" fill="#3f8f6a"/><path d="M15 27L33 7" stroke="#fff3dc" stroke-width="2"/>'],
+  ['기타', 9, '<path d="M7 34c-5-5-1-10 3-11 2-5 6-5 9-3L32 5l4 4-15 13c2 3 2 7-3 9-1 4-6 8-11 3Z" fill="#e08a2e"/><circle cx="16" cy="26" r="3" fill="#5a2a12"/>'],
+  ['건반', 12, '<rect x="3" y="11" width="34" height="19" rx="3" fill="#fff"/><path d="M10 11v11M17 11v11M24 11v11M31 11v11" stroke="#2a2430" stroke-width="4"/>']];
+const inst = i => `<svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true">${BAND[i][2]}</svg>`;
 function person(f) {
   const k = f.kit, skin = f.skin || '#f6cda8', h = f.hair, al = k === 'alien';
   return `<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${k === 'kid' ? 'transform="translate(12 30) scale(.8)"' : ''}>
   ${k === 'guitar' ? '<path d="M88 150V62l-4-46 14-3 5 48c14 20 13 60 8 89Z" fill="#4a2b2a"/><path d="M92 60l-3-42 5-1 5 44Z" fill="#6d4340"/>' : ''}
+  ${k === 'bass' ? '<path d="M84 150L96 22l-3-17 15-2 1 18-9 129Z" fill="#7a3f22"/><g stroke="#f6d9a4" stroke-width="4" stroke-linecap="round"><path d="M90 9h-5M90 17h-5M111 8h5M111 16h5"/></g>' : ''}
   ${k === 'bag' ? '<rect x="8" y="84" width="104" height="70" rx="20" fill="#4f7a5a"/>' : ''}
   ${k === 'long' ? `<path d="M28 104c-6-30-4-80 32-80s38 50 32 80Z" fill="${h}"/>` : ''}
   ${k === 'curl' ? `<g fill="${h}"><circle cx="60" cy="24" r="19"/><circle cx="36" cy="34" r="17"/><circle cx="84" cy="34" r="17"/><circle cx="27" cy="54" r="13"/><circle cx="93" cy="54" r="13"/></g>` : ''}
@@ -286,8 +349,8 @@ function person(f) {
   ${k === 'old' ? '<g fill="none" stroke="#6b5a4a" stroke-width="2.5"><circle cx="48" cy="66" r="9"/><circle cx="72" cy="66" r="9"/><path d="M57 66h6"/></g>' : ''}
   ${k === 'hat' ? '<path d="M60 75c-5-4-14-3-17 4 7 2 13 1 17-2 4 3 10 4 17 2-3-7-12-8-17-4Z" fill="#2a2430"/>' : ''}
   <g fill="none" stroke="#35191a" stroke-width="3" stroke-linecap="round"><path class="mouth-ok" d="M52 81c4 6 12 6 16 0"/><path class="mouth-mid" d="M54 84h12"/><path class="mouth-bad" d="M52 87c4-6 12-6 16 0"/><path class="brow" d="M42 53l10 4M78 53l-10 4"/></g>
-  <path d="M34 94c16 9 36 9 52 0l3 12c-18 10-40 10-58 0Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/><path d="M74 103l13-4 4 32-14 2Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/>
-  ${k === 'stick' ? '<g stroke="#f6d9a4" stroke-width="5" stroke-linecap="round"><path d="M22 140L8 92M32 140l-6-50"/></g>' : ''}</g></svg>`;
+  ${k === 'bow' ? '<path d="M46 100l14 8 14-8v20l-14-8-14 8Z" fill="#ffd34d"/>' : ''}${k === 'bow' ? '' : `<path d="M34 94c16 9 36 9 52 0l3 12c-18 10-40 10-58 0Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/><path d="M74 103l13-4 4 32-14 2Z" fill="${k === 'long' ? '#ffd34d' : '#fff3dc'}"/>`}
+  ${f.hold ? HOLD[f.hold] : ''}</g></svg>`;
 }
 const COL = { good: '', bad: '--b:#6b4a3a;--l:#8d6a55;--d:#33211b', gold: '--b:#ffd21f;--l:#fff3a0;--d:#b07a00' };
 const fish = q => `<svg viewBox="0 0 100 60" style="${COL[q]}" aria-hidden="true"><use href="#fish"/></svg>`;
@@ -316,7 +379,7 @@ $('line').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<button class="cu
 $('street').insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, i) => `<i class="flake" style="left:${(i * 37) % 100}%;animation-duration:${6 + i % 5 * 1.3}s;animation-delay:-${i * 1.7}s"></i>`).join(''));
 const mEl = [...document.querySelectorAll('.mold')].map(e => ({ e, b: e.querySelector('b'), p: e.querySelector('.pg i') })), cEl = [...document.querySelectorAll('.cust')];
 
-const newDay = () => ({ t: DAY_SEC, next: .3, m: Array.from({ length: MOLDS }, () => ({ s: 'empty', t: 0 })), c: Array(SLOTS).fill(null), tray: [], earn: 0, served: 0, lost: 0, boost: 0, cd: 0, last: '', f: 'bean', extra: 0, gold: 0 });
+const newDay = () => ({ t: DAY_SEC, next: .3, m: Array.from({ length: MOLDS }, () => ({ s: 'empty', t: 0 })), c: Array(SLOTS).fill(null), tray: [], earn: 0, served: 0, lost: 0, boost: 0, cd: 0, last: '', f: 'bean', extra: 0, gold: 0, raw: 0, burnt: 0, top: 0, sold: {}, host: Math.random() < .6 ? rnd(16, 30) : 0, rush: 0 });
 function play() {
   mode = 'play'; screen = ''; last = 0; $('over').hidden = true; $('game').inert = false;
   g.c.forEach((c, i) => { cEl[i].className = 'cust'; cEl[i].innerHTML = ''; if (c) putCust(i); }); drawFill(); drawTray(); draw();
@@ -332,7 +395,7 @@ function newCust(i) {
   const c = { k, want: order(k === 'alien' ? 3 : n, k), sur: 0, got: 0, bad: 0, paid: 0, w, max: w, ph: 'ask', t: 0, age: 0 };
   if (k === 'alien') c.fake = pick([1, 2, 4, 5, 6, 7, 8, 9]);
   if (k === 'gent') { const a = [...'O'.repeat(n) + 'o'.repeat(int(1, 4))]; for (let j = a.length - 1; j > 0; j--) { const q = int(0, j); [a[j], a[q]] = [a[q], a[j]]; } c.word = a.join(''); }
-  g.c[i] = c; putCust(i);
+  g.c[i] = c; putCust(i); talk(i, line(k, 'hi'));
 }
 // 한 사람 주문: 보통 한 가지 맛, 3일차부터는 두 가지 맛도 조금씩 섞어요
 function order(n, k) {
@@ -347,30 +410,40 @@ function putCust(i) {
 }
 function drawAsk(i) {
   const c = g.c[i], ws = wants(c), dots = c.got ? `<small>${c.got}개 받음</small>` : '';
-  const txt = c.ph === 'thx' ? '<span>덤도 줄래요?</span>' : !ws.length ? '<span>하나 더!</span>' : c.k === 'gent' ? `${icon(ws[0])}<span class="word">${c.word}</span>${dots}` : c.k === 'alien' ? `${icon(ws[0])}${c.fake}${dots}`
+  const txt = c.ph === 'thx' ? '<span>앙코르?</span>' : !ws.length ? '<span>앙코르!</span>' : c.k === 'gent' ? `${icon(ws[0])}<span class="word">${c.word}</span>${dots}` : c.k === 'alien' ? `${icon(ws[0])}${c.fake}${dots}`
     : ws.map(f => icon(f) + c.want[f]).join('') + (ws.length < 2 ? `<small>${short(ws[0])}</small>` : '');
   const d = cEl[i].querySelector('.ask div'); d.innerHTML = txt; d.parentNode.classList.toggle('two-l', !!dots && ['gent', 'alien'].includes(c.k)); cEl[i].dataset.want = JSON.stringify(c.want);
   cEl[i].setAttribute('aria-label', `${FOLK[c.k].n}. ${ws.map(f => FILL[f].n).join(', ')} ${d.textContent}. 눌러서 붕어빵 주기`);
 }
-function pop(i, txt, no) {
-  const p = document.createElement('div'); p.className = 'pop' + (no ? ' no' : ''); p.textContent = txt;
-  p.style.left = (i + .5) / SLOTS * 100 + '%'; $('line').append(p); setTimeout(() => p.remove(), 1200);
+function talk(i, txt) { // 손님이 하는 말
+  if (!txt) return; cEl[i].querySelector('.talk')?.remove();
+  const p = document.createElement('span'); p.className = 'talk'; p.textContent = txt; p.setAttribute('aria-hidden', 'true'); cEl[i].append(p); setTimeout(() => p.remove(), 3400);
 }
+function pop(i, txt, no, sub) {
+  const p = document.createElement('div'); p.className = 'pop' + (no ? ' no' : ''); p.textContent = txt; if (sub) { const s = document.createElement('small'); s.textContent = sub; p.append(s); }
+  p.style.left = (i + .5) / SLOTS * 100 + '%'; $('line').append(p); setTimeout(() => p.remove(), sub ? 2000 : 1200);
+}
+function show4(html) { const p = document.createElement('div'); p.className = 'cue'; p.innerHTML = html; document.querySelectorAll('.cue').forEach(x => x.remove()); $('tools').append(p); setTimeout(() => p.remove(), 2600); }
+function join(b) { // 콤보 3, 6, 9, 12에서 악기가 하나씩 들어와요
+  const all = b === BAND.length - 1;
+  show4(`<span class="band">${BAND.map((_, i) => i <= b ? inst(i) : '').join('')}</span><b>${all ? '밴드 완성! 합주 시작!' : BAND[b][0] + ' 합류!'}</b>`);
+}
+function hostCome() { show4(`<span class="mc">${person(HOSTMAN)}</span><b>${draw1('host', HOST)}</b>`); }
 function hurt(n) { run.life = Math.max(0, run.life - n); const e = $('life'); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); buzz(40); }
 const gone = i => { g.c[i] = null; cEl[i].className = 'cust'; };
 function upset(i, txt) { // 만족하지 못하고 떠남: 생명이 줄고 콤보가 끊겨요
-  const k = g.c[i].k; gone(i); g.lost++; run.combo = 0; hurt(LOST_LIFE); pop(i, txt, 1);
+  const k = g.c[i].k; gone(i); g.lost++; run.combo = 0; hurt(LOST_LIFE); pop(i, k === 'aunt' && txt ? txt : line(k, 'no'), 1);
   if (k === 'rock') {
     const m = pick(g.m.filter(m => m.s !== 'broken')); if (m) { m.s = 'broken'; m.t = 0; }
-    g.c.forEach((c, j) => { if (c) { gone(j); pop(j, '도망가자!', 1); } });
+    g.c.forEach((c, j) => { if (c) { gone(j); pop(j, draw1('flee', SAYS.flee), 1); } });
   }
   if (k === 'trav') { const a = g.m.filter(m => m.s !== 'broken'); for (let n = 0; n < 4 && a.length; n++) { const m = a.splice(int(0, a.length - 1), 1)[0]; m.s = 'dust'; m.t = 0; } }
 }
 function pay(i) { // 만족하고 떠남
   const c = g.c[i], half = c.bad && c.k !== 'drum', sum = c.k === 'trav' ? 0 : Math.round((c.paid * (half ? .5 : 1)) / 100) * 100, bonus = c.k === 'trav' ? 0 : Math.min(run.combo, 20) * 100;
   g.earn += sum + bonus; g.served++; gone(i);
-  if (half) { run.combo = 0; hurt(1); return pop(i, `+${won(sum)}\n맛이 이상해요`, 1); }
-  pop(i, c.k === 'trav' ? '고마워요\n꼭 갚을게요' : c.extra ? `+${won(sum + bonus)}\n${run.combo}콤보` : `+${won(sum + bonus)}`);
+  if (half) { run.combo = 0; hurt(1); return pop(i, `+${won(sum)}`, 1, draw1('half', SAYS.half)); }
+  pop(i, c.k === 'trav' ? '고마워요' : c.extra ? `+${won(sum + bonus)}\n${run.combo}콤보` : `+${won(sum + bonus)}`, 0, line(c.k, 'yes'));
 }
 function serve(i) {
   if (mode !== 'play') return; const c = g.c[i]; if (!c) return;
@@ -382,18 +455,18 @@ function serve(i) {
   const it = g.tray.filter(t => free || c.want[t.f]).sort((a, b) => rank(a) - rank(b) || (free ? many(b.f) - many(a.f) : 0))[0];
   if (!it) return say(`${ws.map(f => FILL[f].n).join(', ')} 붕어빵이 아직 없어요`);
   const q = it.q, f = it.f;
-  if (c.ph === 'thx' && q === 'bad' && c.k !== 'drum') return say('덤은 잘 구운 걸로 줘야 해요');
+  if (c.ph === 'thx' && q === 'bad' && c.k !== 'drum') return say('앙코르는 잘 구운 걸로 줘야 해요');
   g.tray.splice(g.tray.indexOf(it), 1); drawTray(); if (q === 'bad') c.bad++;
-  const n = q === 'gold' ? 2 : 1, use = free ? 0 : Math.min(n, c.want[f]); c.got += n; c.sur += n - use; c.paid += use * price(f);
+  const n = q === 'gold' ? 2 : 1, use = free ? 0 : Math.min(n, c.want[f]); c.got += n; c.sur += n - use; c.paid += use * price(f); g.sold[f] = (g.sold[f] || 0) + use;
   if (use && !(c.want[f] -= use)) delete c.want[f];
   const star = g.c.some((o, j) => o && j !== i && o.k === 'star' && o.ph === 'ask');
-  g.c.forEach((o, j) => { if (o && j !== i && o.k === 'aunt' && o.ph === 'ask' && !o.got && o.age > 2.5 && !star) upset(j, '나 먼저 줬어야지!'); });
-  if (c.k === 'gramp' && q === 'bad') { upset(i, '흑… 탄 거잖아'); return draw(); }
+  g.c.forEach((o, j) => { if (o && j !== i && o.k === 'aunt' && o.ph === 'ask' && !o.got && o.age > 2.5 && !star) upset(j, '저 먼저였어요!'); });
+  if (c.k === 'gramp' && q === 'bad') { upset(i); return draw(); }
   if (left(c) || (c.k === 'kid' && !c.sur)) { drawAsk(i); return draw(); }
-  if (c.k === 'drum' && c.ph === 'ask' && !c.more && !c.sur && Math.random() < .45) { c.more = 1; c.want = { [f]: int(1, 2) }; c.w = Math.min(c.max, c.w + 5); pop(i, '더 줘요!'); drawAsk(i); return draw(); }
+  if (c.k === 'drum' && c.ph === 'ask' && !c.more && !c.sur && Math.random() < .45) { c.more = 1; c.want = { [f]: int(1, 2) }; c.w = Math.min(c.max, c.w + 5); talk(i, '한 곡 더, 아니 더 주세요!'); drawAsk(i); return draw(); }
   if (c.sur) { // 덤을 줬어요
-    c.extra = 1; run.combo++; g.extra++; run.best = Math.max(run.best, run.combo);
-    if (c.k === 'star') { run.life = LIFE; say('인기 보컬 덕분에 생명이 가득 찼어요!'); }
+    c.extra = 1; run.combo++; g.extra++; g.top = Math.max(g.top || 0, run.combo); { const b = BAND.findIndex(x => x[1] === run.combo); if (b >= 0) join(b); } run.best = Math.max(run.best, run.combo);
+    if (c.k === 'star') { run.life = LIFE; say('보컬의 노래로 생명이 가득 찼어요!'); }
     pay(i);
   } else if (c.k === 'alien') pay(i);
   else { c.ph = 'thx'; c.t = THANKS; drawAsk(i); }
@@ -405,7 +478,7 @@ const view = m => m.s !== 'cook' ? m.s : m.side === 1 && m.t < OPEN ? 'bean' : m
 const shining = m => m.gold && view(m) === 'ready' && m.t - BAKE < SHINE;
 function takeOut(m, q) {
   if (g.tray.length >= TRAY) return say('꽉 찼어요. 진열대를 눌러 치워요');
-  g.tray.push({ q, f: m.f }); m.s = 'empty'; m.t = 0; if (q === 'bad') hurt(BAD_LIFE); if (q === 'gold') { g.gold++; say('황금 붕어빵! 두 개로 쳐요'); } drawTray(); buzz(10);
+  g.tray.push({ q, f: m.f }); m.s = 'empty'; m.t = 0; if (q === 'bad') hurt(BAD_LIFE); if (q === 'gold') { g.gold++; say(draw1('gold', SAYS.gold)); } drawTray(); buzz(10);
 }
 function tapMold(i) {
   if (mode !== 'play') return; const m = g.m[i], v = view(m);
@@ -416,11 +489,11 @@ function tapMold(i) {
   else if (v === 'broken') return say('망가진 틀은 곧 고쳐져요');
   else if (v === 'bake') {
     if (m.t < (m.side === 1 ? OPEN + .5 : .7)) return; // 두 번 눌린 실수는 봐줘요
-    if (m.side === 1) { m.raw = true; m.side = 2; m.t = 0; say('너무 빨리 뒤집어 덜 익었어요'); } else { takeOut(m, 'bad'); say('덜 익은 붕어빵이에요'); }
+    if (m.side === 1) { m.raw = true; m.side = 2; m.t = 0; say('너무 빨리 뒤집었어요. 리허설도 끝까지!'); } else { takeOut(m, 'bad'); g.raw++; say(draw1('raw', SAYS.raw)); }
   }
   else if (v === 'flip') Object.assign(m, { side: 2, t: 0, gold: Math.random() < goldP() });
   else if (v === 'ready') takeOut(m, m.raw ? 'bad' : shining(m) ? 'gold' : 'good');
-  else { takeOut(m, 'bad'); }
+  else { takeOut(m, 'bad'); g.burnt++; say(draw1('burnt', SAYS.burnt)); }
   draw();
 }
 function heat() { if (mode !== 'play' || g.cd > 0) return; g.boost = 1; g.cd = heatCd(); buzz(20); draw(); }
@@ -446,7 +519,7 @@ const LABEL = { empty: '반죽', batter: '재료 넣기', bean: '쏙!', bake: '�
 function draw() {
   $('day').textContent = run.day + '일차'; $('won').textContent = won(run.total + g.earn);
   $('clock').firstChild.style.transform = `scaleX(${Math.max(0, g.t / DAY_SEC)})`; $('life').firstChild.style.transform = `scaleX(${run.life / LIFE})`; $('life').classList.toggle('low', run.life <= 6);
-  $('combo').hidden = !run.combo; $('combo').textContent = run.combo + '콤보';
+  $('combo').hidden = !run.combo; if ($('combo').dataset.n !== String(run.combo)) { $('combo').dataset.n = run.combo; $('combo').innerHTML = `${run.combo}콤보<span>${BAND.map((b, i) => `<i class="${run.combo >= b[1] ? 'on' : ''}">${inst(i)}</i>`).join('')}</span>`; }
   g.m.forEach((m, i) => {
     const { e, b, p } = mEl[i], v = view(m), sh = shining(m), key = v + sh + m.f, inside = ['bean', 'bake', 'flip', 'ready', 'burnt'].includes(v);
     if (e.dataset.k !== key) { e.dataset.k = key; e.dataset.s = v; b.textContent = sh ? '황금!' : LABEL[v]; e.classList.toggle('gold', !!sh); e.dataset.f = inside ? m.f : ''; e.querySelector('.bd').innerHTML = inside ? icon(m.f) : ''; if (inside) e.style.setProperty('--f', FILL[m.f].c); }
@@ -467,16 +540,19 @@ function step(dt) {
   g.t -= dt; g.next -= dt; sayT -= dt; g.cd = Math.max(0, g.cd - dt);
   const cook = g.boost > 0 ? dt * 3.2 : dt; g.boost -= dt;
   g.m.forEach(m => { if (m.s === 'cook') m.t += cook; else if (m.s === 'broken' && (m.t += dt) > 12) { m.s = 'empty'; m.t = 0; } });
+  if (run.day > 1 && g.host && g.t < g.host) { g.host = 0; if (run.life > 6) { g.rush = 8; hostCome(); } }
+  if (g.rush > 0) { if ((g.rush -= dt) <= 0) g.rush = -8; } else if (g.rush < 0) g.rush = Math.min(0, g.rush + dt);
   const star = starOn();
   g.c.forEach((c, i) => {
     if (!c || g.c[i] !== c) return; c.age += dt;
+    if (!c.said && c.ph === 'ask' && c.w < c.max * .55) { c.said = 1; talk(i, line(c.k, 'wait')); }
     if (c.ph === 'thx') { if ((c.t -= dt) <= 0) pay(i); return; }
     if (!star || c.k === 'star') c.w -= dt;
-    if (c.k === 'gtr' && (c.sw = (c.sw ?? 6) - dt) <= 0) { c.sw = rnd(5, 8); if (c.ph === 'ask') { c.want = order(howMany(plan()), c.k); drawAsk(i); pop(i, '아니, 바꿀래요'); } }
-    if (c.w <= 0) upset(i, { kid: '으앙!', trav: '에… 에취!', rock: '다 부숴 버려!' }[c.k] || '그냥 갈래요');
+    if (c.k === 'gtr' && (c.sw = (c.sw ?? 6) - dt) <= 0) { c.sw = rnd(5, 8); if (c.ph === 'ask') { c.want = order(howMany(plan()), c.k); drawAsk(i); talk(i, draw1('swap', SAYS.swap)); } }
+    if (c.w <= 0) upset(i);
   });
   if (run.life <= 0) return endDay(true);
-  if (g.next <= 0) { const free = g.c.flatMap((c, i) => c ? [] : [i]); if (free.length) { newCust(pick(free)); g.next = plan().gap * rnd(.75, 1.25); } }
+  if (g.next <= 0) { const free = g.c.flatMap((c, i) => c ? [] : [i]); if (free.length) { newCust(pick(free)); g.next = plan().gap * rnd(.75, 1.25) * (g.rush > 0 ? .75 : g.rush < 0 ? 1.25 : 1); } }
   if (g.t <= 0) return endDay();
   if ((saveT += dt) > 2) { saveT = 0; save(); }
   draw();
@@ -485,9 +561,16 @@ function frame(t) { if (mode === 'play') { const dt = last ? Math.min(.1, (t - l
 
 /* ── 화면들 ── */
 function show(name, html) { screen = name; if (mode === 'play') mode = 'menu'; $('game').inert = true; const o = $('over'); o.hidden = false; o.innerHTML = `<div class="card">${html}</div>`; o.scrollTop = 0; }
+const sub = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '이' : '가');
+function reviews() {
+  if (!g.served) return ['아직 못 먹어 봤지만 냄새는 만점이에요'].map(t => [t, draw1('fan', FANS)]);
+  const f = Object.keys(g.sold).sort((a, b) => g.sold[b] - g.sold[a])[0] || 'bean', sp = [g.gold && 'gold', g.top >= 12 && 'combo', g.burnt && 'burnt', g.lost && 'lost'].filter(Boolean);
+  const t = [draw1('any', REVIEW.any)]; t.push(sp.length ? (k => draw1('rev' + k, REVIEW[k]))(pick(sp)) : draw1('any', REVIEW.any));
+  return t.map(x => [x.replace('{f}가', sub(FILL[f].n)).replace('{f}', FILL[f].n), draw1('fan', FANS)]);
+}
 function endDay(dead) {
   run.total += g.earn; run.wallet += g.earn; run.served += g.served; run.lost += g.lost;
-  run.sum = { e: g.earn, s: g.served, l: g.lost }; mode = 'menu'; g = null;
+  run.sum = { e: g.earn, s: g.served, l: g.lost, rev: reviews() }; mode = 'menu'; g = null;
   if (dead) run.over = 1; else run.day++;
   save(); dead ? final() : shop();
 }
@@ -496,6 +579,7 @@ function shop() {
   const nf = Object.keys(FILL).filter(f => FILL[f].d === run.day), nw = Object.keys(FOLK).filter(k => FOLK[k].d === run.day), full = run.life >= LIFE;
   show('shop', `<h2>${run.day - 1}일차 장사 끝</h2>
   <div class="sum"><div><b>${won(run.sum.e)}</b>오늘 번 돈</div><div><b>${run.sum.s}명</b>만족한 손님</div><div><b>${run.sum.l}명</b>화난 손님</div></div>
+  ${run.sum.rev ? `<div><h3>오늘의 관객 후기</h3><ul class="rev">${run.sum.rev.map(([t, w]) => `<li>${esc(t)}<small>${esc(w)}</small></li>`).join('')}</ul></div>` : ''}
   <div class="wal"><span>쓸 수 있는 돈</span><b>${won(run.wallet)}</b></div>
   <ul class="shop"><li><div><strong>쌍화차 한 잔</strong><p>생명을 채워요. 지금 ${run.life} / ${LIFE}</p></div><button class="buy" data-buy="tea" ${full || tea() > run.wallet ? 'disabled' : ''}>${full ? '가득해요' : won(tea())}</button></li>
   ${UP.map(u => { const l = run.up[u.k], c = u.c[l]; return `<li><div><strong>${u.n}</strong><span class="dots">${u.c.map((_, i) => `<i class="${i < l ? 'f' : ''}"></i>`).join('')}</span><p>${u.d}</p></div><button class="buy" data-buy="${u.k}" ${!c || c > run.wallet ? 'disabled' : ''}>${c ? won(c) : '다 샀어요'}</button></li>` }).join('')}</ul>
@@ -504,7 +588,7 @@ function shop() {
   ${nw.length ? `<div><h3>내일 처음 오는 손님</h3><ul class="folk">${nw.map(who).join('')}</ul></div>` : ''}
   <button class="go" data-a="day">${run.day}일차 장사 시작</button>`);
 }
-const TITLES = [[600000, '전설의 붕어빵 장인'], [350000, '줄 서는 맛집 사장님'], [200000, '동네 소문난 사장님'], [90000, '손에 익은 사장님'], [0, '이제 막 문 연 사장님']];
+const TITLES = [[600000, '전설의 헤드라이너 붕어빵 장인'], [350000, '앙코르가 끊이지 않는 사장님'], [200000, '동네 무대를 접수한 사장님'], [90000, '박자가 맞기 시작한 사장님'], [0, '첫 무대를 마친 사장님']];
 const NOPE = { wait: '랭킹을 불러오는 중…', out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' };
 const why = e => e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.';
 const rankList = (all, id, top) => {
@@ -551,12 +635,12 @@ function home() {
     <path d="M84 74l24-44h244l24 44Z" fill="#d8432c"/><path d="M108 30h35l-12 44H84ZM190 30h40v44h-52ZM270 30h42l14 44h-56Z" fill="#fff3dc"/><path d="M100 128h260v14H100Z" fill="#f6d9a4"/>
     <svg x="215" y="84" width="140" height="84" viewBox="0 0 100 60"><use href="#fish"/></svg><svg x="116" y="128" width="62" height="38" viewBox="0 0 100 60" style="${COL.gold}"><use href="#fish"/></svg>
     <g fill="#fff"><circle cx="40" cy="36" r="4"/><circle cx="410" cy="24" r="5"/><circle cx="430" cy="100" r="4"/><circle cx="70" cy="130" r="4"/><circle cx="220" cy="14" r="3"/><circle cx="20" cy="90" r="3"/></g></svg></div>
-  <h1>이음 붕어빵집</h1>
+  <div><h1>이음 붕어빵집</h1><p class="tag">오픈마이크 공연장 앞, 밴드 사람들이 줄을 서요</p></div>
   <ol class="steps"><li><svg viewBox="0 0 100 60"><use href="#shape" fill="#ffe9ba"/></svg>반죽 붓기</li><li><svg viewBox="0 0 100 60"><use href="#shape" fill="#ffe9ba"/><svg x="28" y="16" width="32" height="32" viewBox="0 0 40 40">${FILL.bean.i}</svg></svg>재료 넣기</li><li><svg viewBox="0 0 100 60">${lid}<g fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 36a22 16 0 0 1 42-7M72 14v16H56"/><path d="M70 42a24 15 0 0 1-32 6"/></g></svg>뒤집기</li><li><svg viewBox="0 0 100 60"><use href="#fish"/></svg>꺼내기</li><li><svg viewBox="0 0 120 100">${person(FOLK.kid)}</svg>손님 주기</li></ol>
   ${s ? `<button class="go" data-a="cont">${s.run.over ? '점수 올리러 가기' : `${s.run.day}일차 이어서 하기`}</button>` : '<button class="go" data-a="new">장사 시작</button>'}
   <div><h3>붕어빵 랭킹</h3><div id="board"><p class="tiny">${NOPE.wait}</p></div></div>
   <div class="two"><button class="sub" data-a="rank">랭킹 더 보기</button><button class="sub" data-a="folk">손님 도감</button></div>${s ? '<button class="sub" data-a="new">새로 시작</button>' : ''}
-  <p>틀을 누르면 반죽이 담겨요. 손님이 원하는 재료를 아래에서 고르고, 반죽을 다시 눌러 넣어요. 주문보다 하나 더 주면 콤보가 올라 더 벌어요. 손님을 화나게 하거나 덜 익은 것, 탄 것을 꺼내면 생명이 줄고, 생명이 다하면 장사가 끝나요.</p>
+  <p>틀을 누르면 반죽이 담겨요. 손님이 원하는 재료를 아래에서 고르고, 반죽을 다시 눌러 넣어요. 주문보다 하나 더 주는 앙코르를 하면 콤보가 오르고, 밴드가 한 명씩 모여요. 손님을 화나게 하거나 덜 익은 것, 탄 것을 꺼내면 생명이 줄고, 생명이 다하면 장사가 끝나요.</p>
   ${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
   board(5);
 }
