@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>이음 리듬왕 뽑기</title>
-<meta name="claude:search" content="휴대폰에서 혼자 하는 리듬 게임. 드럼, 베이스, 기타, 건반 네 줄로 내려오는 노트를 흰 선에 맞춰 누르고, 긴 노트는 끝까지 누른다. 반주가 나오는 소리 버전과 눈으로 박자를 타는 무음 버전을 골라 시작한다. 몸풀기, 합주, 앙코르로 점점 빨라지며 100만 점 만점으로 랭킹을 겨룬다. 공연 포스터 같은 주황색 무대와 밴드 그림의 건반 노트 게임.">
+<meta name="claude:search" content="휴대폰에서 혼자 하는 리듬 게임. 드럼, 베이스, 기타, 건반 네 줄로 내려오는 노트를 흰 선에 맞춰 누르고, 긴 노트는 끝까지 누른다. 반주가 나오는 소리 버전과 눈으로 박자를 타는 무음 버전을 골라 시작한다. 판마다 다른 곡이 무작위로 나오고, 몸풀기, 합주, 앙코르로 점점 빨라지며 100만 점 만점으로 랭킹을 겨룬다. 공연 포스터 같은 주황색 무대와 밴드 그림의 건반 노트 게임.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -92,58 +92,75 @@ const INK = '#1d1a2b', COLOR = ['#e23d2e', '#3559d6', '#ffb800', '#128f86'], PAL
 const PART = ['드럼', '베이스', '기타', '건반'], KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
 
 /* ── 악보 ──
-   한 줄이 한 마디, 칸 하나가 8분음표예요. 숫자는 줄(1 드럼, 2 베이스, 3 기타, 4 건반)이고
-   14 = 1과 4를 같이, 3~4 = 8분음표 네 칸만큼 길게, 1,2 = 한 칸을 둘로 나눈 16분음표. 모두에게 같은 악보가 나와요.
-   ch 는 마디마다 코드, tune 은 소리 버전에서 나오는 멜로디(c~b, 한 옥타브 위는 C~B, - 는 이어서, . 은 쉼)예요. 곡은 모두 새로 지었어요. */
+   한 판은 몸풀기 → 합주 → 앙코르 세 부분이에요. 한 줄이 한 마디, 칸 하나가 8분음표고 숫자는 줄(1 드럼, 2 베이스, 3 기타, 4 건반)이에요.
+   14 = 1과 4를 같이, 3~4 = 8분음표 네 칸만큼 길게.
+   갑자기 어려워지지 않게 마디는 쉬운 것부터 늘어놓고, 빠르기(bpm)도 한 마디에 1씩만 올려요.
+   곡이 달라도 같은 마디를 이웃끼리 순서와 좌우만 바꿔 쓰기 때문에 빠르기, 노트 수, 난이도가 모두 같아요. 그래서 한 랭킹에서 겨뤄도 공평해요. */
 const SONG = [
-  { n: '몸풀기', bpm: 92, bars: ['1 . . . 2 . . .', '3 . . . 4 . . .', '1 . 2 . 3 . 4 .', '4 . 3 . 2 . 1 .', '1 . 3 . 2 . 4 .', '1 . 3 3 2 . 4 .', '1 . 2 2 3 . 4 4', '1 2 3 4 14 . . .'],
-    ch: 'C G Am F C G F C',
-    tune: 'e - g - C - - . | b - a - g - - . | a - C - E - - . | D - C - a - - . | g - C - E - D C | D - b - g - - . | a - C - a - b - | C - - - - - - .' },
-  { n: '합주', bpm: 112, bars: ['14 . 2 . 3 . 2 .', '1 . 2 3 4 . 3 .', '13 . 2 . 4 . 2 .', '1 2 . 3 4~2 . . .', '2~4 . 4 . 3 . 4 .', '3~4 . 1 . 2 . 1 .', '1 . 3 4 . 3 1 .', '1 2 3 . 4 3 2 .', '14 . 23 . 14 . 23 .', '1 1 . 2 2 . 3 3', '4 . 4 3 . 3 2 .', '1 2 3 4 14 . . .'],
-    ch: 'Am F C G Am F C G F G E Am',
-    tune: 'E . E D C - a . | a . C . F - E . | E . D C g - - . | b . C . D - - . | E . E D C - a . | a . C . A - G . | G . F E C - - . | D . E . D - b . | C . C D C - a . | D . D E D - b . | E . E . b - D . | C . b . a - - .' },
-  { n: '앙코르', bpm: 132, bars: ['14 . 3 2 1 . 3 4', '1 3 2 4 1 . 23 .', '1 2 1 3 1 4 1 .', '24 . 13 . 2 3 4 .', '1~4 . 3 4 . 3 2 4', '4~4 . 2 1 . 2 3 1', '1,1 . 2 . 3,3 . 4 .', '1 2,3 . 4 3 2,1 . 4', '14 2 3 2 14 3 2 3', '1 . 4 3 2 . 3 4', '1,2 3 4 . 4,3 2 1 .', '13 . 24 . 13 24 13 .', '1 2 3 4 3 2 1 2', '1,2 3,4 14 . 23~4 . . .'],
-    ch: 'C G Am Em F C F G C G Am F G C',
-    tune: 'G . E . C . E G | F . D . b . D F | E . C . a . C E | D . b . g - - . | A . F . C . F A | G . E . C . E . | F . E . D . C . | D - - . g a b D | G . E . C . E G | G . D . b . D G | A . E . C . E A | A . G . F - C . | G . F . D . b . | C - - - C - - .' } ];
-const CHORD = { C: [0, 4, 7], G: [7, 11, 14], Am: [9, 12, 16], F: [5, 9, 12], Em: [4, 7, 11], E: [4, 8, 11] };
+  { n: '몸풀기', bpm: 82, bars: ['1 . . . 2 . . .', '3 . . . 4 . . .', '1 . . . 3 . . .', '2 . . . 4 . . .', '1 . 2 . 3 . . .', '4 . 3 . 2 . . .', '1 . 3 . 4 . . .', '1 . 2 . 14 . . .'] },
+  { n: '합주', bpm: 90, bars: ['1 . 3 . 2 . . .', '4 . 2 . 3 . . .', '1~4 . . . 3 . 4 .', '2~4 . . . 4 . 3 .', '1 . 2 . 3 . 4 .', '4 . 3 . 2 . 1 .', '1 . 3 . 2 . 4 .', '1 . 2 2 3 . . .', '4 . 3 3 2 . 1 .', '1 . 2 . 14 . . .'] },
+  { n: '앙코르', bpm: 100, bars: ['1 . 2 . 3 . 4 .', '14 . 2 . 3 . . .', '1 . 3 . 2 3 4 .', '1~4 . 3 . 4 . 2 .', '4~4 . 2 . 1 . 3 .', '4 . 2 2 1 . 3 .', '14 . 2 . 3 . 2 .', '23 . 1 . 4 . 1 .', '1 2 3 . 4 . 2 .', '14 . 3 . 23 . 2 .', '1 . 3 4 2 . 3 1', '1 2 3 4 14 . . .'] } ];
+/* ── 곡 ── 판마다 하나가 무작위로 나와요. 모두 새로 지었어요.
+   ch 는 마디마다 코드, tune 은 멜로디(c~b, 한 옥타브 위는 C~B, - 는 이어서, . 은 쉼) 여덟 마디. key 는 조옮김, end 는 끝나는 코드와 음 */
+const TRACK = [
+  { n: '첫 무대', key: 0, lead: 'square', beat: 'pop', end: 'C C', ch: 'C G Am F C G F G', tune: 'e - g - C - - . | b - a - g - - . | a - C - E - - . | D - C - a - - . | g - C - E - D C | D - b - g - - . | a - C - a - b - | D - b - g - - .' },
+  { n: '막차 타는 밤', key: -2, lead: 'sawtooth', beat: 'drive', end: 'Am a', ch: 'Am F C G Am F E Am', tune: 'E . E D C - a . | a . C . F - E . | E . D C g - - . | b . C . D - - . | E . E D C - a . | C . C D C - a . | E . E . b - D . | C . b . a - - .' },
+  { n: '비 오는 연습실', key: 3, lead: 'sine', beat: 'bossa', end: 'C C', ch: 'Dm G C Am Dm G Am G', tune: 'f - a - D - C . | b - - a g - - . | e - g - C - b . | a - - - - - e . | f - a - D - F . | E - D - b - g . | C - - b a - g . | g - - - b - - .' },
+  { n: '한밤의 조명', key: 0, lead: 'square', beat: 'disco', end: 'Am a', ch: 'Am Am Dm Dm F G Am E', tune: 'a . a C . a . g | a . C . D . C . | D . D F . D . C | D . F . E . D . | C . C . F . E . | D . b . D . G . | E . C . a . C . | b . E . b - - .' },
+  { n: '봄 소풍', key: 2, lead: 'triangle', beat: 'folk', end: 'C C', ch: 'C F C G C F G C', tune: 'e . g . C . g . | a . C . F . C . | E . D . C . g . | D - - - b - g . | e . g . C . E . | F . E . D . C . | b . D . G . F . | E - C - C - - .' } ];
+const FORM = [[0, 1, 2, 3, 4, 5, 6], [4, 5, 6, 7, 0, 1, 2, 3, 6], [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6]]; // 부분마다 멜로디 마디 순서 (마지막 마디는 end)
+const CHORD = { C: [0, 4, 7], G: [7, 11, 14], Am: [9, 12, 16], F: [5, 9, 12], E: [4, 8, 11], Dm: [2, 5, 9] };
 const PITCH = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11, C: 12, D: 14, E: 16, F: 17, G: 19, A: 21, B: 23 };
+// 장단: 8분음표 여덟 칸 중 어디서 치는지. more 는 뒤로 갈수록 더해지는 킥
+const BEAT = {
+  pop: { kick: [0, 4], more: [5, 3], snare: [2, 6], bass: [0, 2, 4, 6] }, drive: { kick: [0, 3, 4], more: [7], snare: [2, 6], bass: [0, 1, 2, 3, 4, 5, 6, 7] },
+  bossa: { kick: [0, 3, 4, 7], more: [], snare: [3, 6], bass: [0, 3, 4, 7] }, disco: { kick: [0, 2, 4, 6], more: [], snare: [2, 6], bass: [0, 1, 2, 3, 4, 5, 6, 7], up: 12, off: 1 },
+  folk: { kick: [0, 4], more: [3, 7], snare: [2, 6], bass: [0, 4], up: 7 } };
 // 소리 버전의 반주 한 마디: 드럼, 베이스, 코드, 멜로디. 노트와 같은 박자표로 만들어서 어긋나지 않아요
-function backing(m, t, q, id, ch, tune, end) {
-  const h = q / 2, root = ch[0] - (ch[0] > 5 ? 24 : 12);
-  for (let i = 0; i < 8; i++) {
-    const at = t + i * h;
-    if (end && i > 4) break;
-    m.push({ t: at, k: 'hat', v: i % 2 ? .07 : .12 });
-    if (i === 0 || i === 4 || id > 0 && i === 5 || id > 1 && i === 3) m.push({ t: at, k: 'kick' });
-    if (i === 2 || i === 6) m.push({ t: at, k: 'snare' });
-    if (id ? true : i % 4 === 0) m.push({ t: at, k: 'bass', s: root + (id > 1 && i % 2 ? 12 : 0), d: id ? h * .95 : q * 1.9 });
+function backing(m, t, q, id, tr, chord, tune, end) {
+  const h = q / 2, B = BEAT[tr.beat], ch = CHORD[chord].map(x => x + tr.key), root = ch[0] - (CHORD[chord][0] > 5 ? 24 : 12);
+  for (let i = 0; i < (end ? 5 : 8); i++) {
+    const at = t + i * h, k = B.bass.indexOf(i);
+    m.push({ t: at, k: 'hat', v: i % 2 === (B.off || 0) ? .12 : .07 });
+    if (B.kick.includes(i) || B.more.slice(0, id).includes(i)) m.push({ t: at, k: 'kick' });
+    if (B.snare.includes(i)) m.push({ t: at, k: 'snare' });
+    if (k >= 0) m.push({ t: at, k: 'bass', s: root + (B.up && k % 2 ? B.up : 0), d: ((B.bass[k + 1] ?? 8) - i) * h * .95 });
   }
   m.push({ t, k: 'pad', ch, d: q * 4 });
-  tune.forEach((c, i) => { if (!(c in PITCH)) return; let n = 1; while (tune[i + n] === '-') n++; m.push({ t: t + i * h, k: 'lead', s: PITCH[c] + 12, d: n * h }); });
+  tune.forEach((c, i) => { if (!(c in PITCH)) return; let n = 1; while (tune[i + n] === '-') n++; m.push({ t: t + i * h, k: 'lead', w: tr.lead, s: PITCH[c] + tr.key + 12, d: n * h }); });
+  return ch;
 }
-function build(ids) {
-  const notes = [], beats = [], parts = [], music = []; let t = .6;
+// 좌우 엄지가 하는 일이 같도록 줄만 바꾸는 네 가지 방법
+const TURN = ['1234', '4321', '2143', '3412'];
+function mix(bars, seed) { // 이웃한 두 마디끼리만 순서를 바꿔서, 점점 어려워지는 흐름은 그대로예요. 같은 곡이면 언제나 같은 순서
+  const out = [...bars];
+  for (let i = 1, k = 0; i + 1 < bars.length - 1; i += 2, k++) if (seed >> k & 1) [out[i], out[i + 1]] = [out[i + 1], out[i]];
+  return out;
+}
+function build(ids, no) {
+  const notes = [], beats = [], parts = [], music = [], tr = TRACK[no], tunes = tr.tune.split(' | '), chs = tr.ch.split(' '), [endCh, endNote] = tr.end.split(' '); let t = .6;
   for (const id of ids) {
-    const { n, bpm, bars, ch, tune } = SONG[id], q = 60 / bpm, chords = ch.split(' ').map(c => CHORD[c]), tunes = tune.split(' | ');
-    parts.push({ n, id, t });
+    const { n, bpm, bars } = SONG[id], turn = TURN[(no + id) % 4];
+    let q = 60 / bpm; parts.push({ n, id, t });
     for (let i = 0; i < 4; i++) beats.push({ t: t + i * q, q, count: 4 - i, i }); // 네 박 세고 시작
     t += 4 * q;
-    bars.forEach((bar, b) => {
+    mix(bars, no * 11 + id * 5).forEach((bar, b) => {
+      const end = b === bars.length - 1, k = FORM[id][b]; q = 60 / (bpm + b);
       for (let i = 0; i < 4; i++) beats.push({ t: t + i * q, q, i });
-      bar.split(' ').forEach((cell, c) => cell.split(',').forEach((tok, k) => {
+      const ch = backing(music, t, q, id, tr, end ? endCh : chs[k], end ? [endNote, '-', '-', '-', '-', '-', '-', '.'] : tunes[k].split(' '), end);
+      bar.split(' ').forEach((tok, c) => {
         if (tok === '.') return; const [lanes, len] = tok.split('~');
-        for (const l of lanes) notes.push({ t: t + (c + k / 2) * q / 2, l: l - 1, len: len ? len * q / 2 * .9 : 0, ch: chords[b], i: c });
-      }));
-      backing(music, t, q, id, chords[b], tunes[b].split(' '), b === bars.length - 1);
+        for (const l of lanes) notes.push({ t: t + c * q / 2, l: turn[l - 1] - 1, len: len ? len * q / 2 * .9 : 0, ch, i: c });
+      });
       t += 4 * q;
     });
     t += q;
   }
   for (const b of beats) if (b.count) music.push({ t: b.t, k: 'click' });
   music.sort((a, b) => a.t - b.t);
-  return { ids, notes, beats, parts, music, end: t + .3, units: notes.length + notes.filter(n => n.len).length };
+  return { ids, no, notes, beats, parts, music, end: t + .3, units: notes.length + notes.filter(n => n.len).length };
 }
-const FULL = [0, 1, 2], LENGTH = Math.round(build(FULL).end);
+const FULL = [0, 1, 2], LENGTH = Math.round(build(FULL, 0).end);
 
 /* ── 이 기기에 저장 ── */
 const store = {
@@ -207,7 +224,7 @@ const VOICE = {
   click: at => tone(at, 24, 'square', .15, .06), hat: (at, m) => hiss(at, 7000, m.v, .05),
   kick: at => tone(at, 2, 'sine', .7, .16, 42), snare: at => { hiss(at, 1500, .28, .13); tone(at, 5, 'triangle', .2, .08); },
   bass: (at, m) => { tone(at, m.s, 'triangle', .5, m.d); tone(at, m.s + 12, 'sine', .14, m.d); },
-  pad: (at, m) => pad(at, m.ch, m.d), lead: (at, m) => { tone(at, m.s, 'square', .1, m.d + .1); tone(at, m.s, 'triangle', .3, m.d + .15); } };
+  pad: (at, m) => pad(at, m.ch, m.d), lead: (at, m) => { tone(at, m.s, m.w, m.w === 'sine' ? .22 : .09, m.d + .1); tone(at, m.s, 'triangle', .3, m.d + .15); } };
 // 이어폰·스피커가 소리를 늦게 내는 만큼 미리 보내요 (기기가 알려 줄 때만)
 const lag = () => Math.min(.25, ac.outputLatency || ac.baseLatency || 0);
 function band(t) {
@@ -246,13 +263,14 @@ $('band').innerHTML = MAN.map(m => `<div><svg width="100" height="120" viewBox="
 const men = [...$('band').children];
 
 /* ── 판정 ── */
-const WIN = [[.045, 1, '딱!'], [.09, .7, '좋아'], [.14, .35, '아슬']], LATE = .14;
+const WIN = [[.06, 1, '딱!'], [.11, .7, '좋아'], [.16, .35, '아슬']], LATE = .16;
 let g = null, mode = 'menu', screen = '', last = store.get('last', null); // 이 기기에 저장된 last 는 아직 못 올린 점수 중 가장 높은 것
 let ids = FULL, resumeAt = 0, clock = 0; // clock: 노래 0초가 되는 performance.now() 값
 const held = new Map(), lit = [0, 0, 0, 0];
 
-function start(which) {
-  ids = which; g = build(which); Object.assign(g, { sum: 0, combo: 0, best: 0, n: [0, 0, 0, 0], off: 0, hits: 0, say: null, sched: 0, now: 0 });
+function pick() { const old = store.get('song', -1), rest = TRACK.map((_, i) => i).filter(i => i !== old), no = rest[Math.floor(Math.random() * rest.length)]; store.set('song', no); return no; } // 바로 전 곡은 빼고 무작위로
+function start(which, no = pick()) {
+  ids = which; g = build(which, no); Object.assign(g, { sum: 0, combo: 0, best: 0, n: [0, 0, 0, 0], off: 0, hits: 0, say: null, sched: 0, now: 0 });
   audioOn(); held.clear(); lit.fill(0); clock = performance.now(); go();
 }
 function go() { mode = 'play'; screen = ''; $('over').hidden = true; $('game').inert = false; size(); }
@@ -322,7 +340,7 @@ function draw(t) {
     box(l * L + 5, top, L - 10, h, 12, COLOR[l], 3.5); text(PART[l], (l + .5) * L, top + h / 2 + (MOUSE ? -9 : 1), Math.min(24, L * .25), l === 2 ? INK : '#fff'); if (MOUSE) text(KEYS[l][3], (l + .5) * L, top + h / 2 + 18, 18, l === 2 ? INK : '#fff');
   }
   const part = g.parts.filter(p => p.t - .6 <= t).pop(), first = g.beats.find(b => b.t >= part.t);
-  if (beat?.count || t < first.t) { text(part.n, W / 2, H * .24, Math.min(72, W * .17), INK, '#fff4df'); if (beat?.count) text(beat.count, W / 2, H * .24 + 74, 60, '#ff5a36', INK); }
+  if (beat?.count || t < first.t) { text(part.n, W / 2, H * .24, Math.min(72, W * .17), INK, '#fff4df'); if (part === g.parts[0]) text('♪ ' + TRACK[g.no].n, W / 2, H * .24 - 62, 28, INK, '#fff4df'); if (beat?.count) text(beat.count, W / 2, H * .24 + 74, 60, '#ff5a36', INK); }
   $('prog').firstChild.style.transform = `scaleX(${Math.min(1, t / g.end)})`;
   if (!CALM) men.forEach((m, i) => m.style.transform = `scaleY(${1 - .07 * pulse * (i % 2 === beat?.i % 2 ? 1 : .3)})`);
 }
@@ -339,13 +357,13 @@ function frame() {
 function show(name, html, veil) { screen = name; $('game').inert = true; const o = $('over'); o.hidden = false; o.className = veil ? 'veil' : ''; o.innerHTML = `<div class="card">${html}</div>`; o.scrollTop = 0; }
 const TITLES = [[950000, '리듬왕 후보가 나타났어요'], [850000, '합주에 꼭 필요한 박자예요'], [650000, '박자를 제대로 탔어요'], [400000, '손이 풀리고 있어요'], [0, '한 번 더 하면 더 잘돼요']];
 function finish() {
-  mode = 'menu'; const r = { s: points(), c: g.best, n: g.n, units: g.units, off: g.hits ? g.off / g.hits : 0 };
+  mode = 'menu'; const r = { no: g.no, s: points(), c: g.best, n: g.n, units: g.units, off: g.hits ? g.off / g.hits : 0 };
   if (ids.length === FULL.length) { last = r; if (!(store.get('last', null)?.s >= r.s)) store.set('last', r); final(); } else practiceEnd(r);
 }
 const tally = r => `<div class="tally">${['딱!', '좋아', '아슬', '놓침'].map((w, i) => `<div><b>${r.n[i]}</b>${w}</div>`).join('')}</div>
-  <p>최고 콤보 <b>${r.c}</b>${r.c === r.units ? ', 하나도 안 놓쳤어요!' : ''}${Math.abs(r.off) > .02 ? ` 평균 ${Math.abs(Math.round(r.off * 1000))}ms ${r.off > 0 ? '늦게' : '빨리'} 누르고 있어요.` : ''}</p>`;
+  <p>${TRACK[r.no] ? `이번 곡 <b>${TRACK[r.no].n}</b>, ` : ''}최고 콤보 <b>${r.c}</b>${r.c === r.units ? ', 하나도 안 놓쳤어요!' : ''}${Math.abs(r.off) > .02 ? ` 평균 ${Math.abs(Math.round(r.off * 1000))}ms ${r.off > 0 ? '늦게' : '빨리'} 누르고 있어요.` : ''}</p>`;
 function practiceEnd(r) {
-  show('prac', `<h2>${SONG[ids[0]].n} 연습 끝</h2>${tally(r)}<button class="go" data-a="again">같은 곡 한 번 더</button><div class="two"><button class="sub" data-a="practice">다른 곡 연습</button><button class="sub" data-a="home">도전하러 가기</button></div>`);
+  show('prac', `<h2>${SONG[ids[0]].n} 연습 끝</h2>${tally(r)}<button class="go" data-a="again">같은 연습 한 번 더</button><div class="two"><button class="sub" data-a="practice">다른 연습</button><button class="sub" data-a="home">도전하러 가기</button></div>`);
 }
 // 랭킹 표: 첫 화면, 끝난 화면, 랭킹 화면이 같이 써요
 const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
@@ -405,20 +423,20 @@ async function home() {
   <h1>이음 리듬왕 뽑기</h1>
   <p>노트가 흰 선에 닿을 때 그 줄을 누르세요. 긴 노트는 끝날 때까지 누르고 있으면 돼요. 한 판은 ${Math.floor(LENGTH / 60)}분 ${LENGTH % 60}초예요.${MOUSE ? ' 컴퓨터에서는 D, F, J, K 키로 해요.' : ''}</p>
   <div class="two pick"><button class="go" data-a="loud">${SPK('<path d="M22 11q5 5 0 10M26 7q9 9 0 18"/>')}소리 버전<small>반주에 맞춰서</small></button><button class="go" data-a="mute">${SPK('<path d="M22 12l8 8M30 12l-8 8"/>')}무음 버전<small>눈으로 박자 타기</small></button></div>
-  <p class="tiny">두 버전은 악보와 점수 기준이 같고, 같은 랭킹에서 겨뤄요.</p>
+  <p class="tiny">${TRACK.length}곡 중 하나가 무작위로 나와요. 어느 곡이든 난이도와 점수 기준은 같아요.</p>
   ${left && !canSend() ? `<button class="sub" data-a="left">안 올린 점수 ${num(left.s)}점 올리기</button>` : ''}
   <div><h3>리듬왕 랭킹</h3><div id="board"><p>${WAIT}</p></div></div>
   <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 더 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
   await flush(); if (screen === 'home') board(5);
 }
-function practice() { mode = 'menu'; show('practice', `<h2>어떤 곡을 연습할까요?</h2>${SONG.map((s, i) => `<button class="sub" data-p="${i}">${s.n} (${['느린', '보통', '빠른'][i]} 박자)</button>`).join('')}<p class="tiny">연습 점수는 랭킹에 올라가지 않아요.</p>${options()}<button class="sub" data-a="home">처음으로</button>`); }
+function practice() { mode = 'menu'; show('practice', `<h2>어디를 연습할까요?</h2>${SONG.map((s, i) => `<button class="sub" data-p="${i}">${s.n} (${['느리게', '보통', '조금 빠르게'][i]})</button>`).join('')}<p class="tiny">곡은 무작위로 나오고, 연습 점수는 랭킹에 올라가지 않아요.</p>${options()}<button class="sub" data-a="home">처음으로</button>`); }
 function pause() {
   if (mode !== 'play' && mode !== 'count') return;
   mode = 'pause'; held.clear(); for (const n of g.notes) if (n.s === 'hold') { n.s = 'done'; judge(0, n.l); }
   show('pause', `<h2>잠깐 멈춤</h2><button class="go" data-a="back">계속하기</button><div class="two"><button class="sub" data-a="again">처음부터 다시</button><button class="sub" data-a="home">그만하기</button></div>${options()}`, 1);
 }
 const setSound = on => { sound = on; store.set('sound', on); };
-const ACT = { loud() { setSound(true); start(FULL); }, mute() { setSound(false); start(FULL); }, new: () => start(FULL), again: () => start(ids), practice, home, pause, left() { last = store.get('last', null); final(); }, rank: rankView, send: () => send(net.name),
+const ACT = { loud() { setSound(true); start(FULL); }, mute() { setSound(false); start(FULL); }, new: () => start(FULL), again: () => start(ids, g.no), practice, home, pause, left() { last = store.get('last', null); final(); }, rank: rankView, send: () => send(net.name),
   back() { audioOn(); g.sched = g.music.findIndex(m => m.t > g.now); if (g.sched < 0) g.sched = g.music.length; go(); mode = 'count'; resumeAt = performance.now() + 1800; } };
 
 /* ── 누르기: 노래 시간은 손가락이 닿은 순간(timeStamp)으로 재서 화면이 버벅여도 판정이 밀리지 않아요 ── */
