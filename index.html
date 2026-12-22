@@ -75,6 +75,12 @@ main{padding:18px 0 60px}
 .empty{text-align:center;color:var(--mute);padding:40px 0;word-break:keep-all}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,100vw - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
+/* 이용 안내 */
+#aboutT:focus{outline:none}
+#aboutDlg h3{margin:0 0 4px;font-size:16px;color:var(--acc)}#aboutDlg p{margin:0;font-size:16px;line-height:1.6;word-break:keep-all}#aboutDlg p.hint{font-size:14px;margin-top:6px}
+#abNote{border:2px solid var(--acc);border-radius:14px;padding:14px 16px}#abNote p b{font-size:17px}
+#aboutDlg .row{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px}#aboutDlg .row .pri{width:100%;min-height:48px;font-size:16px}
+#aboutBtn{border:0;background:none;padding:8px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .dl{padding:20px;display:grid;gap:12px}
 .dl h2{margin:0;font-size:20px}
 .monl{margin:0;font-size:18px;line-height:1.4;font-weight:700;color:var(--acc);word-break:keep-all}.dl .monl{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -321,12 +327,25 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
-<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span></footer>
+<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span> · <button type="button" id="aboutBtn">이용 안내</button></footer>
 
 <section class="show" id="show" aria-labelledby="showT" hidden>
   <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
   <div class="showbox" id="showBox" tabindex="-1"><ol id="showList"></ol></div>
 </section>
+
+<!-- 이용 안내: 로그인한 뒤 처음 한 번 보여요. 맨 아래 "이용 안내"로 다시 볼 수 있어요.
+     아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
+<dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
+  <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름, 이음에 올린 곡·글·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
+  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
+  <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
+  <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요.</p></section>
+  <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
+  <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
+</div></dialog>
 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2>이음에서 쓸 이름</h2>
@@ -468,7 +487,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="nbar"><button type="button" class="tab2" data-nb="in" aria-pressed="true">받은 쪽지</button><button type="button" class="tab2" data-nb="out" aria-pressed="false">보낸 쪽지</button><button type="button" class="pri" id="noteNew">쪽지 쓰기</button></div>
   <div id="noteList" tabindex="-1"></div>
   <details class="fold" id="noteBl" hidden><summary id="noteBlS"></summary><ul class="my" id="noteBlL"></ul></details>
-  <p class="hint">쪽지는 보낸 사람과 받은 사람에게만 보여요. 신고한 쪽지는 운영자도 읽어요. 이음을 처음 만든 운영자는 저장된 곳(Firebase)에서 쪽지를 볼 수 있으니 비밀번호 같은 것은 적지 마세요.</p>
+  <p class="hint"><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b> 받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.<br><small>자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</small></p>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
@@ -545,7 +564,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.137 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.138 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -693,15 +712,34 @@ async function start() {
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
+  // 처음 들어온 분: 사용법 창을 닫으면 이용 안내를 한 번 보여 주고, 그다음 이름을 물어요
+  // 본 것은 이 기기에 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
+  var gotNames;
+  const aboutKey = () => "om-about-" + me.uid;
+  const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
+  const aboutDue = () => { let seen = []; try { seen = (localStorage.getItem(aboutKey()) || "").split(","); } catch (e) {} return aboutNew().some(k => !seen.includes(k)); };
+  const aboutSeen = () => { if (me) try { localStorage.setItem(aboutKey(), aboutNew().join(",")); } catch (e) {} };
+  function welcome() {
+    if (!me || $("aboutDlg").open) return;
+    if (aboutDue() && !aboutShown) { if (!document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
+    if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
+  }
+  var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
+  const openAbout = () => { $("aboutDlg").showModal(); $("aboutDlg").scrollTop = 0; $("aboutT").focus({ preventScroll: true }); };
+  $("aboutBtn").onclick = openAbout;
+  $("aboutOk").onclick = () => { aboutSeen(); $("aboutDlg").close(); };
+  $("aboutDlg").addEventListener("cancel", aboutSeen);
+  ["aboutDlg", "guideDlg", "installDlg"].forEach(i => $(i).addEventListener("close", welcome));
+
   function enter(u) {
-    me = u;
+    me = u; gotNames = aboutShown = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
     unUsers = onSnapshot(collection(db, "users"), snap => {
       names = {}; snap.forEach(d => names[d.id] = d.data().name);
-      if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
+      gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid);
@@ -1319,7 +1357,7 @@ async function start() {
       return !(n.hid || []).includes(u);
     }).sort((a, b) => (b.at?.toMillis?.() ?? Infinity) - (a.at?.toMillis?.() ?? Infinity) || 0);
     unNotes = [
-      onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); }, off),
+      onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
       onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { blocks = snap.docs.map(d => d.id); drawNotes(); }, off),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
@@ -1327,7 +1365,7 @@ async function start() {
   }
   function drawNoteBtn() {
     const n = noteOn ? notesIn.filter(x => !x.r).length : 0;
-    $("noteBtn").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
+    $("noteBtn").hidden = $("abNote").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
     $("meBtn").classList.toggle("note", n > 0); $("meBtn").setAttribute("aria-label", n ? `내 메뉴, 새 쪽지 ${n}개` : "내 메뉴");
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
