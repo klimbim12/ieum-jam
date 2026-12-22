@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이모지 노래 맞히기</title>
+<meta name="claude:search" content="이모지를 보고 우리 가요 제목을 맞히는 휴대폰 퀴즈 게임. 처음 네 문제는 넷 중 하나를 고르고, 그다음부터는 글자판에서 한 글자씩 눌러 제목을 채운다. 시간이 지나면 시대, 가수, 초성 힌트가 차례로 열리고 빨리 맞힐수록 점수가 높다. 노란 바탕에 파란 노래방 화면이 있는 소리 없는 노래 퀴즈.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sun:#ffd02e;--ink:#17174a;--tv:#2438c9;--tv2:#16238f;--pink:#ff4b86;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+h1,h2,h3,.do{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+svg{display:block}
+#app{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.card{width:100%;max-width:520px;min-height:100%;margin:0 auto;padding:14px 16px max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.mid{justify-content:center}
+h1{font-size:clamp(38px,11.5vw,54px)}
+h2{font-size:34px}
+h3{font-size:24px}
+
+/* 노래방 화면 */
+.tv{position:relative;border:10px solid var(--ink);border-radius:24px;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 12px 14px;text-align:center;
+background:radial-gradient(circle at 0 0,#ff4b8699 0 44px,#0000 45px),radial-gradient(circle at 100% 0,#29c6c399 0 58px,#0000 59px),radial-gradient(circle at 50% 118%,#ffffff1f 0 46%,#0000 46.3%),linear-gradient(var(--tv),var(--tv2))}
+.emo{font-size:clamp(50px,17vw,84px);line-height:1.15;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:nowrap}
+.emo.l4{font-size:clamp(42px,13.5vw,68px)}
+.lyric{font-size:26px;letter-spacing:.06em}
+.hero{position:relative;margin:4px 0 26px}
+.hero .tv{min-height:210px}
+.hero svg{position:absolute;bottom:-26px;width:92px;height:120px}
+.hero svg:last-child{right:-6px;transform:scaleX(-1)}.hero svg:nth-child(2){left:-6px}
+
+/* 문제 풀기 */
+.top{display:flex;align-items:center;gap:10px;height:44px}
+.top .do{font-size:22px}.top .do:first-child{flex:1}
+.top button{width:44px;height:44px;display:grid;place-items:center;margin-right:-8px}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;height:8px;border-radius:9px;background:#17174a30}.dots i.o{background:var(--tv)}.dots i.x{background:var(--pink)}.dots i.now{background:var(--ink)}
+.dots i:nth-child(4n+5){margin-left:8px}
+.play .tv{flex:1 1 190px;min-height:170px;max-height:330px}
+.time{width:100%;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:14px;border-radius:9px;background:#0b125c;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+#worth{font-size:22px;min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+.hints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.hints span{background:#0b125c99;border-radius:10px;padding:5px 4px;font-size:14px;line-height:1.3;min-height:48px;display:flex;flex-direction:column;justify-content:center;color:#dfe4ff}
+.hints span.on{background:#fff;color:var(--ink)}
+.hints b{display:block;font-size:15px}
+.choices{display:grid;gap:10px}
+.choices button,.go,.sub{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 14px;border-radius:14px;font-weight:700;font-size:18px;text-align:center;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--ink);line-height:1.25}
+.go{background:var(--ink);color:#fff}
+.sub{font-size:16px;min-height:50px}
+.go:disabled{opacity:.6}
+.choices .out{opacity:.32;text-decoration:line-through}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;min-height:44px}
+.word{display:flex;gap:4px}
+.slots button{width:clamp(34px,10.4vw,44px);height:44px;border-radius:10px;border:3px solid var(--ink);background:#fff;font:400 25px/1 "Do Hyeon","Noto Sans KR",sans-serif;color:var(--ink)}
+.slots .e{border-style:dashed;background:#fff8;color:#17174a99}
+.slots .k{background:#c9f3ea}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.tiles button{height:48px;border-radius:12px;background:var(--ink);color:#fff;font:400 25px/1 "Do Hyeon","Noto Sans KR",sans-serif}
+.tiles .used{opacity:.14}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.ans h2{font-size:clamp(30px,9vw,42px)}
+.ans .tv{flex:0 1 auto;padding-block:26px}
+.got{font-size:30px;color:var(--sun)}
+.err{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px}
+.pts{font-size:clamp(56px,18vw,80px);font-variant-numeric:tabular-nums}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+input{font-size:16px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px;-webkit-user-select:text;user-select:text}
+ol{list-style:none;margin:0;padding:0;background:var(--paper);border:3px solid var(--ink);border-radius:14px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 14px}
+.rank b,.rank .s{font:400 21px/1.2 "Do Hyeon",sans-serif}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rank .me{background:#ffd6e4}
+.songs a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;color:var(--ink);text-decoration:none;min-height:52px}
+.songs li+li{border-top:1px solid #17174a26}
+.songs b{display:block;line-height:1.3}.songs small{font-size:14px}
+.songs span:last-child{font:400 20px/1 "Do Hyeon",sans-serif}
+.steps{display:grid;gap:6px}
+.steps p{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:baseline}
+.steps b{font:400 20px/1.2 "Do Hyeon",sans-serif}
+.tiny{font-size:14px}
+.back{color:var(--ink);text-align:center;font-weight:700;padding:10px}
+@media(max-height:660px){.tiles button{height:44px}.play{gap:9px}.play .tv{min-height:150px;gap:5px;padding-block:6px 9px}.play .emo{font-size:48px}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => n.toLocaleString('ko-KR');
+
+/* ── 문제 ──
+   이모지|제목|가수|몇 년대. 노래를 더하려면 알맞은 단계에 한 줄 넣으면 돼요. 이모지마다 제목의 낱말 하나를 바로 가리키게, 억지 문제는 넣지 않아요.
+   글자판 단계(합주, 앙코르)는 한글 제목만, 띄어쓰기는 그대로 글자 칸의 띄어쓰기가 돼요. 오래된 휴대폰에서도 보이는 이모지만 써요. */
+const SONGS = [
+  // 몸풀기: 넷 중 하나 고르기
+  `🌸🔚|벚꽃 엔딩|버스커 버스커|2010
+🐋🏹|고래사냥|송창식|1970
+🙋🦋|나는 나비|YB|2000
+🔴👅|빨간 맛|레드벨벳|2010
+🌹🐱|낭만고양이|체리필터|2000
+🦆🛫|오리 날다|체리필터|2000
+🐶💩🐛|개똥벌레|신형원|1980
+🐯🦋|호랑나비|김흥국|1980
+🐌|달팽이|패닉|1990
+🚦|신호등|이무진|2020
+🎈|풍선|다섯손가락|1980
+☔|우산|에픽하이|2000
+✈️|비행기|거북이|2000
+🦸‍♂️|슈퍼맨|노라조|2000
+☕🧊|아메리카노|10cm|2010
+👂🍬|내 귀에 캔디|백지영|2000
+❤️🔋|사랑의 배터리|홍진영|2000
+🏙️🕶️🐴|강남스타일|싸이|2010
+🏆|챔피언|싸이|2000
+🚬🏪👩|담배가게 아가씨|송창식|1980
+🔥🎆|불놀이야|옥슨80|1980
+💨💨💨|바람 바람 바람|김범룡|1980
+🏢🏢|아파트|윤수일|1980
+🌰🍡|밤양갱|비비|2020
+🕯️☝️|촛불하나|god|2000
+🍶☝️|소주 한 잔|임창정|2000
+🖼️👩|모나리자|조용필|1980
+🌊🤴|바다의 왕자|박명수|2000
+☀️🏖️👩|해변의 여인|쿨|1990
+🍭|캔디|H.O.T.|1990
+🧙🏰|마법의 성|더 클래식|1990
+👼❌|날개 잃은 천사|룰라|1990
+🍸❤️|칵테일 사랑|마로니에|1990
+🌅💧|아침 이슬|양희은|1970
+🌵|가시|버즈|2000
+🩸💦😭|피 땀 눈물|방탄소년단|2010
+🌸📅|봄날|방탄소년단|2010
+🌉|양화대교|자이언티|2010
+🏖️☀️|여름 안에서|듀스|1990
+🏥🚑|응급실|izi|2000
+💑🏡|님과 함께|남진|1970
+👩✨|미인|신중현과 엽전들|1970
+☁️🏃|하늘을 달리다|이적|2000
+🛌➡️🧍|일어나|김광석|1990
+🕰️❤️|옛사랑|이문세|1990
+👧|소녀|이문세|1980
+💸☕|싸구려 커피|장기하와 얼굴들|2000
+🐝🐝|위잉위잉|혁오|2010
+👨🤷|남자를 몰라|버즈|2000
+😨|겁쟁이|버즈|2000
+❤️🙅|사랑 안 해|백지영|2000
+♾️❤️|영원한 사랑|핑클|1990
+💑|커플|젝스키스|1990
+🌵🌳|가시나무|시인과 촌장|1980
+🔥👋|뜨거운 안녕|토이|2000
+⚪🧔🐋|흰수염고래|YB|2010
+4️⃣🥁|네박자|송대관|1990
+🤝|만남|노사연|1980
+☕1️⃣|커피 한 잔|펄 시스터즈|1960
+🌺👩|동백 아가씨|이미자|1960
+💯🌹|백만 송이 장미|심수봉|1990
+🎠|회전목마|소코도모|2020
+🐺|으르렁|EXO|2010
+🐺👩|늑대와 미녀|EXO|2010
+🤡😄|삐에로는 우릴 보고 웃지|김완선|1990
+⛄|눈사람|정승환|2010
+☎️🔔|따르릉|홍진영|2010
+👵✉️|어머님께|god|1990
+👧⏳|소녀시대|소녀시대|2000
+👁️👃👄|눈, 코, 입|태양|2010
+⚫🐱|검은 고양이 네로|터보|1990
+🍑|복숭아|아이유|2010
+🧊🍜|냉면|명카드라이브|2000
+👩➡️👧|엄마가 딸에게|양희은|2010
+🌟🌙|별빛달빛|시크릿|2010
+🔥🎮|불장난|BLACKPINK|2010
+🔥🔥🔥|불타오르네|방탄소년단|2010
+🌊|파도|UN|2000
+🏝️👩‍🏫|섬마을 선생님|이미자|1960
+🎤🏠|노래방에서|장범준|2010
+🍁🌅|가을 아침|양희은|1990
+🌌🎁|우주를 줄게|볼빨간사춘기|2010
+✈️🧳|여행|볼빨간사춘기|2010
+2️⃣3️⃣|스물셋|아이유|2010
+🎨|팔레트|아이유|2010
+💜🌸|라일락|아이유|2020
+🌸👠|분홍신|아이유|2010
+⭐✨🌃|별이 빛나는 밤|마마무|2010
+🍚😋|밥만 잘 먹더라|옴므|2010
+🍳💭|후라이의 꿈|AKMU|2020
+💧🤝🐟|물 만난 물고기|AKMU|2010
+🪂|낙하|AKMU|2020
+💍🙏|결혼해줄래|이승기|2000
+🗑️|삭제|이승기|2000
+🌸☀️🍂❄️|사계|거북이|2000
+🌫️|안개|정훈희|1960
+🏡🚉|고향역|나훈아|1970
+🏛️👴|테스형!|나훈아|2020
+⬇️🚂|남행열차|김수희|1980
+🏝️👉🙋|독도는 우리 땅|정광태|1980
+🏙️🏙️🏙️|서울 서울 서울|조용필|1980
+3️⃣🌉|제3한강교|혜은이|1970
+🔴🧣✈️|빨간 마후라|쟈니 브라더스|1960
+🎉|페스티벌|엄정화|1990
+🗡️🌹|배반의 장미|엄정화|1990
+👁️|눈동자|엄정화|1990
+🔄|바꿔|이정현|1990
+❤️💎📦|내 마음의 보석상자|해바라기|1980
+🦊🌧️|여우비|이선희|2010
+🐙💭|문어의 꿈|안예은|2020
+🛫🐥|날아라 병아리|N.EX.T|1990
+🧸💭|인형의 꿈|일기예보|1990
+🤥🤥🤥|거짓말 거짓말 거짓말|이적|2010
+👵🐟|어머니와 고등어|김창완|1980
+⛰️👴|산 할아버지|산울림|1980
+💭|꿈|조용필|1990
+🔵🌍|파란 나라|혜은이|1980
+🌿❤️|풀잎 사랑|최성수|1980
+🌃⛵|밤배|둘다섯|1970
+✉️|편지|어니언스|1970
+⚪🦋|하얀 나비|김정호|1970
+🔤|가나다라|송창식|1980
+💧🙏|물 좀 주소|한대수|1970
+🌸🏪|화개장터|조영남|1980
+💘🎉|아모르 파티|김연자|2010`,
+  // 합주: 짧은 제목을 글자판으로
+  `🔴🌇|붉은 노을|이문세|1980
+🐎💨|말 달리자|크라잉넛|1990
+🦢💭|거위의 꿈|카니발|1990
+🧳🚗|여행을 떠나요|조용필|1980
+🌙✉️|밤편지|아이유|2010
+👍📅|좋은 날|아이유|2010
+❄️🌹|눈의 꽃|박효신|2000
+📅📅|하루하루|빅뱅|2000
+🤥|거짓말|빅뱅|2000
+🔚👋|마지막 인사|빅뱅|2000
+🔫🔫🔫|뱅뱅뱅|빅뱅|2010
+👈✋✍️|왼손잡이|패닉|1990
+🙋💡|난 알아요|서태지와 아이들|1990
+🍺🗣️|취중진담|전람회|1990
+⭐👀🏃|별 보러 가자|적재|2010
+❤️🌧️|사랑비|김태우|2000
+❌🤝|잘못된 만남|김건모|1990
+🚶🚶🚶|행진|들국화|1980
+🚌💺|버스 안에서|자자|1990
+🌬️🍃|바람이 분다|이소라|2000
+😂😂😂🎵|하하하쏭|자우림|2000
+💇‍♀️✂️|단발머리|조용필|1980
+🙋😱|나 어떡해|샌드페블즈|1970
+🌧️👉|비와 당신|박중훈|2000
+❤️✅|사랑을 했다|iKON|2010
+🎖️✉️|이등병의 편지|김광석|1990
+3️⃣0️⃣🎂|서른 즈음에|김광석|1990
+🔫😵|총 맞은 것처럼|백지영|2000
+🚄🌃🌊|여수 밤바다|버스커 버스커|2010
+🗓️5️⃣🤝|금요일에 만나요|아이유|2010
+👉🙋|너랑 나|아이유|2010
+🗣️🙏|말해줘|지누션|1990
+❓📢|왜 불러|송창식|1970
+🙈❤️|보이지 않는 사랑|신승훈|1990
+👀🙏|보고 싶다|김범수|2000
+1️⃣🗓️⏰|벌써 일년|브라운아이즈|2000
+🔁🤝🌍|다시 만난 세계|소녀시대|2000
+🌃🌃🌃|밤이 깊었네|크라잉넛|2000
+💌🗣️|고백|델리스파이스|2000
+👦✉️|내 남자 친구에게|핑클|1990
+🙋👀🔙|나를 돌아봐|듀스|1990
+👍👤|좋은 사람|토이|2000
+🌫️🛣️|가리워진 길|유재하|1980
+📅👫|매일 그대와|들국화|1980
+🙋🌍|그것만이 내 세상|들국화|1980
+👉🎁|너를 위해|임재범|2000
+🧠❌🍂|잊혀진 계절|이용|1980
+🌸💄|분홍 립스틱|강애리자|1980
+🌧️🌉|비 내리는 영동교|주현미|1980
+🗣️🗣️🗣️|잔소리|아이유|2010
+📅🔚|하루 끝|아이유|2010
+🏷️✉️|이름에게|아이유|2010
+🌱💨|홀씨|아이유|2020
+👣|발걸음|에메랄드 캐슬|1990
+🍜❓|라면인건가|악동뮤지션|2010
+🦵❌|다리꼬지마|악동뮤지션|2010
+📅📅🌃🌃|오랜 날 오랜 밤|악동뮤지션|2010
+🧍😢|외톨이야|씨엔블루|2010
+🌷🌷🏡|꽃밭에서|정훈희|1970
+🏝️🦑🕺|울릉도 트위스트|이시스터즈|1960
+⚓😭|목포의 눈물|이난영|1930
+💌🥂|초대|엄정화|1990
+🐦🐦|새들처럼|변진섭|1980
+👍👍|좋아 좋아|일기예보|1990
+👕🧼|빨래|이적|2010
+💨🎵|바람의 노래|조용필|1990
+🙈❓🐦|못찾겠다 꾀꼬리|조용필|1980
+❤️🌊⬇️|사랑의 썰물|임지훈|1980
+↕️💇‍♀️👧|긴 머리 소녀|둘다섯|1970
+🛣️🪑|길가에 앉아서|김세환|1970
+🐤|작은 새|어니언스|1970
+🍺📷|한 잔의 추억|이장희|1970
+🎶👨|피리 부는 사나이|송창식|1970
+🔵📅|푸르른 날|송창식|1980
+⚪🌸|하얀 목련|양희은|1980
+🙋😖|나는 못난이|딕훼밀리|1970
+☀️📢|해야|마그마|1980
+🙋☝️|나 혼자|씨스타|2010
+🌃🌌⭐|밤하늘의 별을|경서|2020
+⏪👍|그때가 좋았어|케이시|2010
+👉➕🙋|너 그리고 나|여자친구|2010
+👂🙇|귀를 기울이면|여자친구|2010
+🐾🐾|사뿐사뿐|AOA|2010
+1️⃣🤗|한번만 안아줘|걸스데이|2010
+👍👍👍|아주 나이스|세븐틴|2010
+😭🙅|울고 싶지 않아|세븐틴|2010
+🏷️☀️|내 이름 맑음|QWER|2020
+🍺💌|취중고백|김민석|2020
+❤️❓|사랑인가 봐|멜로망스|2020
+🍫👐😋|꺼내 먹어요|자이언티|2010
+😢🤝|슬픈 인연|나미|1980
+👋💬|이별 이야기|이문세|1980
+↔️📅|긴 하루|이승철|2000
+📢|소리쳐|이승철|2000
+⬅️☁️|서쪽 하늘|이승철|2000`,
+  // 앙코르: 긴 제목이나 한 번 더 생각할 문제
+  `🏔️🐆|킬리만자로의 표범|조용필|1980
+🎭🔚⏰|연극이 끝난 후|샤프|1980
+🌌🛫|깊은 밤을 날아서|이문세|1980
+🏯🚪🎵|광화문 연가|이문세|1980
+🌳⛱️🧍|가로수 그늘 아래 서면|이문세|1980
+🌍👉🚂|세계로 가는 기차|들국화|1980
+🧠✏️📓|기억의 습작|전람회|1990
+🔙🚢⚓|돌아와요 부산항에|조용필|1970
+🌧️🎵|비처럼 음악처럼|김현식|1980
+🥀☝️|못다 핀 꽃 한 송이|김수철|1980
+🏝️🍊🔵🌙|제주도의 푸른 밤|최성원|1980
+⬅️🌃💬|어젯밤 이야기|소방차|1980
+2️⃣5️⃣2️⃣1️⃣|스물다섯 스물하나|자우림|2010
+☝️📄🙏|한 페이지가 될 수 있게|DAY6|2010
+🤔💑🎁|주저하는 연인들을 위해|잔나비|2010
+👉🙋🙋👉|너에게 난 나에게 넌|자전거 탄 풍경|2000
+🙋⬅️🧳|나에게로 떠나는 여행|버즈|2000
+❤️🌌☕|사랑은 은하수 다방에서|10cm|2010
+☃️☝️👉🏃|첫눈처럼 너에게 가겠다|에일리|2010
+🚨🌅|사건의 지평선|윤하|2020
+🙋👌|나는 문제없어|황규영|1990
+🌫️🧠👉|흐린 기억 속의 그대|현진영|1990
+🕰️🕸️💑|아주 오래된 연인들|공일오비|1990
+🎂🔢🤷|내 나이가 어때서|오승근|2010
+🌟📝|희망사항|변진섭|1980
+1️⃣0️⃣0️⃣0️⃣📅|천일동안|이승환|1990
+👉🔁|너에게로 또다시|변진섭|1980
+🌬️👂|풍문으로 들었소|장기하와 얼굴들|2010
+🏫💡|교실 이데아|서태지와 아이들|1990
+🌃🔚✊|이 밤의 끝을 잡고|솔리드|1990
+❤️🏃💨|사랑은 늘 도망가|임영웅|2020
+👀⚡👤|어쩌다 마주친 그대|송골매|1980
+👨‍👩‍👧‍👦❤️|모두 다 사랑하리|송골매|1980
+⬅️📅➕|어제 오늘 그리고|조용필|1980
+👫👋|친구여|조용필|1980
+❄️🍵🏠|그 겨울의 찻집|조용필|1980
+🥀🚿|시든 꽃에 물을 주듯|HYNN|2010
+💍📜|사랑의 서약|한동준|1990
+🕰️💨|가는 세월|서유석|1970
+➡️➡️🏡|머나먼 고향|나훈아|1970
+❤️💧🌱|사랑은 눈물의 씨앗|나훈아|1960
+🏙️🎵👏|서울의 찬가|패티김|1960
+👑🌕🌃|신라의 달밤|현인|1940
+👴🎖️🎵|늙은 군인의 노래|양희은|1970
+😍🏞️|아름다운 강산|이선희|1980
+☀️➡️👦|해에게서 소년에게|N.EX.T|1990
+🗄️🌊|내 낡은 서랍 속의 바다|패닉|1990
+🎸🏍️|기타로 오토바이를 타자|산울림|1990
+❤️🤢☕|내게 사랑은 너무 써|산울림|1980
+👉🤷|당신은 모르실 거야|혜은이|1970
+🙋🎁👉|나 그대에게 모두 드리리|이장희|1970
+😊🌍👉|행복의 나라로|한대수|1970
+🌅🌍|아침의 나라에서|김연자|1980
+😭💦🏞️|눈물 젖은 두만강|김정구|1930
+🔄🔺|돌아가는 삼각지|배호|1960
+🌫️🏞️|안개 낀 장충단 공원|배호|1960
+👋🚉|이별의 부산 정거장|남인수|1950
+👥❤️|모두가 사랑이에요|해바라기|1980
+🌍❤️🌱|세상에 뿌려진 사랑만큼|이승환|1990
+✨🚫💌|화려하지 않은 고백|이승환|1990
+🌬️📍|바람이 불어오는 곳|김광석|1990
+👤💎|그대라는 사치|한동근|2010
+🌸❤️❌|봄 사랑 벚꽃 말고|HIGH4 아이유|2010
+💗📦🎵|진심이 담긴 노래|케이시|2010
+📅➡️👫|오늘부터 우리는|여자친구|2010
+👨❤️⏰|남자가 사랑할 때|인피니트|2010
+🤏🤏📜|작은 것들을 위한 시|방탄소년단|2010
+🧠🪑❌|기억의 빈자리|나얼|2010
+😟🙅👉|걱정말아요 그대|전인권|2000
+🙋🤷|난 아직 모르잖아요|이문세|1980
+❤️💨🚶|사랑이 지나가면|이문세|1980
+📜🎁📜|시를 위한 시|이문세|1980
+👋🗣️❌|안녕이라고 말하지마|이승철|1980
+🌧️👉📖|비와 당신의 이야기|부활|1980
+🚗🔑|항상 엔진을 켜둘게|델리스파이스|2000
+🧠🚶⏰|기억을 걷는 시간|넬|2000
+💔🙇|헤어져줘서 고마워|벤|2010
+💒💭|결혼까지 생각했어|휘성|2010
+🌊🏛️👧|아틀란티스 소녀|보아|2000
+🏫🎵|학원별곡|젝스키스|1990`,
+].map(t => t.split('\n').map(l => l.split('|')));
+// 뒤로 갈수록 문제는 어려워지지만 시간은 넉넉해져요. more: 글자판에 섞는 다른 글자 수(문제마다 조금씩 늘어요)
+const STAGE = [{ n: '몸풀기', sec: 30 }, { n: '합주', sec: 50, more: [2, 3, 3, 4] }, { n: '앙코르', sec: 75, more: [3, 4, 4, 5] }];
+const EACH = 4, TOTAL = STAGE.length * EACH, FULL = 1000, LOW = 300, OPEN = [.2, .42, .64], MISS = .08;
+const cut = e => [...new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(e)].map(x => x.segment);
+const letters = t => [...t.replace(/ /g, '')];
+// 이모지나 낱말이 겹치는 노래는 보기에 같이 넣지 않아요 (답이 둘로 보이지 않게)
+const alike = (a, b) => cut(a[0]).some(e => b[0].includes(e)) || a[1].split(' ').some(w => b[1].includes(w)) || b[1].split(' ').some(w => a[1].includes(w));
+const first = c => 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c.charCodeAt(0) - 0xac00) / 588)] || c;
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ── 이 기기에 저장 ── */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-emoji-' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('ieum-emoji-' + k, JSON.stringify(v)) } catch {} } };
+
+/* ── 랭킹: 이음 주소에서는 앱의 구글 로그인과 Firestore를 그대로 쓰고, 다른 곳(시험용)에서는 이 기기에만 저장해요 ── */
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; refresh();
+  });
+}
+async function saveScore(name, { s, c }) {
+  if (!net.on) { const r = { id: Date.now(), n: name, s, c }; store.set('rank', [...store.get('rank', []), r].sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 20)); return { me: r.id, best: s }; }
+  const { F, db, uid } = net, ref = F.doc(db, 'emojiScores', uid);
+  if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
+  const old = (await F.getDoc(ref)).data()?.s ?? -1;
+  if (s > old) await F.setDoc(ref, { s, c, at: F.serverTimestamp() });
+  return { me: uid, best: Math.max(s, old) };
+}
+async function loadRank() {
+  if (!net.on) return store.get('rank', []);
+  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'emojiScores'), F.orderBy('s', 'desc'), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', s: d.data().s }));
+}
+
+/* ── 한 판 ── */
+let g = null, q = null, mode = 'menu', screen = '', last = null;
+function pick(k) { // 요즘 나온 노래는 뒤로 미뤄서 안 나온 노래부터
+  let seen = store.get('seen', []); const all = SONGS[k], fresh = () => mix(all.filter(s => !seen.includes(s[1])));
+  let got = fresh().slice(0, EACH);
+  if (got.length < EACH) { const names = all.map(s => s[1]), keep = got.map(s => s[1]); seen = seen.filter(t => !names.includes(t)).concat(keep); got = got.concat(fresh().slice(0, EACH - got.length)); }
+  store.set('seen', [...new Set([...seen, ...got.map(s => s[1])])]);
+  return got.sort((a, b) => k ? letters(a[1]).length - letters(b[1]).length : 0); // 짧은 제목부터
+}
+function start() { g = { list: STAGE.flatMap((_, k) => pick(k).map(s => ({ s, k }))), i: 0, sum: 0, log: [] }; ask(); }
+function ask() {
+  const { s, k } = g.list[g.i], st = STAGE[k];
+  q = { emo: s[0], t: s[1], by: s[2], era: s[3], k, sec: st.sec, used: 0, open: 0, chars: letters(s[1]) };
+  if (k) {
+    const pool = mix([...new Set(SONGS[k].flatMap(x => letters(x[1])))].filter(c => !q.chars.includes(c)));
+    q.tiles = mix([...q.chars, ...pool.slice(0, st.more[g.i % EACH])]).map(c => ({ c, at: -1 })); q.slots = q.chars.map(() => -1); q.keep = new Set();
+  } else { q.opts = mix([s[1], ...mix(SONGS[0].filter(x => !alike(x, s))).slice(0, 3).map(x => x[1])]); q.out = new Set(); }
+  mode = 'play'; draw();
+}
+const worth = () => Math.round((FULL - (FULL - LOW) * Math.min(1, q.used / q.sec)) / 10) * 10;
+const emoji = e => { const n = cut(e).length; return `<div class="emo ${n > 3 ? 'l4' : ''}">${e}</div>`; };
+const dots = () => `<div class="dots" role="img" aria-label="${TOTAL}문제 중 ${g.i + 1}번째">${g.list.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'o' : 'x' : i === g.i ? 'now' : ''}"></i>`).join('')}</div>`;
+const hint = i => q.open <= i ? '아직 닫힘' : i === 0 ? `${q.era}년대` : i === 1 ? esc(q.by) : q.k ? '칸에 표시' : '하나 뺐어요';
+const hints = () => ['시대', '가수', q.k ? '초성' : '보기 빼기'].map((n, i) => `<span class="${q.open > i ? 'on' : ''}">${n}<b>${hint(i)}</b></span>`).join('');
+function draw() {
+  show('play', `<div class="top"><span class="do">${STAGE[q.k].n} ${g.i % EACH + 1}/${EACH}</span><span class="do">${num(g.sum)}점</span><button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#17174a"/></svg></button></div>
+  ${dots()}<div class="tv">${emoji(q.emo)}<div class="hints" id="hints" aria-live="polite">${hints()}</div>
+  <div class="time"><div class="bar"><i id="bar"></i></div><span id="worth" class="do"></span></div></div>
+  <div id="pad"></div>
+  <div class="two"><button class="sub" data-a="hint" id="hintBtn">힌트 먼저 보기</button><button class="sub" data-a="skip">모르겠어요</button></div>`, 'play');
+  pad(); tick();
+}
+function pad(shake) {
+  const el = $('pad');
+  if (!q.k) el.innerHTML = `<div class="choices">${q.opts.map((o, i) => `<button data-o="${i}" ${q.out.has(i) ? 'class="out" disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+  else {
+    let i = 0; const slot = () => { const n = i++, t = q.slots[n]; return t < 0 ? `<button class="e" data-s="${n}" aria-label="${n + 1}번째 빈칸">${q.open > 2 ? first(q.chars[n]) : ''}</button>` : `<button data-s="${n}" class="${q.keep.has(n) ? 'k' : ''}">${q.tiles[t].c}</button>`; };
+    el.innerHTML = `<div class="slots">${q.t.split(' ').map(w => `<span class="word">${[...w].map(slot).join('')}</span>`).join('')}</div><div class="tiles" style="margin-top:12px">${q.tiles.map((t, n) => `<button data-t="${n}" ${t.at < 0 ? '' : 'class="used" disabled'}>${t.c}</button>`).join('')}</div>`;
+  }
+  if (shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+}
+function openHints() {
+  let n = q.open; while (n < 3 && q.used >= OPEN[n] * q.sec) n++;
+  if (n === q.open) return; q.open = n;
+  if (n > 2 && !q.k) { const wrong = q.opts.map((o, i) => i).filter(i => q.opts[i] !== q.t && !q.out.has(i)); if (wrong.length) q.out.add(mix(wrong)[0]); }
+  $('hints').innerHTML = hints(); if (n > 2) { pad(); $('hintBtn').disabled = true; $('hintBtn').style.opacity = .4; }
+}
+function tick() { $('bar').style.transform = `scaleX(${Math.max(0, 1 - q.used / q.sec)})`; $('worth').textContent = num(worth()) + '점'; }
+function wrong() { q.used += q.sec * MISS; pad(true); try { navigator.vibrate?.(60); } catch {} }
+function choose(i) { if (q.opts[i] === q.t) return done(true); q.out.add(i); wrong(); }
+function put(n) {
+  const at = q.slots.indexOf(-1); if (at < 0 || q.tiles[n].at >= 0) return;
+  q.slots[at] = n; q.tiles[n].at = at;
+  if (q.slots.includes(-1)) return pad();
+  if (q.slots.every((t, i) => q.tiles[t].c === q.chars[i])) return done(true);
+  q.slots.forEach((t, i) => { if (q.tiles[t].c === q.chars[i]) q.keep.add(i); else { q.tiles[t].at = -1; q.slots[i] = -1; } }); wrong(); // 맞은 글자는 그대로 둬요
+}
+function take(n) { const t = q.slots[n]; if (t < 0 || q.keep.has(n)) return; q.tiles[t].at = -1; q.slots[n] = -1; pad(); }
+function done(ok) {
+  const p = ok ? worth() : 0; mode = 'answer'; g.sum += p; g.log.push({ t: q.t, by: q.by, p });
+  const next = g.list[g.i + 1], up = next && next.k > q.k;
+  show('answer', `${dots()}<div class="tv">${emoji(q.emo)}<h2>${esc(q.t)}</h2><p>${esc(q.by)}, ${q.era}년대</p><p class="do got">${ok ? `맞았어요! +${num(p)}점` : '다음엔 맞힐 수 있어요'}</p></div>
+  ${up ? `<p>${next.k === 1 ? '이제 <b>합주</b>예요. 글자를 눌러 제목을 채워 보세요. 시간은 더 넉넉해요.' : '마지막 <b>앙코르</b>예요. 제목이 길어지는 만큼 시간도 더 드려요.'}</p>` : ''}
+  <button class="go" data-a="next">${next ? '다음 문제' : '결과 보기'}</button><p style="text-align:center">지금까지 <b>${num(g.sum)}점</b></p>`, 'ans mid');
+}
+function next() { if (++g.i < TOTAL) ask(); else { last = { s: g.sum, c: g.log.filter(l => l.p).length, log: g.log }; mode = 'menu'; if (net.on && !(store.get('last', null)?.s >= last.s)) store.set('last', { s: last.s, c: last.c }); final(); } }
+let before = 0;
+function frame(now) {
+  const dt = Math.min(.25, (now - before) / 1000); before = now;
+  if (mode === 'play') { q.used += dt; if (q.used >= q.sec) done(false); else { openHints(); tick(); } }
+  requestAnimationFrame(frame);
+}
+
+/* ── 화면들 ── */
+function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="card ${cls}">${html}</div>`; $('app').scrollTop = 0; }
+const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+function rankList(all, id, top) {
+  if (!all.length) return '<p>아직 아무도 없어요. 첫 번째 기록을 남겨 보세요.</p>';
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${num(r.s)}</span></li>`;
+  return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
+}
+async function board(top, me) {
+  const el = $('board'); if (!el) return;
+  if (net.on && net.st !== 'in') { el.innerHTML = `<p>${{ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]}</p>`; return; }
+  try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  catch (e) { console.error(e); if (el.isConnected) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
+}
+const refresh = () => ({ home, final })[screen]?.();
+const canSend = () => net.on && net.st === 'in' && net.name;
+const TITLES = [[10000, '걸어 다니는 노래방이에요'], [8000, '전주만 들어도 알겠는데요'], [5500, '노래 좀 들어 보셨네요'], [3000, '아는 노래가 꽤 많아요'], [0, '한 판 더 하면 더 잘돼요']];
+async function final(err) {
+  const mine = last;
+  if (canSend() && !mine.sent && !mine.busy && !err) return send(net.name);
+  const typed = $('nick')?.value ?? store.get('nick', '');
+  const input = `<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
+  const act = mine.sent || mine.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수가 올라가요.</p>' : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">점수 다시 올리기</button>' : input;
+  show('final', `<div><h2>${TITLES.find(t => mine.s >= t[0])[1]}</h2><p class="do pts">${num(mine.s)}</p><p>${TOTAL}문제 중 <b>${mine.c}문제</b>를 맞혔어요.</p></div>${act}${err ? `<p class="err" role="alert">${err}</p>` : ''}
+  <div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="start">다시 하기</button></div>
+  <div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${mine.busy ? '점수를 올리는 중…' : '랭킹'}</h3><div id="board"><p>${WAIT}</p></div></div>
+  <div><h3>이번 판에 나온 노래</h3><p class="tiny" style="margin:2px 0 8px">누르면 유튜브에서 찾아 들을 수 있어요. 다음 오픈마이크 곡으로 어때요?</p>
+  <ol class="songs">${mine.log.map(l => `<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.by + ' ' + l.t)}" target="_blank" rel="noopener"><span><b>${esc(l.t)}</b><small>${esc(l.by)}</small></span><span>${l.p ? '+' + num(l.p) : '놓침'}</span></a></li>`).join('')}</ol></div>`);
+  if (mine.busy) return;
+  const all = await board(10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
+  const pos = all.findIndex(r => r.id === mine.me);
+  if (pos >= 0) $('place').textContent = mine.best > mine.s ? `내 최고 기록 ${num(mine.best)}점은 ${pos + 1}위예요` : `${pos + 1}위에 올랐어요!`;
+}
+async function send(name) {
+  const mine = last; if (mine.busy || mine.sent) return; mine.busy = 1; if (canSend()) final(); else { const b = document.querySelector('form .go'); if (b) { b.disabled = true; b.textContent = '올리는 중…'; } }
+  let err; try { Object.assign(mine, await saveScore(name, mine), { sent: 1 }); store.set('last', null); }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  mine.busy = 0; if (last === mine && screen === 'final') final(err);
+}
+// 전에 못 올린 점수가 이 기기에 있으면 첫 화면을 열 때 올려요
+let flushed = 0;
+async function flush() { const left = store.get('last', null); if (flushed || !canSend() || !left) return; flushed = 1; try { await saveScore(net.name, left); store.set('last', null); } catch (e) { console.error(e); } }
+const MIC = '<svg viewBox="0 0 92 120" aria-hidden="true"><g transform="rotate(-24 46 60)" stroke="#17174a" stroke-width="5" stroke-linejoin="round"><path d="M34 50h26l-6 62H40Z" fill="#ff4b86"/><path d="M50 50h10l-6 62h-7Z" fill="#c92861" stroke="none"/><path d="M34 50h26l-6 62H40Z" fill="none"/><circle cx="47" cy="30" r="23" fill="#fffaf0"/><path d="M27 20q20 12 40 0M25 34q22 14 44 0M38 9q-6 21 2 43M56 9q6 21-2 43" fill="none" stroke-width="2.5"/><rect x="27" y="45" width="40" height="11" rx="5" fill="#29c6c3"/></g></svg>';
+async function home() {
+  mode = 'menu';
+  show('home', `<div class="hero"><div class="tv" aria-hidden="true"><div class="emo">🌸🔚</div><p class="do lyric">벚꽃 엔딩</p></div>${MIC}${MIC}</div>
+  <h1>이모지 노래 맞히기</h1>
+  <p>이모지를 보고 노래 제목을 맞히세요. 빨리 맞힐수록 점수가 높고, 기다리면 시대, 가수, 초성 힌트가 차례로 열려요. 소리는 나지 않아요.</p>
+  <button class="go" data-a="start">시작하기</button>
+  <div class="steps"><p><b>몸풀기</b><span>넷 중 하나 고르기</span></p><p><b>합주</b><span>글자를 눌러 짧은 제목 채우기</span></p><p><b>앙코르</b><span>조금 더 긴 제목 채우기</span></p></div>
+  <div><h3 style="margin-bottom:8px">랭킹</h3><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  await flush(); if (screen === 'home') board(5);
+}
+function pause() { if (mode !== 'play') return; mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid'); }
+const ACT = { start, next, home, pause, send: () => send(net.name), skip: () => done(false), resume() { mode = 'play'; draw(); if (q.open > 2) { $('hintBtn').disabled = true; $('hintBtn').style.opacity = .4; } }, hint() { if (q.open < 3) { q.used = Math.max(q.used, OPEN[q.open] * q.sec); openHints(); tick(); } } };
+
+$('app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.a) ACT[d.a](); else if (mode === 'play') { if (d.o) choose(+d.o); else if (d.t) put(+d.t); else if (d.s) take(+d.s); }
+});
+$('app').addEventListener('input', e => { if (e.target.id === 'nick') store.set('nick', e.target.value); });
+$('app').addEventListener('submit', e => { e.preventDefault(); const n = $('nick').value.trim(); n ? send(n) : $('nick').focus(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+home();
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; refresh(); });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
