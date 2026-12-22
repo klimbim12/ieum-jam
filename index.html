@@ -351,8 +351,8 @@ dialog::backdrop{background:#0008}
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
   <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button></div>
-  <img id="guideImg1" src="guide1.jpg?v=1" alt="1부 사용법: 1 구글 로그인하기, 2 닉네임 또는 이름 저장하기, 3 정해진 곡 올리기, 발표 순서 정하기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
-  <img id="guideImg2" src="guide.jpg?v=7" alt="이음 합주 게시판 사용법: 1 링크 열고 Google로 로그인, 2 닉네임 또는 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 합주곡 확정과 모집 완료, 6 곡별 대화방, 7 악보 PDF, 8 나의 합주 기록" style="width:100%;height:auto;border-radius:12px;display:block">
+  <img id="guideImg1" data-src="guide1.webp?v=1" width="1080" height="3445" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg2" data-src="guide2.webp?v=1" width="1080" height="4880" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 8 고칠 때는 두 번 눌러 확인, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
     <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
@@ -398,7 +398,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.123 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.124 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1178,6 +1178,7 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   let gNow = "2";
   const showG = g => {
     gNow = g;
+    const im = document.getElementById("guideImg" + g); if (!im.getAttribute("src")) im.src = im.dataset.src; // 그림은 볼 때만 받아요
     document.getElementById("guideImg1").hidden = g !== "1";
     document.getElementById("guideImg2").hidden = g !== "2";
     document.querySelectorAll("#guideTabs [data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
