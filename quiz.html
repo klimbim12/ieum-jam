@@ -488,7 +488,7 @@ async function netStart() {
   });
 }
 const note = t => `<p class="empty">${t}</p>`;
-const SHUT = '랭킹은 이음 첫 화면에서 모임 질문에 답한 회원에게만 보여요. 점수는 이 기기에 남아 있고, 답하면 저절로 올라가요.';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요. 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.';
 const pend = () => store.get('pend', {}); // 아직 못 올린 점수 {영역: 배수를 곱한 점수}
 const rankBox = () => net.on ? `<div><h3>듣기 평가 랭킹</h3><div id="rank">${note('불러오는 중…')}</div><p class="tiny" style="margin-top:6px">건반·기타·베이스·드럼·합주의 최고 점수를 더해요. 오카리나와 멜로디카은 건반과, 카혼은 드럼과 견줘서 높은 점수가 들어가요. 쉬움은 1배, 중간은 2배, 어려움은 3배, 만점은 1,500점이에요.</p></div>` : '';
 async function upload() {
