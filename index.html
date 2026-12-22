@@ -201,18 +201,30 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 #showList ol{list-style:none;margin:0;padding:0;display:grid;gap:.2em}#showList small{display:inline-block;font-size:.8em;color:var(--mute)}
 #showList b small{display:block;font-weight:400}.showpt{display:inline-block;margin-right:1em}
 @media(max-width:719px) and (orientation:portrait){#showList{grid-template-columns:auto minmax(0,1fr)}#showList ol{grid-column:2}}
+/* 운영자가 띄운 한 줄 공지 (맨 위) 와 관리자 화면 */
+.notice{margin:0;background:#ffe3d9;color:#16171c;padding:12px 16px;text-align:center;font-size:17px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+#admDlg[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--bg);overscroll-behavior:contain}
+.admbar{position:sticky;top:0;z-index:1;background:var(--stage);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}.admbar>div{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.admbar h2{margin:0;font:400 24px/1.2 "Black Han Sans",sans-serif}.admbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 16px}
+#admDlg>.dl{max-width:672px;margin:0 auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}#admDlg .hint{font-size:15px}
+.adm{background:var(--card);border:1px solid var(--line);border-radius:14px}.adm summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:12px 14px;min-height:52px}.adm summary::-webkit-details-marker{display:none}
+.adm summary b{font-size:17px}.adm summary span{margin-left:auto;font-size:14px;color:var(--mute);overflow-wrap:anywhere}.adm summary::after{content:"▾";color:var(--mute)}.adm[open] summary::after{content:"▴"}
+.adm>div,.adm>form{display:grid;gap:10px;padding:2px 14px 14px}.adm .my{margin:0}.adm .my li{align-items:center}.adm label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.adm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}.adm input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
+.adm button:disabled{opacity:.4;cursor:default}
 </style>
 <link rel="stylesheet" href="theme.css?v=4">
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
+<p class="notice" id="notice" role="status" hidden></p>
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
     <div style="display:inline-block"><h1>이음-<b>음악으로 잇다</b></h1><div class="since">2016년 8월부터 이어지다</div></div>
     <button class="me" id="installBtn" style="margin-left:auto" hidden>📲 앱 설치</button>
     <button class="me" id="guideBtn">사용법</button>
+    <button class="me" id="admBtn" hidden>⚙ 관리자</button>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
@@ -268,7 +280,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
   <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
-  <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span> <button class="ghost" id="trashBtn" style="margin-top:4px;min-height:36px;font-size:13px" hidden></button></p>
+  <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
 </main>
 
 <footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span></footer>
@@ -350,12 +362,37 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">추가</button></div>
 </form></dialog>
 
-<dialog id="trashDlg"><div class="dl">
-  <h2>지운 곡 되살리기</h2>
-  <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요. 이 창은 운영자에게만 보여요.</p>
-  <div id="trash"></div>
-  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+<!-- 관리자 화면: 운영자에게만 보여요. 관리할 것을 더할 때는 details.adm 을 하나 더 붙이고 drawAdmin() 에서 채워요 -->
+<dialog id="admDlg" aria-labelledby="admT"><div class="admbar"><div><h2 id="admT">관리자 화면</h2><button type="button" data-close>‹ 이음으로 돌아가기</button></div></div><div class="dl">
+  <p class="hint">운영자에게만 보여요. 여기서 바꾸면 회원 모두의 화면에 바로 나타나요.</p>
+  <p class="over" id="admOld" hidden>공지와 운영자 추가는 Firestore 보안 규칙을 새로 게시하면 열려요. 날짜 바꾸기와 지운 곡 되살리기는 지금도 돼요.</p>
+  <details class="adm"><summary><b>📢 공지</b><span id="ntS"></span></summary><form id="ntForm">
+    <p class="hint">맨 위에 한 줄로 보여요. 내릴 때까지 계속 떠 있어요.</p>
+    <input id="ntIn" maxlength="100" required aria-label="공지" placeholder="예: 이번 달은 7시 시작이에요" autocomplete="off">
+    <div class="row"><button type="button" class="ghost" id="ntOff">공지 내리기</button><button class="pri" id="ntOn">공지 띄우기</button></div>
+  </form></details>
+  <details class="adm"><summary><b>📅 오픈마이크 날짜</b><span id="dayS"></span></summary><form id="dayForm">
+    <label>어느 달<select id="dayM"></select></label>
+    <label>새 날짜<input type="date" id="dayIn" required></label>
+    <p class="hint" id="dayInfo" role="status"></p>
+    <div class="row"><button type="button" class="ghost" id="dayBase">원래 날짜로</button><button class="pri" id="dayOk">날짜 바꾸기</button></div>
+  </form></details>
+  <details class="adm"><summary><b>🎵 지운 곡 되살리기</b><span id="trashS"></span></summary><div>
+    <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요.</p>
+    <div id="trash"></div>
+  </div></details>
+  <details class="adm"><summary><b>👤 운영자</b><span id="opS"></span></summary><div>
+    <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 후기와 악보도 지울 수 있어요.</p>
+    <ul class="my" id="opList"></ul>
+    <form id="opForm" style="display:grid;gap:10px" hidden>
+      <label>회원 목록에서 고르기<select id="opIn" required></select></label>
+      <p class="hint" id="opHint"></p>
+      <div class="row"><button class="pri" id="opAdd">운영자로 추가</button></div>
+    </form>
+    <p class="hint" id="opNo" hidden>운영자를 추가하거나 빼는 것은 이음을 처음 만든 운영자만 할 수 있어요.</p>
+  </div></details>
 </div></dialog>
+
 <dialog id="libDlg"><div class="dl">
   <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
   <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
@@ -420,7 +457,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.127 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.128 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -483,10 +520,16 @@ async function start() {
   addEventListener("beforeunload", e => { if (waiting.size) { e.preventDefault(); e.returnValue = ""; } });
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
-  // 오픈마이크 날: 매달 넷째 주 금요일. 다른 날에 여는 달만 여기에 적어요. 예: "2027-05": 21
-  const DAYS = { "2027-12": 17 };
-  const openDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, DAYS[k] || 22 + (12 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay()) % 7)); };
-  const dayText = k => { const d = openDay(k); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`; };
+  // 오픈마이크 날: 매달 넷째 주 금요일. BASE 는 처음부터 다른 날에 여는 달이고, 그 뒤에 바꾼 날은 관리자 화면에서 months/2027-05 의 day 에 저장해요
+  // days 는 로그인하기 전에도 맞는 달이 나오게 이 기기에 적어 둬요
+  const BASE = { "2027-12": 17 }, lastDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+  const okDay = (k, d) => Number.isInteger(d) && d >= 1 && d <= lastDay(k);
+  let days = {}; try { days = JSON.parse(localStorage.getItem("om-days")) || {}; } catch (e) {}
+  const dateOf = (k, d) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const baseDay = k => BASE[k] || 22 + (12 - dateOf(k, 1).getUTCDay()) % 7;
+  const openDay = k => dateOf(k, okDay(k, days[k]) ? days[k] : baseDay(k));
+  const dText = d => `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`;
+  const dayText = k => dText(openDay(k));
   // 처음 보여 줄 달: 오픈마이크가 끝나고 4일 뒤 0시부터 다음 달을 보여 줘요 (한국 시각)
   // 예: 2027년 1월은 22일(금)에 열려서 26일(화)부터 2월이 나와요
   const defMonth = (now = Date.now()) => { let k = START; while (now + 9 * 36e5 >= openDay(k).getTime() + 4 * 864e5) k = shift(k, 1); return k; };
@@ -551,11 +594,11 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    me = null; admin = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd].forEach(f => f && f());
-    unSongs = unUsers = unChat = unRev = unStage = unOrd = null;
+    me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
+    unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
-    revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false; $("trashBtn").hidden = true;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn"].forEach(i => $(i).hidden = true);
+    revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice"].forEach(i => $(i).hidden = true);
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
@@ -563,19 +606,122 @@ async function start() {
     me = u;
     ["appBar", "meBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
     $("gate").hidden = true;
-    // 운영자 여부는 보안 규칙이 판단해요: adminCheck 문서를 읽을 수 있으면 운영자
-    $("adminTag").textContent = "";
-    F.getDoc(doc(db, "adminCheck", u.uid)).then(() => {
-      if (me !== u) return;
-      admin = true; $("adminTag").textContent = "운영자로 들어왔어요."; drawTrash(); sweepTrash(); render();
-    }).catch(() => {});
+    $("adminTag").textContent = ""; checkAdmin();
     unUsers = onSnapshot(collection(db, "users"), snap => {
       names = {}; snap.forEach(d => names[d.id] = d.data().name);
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews();
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin();
   }
+
+  // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
+  // 누가 무엇을 바꿀 수 있는지는 보안 규칙이 정해요. adminCheck 를 읽을 수 있으면 운영자, ownerCheck 도 읽을 수 있으면 운영자를 추가하고 빼는 주인
+  var owner, unDays, unNotice, unMine, unOps, ops, notice, opArmed, opArmedAt; // notice: null 이면 아직 못 읽음 (규칙 게시 전이거나 불러오는 중)
+  async function checkAdmin() {
+    const u = me, can = (c, now) => F.getDoc(doc(db, c, u.uid)).then(() => true, e => e.code === "permission-denied" ? false : now); // 인터넷이 끊긴 것이면 그대로 둬요
+    const [a, o] = await Promise.all([can("adminCheck", admin), can("ownerCheck", owner)]);
+    if (me !== u) return;
+    const first = a && !admin; admin = a; owner = o;
+    $("admBtn").hidden = !a; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
+    if (first) { drawTrash(); sweepTrash(); }
+    if (a) watchOps(); else if ($("admDlg").open) $("admDlg").close();
+    render();
+  }
+  // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
+  function watchAdmin() {
+    if (!me) return;
+    unNotice = unNotice || onSnapshot(doc(db, "settings", "notice"), d => {
+      notice = d.data()?.x || ""; $("notice").textContent = "📢 " + notice; $("notice").hidden = !notice; drawAdmin();
+    }, () => { unNotice = null; notice = null; $("notice").hidden = true; drawAdmin(); });
+    let was = null; // 운영자가 되거나 빠지면 새로고침하지 않아도 바로 바뀌어요
+    unMine = unMine || onSnapshot(doc(db, "admins", me.uid), d => { if (was !== null && was !== d.exists()) checkAdmin(); was = d.exists(); }, () => { unMine = null; });
+  }
+  function watchOps() {
+    unOps = unOps || onSnapshot(collection(db, "admins"), snap => { ops = snap.docs.map(d => d.id); drawAdmin(); }, () => { unOps = null; ops = []; drawAdmin(); });
+  }
+  function watchDays() {
+    unDays = onSnapshot(collection(db, "months"), snap => {
+      if (snap.metadata.fromCache) return;
+      const home = month === defMonth(); days = {};
+      snap.forEach(d => { if (okDay(d.id, d.data().day)) days[d.id] = d.data().day; });
+      try { localStorage.setItem("om-days", JSON.stringify(days)); } catch (e) {}
+      // 첫 화면을 보고 있었다면 새 날짜에 맞는 달로 옮겨요. 무언가 쓰던 중이면 그대로 둬요
+      const busy = dragging || $("rvX").value.trim() || document.querySelector("dialog[open]:not(#admDlg,#guideDlg,#nameDlg)");
+      if (home && !busy && month !== defMonth()) goMonth(defMonth()); else render();
+    }, e => console.error(e));
+  }
+  const setHtml = (el, h) => { if (el._h !== h) { const v = el.value; el._h = h; el.innerHTML = h; if (v !== undefined) { el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; } } }; // 고르던 것은 그대로 둬요
+  function drawAdmin() {
+    if (!admin || !$("admDlg").open) return;
+    const wait = notice === null;
+    $("admOld").hidden = !wait;
+    $("ntS").textContent = wait ? "" : notice ? "떠 있어요" : "없음";
+    $("ntIn").disabled = $("ntOn").disabled = wait; $("ntOff").disabled = !notice; $("ntOn").textContent = notice ? "공지 바꾸기" : "공지 띄우기";
+    // 날짜: 지금 달부터 열두 달
+    const b = defMonth(), ks = Array.from({ length: 12 }, (_, i) => shift(b, i));
+    $("dayS").textContent = dayText(b);
+    setHtml($("dayM"), ks.map(k => `<option value="${k}">${k.slice(0, 4)}년 ${dayText(k)}${days[k] ? " (바꿈)" : ""}</option>`).join(""));
+    drawDay();
+    // 운영자
+    $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
+    const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
+    const abc = (a, b) => nm(a).localeCompare(nm(b), "ko"), songN = u => allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length;
+    setHtml($("opList"), (owner ? `<li><span><b>${esc(nm(me.uid))}</b> <small style="color:var(--mute)">나 · 언제나 운영자예요</small></span></li>` : wait ? "" : "<li><b>이음을 처음 만든 운영자</b></li>")
+      + ops.filter(u => !(owner && u === me.uid)).sort(abc).map(u => `<li><b>${esc(nm(u))}</b>${owner ? `<button type="button" class="ghost" data-op="${esc(u)}" style="min-height:40px;color:var(--acc)">${opArmed === "del:" + u ? "정말 뺄까요?" : "빼기"}</button>` : ""}</li>`).join(""));
+    $("opForm").hidden = !owner || wait; $("opNo").hidden = owner || wait;
+    if (!owner) return;
+    const list = Object.keys(names).filter(u => u !== me.uid && !ops.includes(u)).sort(abc);
+    setHtml($("opIn"), `<option value="">회원을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}">${esc(nm(u))}${same(u) ? ` (참여 ${songN(u)}곡)` : ""}</option>`).join(""));
+    const v = $("opIn").value;
+    $("opHint").textContent = v && same(v) ? "이름이 같은 회원이 또 있어요. 그분께 이름을 잠깐 바꿔 달라고 한 뒤 고르면 확실해요." : "목록에 없는 분은 먼저 이음에 로그인해서 이름을 정해야 해요.";
+    $("opAdd").disabled = !v; $("opAdd").textContent = v && opArmed === "add:" + v ? `${nm(v)} 님이 맞나요? 한 번 더 눌러요` : "운영자로 추가";
+  }
+  // 고른 날짜로 바꾸면 무엇이 달라지는지 미리 알려 줘요
+  const pickedDay = () => { const k = $("dayM").value, v = $("dayIn").value; return v.slice(0, 7) === k && okDay(k, Number(v.slice(8))) ? Number(v.slice(8)) : 0; };
+  function drawDay() {
+    const k = $("dayM").value; if (!k) return;
+    const d = pickedDay(), now = openDay(k).getUTCDate(), mo = Number(k.slice(5)), nx = Number(shift(k, 1).slice(5)), go = dateOf(k, d + 4);
+    $("dayInfo").textContent = !d ? `${mo}월 안에서 골라 주세요.`
+      : d === now ? `지금 ${dayText(k)}이에요. 첫 화면과 테마는 ${dText(go)}부터 ${nx}월로 넘어가요.`
+      : Date.now() + 9 * 36e5 >= go.getTime() ? `${dText(dateOf(k, d))}로 바꾸면 이미 지난 날이라, ${mo}월은 끝난 달이 되고 첫 화면이 바로 ${nx}월로 넘어가요.`
+      : `${dText(dateOf(k, d))}로 바꾸면 첫 화면과 테마는 ${dText(go)}부터 ${nx}월로 넘어가요.`;
+    $("dayOk").disabled = !d || d === now;
+    $("dayBase").disabled = now === baseDay(k); $("dayBase").textContent = `원래 날짜로 (${mo}월 ${baseDay(k)}일)`;
+  }
+  function fillDay() {
+    const k = $("dayM").value; if (!k) return;
+    $("dayIn").min = k + "-01"; $("dayIn").max = k + "-" + lastDay(k); $("dayIn").value = openDay(k).toISOString().slice(0, 10); drawDay();
+  }
+  function saveDay(k, d) {
+    setDoc(doc(db, "months", k), { day: d === baseDay(k) ? deleteField() : d }, { merge: true })
+      .then(() => { ok(`${Number(k.slice(5))}월 오픈마이크를 ${dText(dateOf(k, d))}로 바꿨어요`); if ($("dayM").value === k) fillDay(); }).catch(fail);
+  }
+  $("admBtn").onclick = () => {
+    opArmed = null; $("ntIn").value = notice || ""; $("admDlg").showModal();
+    if (notice === null) { checkAdmin(); watchAdmin(); }
+    drawAdmin(); $("dayM").selectedIndex = 0; fillDay(); drawTrash();
+  };
+  $("ntForm").onsubmit = e => {
+    e.preventDefault(); const x = $("ntIn").value.trim(); if (!x) return;
+    setDoc(doc(db, "settings", "notice"), { x, by: me.uid, at: serverTimestamp() }).then(() => ok("공지를 띄웠어요")).catch(fail);
+  };
+  $("ntOff").onclick = () => deleteDoc(doc(db, "settings", "notice")).then(() => { $("ntIn").value = ""; alertBox("✓ 공지를 내렸어요", true); }).catch(fail);
+  $("dayM").onchange = fillDay; $("dayIn").oninput = $("dayIn").onchange = drawDay;
+  $("dayForm").onsubmit = e => { e.preventDefault(); const d = pickedDay(); if (d) saveDay($("dayM").value, d); };
+  $("dayBase").onclick = () => { const k = $("dayM").value; saveDay(k, baseDay(k)); };
+  // 운영자를 추가하거나 뺄 때는 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
+  const opSure = key => { if (opArmed !== key) { opArmed = key; opArmedAt = Date.now(); drawAdmin(); return false; } if (Date.now() - opArmedAt < 500) return false; opArmed = null; drawAdmin(); return true; };
+  $("opIn").onchange = () => { opArmed = null; drawAdmin(); };
+  $("opForm").onsubmit = e => {
+    e.preventDefault(); const u = $("opIn").value; if (!u || !opSure("add:" + u)) return;
+    setDoc(doc(db, "admins", u), { at: serverTimestamp() }).then(() => alertBox(`✓ ${nm(u)} 님을 운영자로 추가했어요`, true)).catch(fail);
+  };
+  $("opList").addEventListener("click", e => {
+    const u = e.target.closest("[data-op]")?.dataset.op; if (!u || !opSure("del:" + u)) return;
+    deleteDoc(doc(db, "admins", u)).then(() => alertBox(`✓ ${nm(u)} 님을 운영자에서 뺐어요`, true)).catch(fail);
+  });
+
   A.onAuthStateChanged(auth, u => {
     leave();
     if (!u) { $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; return; }
@@ -632,14 +778,13 @@ async function start() {
   }
   function drawTrash() {
     const list = [...trash.songs, ...trash.stage1].sort((a, b) => b.ts - a.ts);
-    $("trashBtn").hidden = !admin; $("trashBtn").textContent = "지운 곡 되살리기" + (list.length ? ` (${list.length})` : "");
+    $("trashS").textContent = list.length ? list.length + "곡" : "없음";
     $("trash").innerHTML = list.length ? `<ul class="my" style="margin:0">${list.map(s => {
       const [y, m] = s.was.split("-").map(Number), n = leftDays(s), ppl = s.c === "songs" ? new Set(Object.values(s.parts || {}).flat()).size : 0;
       const info = [`${y}년 ${m}월 ${s.c === "songs" ? "2부" : "1부 " + s.team}`, ppl ? `참여 ${ppl}명` : "", `${hm({ toDate: () => new Date(s.ts) })}에 지움`, n > 0 ? `${n}일 남음` : "곧 사라져요"].filter(Boolean).map(x => `<span style="display:inline-block">${esc(x)}</span>`).join(" · ");
       return `<li style="flex-wrap:nowrap;align-items:center;padding-bottom:6px"><span>${esc(s.t)} - ${esc(s.a)}<br><small style="color:var(--mute)">${info}</small></span><button class="ghost" data-c="${s.c}" data-id="${esc(s.id)}" style="min-height:40px;flex:none">되살리기</button></li>`; }).join("")}</ul>`
       : `<p class="hint">지운 곡이 없어요. 곡을 지우면 ${KEEP}일 동안 여기에 남아 있어요.</p>`;
   }
-  $("trashBtn").onclick = () => { drawTrash(); $("trashDlg").showModal(); };
   $("trash").addEventListener("click", e => {
     const b = e.target.closest("[data-c]"), s = b && trash[b.dataset.c].find(x => x.id === b.dataset.id); if (!s) return;
     b.disabled = true;
@@ -1003,6 +1148,7 @@ async function start() {
   function render() {
     paint();
     if (!me) return;
+    drawAdmin();
     $("meName").textContent = myName() || "정하기";
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -1051,7 +1197,7 @@ async function start() {
   const fail = e => { console.error(e); alertBox("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const tooLate = () => { alertBox(`${mName(month)} 오픈마이크가 끝나서 저장하지 못했어요. ${mName(defMonth())}에 올려 주세요.`); render(); };
   const ok = t => alertBox("✓ " + t + " · 모두에게 바로 보여요", true);
-  function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;border-radius:12px;margin:0;z-index:9"; p.textContent = t; document.body.append(p); setTimeout(() => p.remove(), 3500); }
+  function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;inset:auto 12px 12px;width:auto;border:0;border-radius:12px;margin:0;z-index:9"; p.textContent = t; p.popover = "manual"; document.body.append(p); try { p.showPopover(); } catch (e) {} /* 열린 창보다 위에 */ setTimeout(() => p.remove(), 3500); }
 
   $("list").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
