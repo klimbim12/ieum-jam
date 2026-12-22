@@ -9,6 +9,7 @@
 - `game.html`: 기다리는 동안 혼자 하는 '이음 붕어빵집' 게임. 같은 구글 로그인으로 회원 랭킹(Firestore `gameScores`, 회원마다 최고 점수 하나)에 올라가요. 보안 규칙에 `gameScores` 블록이 있어야 해요
 - `rhythm.html`: 같은 자리에서 하는 '이음 리듬왕 뽑기' 리듬 게임. 랭킹은 Firestore `rhythmScores` (회원마다 최고 점수 하나)
 - `emoji.html`: 이모지를 보고 가요 제목을 맞히는 퀴즈 '이모지 노래 맞히기'. 노래는 파일 위쪽 `SONGS` 에 한 줄씩. 랭킹은 Firestore `emojiScores` (회원마다 최고 점수 하나)
+- `chosung.html`: 초성을 보고 글자를 골라 가요 제목을 맞히는 '이음 초성 노래방'. 노래는 파일 위쪽 `SONGS` 에 한 줄씩(제목|가수|시대|난이도). 랭킹은 Firestore `chosungScores` (회원마다 최고 점수 하나)
 - 후기: 1부·2부 구분 없이 자유롭게 쓰는 소감 게시판 (Firestore `reviews`). 수정은 쓴 사람만, 삭제는 쓴 사람과 운영자. 보안 규칙에 `reviews` 블록이 있어야 해요
 
 데이터는 Firebase(Authentication + Firestore)에 저장되고, 접근 권한은 Firebase 콘솔의 Firestore 보안 규칙이 정해요.
