@@ -38,7 +38,7 @@ h1 b{color:var(--acc);font-weight:400}
 .bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .tab{background:#2a2c34;color:#d9d7d0;padding:0 14px;font-size:15px}
 .tab[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
-.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{background:#2a2c34;color:#fff;width:44px;font-size:20px}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}@media(max-width:389px){.mon strong{font-size:28px}.seg em{font-size:13px !important}}
+.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}/* 달 화살표: 테마가 있는 달에는 그 달의 강조색 (--t-…) */#prevM,#nextM{background:var(--t-hacc,var(--acc));color:var(--t-haccink,#fff);box-shadow:0 2px 8px #0003}.mon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}@media(min-width:720px){.mon{justify-content:center;gap:14px}.mon div{flex:0 1 auto;min-width:520px}}@media(max-width:719px){.mon button{width:46px;height:46px}}@media(max-width:389px){.mon strong{font-size:28px}.seg em{font-size:13px !important}}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
@@ -151,9 +151,6 @@ dialog::backdrop{background:#0008}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
 .pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
 .pk span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.pk small{color:var(--mute);font-size:13px}
-.edge{position:fixed;top:50%;transform:translateY(-50%);z-index:6;width:48px;height:72px;border-radius:14px;background:var(--acc);color:#fff;font:700 40px/1 sans-serif;box-shadow:0 4px 14px #0004;display:flex;align-items:center;justify-content:center;opacity:.92}
-.edge.l{left:6px}.edge.r{right:6px}.edge small{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
-@media(max-width:719px){.edge{top:auto;bottom:14px;transform:none;width:auto;height:44px;padding:0 14px;font-size:22px;gap:4px;border-radius:99px}.edge.l{left:10px}.edge.r{right:10px}.edge small{position:static;font-size:14px;color:#fff;font-weight:700}body{padding-bottom:72px}}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
@@ -173,7 +170,6 @@ dialog::backdrop{background:#0008}
 .gplay.full{border-radius:0;width:100%;height:100%;max-width:none}.gplay.full iframe{flex:1;height:auto;min-height:0}
 .gplay.fix{position:fixed;inset:0;z-index:99;height:auto}#games:has(.fix){position:static}body:has(.fix){overflow:hidden}html:has(.fix){overscroll-behavior:none}.fix .gbar{touch-action:none}
 @media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}}
-@media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
@@ -211,7 +207,7 @@ dialog::backdrop{background:#0008}
     <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
   <div id="appBar" hidden>
-    <div class="mon"><button id="prevM" aria-label="이전 달">‹</button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달">›</button></div>
+    <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
@@ -233,7 +229,6 @@ dialog::backdrop{background:#0008}
   </div>
   <section class="stats" id="stats" hidden></section>
   <div id="list"></div>
-  <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
     <div id="p1Main">
       <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn">⛶ 공연 순서 전체화면 보기</button></div>
@@ -397,7 +392,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.113 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.114 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -578,8 +573,6 @@ async function start() {
     a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><div class="gbar"><button type="button" data-g="full">⛶ 전체화면</button><button type="button" data-g="close">게임 닫기</button></div></div>`);
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-  $("edgeL").onclick = () => { goPart(sidePart(-1)); scrollTo({ top: 0, behavior: "smooth" }); };
-  $("edgeR").onclick = () => { goPart(sidePart(1)); scrollTo({ top: 0, behavior: "smooth" }); };
   // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기
   let sw = null;
   addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
@@ -861,7 +854,6 @@ async function start() {
     const p1 = part === "1", rv = part === "r";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv;
-    [["edgeL", -1], ["edgeR", 1]].forEach(([id, n]) => { const to = sidePart(n), t = to === "r" ? "후기" : to + "부"; $(id).hidden = !to; $(id).querySelector("small").textContent = t; $(id).setAttribute("aria-label", t + "로 가기"); });
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;

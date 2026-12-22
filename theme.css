@@ -20,5 +20,4 @@
 [data-theme-on] header .add{background:var(--t-hacc);color:var(--t-haccink)}
 /* 카드와 창 */
 [data-theme-on] :is(.song,.team,.st,.rvf,.rvc,.pk,dialog){--ink:var(--t-cink);--mute:var(--t-cmute);--acc:var(--t-cacc);--bg:var(--t-cbg);color:var(--ink)}
-[data-theme-on] :is(.pri,.chat.unread,.edge){background:var(--t-cacc);color:var(--t-caccink)}
-[data-theme-on] .edge{border:2px solid var(--t-card)}
+[data-theme-on] :is(.pri,.chat.unread){background:var(--t-cacc);color:var(--t-caccink)}
