@@ -46,7 +46,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     });
     await each(x.chat, del);
     await each(x.files, (b, f) => { for (let i = 0; i < (f.n || 0); i++) b.delete(doc(f.ref, "chunks", String(i))); del(b, f); }, null, 5);
-    step("후기와 라운지 글, 댓글을 지우는 중");
+    step("후기와 수다 글, 댓글을 지우는 중");
     await each(x.hearts, (b, r) => b.update(r.ref, { h: F.arrayRemove(u) }), noMile);
     await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
     await each(x.coms, del, noMile);
@@ -81,7 +81,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     const li = [
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
-      [line(n(x.talk, "라운지 글 #개"), n(x.talkComs, "라운지 댓글 #개"), n(x.likes, "하트 누른 글 #개")), ""],
+      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n(x.likes, "공감한 글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
