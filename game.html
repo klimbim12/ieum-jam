@@ -182,9 +182,12 @@ const pick = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + M
 
 /* ── 숫자 조절은 여기서 ── */
 const DAY_SEC = 45, SLOTS = 3, TRAY = 16, LIFE = 20, MOLDS = 12;
-const BAD_LIFE = 1, LOST_LIFE = 3;              // 덜 익거나 탄 걸 꺼낼 때 / 손님이 화났을 때 줄어드는 생명
-const THANKS = 1.4;                             // 다 받은 손님이 덤을 기다려 주는 시간(초)
-const plan = d => ({ gap: Math.max(.8, 4.2 * .85 ** (d - 1)), hi: Math.min(5, 2 + Math.floor(d / 2)), lo: d > 4 ? 2 : 1, wait: 33 * .86 ** (d - 1) });
+const BAD_LIFE = 1, LOST_LIFE = 2;              // 덜 익거나 탄 걸 꺼낼 때 / 손님이 화났을 때 줄어드는 생명
+const THANKS = 2.2;                             // 다 받은 손님이 덤을 기다려 주는 시간(초)
+// 난이도: x는 장사를 시작한 뒤 지난 날(소수). 날이 바뀔 때 뛰지 않고 계속 조금씩만 어려워져요
+const past = () => run.day - 1 + (1 - Math.max(0, g.t) / DAY_SEC);
+const plan = (x = past()) => ({ gap: Math.max(.8, 6.5 * .91 ** x), wait: 48 * .905 ** x, lo: Math.min(2, 1 + x * .1), hi: Math.min(5, 2 + x * .25) });
+const howMany = p => Math.min(5, Math.floor(rnd(p.lo, p.hi + 1)));
 const UP = [
   { k: 'soup', n: '따끈한 어묵 국물', d: '손님이 20%씩 더 오래 기다려 줘요', c: [8000, 18000, 32000] },
   { k: 'fire', n: '센 불', d: '화력 버튼을 더 자주 쓸 수 있어요', c: [6000, 14000, 26000] },
@@ -192,8 +195,8 @@ const UP = [
   { k: 'gold', n: '반짝이는 반죽', d: '황금 붕어빵이 더 자주 나와요', c: [7000, 16000, 30000] },
   { k: 'bean', n: '좋은 재료', d: '붕어빵 값이 200원씩 올라요', c: [10000, 22000, 40000] }];
 const tea = () => 8000 + 6000 * run.tea, TEA_LIFE = 7; // 살수록 비싸져요
-const BAKE = 3.2, hold = () => 3.6 + run.up.iron, price = f => FILL[f].p + 200 * run.up.bean, goldP = () => .05 + .04 * run.up.gold, heatCd = () => 7 - 1.5 * run.up.fire;
-const SHINE = 2.4, OPEN = .9; // OPEN: 팥을 넣은 뒤 뚜껑이 닫히기 전까지 팥이 보이는 시간
+const BAKE = 3.2, hold = () => 6.5 + run.up.iron, price = f => FILL[f].p + 200 * run.up.bean, goldP = () => .05 + .04 * run.up.gold, heatCd = () => 7 - 1.5 * run.up.fire;
+const SHINE = 3.5, OPEN = .9; // OPEN: 팥을 넣은 뒤 뚜껑이 닫히기 전까지 팥이 보이는 시간
 
 /* ── 재료 (d: 처음 나오는 날, p: 값, c: 색) ── */
 const FILL = {
@@ -201,9 +204,9 @@ const FILL = {
   cream: { n: '슈크림', d: 1, p: 1000, c: '#ffe08a', i: '<path d="M20 4c2 5 10 6 9 12 6 2 7 8 4 12-2 6-24 6-26 0-3-4-2-10 4-12-1-6 6-7 9-12Z" fill="#ffeaa6" stroke="#d9a43a" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 18c5 3 12 3 16-1M8 27c7 4 17 4 24 0" fill="none" stroke="#d9a43a" stroke-width="2.5" stroke-linecap="round"/>' },
   choco: { n: '초코', d: 1, p: 1100, c: '#54290f', i: '<rect x="6" y="5" width="28" height="30" rx="4" fill="#5b2d12"/><g fill="#8a4c25"><rect x="9" y="8" width="10" height="7" rx="1.5"/><rect x="21" y="8" width="10" height="7" rx="1.5"/><rect x="9" y="17" width="10" height="7" rx="1.5"/><rect x="21" y="17" width="10" height="7" rx="1.5"/><rect x="9" y="26" width="10" height="6" rx="1.5"/><rect x="21" y="26" width="10" height="6" rx="1.5"/></g>' },
   sweet: { n: '고구마', d: 2, p: 1200, c: '#a45bb0', i: '<path d="M4 27C6 14 20 5 35 7c3 13-7 26-22 27-6 0-9-3-9-7Z" fill="#94449c"/><ellipse cx="13" cy="25" rx="8" ry="7" transform="rotate(-35 13 25)" fill="#ffd45e"/>' },
-  cheese: { n: '치즈', d: 2, p: 1300, c: '#ffb01f', i: '<path d="M4 20L30 7c4 2 6 6 6 11v14H4Z" fill="#ffb41f"/><path d="M4 20h32v12H4Z" fill="#ffcf52"/><g fill="#e08d00"><circle cx="13" cy="26" r="3.5"/><circle cx="26" cy="27" r="3"/><circle cx="25" cy="14" r="2.5"/></g>' },
-  pizza: { n: '피자', d: 3, p: 1500, c: '#e2472d', i: '<path d="M4 10C14 3 26 3 36 10L20 37Z" fill="#ffd05a"/><path d="M4 10C14 3 26 3 36 10l-3 5C24 9 16 9 7 15Z" fill="#c9782e"/><g fill="#d8352a"><circle cx="16" cy="17" r="3.5"/><circle cx="25" cy="18" r="3.5"/><circle cx="20" cy="27" r="3"/></g>' },
-  mint: { n: '민트초코', s: '민초', d: 3, p: 1400, c: '#5fcfae', i: '<path d="M6 22a14 14 0 0 1 28 0Z" fill="#6fdcbb"/><rect x="4" y="21" width="32" height="6" rx="3" fill="#6fdcbb"/><path d="M8 27h24l-5 9H13Z" fill="#c98a4a"/><g fill="#54290f"><rect x="13" y="13" width="5" height="4" rx="1"/><rect x="22" y="11" width="5" height="4" rx="1"/><rect x="18" y="19" width="5" height="4" rx="1"/><rect x="27" y="18" width="4" height="4" rx="1"/></g>' } };
+  cheese: { n: '치즈', d: 3, p: 1300, c: '#ffb01f', i: '<path d="M4 20L30 7c4 2 6 6 6 11v14H4Z" fill="#ffb41f"/><path d="M4 20h32v12H4Z" fill="#ffcf52"/><g fill="#e08d00"><circle cx="13" cy="26" r="3.5"/><circle cx="26" cy="27" r="3"/><circle cx="25" cy="14" r="2.5"/></g>' },
+  pizza: { n: '피자', d: 4, p: 1500, c: '#e2472d', i: '<path d="M4 10C14 3 26 3 36 10L20 37Z" fill="#ffd05a"/><path d="M4 10C14 3 26 3 36 10l-3 5C24 9 16 9 7 15Z" fill="#c9782e"/><g fill="#d8352a"><circle cx="16" cy="17" r="3.5"/><circle cx="25" cy="18" r="3.5"/><circle cx="20" cy="27" r="3"/></g>' },
+  mint: { n: '민트초코', s: '민초', d: 5, p: 1400, c: '#5fcfae', i: '<path d="M6 22a14 14 0 0 1 28 0Z" fill="#6fdcbb"/><rect x="4" y="21" width="32" height="6" rx="3" fill="#6fdcbb"/><path d="M8 27h24l-5 9H13Z" fill="#c98a4a"/><g fill="#54290f"><rect x="13" y="13" width="5" height="4" rx="1"/><rect x="22" y="11" width="5" height="4" rx="1"/><rect x="18" y="19" width="5" height="4" rx="1"/><rect x="27" y="18" width="4" height="4" rx="1"/></g>' } };
 const icon = f => `<svg class="fi" width="24" height="24" viewBox="0 0 40 40" aria-hidden="true">${FILL[f].i}</svg>`, short = f => FILL[f].s || FILL[f].n;
 const openFill = () => Object.keys(FILL).filter(f => FILL[f].d <= run.day);
 
@@ -212,15 +215,15 @@ const FOLK = {
   a: { n: '동네 손님', d: 1, r: 3, p: 1, coat: '#2f7f86', hair: '#3a2430', note: '원하는 맛을 말한 개수만큼 주면 돼요. 덤을 주면 콤보가 올라가요.' },
   b: { n: '건반 치는 손님', d: 1, r: 3, p: 1.1, coat: '#44558f', hair: '#241c28', kit: 'phones', note: '' },
   kid: { n: '유치원생', d: 1, r: 2, p: 1, coat: '#f0c330', hair: '#4a2c22', cap: '#d8432c', kit: 'kid', note: '말한 개수보다 하나 더 줘야 만족해요. 덤은 아무 맛이나 좋아요.' },
-  aunt: { n: '성격 급한 이모', d: 2, r: 1.6, p: .9, coat: '#b0487a', hair: '#4b2f2a', kit: 'curl', note: '다른 손님에게 먼저 주면 삐져서 바로 가 버려요.' },
+  aunt: { n: '성격 급한 이모', d: 7, r: 1.6, p: .9, coat: '#b0487a', hair: '#4b2f2a', kit: 'curl', note: '다른 손님에게 먼저 주면 삐져서 바로 가 버려요.' },
   star: { n: '인기 보컬', d: 2, r: 1, p: 1.1, coat: '#d93d5e', hair: '#7a3b22', kit: 'long', note: '서 있는 동안 다른 손님은 화를 내지 않아요. 덤을 주면 생명이 가득 차요.' },
-  drum: { n: '마음 넓은 드러머', d: 2, r: 1.5, p: 1.3, coat: '#e08a2e', hair: '#5a3324', cap: '#3f6b4f', kit: 'stick', note: '덜 익거나 탄 것도 맛있게 먹어요. 가끔 더 달라고 해요.' },
-  gramp: { n: '할아버지', d: 3, r: 1.5, p: 1.3, coat: '#6f7f59', hair: '#d8d3d6', kit: 'old', note: '덜 익거나 탄 걸 하나라도 주면 울먹이며 가요.' },
-  gtr: { n: '변덕쟁이 기타리스트', d: 3, r: 1.5, p: 1.1, coat: '#7a5bb0', hair: '#c9893c', kit: 'guitar', note: '기다리면서 맛과 개수를 마음대로 바꿔요.' },
-  trav: { n: '지갑 잃은 여행자', d: 3, r: 1.1, p: 1, coat: '#8a6a4a', hair: '#3a2a24', cap: '#5d7f9a', kit: 'bag', note: '돈은 못 내요. 그냥 보내면 재채기를 해서 틀에 먼지가 앉아요.' },
-  rock: { n: '욱하는 로커', d: 4, r: 1.1, p: .85, coat: '#2c2830', hair: '#d8432c', kit: 'mohawk', note: '화나면 틀을 망가뜨리고 다른 손님까지 모두 도망가요.' },
-  gent: { n: '붕어빵 신사', d: 4, r: 1.3, p: 1.2, coat: '#35343f', hair: '#2a2430', kit: 'hat', note: 'o와 O로만 말해요. 큰 O의 개수가 붕어빵 개수예요. 맛은 옆의 그림이에요.' },
-  alien: { n: '외계인', d: 5, r: 1.2, p: 1.1, coat: '#4a6fa8', skin: '#9fd18b', hair: '#9fd18b', kit: 'alien', note: '몇 개라고 말하든 무조건 3개를 줘야 해요.' } };
+  drum: { n: '마음 넓은 드러머', d: 3, r: 1.5, p: 1.3, coat: '#e08a2e', hair: '#5a3324', cap: '#3f6b4f', kit: 'stick', note: '덜 익거나 탄 것도 맛있게 먹어요. 가끔 더 달라고 해요.' },
+  gramp: { n: '할아버지', d: 4, r: 1.5, p: 1.3, coat: '#6f7f59', hair: '#d8d3d6', kit: 'old', note: '덜 익거나 탄 걸 하나라도 주면 울먹이며 가요.' },
+  gtr: { n: '변덕쟁이 기타리스트', d: 6, r: 1.5, p: 1.1, coat: '#7a5bb0', hair: '#c9893c', kit: 'guitar', note: '기다리면서 맛과 개수를 마음대로 바꿔요.' },
+  trav: { n: '지갑 잃은 여행자', d: 8, r: 1.1, p: 1, coat: '#8a6a4a', hair: '#3a2a24', cap: '#5d7f9a', kit: 'bag', note: '돈은 못 내요. 그냥 보내면 재채기를 해서 틀에 먼지가 앉아요.' },
+  rock: { n: '욱하는 로커', d: 10, r: 1.1, p: .85, coat: '#2c2830', hair: '#d8432c', kit: 'mohawk', note: '화나면 틀을 망가뜨리고 다른 손님까지 모두 도망가요.' },
+  gent: { n: '붕어빵 신사', d: 5, r: 1.3, p: 1.2, coat: '#35343f', hair: '#2a2430', kit: 'hat', note: 'o와 O로만 말해요. 큰 O의 개수가 붕어빵 개수예요. 맛은 옆의 그림이에요.' },
+  alien: { n: '외계인', d: 9, r: 1.2, p: 1.1, coat: '#4a6fa8', skin: '#9fd18b', hair: '#9fd18b', kit: 'alien', note: '몇 개라고 말하든 무조건 3개를 줘야 해요.' } };
 
 /* ── 이 기기에 저장 ── */
 const store = {
@@ -322,19 +325,19 @@ function startDay() { g = newDay(); save(); play(); }
 
 /* ── 손님 ── */
 function newCust(i) {
-  const p = plan(run.day), pool = Object.keys(FOLK).filter(k => FOLK[k].d <= run.day && k !== g.last && !(['star', 'rock'].includes(k) && g.c.some(c => c?.k === k)));
+  const p = plan(), pool = Object.keys(FOLK).filter(k => FOLK[k].d <= run.day && k !== g.last && !(['star', 'rock'].includes(k) && g.c.some(c => c?.k === k)));
   let x = Math.random() * pool.reduce((s, k) => s + FOLK[k].r * (FOLK[k].d === run.day && run.day > 1 ? 1.8 : 1), 0), k = pool[0];
   for (k of pool) if ((x -= FOLK[k].r * (FOLK[k].d === run.day && run.day > 1 ? 1.8 : 1)) <= 0) break;
-  g.last = k; const n = int(p.lo, p.hi), w = p.wait * FOLK[k].p * (1 + .2 * run.up.soup) + n;
+  g.last = k; const n = howMany(p), w = p.wait * FOLK[k].p * (1 + .2 * run.up.soup) + n;
   const c = { k, want: order(k === 'alien' ? 3 : n, k), sur: 0, got: 0, bad: 0, paid: 0, w, max: w, ph: 'ask', t: 0, age: 0 };
   if (k === 'alien') c.fake = pick([1, 2, 4, 5, 6, 7, 8, 9]);
   if (k === 'gent') { const a = [...'O'.repeat(n) + 'o'.repeat(int(1, 4))]; for (let j = a.length - 1; j > 0; j--) { const q = int(0, j); [a[j], a[q]] = [a[q], a[j]]; } c.word = a.join(''); }
   g.c[i] = c; putCust(i);
 }
-// 한 사람 주문: 보통 한 가지 맛, 3일차부터는 두 가지 맛도 섞어요
+// 한 사람 주문: 보통 한 가지 맛, 3일차부터는 두 가지 맛도 조금씩 섞어요
 function order(n, k) {
   const a = openFill(), one = pick(a), w = { [one]: n };
-  if (run.day >= 3 && n > 1 && !['alien', 'gent'].includes(k) && Math.random() < .35) { const two = pick(a.filter(f => f !== one)); w[one] = n - 1; w[two] = 1; }
+  if (run.day >= 3 && n > 1 && !['alien', 'gent'].includes(k) && Math.random() < Math.min(.35, .07 * (run.day - 2))) { const two = pick(a.filter(f => f !== one)); w[one] = n - 1; w[two] = 1; }
   return w;
 }
 const wants = c => Object.keys(c.want), left = c => wants(c).reduce((s, f) => s + c.want[f], 0);
@@ -384,7 +387,7 @@ function serve(i) {
   const n = q === 'gold' ? 2 : 1, use = free ? 0 : Math.min(n, c.want[f]); c.got += n; c.sur += n - use; c.paid += use * price(f);
   if (use && !(c.want[f] -= use)) delete c.want[f];
   const star = g.c.some((o, j) => o && j !== i && o.k === 'star' && o.ph === 'ask');
-  g.c.forEach((o, j) => { if (o && j !== i && o.k === 'aunt' && o.ph === 'ask' && !o.got && o.age > 1 && !star) upset(j, '나 먼저 줬어야지!'); });
+  g.c.forEach((o, j) => { if (o && j !== i && o.k === 'aunt' && o.ph === 'ask' && !o.got && o.age > 2.5 && !star) upset(j, '나 먼저 줬어야지!'); });
   if (c.k === 'gramp' && q === 'bad') { upset(i, '흑… 탄 거잖아'); return draw(); }
   if (left(c) || (c.k === 'kid' && !c.sur)) { drawAsk(i); return draw(); }
   if (c.k === 'drum' && c.ph === 'ask' && !c.more && !c.sur && Math.random() < .45) { c.more = 1; c.want = { [f]: int(1, 2) }; c.w = Math.min(c.max, c.w + 5); pop(i, '더 줘요!'); drawAsk(i); return draw(); }
@@ -447,7 +450,7 @@ function draw() {
   g.m.forEach((m, i) => {
     const { e, b, p } = mEl[i], v = view(m), sh = shining(m), key = v + sh + m.f, inside = ['bean', 'bake', 'flip', 'ready', 'burnt'].includes(v);
     if (e.dataset.k !== key) { e.dataset.k = key; e.dataset.s = v; b.textContent = sh ? '황금!' : LABEL[v]; e.classList.toggle('gold', !!sh); e.dataset.f = inside ? m.f : ''; e.querySelector('.bd').innerHTML = inside ? icon(m.f) : ''; if (inside) e.style.setProperty('--f', FILL[m.f].c); }
-    e.classList.toggle('late', (v === 'flip' || v === 'ready') && BAKE + hold() - m.t < 1.3);
+    e.classList.toggle('late', (v === 'flip' || v === 'ready') && BAKE + hold() - m.t < 2);
     p.style.transform = `scaleX(${v === 'bake' || v === 'bean' ? m.t / BAKE : 0})`;
   });
   const star = starOn();
@@ -469,11 +472,11 @@ function step(dt) {
     if (!c || g.c[i] !== c) return; c.age += dt;
     if (c.ph === 'thx') { if ((c.t -= dt) <= 0) pay(i); return; }
     if (!star || c.k === 'star') c.w -= dt;
-    if (c.k === 'gtr' && (c.sw = (c.sw ?? 3.5) - dt) <= 0) { c.sw = rnd(2.5, 4.5); if (c.ph === 'ask') { c.want = order(int(1, plan(run.day).hi), c.k); drawAsk(i); pop(i, '아니, 바꿀래요'); } }
+    if (c.k === 'gtr' && (c.sw = (c.sw ?? 6) - dt) <= 0) { c.sw = rnd(5, 8); if (c.ph === 'ask') { c.want = order(howMany(plan()), c.k); drawAsk(i); pop(i, '아니, 바꿀래요'); } }
     if (c.w <= 0) upset(i, { kid: '으앙!', trav: '에… 에취!', rock: '다 부숴 버려!' }[c.k] || '그냥 갈래요');
   });
   if (run.life <= 0) return endDay(true);
-  if (g.next <= 0) { const free = g.c.flatMap((c, i) => c ? [] : [i]); if (free.length) { newCust(pick(free)); g.next = plan(run.day).gap * rnd(.75, 1.25); } }
+  if (g.next <= 0) { const free = g.c.flatMap((c, i) => c ? [] : [i]); if (free.length) { newCust(pick(free)); g.next = plan().gap * rnd(.75, 1.25); } }
   if (g.t <= 0) return endDay();
   if ((saveT += dt) > 2) { saveT = 0; save(); }
   draw();
