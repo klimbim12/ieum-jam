@@ -164,6 +164,7 @@ dialog::backdrop{background:#0008}
 /* 라운지: 입구(#lgBar)는 달마다 바뀌는 그림 위 하늘 자리, 화면(#lg)은 lounge.js 가 그려요 */
 #lgBar{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;min-height:60px;margin:18px auto 0;padding:8px 18px;border-radius:99px;border:2px solid #3a3d47;background:#2a2c34;color:#d9d7d0;text-align:left;box-shadow:0 4px 14px #0002}
 #lgBar b{flex:none;font:400 26px/1.1 "Black Han Sans",sans-serif}#lgBar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}#lgBar i{font-style:normal;font-weight:700}#lgBar em{flex:none;font-style:normal;font-weight:700;font-size:15px}
+@media(max-width:600px){#lgBar{gap:8px;padding:8px 16px}#lgBar b{font-size:24px}#lgBar span{font-size:15px}}@media(max-width:380px){#lgBar b{font-size:22px}#lgBar span{font-size:14px;letter-spacing:-.02em}}
 #lgBar.new em{background:var(--acc);color:var(--t-haccink,#fff);border-radius:99px;padding:3px 10px}#lgBar[aria-pressed=true]{border-color:var(--acc)}
 #lg{max-width:760px;margin:18px auto 0;scroll-margin-top:var(--nt,0px)}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgt{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 8px;background:var(--bg)}.lgt:focus{outline:none}.lgt button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0;text-align:left;font:400 30px/1.2 "Black Han Sans",sans-serif}.lgt span{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card);font:700 15px/1.4 "Noto Sans KR",sans-serif}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
 .lgs{margin:12px 0;min-height:48px;-webkit-appearance:none;appearance:none}.lgw{display:flex;gap:12px;align-items:flex-start}.lgw textarea{border:0;padding:8px 0;resize:vertical;min-height:84px;line-height:1.6;background:none}.lgw textarea:focus-visible{outline:none}.lgf:focus-within{border-color:var(--acc)}
@@ -1702,7 +1703,6 @@ async function start() {
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm; $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); document.documentElement.style.setProperty("--nt", $("notice").offsetHeight + "px");
-    $("prevM").style.visibility = $("nextM").style.visibility = lg || gm ? "hidden" : ""; // 라운지는 달마다 나누지 않아요
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
