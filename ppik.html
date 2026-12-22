@@ -319,7 +319,7 @@ function frame(now) { const dt = Math.min(250, now - before); before = now; if (
 function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="page ${cls}">${html}</div>`; $('app').scrollTop = 0; }
 const RULE = '<p class="tiny" style="margin:4px 0 10px">단계마다 판을 가장 빨리 깬 사람이 1위예요.</p>';
 const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
-const SHUT = '랭킹은 이음 첫 화면에서 모임 질문에 답한 회원에게만 보여요.';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
 function rankList(all, id, top, k) {
   if (!all.length) return `<p class="none">아직 ${LEVEL[k].n} 판을 깬 사람이 없어요. 지금 깨면 1위예요!</p>`;
   const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${clock(r.t)}</span></li>`;
@@ -351,7 +351,7 @@ async function final(err) {
 async function send(name) {
   const mine = last; if (mine.busy || mine.sent) return; mine.busy = 1; if (canSend()) final(); else { const b = document.querySelector('form .go'); if (b) { b.disabled = true; b.textContent = '올리는 중…'; } }
   let err; try { Object.assign(mine, await saveScore(name, mine), { sent: 1 }); }
-  catch (e) { console.error(e); err = e.code === 'permission-denied' ? '기록은 이 기기에 남아 있어요. 이음 첫 화면에서 모임 질문에 답하면 저절로 올라가요.' : '기록을 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? '기록은 이 기기에 남아 있어요. 랭킹이 열리면 저절로 올라가요.' : '기록을 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
   mine.busy = 0; if (last === mine && screen === 'final') final(err);
 }
 // 전에 못 올린 기록이 이 기기에 있으면 첫 화면을 열 때 올려요
