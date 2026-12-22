@@ -151,7 +151,13 @@ dialog::backdrop{background:#0008}
 .rvc p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .rvc .who{font-size:14px;color:var(--mute)}.rvc .who b{color:var(--ink);font-size:15px}
 .rvc .act{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rvc .act button{min-height:40px;padding:0 12px;font-size:14px;color:var(--mute)}
-.rvc .act .hb{border:1.5px solid var(--line);border-radius:99px;margin-right:auto}.rvc .act .hb[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.rvc .hb{border:1.5px solid var(--line);border-radius:99px}.rvc .hb[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.rvc .act .gap{margin-left:auto}
+.rvk{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.rvk button{min-height:44px;padding:0;font-size:26px;line-height:1;border-radius:10px}.rvk button[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
+.rcs{list-style:none;margin:10px 0 0;padding:4px 0 0;border-top:1px solid var(--line)}.rcs li{padding:8px 0 0 12px}.rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rcs .who b{font-size:14px}
+.rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .who button{margin-left:auto}
+#rcEdit textarea{min-height:90px;resize:vertical;line-height:1.6}#rcQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
 .pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
@@ -377,6 +383,13 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
 
+<dialog id="rcDlg"><form class="dl" id="rcEdit">
+  <h2>댓글 달기</h2>
+  <p id="rcQ"></p>
+  <textarea id="rcX" maxlength="300" required aria-label="댓글" placeholder="따뜻한 한마디를 남겨 주세요."></textarea>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="rcSend">남기기</button></div>
+</form></dialog>
+
 <dialog id="p1Dlg"><form class="dl" id="p1Form">
   <p class="monl" id="p1M"></p>
   <h2 id="p1H">1부 여는무대 곡 올리기</h2>
@@ -531,7 +544,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.134 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.135 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -672,6 +685,7 @@ async function start() {
     stopNotes(); mile?.stop(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
+    unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice"].forEach(i => $(i).hidden = true);
     meOpen(false); $("usageT").textContent = "";
@@ -1166,10 +1180,45 @@ async function start() {
   };
 
   // ===== 후기: 1부·2부 구분 없이 자유롭게 쓰는 소감 게시판 =====
-  // reviews/{id} = { m: 어느 달 오픈마이크, x: 글, u: 쓴 사람, h: 하트 누른 사람들, at: 쓴 때, ed: 고쳤는지 }
+  // reviews/{id} = { m: 어느 달 오픈마이크, x: 글, u: 쓴 사람, h: 하트 누른 사람들, at: 쓴 때, ed: 고쳤는지, rx: { 회원: [하트 말고 다른 반응들] } }
+  // reviewComments/{id} = { r: 어느 후기, u: 쓴 사람, x: 글, at }. 보안 규칙을 게시하기 전에는 읽히지 않아서(coms 없음) 댓글도 새 반응도 안 보여요
+  var coms, unCom, rvPick, rcFor, rcArmed, rcAll = new Set();
+  // 고를 수 있는 반응. 더하거나 빼도 보안 규칙은 그대로예요 (뺀 그림은 화면에서만 안 보여요)
+  const REACTS = { "👍": "좋아요", "👏": "박수", "🔥": "불타요", "🎉": "축하해요", "😍": "반했어요", "🤩": "멋져요", "😆": "신나요", "😂": "웃겨요", "🥹": "감동이에요", "😭": "눈물 나요", "🤯": "놀라워요", "😱": "소름 돋아요", "💯": "백 점", "🏆": "최고예요", "🙏": "고마워요", "👌": "완벽해요", "🤔": "생각 중", "⚡": "짜릿해요", "🎤": "노래 좋아요", "🎸": "기타 좋아요", "🥁": "드럼 좋아요", "🎹": "건반 좋아요", "🐳": "고래", "🍓": "딸기" };
+  const comsOf = id => (coms || []).filter(c => c.r === id);
+  // 누가 어떤 반응을 했는지: [그림, 회원들] (하트가 맨 앞, 나머지는 많은 순)
+  const reactsOf = r => [["♥", r.h || []], ...(coms ? Object.keys(REACTS).map(k => [k, Object.keys(r.rx || {}).filter(u => r.rx[u].includes?.(k))]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length) : [])];
+  const rvInfo = r => [...reactsOf(r).filter(x => x[1].length).slice(0, 4).map(([k, us]) => `${k} ${us.length}`), comsOf(r.id).length ? `💬 ${comsOf(r.id).length}` : ""].filter(Boolean).join("  ");
+  // 마일리지는 아래 네 함수에서만 신경 쓰면 돼요
+  function reactTo(r, k) {
+    const ref = doc(db, "reviews", r.id), u = me.uid;
+    // 마지막 반응까지 빼면 그 후기에 반응해서 받은 마일리지도 함께 사라져요
+    const put = (patch, left) => !left && mile?.paidReact(r.id) ? mile.unreact(r.id, tx => tx.update(ref, patch))
+      : updateDoc(ref, patch).then(() => { if (left && r.u !== u) mile?.reacted(r.id); return 0; });
+    const on = (r.h || []).includes(u);
+    if (k === "♥") return put({ h: on ? arrayRemove(u) : arrayUnion(u) }, !on || !!r.rx?.[u]?.length);
+    const now = r.rx?.[u] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
+    return put({ ["rx." + u]: next.length ? next : F.deleteField() }, next.length || (r.h || []).includes(u));
+  }
+  const addComment = (r, x) => addDoc(collection(db, "reviewComments"), { r: r.id, u: me.uid, x, at: serverTimestamp() });
+  function dropComment(c) {
+    const ref = doc(db, "reviewComments", c.id);
+    return c.u === me.uid && mile?.paid("reviewComments", c.id) ? mile.drop("reviewComments", c.id, tx => tx.delete(ref)) : deleteDoc(ref).then(() => 0);
+  }
+  // 후기를 지우면 달린 댓글도 함께 지워요. 사라진 마일리지를 돌려줘요
+  function dropReview(r) {
+    const ref = doc(db, "reviews", r.id), all = w => { w.delete(ref); comsOf(r.id).slice(0, 400).forEach(c => w.delete(doc(db, "reviewComments", c.id))); };
+    if (r.u === me.uid && mile?.paid("reviews", r.id)) return mile.drop("reviews", r.id, all);
+    const w = F.writeBatch(db); all(w); return w.commit().then(() => 0);
+  }
+  function watchComments() {
+    if (unCom || !me) return;
+    unCom = onSnapshot(query(collection(db, "reviewComments"), orderBy("at")), snap => { coms = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+      e => { console.warn(e); unCom = null; coms = null; render(); });
+  }
   var revs, unRev, revErr, rvArmed, rvEditId;
   function watchReviews() {
-    if (unRev || !me) return;
+    watchComments(); if (unRev || !me) return;
     revErr = false;
     unRev = onSnapshot(query(collection(db, "reviews"), orderBy("at", "desc")), snap => { revs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.m >= START); render(); },
       e => { console.error(e); unRev = null; revs = null; revErr = true; render(); });
@@ -1180,16 +1229,23 @@ async function start() {
     const list = (revs || []).filter(r => r.m === month), mo = Number(month.slice(5));
     if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
     $("rvList").innerHTML = list.length ? list.map(r => {
-      const h = r.h || [], on = h.includes(me.uid), mine = r.u === me.uid, id = esc(r.id);
+      const mine = r.u === me.uid, id = esc(r.id), pick = rvPick === r.id;
+      const pills = reactsOf(r).map(([k, us]) => { const on = us.includes(me.uid), n = us.length, t = k === "♥" ? "공감" : REACTS[k];
+        return `<button class="hb" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${on}" aria-label="${t} ${n}개" title="${esc(n ? us.map(nm).join(", ") : t)}">${k === "♥" && !on ? "♡" : k} ${n || t}</button>`; }).join("");
       return `<article class="rvc"><div class="who">${face(r.u, 32)}<b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
-      <div class="act"><button class="hb" data-rv="heart" data-id="${id}" aria-pressed="${on}" aria-label="공감 ${h.length}개">${on ? "♥" : "♡"} ${h.length || "공감"}</button>${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></article>`; }).join("")
+      <div class="act">${pills}${coms ? `<button class="hb" data-rv="pick" data-id="${id}" aria-expanded="${pick}" aria-label="다른 반응 고르기">🙂＋</button><button class="hb" data-rv="com" data-id="${id}">💬 댓글 달기</button>` : ""}<span class="gap">${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span></div>${pick && coms ? `<div class="rvk" role="group" aria-label="반응 고르기">${Object.keys(REACTS).map(k => `<button type="button" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${!!r.rx?.[me.uid]?.includes?.(k)}" aria-label="${REACTS[k]}" title="${REACTS[k]}">${k}</button>`).join("")}</div>` : ""}${comHtml(r)}</article>`; }).join("")
       : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
+  }
+  // 후기 아래 댓글: 다섯 개가 넘으면 마지막 세 개만 보여요
+  function comHtml(r) {
+    const l = comsOf(r.id), cut = l.length > 5 && !rcAll.has(r.id) ? l.length - 3 : 0; if (!l.length) return "";
+    return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${esc(r.id)}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${esc(c.id)}" data-id="${esc(r.id)}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p></li>`).join("")}</ul>`;
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
   function renderPeek() {
     $("rvPeek").hidden = part === "r" || !revs; if (!revs) return;
     $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
-      + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${(r.h || []).length ? ` · ♥ ${r.h.length}` : ""}</small></button>`).join("");
+      + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${rvInfo(r) ? " · " + rvInfo(r) : ""}</small></button>`).join("");
   }
   $("rvPeek").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { const m = b.dataset.m || revs?.[0]?.m; if (m && m !== month) { month = m; armed = null; watchMonth(); } goPart("r"); scrollTo({ top: 0, behavior: "smooth" }); } });
   $("rvForm").onsubmit = e => {
@@ -1204,15 +1260,27 @@ async function start() {
   };
   $("rvList").addEventListener("click", e => {
     const b = e.target.closest("[data-rv]"), r = b && (revs || []).find(x => x.id === b.dataset.id); if (!r) return;
-    const ref = doc(db, "reviews", r.id), act = b.dataset.rv;
+    const act = b.dataset.rv, c = comsOf(r.id).find(x => x.id === b.dataset.c);
+    if (act === "cdel" && rcArmed !== c?.id) { rcArmed = c?.id; rvArmed = null; return render(); }
+    rcArmed = null;
     if (act === "del" && rvArmed !== r.id) { rvArmed = r.id; return render(); }
     rvArmed = null;
-    if (act === "heart") updateDoc(ref, { h: (r.h || []).includes(me.uid) ? arrayRemove(me.uid) : arrayUnion(me.uid) }).catch(fail);
-    if (act === "del") (r.u === me.uid && mile?.paid("reviews", r.id) ? mile.drop("reviews", r.id, tx => tx.delete(ref)) : deleteDoc(ref).then(() => 0))
+    if (act === "react") reactTo(r, b.dataset.k).then(n => { if (n) ok(`반응을 뺐어요. 이음마일리지 ${n}도 사라졌어요`); }).catch(fail);
+    rvPick = act === "pick" && rvPick !== r.id ? r.id : null;
+    if (act === "more") rcAll.add(r.id);
+    if (act === "cdel" && c) dropComment(c).then(n => ok("댓글을 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
+    if (act === "com") needName(() => { if (rcFor !== r.id) $("rcX").value = ""; rcFor = r.id; $("rcQ").textContent = `${nm(r.u)}: ${r.x}`; $("rcDlg").showModal(); $("rcX").focus(); });
+    if (act === "del") dropReview(r)
       .then(n => ok("후기를 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
     if (act === "edit") { rvEditId = r.id; $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
     render();
   });
+  $("rcEdit").onsubmit = e => {
+    e.preventDefault(); const x = $("rcX").value.trim(), r = (revs || []).find(v => v.id === rcFor); if (!x) return;
+    if (!r) { $("rcDlg").close(); return alertBox("그 사이에 후기가 지워졌어요."); }
+    $("rcSend").disabled = true;
+    addComment(r, x).then(() => { $("rcX").value = ""; $("rcDlg").close(); rcAll.add(r.id); ok("댓글을 남겼어요"); }).catch(fail).finally(() => { $("rcSend").disabled = false; });
+  };
   $("rvEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rvEX").value.trim(); if (!x || !rvEditId) return;
     updateDoc(doc(db, "reviews", rvEditId), { x, ed: true }).then(() => { ok("후기를 고쳤어요"); $("rvDlg").close(); }).catch(fail);
@@ -1532,7 +1600,8 @@ async function start() {
     const sec = (t, unit, p, list, text, info) => list.length ? `<h3>${t} <small>${list.length}${unit}</small></h3>` + list.sort(new1).map(x =>
       `<button type="button" class="wr" data-go-p="${p}" data-m="${esc(x.m)}" data-id="${esc(x.id)}"><span>${esc(text(x))}</span><small>${esc([mo(x.m), info(x)].filter(Boolean).join(" · "))}</small></button>`).join("") : "";
     const by = l => l.filter(x => x.m >= START && x.by === me.uid), song = x => `${x.t} - ${x.a}`;
-    const h = sec("💬 후기", "개", "r", (revs || []).filter(r => r.u === me.uid), r => r.x, r => (r.h || []).length ? `♥ ${r.h.length}` : "")
+    const h = sec("💬 후기", "개", "r", (revs || []).filter(r => r.u === me.uid), r => r.x, rvInfo)
+      + sec("🗨️ 후기에 단 댓글", "개", "r", (coms || []).filter(c => c.u === me.uid).map(c => ({ ...c, m: (revs || []).find(r => r.id === c.r)?.m, id: c.r })).filter(c => c.m), c => c.x, () => "")
       + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
       + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
     return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
@@ -1564,7 +1633,7 @@ async function start() {
     document.querySelectorAll("[data-mile]").forEach(b => b.hidden = !mile.ready()); $("mileN").textContent = mile.balance();
     const at = x => x.at?.toMillis?.() ?? 0, my = (c, l) => l.filter(s => s.by === me.uid && /^\d{4}-\d{2}$/.test(s.m)).map(s => ({ c, id: s.id, at: at(s) }));
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
-    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: [], names });
+    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), names });
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
