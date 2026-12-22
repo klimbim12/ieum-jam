@@ -427,6 +427,8 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
       <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
       <label>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
       <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
+      <label>댓글 하나<input type="number" data-r="comment" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="commentMax" min="0" max="31" required></label>
+      <label>반응 한 번<input type="number" data-r="react" min="0" max="1000" required></label><label>하루에 몇 번까지<input type="number" data-r="reactMax" min="0" max="31" required></label>
       <label>첫 선물<input type="number" data-r="gift" min="0" max="1000" required></label>
     </div>
     <div class="row"><button class="pri">적립표 바꾸기</button></div>
@@ -529,7 +531,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.133 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.134 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -564,7 +566,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=1").catch(e => { console.error(e); return null; }) // 못 불러와도 이음은 그대로 열려요
+    import("./mile.js?v=2").catch(e => { console.error(e); return null; }) // 못 불러와도 이음은 그대로 열려요
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1562,7 +1564,7 @@ async function start() {
     document.querySelectorAll("[data-mile]").forEach(b => b.hidden = !mile.ready()); $("mileN").textContent = mile.balance();
     const at = x => x.at?.toMillis?.() ?? 0, my = (c, l) => l.filter(s => s.by === me.uid && /^\d{4}-\d{2}$/.test(s.m)).map(s => ({ c, id: s.id, at: at(s) }));
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
-    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), names });
+    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: [], names });
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
