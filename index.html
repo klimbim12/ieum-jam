@@ -28,16 +28,17 @@ header{background:var(--stage);color:#f6f4ef;padding:22px 16px 18px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header .wrap{padding:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
+/* 황금비율(1.618): 제목 50.5 : 달 제목 31.2 : 작은 줄 19.3, 넓은 화면 버튼 글씨 44 : 27 : 17, 버튼 너비 1부·2부 1.618 : 후기 1. 휴대폰은 읽기 쉬운 크기가 먼저 */
+.top{container-type:inline-size}h1{font:400 min(50.5px,12.8cqi)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 h1 b{color:var(--acc);font-weight:400}
-.since{font-size:15px;color:#a3a5ad;margin-top:-5px;letter-spacing:.3px;text-align:right}
+.since{font-size:clamp(16px,4.9cqi,19.3px);color:#a3a5ad;margin-top:-3px;letter-spacing:.3px;text-align:right}
 .sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
 .me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
 .me span{color:var(--acc)}
 .bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .tab{background:#2a2c34;color:#d9d7d0;padding:0 14px;font-size:15px}
 .tab[aria-pressed=true]{background:#f6f4ef;color:#16171c;font-weight:700}
-.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{background:#2a2c34;color:#fff;width:44px;font-size:20px}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}@media(max-width:389px){.mon strong{font-size:28px}}
+.mon{display:flex;align-items:center;gap:6px;margin-top:16px}.mon button{background:#2a2c34;color:#fff;width:44px;font-size:20px}.mon div{flex:1;text-align:center}.mon strong{display:block;text-wrap:balance;font:400 31.2px/1.1 "Black Han Sans";color:#fff}.mon small{color:#c9c7c0;font-size:13px}@media(max-width:389px){.mon strong{font-size:28px}.seg em{font-size:13px !important}}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
@@ -128,12 +129,13 @@ dialog::backdrop{background:#0008}
 .usage{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#d9d7d0;margin:-12px 0 6px;font-variant-numeric:tabular-nums}.usage[hidden]{display:none}
 .tab2{min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:14px}.tab2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:14px 16px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
-.seg small{font-size:13px;opacity:.75}.seg b{font:400 34px/1 "Black Han Sans",sans-serif}.seg span{font-size:15px;font-weight:700}.seg em{font-style:normal;font-size:13px;opacity:.8;min-height:1.2em}
+.seg button{display:grid;justify-items:start;text-align:left;gap:2px;padding:16px 12px;border-radius:16px;background:#2a2c34;color:#d9d7d0;border:2px solid #3a3d47}
+.seg small{font-size:14px;opacity:.75}.seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로 */
-@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px}.seg .rvb small{display:none}.seg .rvb b{font-size:22px}.seg .rvb em{margin-left:auto}}
-@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:repeat(3,1fr)}}
+@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px}.seg .rvb small{display:none}.seg .rvb b{font-size:22px}.seg .rvb span{font-size:15px}.seg .rvb em{margin-left:auto}}
+@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg small,.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}
+.seg .rvb{padding:20px 18px;align-content:center}.seg .rvb small,.seg .rvb em{font-size:14px}.seg .rvb b{font-size:27px}.seg .rvb span{font-size:17px}}
 #rv{max-width:760px;margin:18px auto 0}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
 .rvf textarea,#rvEdit textarea{min-height:110px;resize:vertical;line-height:1.6}
@@ -362,7 +364,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.81 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.82 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
