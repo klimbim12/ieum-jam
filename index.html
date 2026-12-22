@@ -215,12 +215,21 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 .acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(+header #art){--top:30px}.acct:has(+header #lights){--top:56px}
 #meBtn{position:absolute;right:16px;top:var(--top);width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hacc,var(--acc));color:var(--t-haccink,#fff);border:2px solid #fff;font-size:19px;font-weight:700;line-height:1}
 #meBtn.new::after{content:"";position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
+#meBtn.note::after{content:"";position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:#e03131;border:2px solid #fff}
 #meMenu{position:absolute;right:16px;top:calc(var(--top) + 52px);width:min(280px,100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0005;padding:6px 0;overflow:hidden}
 .mewho{padding:10px 18px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}.mewho b{display:block;font-size:18px}.mewho small{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
 #meMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border-radius:0;text-align:left;font-size:16px;font-weight:500}#meMenu button:focus-visible{outline-offset:-3px}#meMenu button i{font-style:normal;width:1.4em;text-align:center}
 @media(hover:hover){#meMenu button:hover{background:var(--bg)}}#meMenu #meOut{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;min-height:54px}
 .usage{min-height:44px;margin-top:-14px;padding-right:56px}
 .wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
+/* 회원끼리 주고받는 쪽지 */
+.nbar{display:flex;gap:8px;flex-wrap:wrap}.nbar .pri{margin-left:auto}.nbar .tab2{min-height:44px;font-size:15px}
+#noteList{max-height:52vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}
+.nt{background:var(--bg);border:1.5px solid transparent;border-radius:14px;padding:10px 12px}.nt.new{border-color:var(--acc)}
+.nt .who{font-size:14px;color:var(--mute)}.nt .who b{color:var(--ink);font-size:16px}.nt p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt .act{display:flex;flex-wrap:wrap;gap:6px}.nt .act button{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
+#noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
+#noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="theme.css?v=4">
 </head>
@@ -233,6 +242,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div id="meMenu" hidden>
     <div class="mewho"><b id="meName"></b><small id="meMail"></small></div>
     <button type="button" data-me="name"><i aria-hidden="true">✏️</i>내 프로필 수정</button>
+    <button type="button" data-me="note" id="noteBtn" hidden><i aria-hidden="true">✉️</i>쪽지<span id="noteN" class="tag" hidden></span></button>
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
@@ -400,6 +410,10 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요.</p>
     <div id="trash"></div>
   </div></details>
+  <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
+    <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
+    <div id="nrList" style="display:grid;gap:10px"></div>
+  </div></details>
   <details class="adm"><summary><b>👤 운영자</b><span id="opS"></span></summary><div>
     <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 후기와 악보도 지울 수 있어요.</p>
     <ul class="my" id="opList"></ul>
@@ -411,6 +425,24 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <p class="hint" id="opNo" hidden>운영자를 추가하거나 빼는 것은 이음을 처음 만든 운영자만 할 수 있어요.</p>
   </div></details>
 </div></dialog>
+
+<dialog id="noteDlg" aria-labelledby="noteT"><div class="dl">
+  <h2 id="noteT">✉️ 쪽지</h2>
+  <div class="nbar"><button type="button" class="tab2" data-nb="in" aria-pressed="true">받은 쪽지</button><button type="button" class="tab2" data-nb="out" aria-pressed="false">보낸 쪽지</button><button type="button" class="pri" id="noteNew">쪽지 쓰기</button></div>
+  <div id="noteList" tabindex="-1"></div>
+  <details class="fold" id="noteBl" hidden><summary id="noteBlS"></summary><ul class="my" id="noteBlL"></ul></details>
+  <p class="hint">쪽지는 보낸 사람과 받은 사람에게만 보여요. 신고한 쪽지는 운영자도 읽어요. 이음을 처음 만든 운영자는 저장된 곳(Firebase)에서 쪽지를 볼 수 있으니 비밀번호 같은 것은 적지 마세요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
+
+<dialog id="noteWr" aria-labelledby="noteWT"><form class="dl" id="noteForm">
+  <h2 id="noteWT">쪽지 쓰기</h2>
+  <select id="noteTo" required aria-label="받는 사람"></select>
+  <p id="noteQ" hidden></p>
+  <textarea id="noteX" maxlength="500" required aria-label="쪽지 내용" placeholder="500자까지 쓸 수 있어요"></textarea>
+  <p class="hint" id="noteH" hidden>이름이 같은 회원이 또 있어요. 받는 사람이 맞는지 확인해 주세요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="noteSend">보내기</button></div>
+</form></dialog>
 
 <dialog id="libDlg"><div class="dl">
   <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
@@ -476,7 +508,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.129 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.130 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -534,7 +566,7 @@ async function start() {
     const tm = setTimeout(() => { w.late = true; drawNet(); }, 4000), end = () => { clearTimeout(tm); waiting.delete(w); drawNet(); };
     p.then(end, end); drawNet(); return p;
   };
-  const [setDoc, addDoc, updateDoc, deleteDoc] = [F.setDoc, F.addDoc, F.updateDoc, F.deleteDoc].map(track);
+  const [setDoc, addDoc, updateDoc, deleteDoc] = [F.setDoc, F.addDoc, F.updateDoc, F.deleteDoc].map(track), commit = track(b => b.commit());
   addEventListener("online", drawNet); addEventListener("offline", drawNet);
   addEventListener("beforeunload", e => { if (waiting.size) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -613,7 +645,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
+    stopNotes(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unMine = unOps = null; ops = []; notice = null;
     stopChats();
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
@@ -633,7 +665,7 @@ async function start() {
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin();
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes();
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -646,8 +678,8 @@ async function start() {
     const first = a && !admin; admin = a; owner = o;
     $("admBtn").hidden = !a; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
-    if (a) watchOps(); else if ($("admDlg").open) $("admDlg").close();
-    render();
+    if (a) { watchOps(); watchReports(); } else if ($("admDlg").open) $("admDlg").close();
+    drawReports(); render();
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
@@ -1099,6 +1131,132 @@ async function start() {
     updateDoc(doc(db, "reviews", rvEditId), { x, ed: true }).then(() => { ok("후기를 고쳤어요"); $("rvDlg").close(); }).catch(fail);
   };
 
+  // ===== 쪽지: 회원끼리 둘만 주고받는 글 =====
+  // notes/{id} = { from, to, x: 글, at, r: 받은 사람이 읽었는지, hid: 자기 쪽지함에서 지운 사람들 }
+  // 누가 읽고 보낼 수 있는지는 보안 규칙이 정해요. 규칙을 게시하기 전에는 읽히지 않아서 내 메뉴의 쪽지 줄(#noteBtn)이 안 보여요
+  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, myReports, reports, stops, unReports;
+  function stopNotes() {
+    [...(unNotes || []), ...(unReports || [])].forEach(f => f());
+    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
+    $("noteX").value = ""; ["noteList", "noteBlL", "noteTo", "nrList"].forEach(i => { $(i).innerHTML = ""; $(i)._h = null; }); $("admNote").hidden = true;
+    drawNoteBtn();
+  }
+  function watchNotes() {
+    const u = me.uid, off = e => { if (e.code !== "permission-denied") console.error(e); };
+    const rows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(n => {
+      if ((n.hid || []).length > 1) F.deleteDoc(doc(db, "notes", n.id)).catch(() => {}); // 둘 다 지운 쪽지는 완전히 없애요
+      return !(n.hid || []).includes(u);
+    }).sort((a, b) => (b.at?.toMillis?.() ?? Infinity) - (a.at?.toMillis?.() ?? Infinity) || 0);
+    unNotes = [
+      onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); }, off),
+      onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { blocks = snap.docs.map(d => d.id); drawNotes(); }, off),
+      onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
+    ];
+  }
+  function drawNoteBtn() {
+    const n = noteOn ? notesIn.filter(x => !x.r).length : 0;
+    $("noteBtn").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
+    $("meBtn").classList.toggle("note", n > 0); $("meBtn").setAttribute("aria-label", n ? `내 메뉴, 새 쪽지 ${n}개` : "내 메뉴");
+  }
+  // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
+  const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
+  const noteName = u => nm(u) + (sameName(u) ? ` (참여 ${allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length}곡)` : "");
+  function drawNotes() {
+    drawNoteBtn();
+    if (!me || !$("noteDlg").open) return;
+    if (!noteOn) return $("noteDlg").close();
+    const inn = noteBox === "in", list = inn ? notesIn : notesOut, arm = (k, id, a, b) => noteArm === k + id ? b : a;
+    // 받은 쪽지함을 열어 보면 읽은 것으로 해요. "새 쪽지" 표시는 창을 닫을 때까지 남겨 둬요
+    if (inn && !document.hidden) notesIn.filter(n => !n.r && !noteFresh.has(n.id)).forEach(n => { noteFresh.add(n.id); F.updateDoc(doc(db, "notes", n.id), { r: true }).catch(e => { noteFresh.delete(n.id); console.warn("note read", e); }); });
+    document.querySelectorAll("[data-nb]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nb === noteBox));
+    setHtml($("noteList"), list.map(n => {
+      const u = inn ? n.from : n.to, id = esc(n.id), fresh = inn && noteFresh.has(n.id), b = (k, t, c) => `<button type="button" data-nt="${k}" data-id="${id}"${c ? ' style="color:var(--acc)"' : ""}>${t}</button>`;
+      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(n.x)}</p><div class="act">`
+        + (blocks.includes(u) ? "" : b("re", inn ? "답장" : "또 쓰기"))
+        + (inn || n.r ? b("del", arm("del", n.id, "지우기", "정말 지울까요?"), 1) : b("del", arm("del", n.id, "보내기 취소", "상대에게서도 지울까요?"), 1))
+        + (inn && !blocks.includes(u) ? b("block", arm("block", n.id, "차단", "이 회원을 차단할까요?")) : "")
+        + (inn ? (myReports.includes(n.id) ? '<span class="hint" style="align-self:center">신고했어요</span>' : b("report", arm("report", n.id, "신고", "운영자에게 이 쪽지를 보여 줄까요?"))) : "") + "</div></article>";
+    }).join("") || `<p class="empty">${inn ? "받은 쪽지가 없어요." : "보낸 쪽지가 없어요."}</p>`);
+    $("noteBl").hidden = !blocks.length; $("noteBlS").textContent = `차단한 회원 ${blocks.length}명`;
+    setHtml($("noteBlL"), blocks.map(u => `<li style="align-items:center"><b>${esc(noteName(u))}</b><button type="button" class="ghost" data-un="${esc(u)}" style="min-height:40px">차단 풀기</button></li>`).join(""));
+  }
+  function openNotes() { needName(() => { noteBox = "in"; noteArm = null; $("noteDlg").showModal(); drawNotes(); $("noteList").scrollTop = 0; }); }
+  $("noteDlg").addEventListener("close", () => { noteFresh = new Set(); noteArm = null; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) drawNotes(); });
+  document.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => { noteBox = b.dataset.nb; noteArm = null; drawNotes(); $("noteList").scrollTop = 0; });
+  // to: 받는 사람, q: 답장할 때 위에 보여 줄 쪽지
+  function writeNote(to, q) {
+    const list = Object.keys(names).filter(u => u !== me.uid && !blocks.includes(u)).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
+    $("noteTo").innerHTML = `<option value="">받는 사람을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}">${esc(noteName(u))}</option>`).join("");
+    $("noteTo").value = to || ""; $("noteQ").hidden = !q; $("noteQ").textContent = q || ""; $("noteX").value = ""; $("noteTo").onchange();
+    $("noteWr").showModal(); $(to ? "noteX" : "noteTo").focus();
+  }
+  $("noteTo").onchange = () => { const u = $("noteTo").value; $("noteH").hidden = !u || !sameName(u); };
+  $("noteNew").onclick = () => writeNote();
+  $("noteForm").onsubmit = async e => {
+    e.preventDefault(); const to = $("noteTo").value, x = $("noteX").value.trim(), u = me.uid; if (!to || !x || $("noteSend").disabled) return;
+    $("noteSend").disabled = true;
+    try {
+      // 쪽지를 마구 보내지 못하게 보낸 수(noteSent)를 함께 적어요. 3초에 하나, 하루에 50개까지 (보안 규칙이 확인)
+      await new Promise(r => setTimeout(r, Math.max(0, noteAt + 3500 - Date.now())));
+      const sent = doc(db, "noteSent", u), was = (await F.getDoc(sent)).data(), ref = doc(collection(db, "notes")), now = serverTimestamp();
+      const over = was && was.n >= 50, again = !was || (over && Date.now() - was.day.toMillis() > 864e5);
+      if (over && !again) return alertBox("쪽지는 하루에 50개까지 보낼 수 있어요. 내일 다시 보내 주세요.");
+      const b = F.writeBatch(db);
+      b.set(ref, { from: u, to, x, at: now, r: false, hid: [] });
+      b.set(sent, { at: now, last: ref.id, n: again ? 1 : was.n + 1, day: again ? now : was.day });
+      await commit(b); noteAt = Date.now();
+      if (me?.uid !== u) return;
+      $("noteWr").close(); alertBox(`✓ ${nm(to)} 님에게 쪽지를 보냈어요`, true);
+    } catch (er) {
+      if (er.code !== "permission-denied") return fail(er);
+      const st = await F.getDoc(doc(db, "noteStops", u)).then(d => d.exists(), () => false);
+      alertBox(st ? "운영자가 쪽지 보내기를 멈춰 두었어요. 운영자에게 물어봐 주세요." : "이 회원에게는 지금 쪽지를 보낼 수 없어요.");
+    } finally { $("noteSend").disabled = false; }
+  };
+  $("noteList").addEventListener("click", e => {
+    const b = e.target.closest("[data-nt]"), n = b && [...notesIn, ...notesOut].find(x => x.id === b.dataset.id); if (!n) return;
+    const act = b.dataset.nt, ref = doc(db, "notes", n.id), inn = n.to === me.uid, u = inn ? n.from : n.to;
+    if (act === "re") return writeNote(u, inn ? n.x : "");
+    if (noteArm !== act + n.id) { noteArm = act + n.id; noteArmAt = Date.now(); return drawNotes(); }
+    if (Date.now() - noteArmAt < 500) return;
+    noteArm = null; drawNotes();
+    if (act === "del") {
+      const all = (n.hid || []).length || (!inn && !n.r); // 상대가 이미 지웠거나 아직 안 읽었으면 완전히 지워요
+      (all ? deleteDoc(ref) : updateDoc(ref, { hid: arrayUnion(me.uid) })).then(() => alertBox(!inn && !n.r ? "✓ 보낸 쪽지를 취소했어요" : "✓ 내 쪽지함에서 지웠어요", true)).catch(fail);
+    }
+    if (act === "block") setDoc(doc(db, "noteBlocks", me.uid, "who", u), { at: serverTimestamp() }).then(() => alertBox(`✓ ${nm(u)} 님을 차단했어요. 이제 서로 쪽지를 보낼 수 없어요`, true)).catch(fail);
+    if (act === "report") setDoc(doc(db, "noteReports", n.id), { from: n.from, by: me.uid, x: n.x, sent: n.at, at: serverTimestamp() }).then(() => alertBox("✓ 운영자에게 신고했어요", true)).catch(fail);
+  });
+  $("noteBlL").addEventListener("click", e => { const u = e.target.closest("[data-un]")?.dataset.un; if (u) deleteDoc(doc(db, "noteBlocks", me.uid, "who", u)).then(() => alertBox(`✓ ${nm(u)} 님의 차단을 풀었어요`, true)).catch(fail); });
+
+  // 관리자 화면: 신고된 쪽지. 운영자는 신고된 것만 읽고, 그 회원이 쪽지를 못 보내게 할 수 있어요
+  function watchReports() {
+    if (unReports) return;
+    const off = e => { if (e.code !== "permission-denied") console.error(e); unReports = null; };
+    unReports = [
+      onSnapshot(collection(db, "noteReports"), snap => { reports = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() ?? Infinity) - (a.at?.toMillis?.() ?? Infinity) || 0); $("admNote").hidden = false; drawReports(); }, off),
+      onSnapshot(collection(db, "noteStops"), snap => { stops = snap.docs.map(d => d.id); drawReports(); }, off)
+    ];
+  }
+  function drawReports() {
+    if (!admin) { unReports?.forEach(f => f()); unReports = null; reports = []; stops = []; $("admNote").hidden = true; }
+    $("admBtn").textContent = "⚙ 관리자" + (reports?.length ? ` · 신고 ${reports.length}` : "");
+    $("nrS").textContent = reports?.length ? reports.length + "개" : "없음";
+    const stop = u => `<button type="button" data-nr="${stops.includes(u) ? "go" : "stop"}" data-u="${esc(u)}">${stops.includes(u) ? "다시 보낼 수 있게 하기" : "쪽지 못 보내게 하기"}</button>`;
+    const rest = (stops || []).filter(u => !reports.some(r => r.from === u));
+    setHtml($("nrList"), (reports || []).map(r => `<article class="nt"><div class="who"><b>${esc(noteName(r.from))}</b> 님이 보냄 · ${hm(r.sent)}<br>${esc(noteName(r.by))} 님이 신고함</div><p>${esc(r.x)}</p><div class="act">${stop(r.from)}<button type="button" data-nr="done" data-id="${esc(r.id)}">확인했어요 (목록에서 지우기)</button></div></article>`).join("")
+      + rest.map(u => `<article class="nt"><div class="who"><b>${esc(noteName(u))}</b> · 쪽지를 못 보내요</div><div class="act" style="margin-top:6px">${stop(u)}</div></article>`).join("")
+      || '<p class="hint">신고된 쪽지가 없어요.</p>');
+  }
+  $("nrList").addEventListener("click", e => {
+    const b = e.target.closest("[data-nr]"); if (!b) return;
+    const act = b.dataset.nr, u = b.dataset.u; b.disabled = true;
+    (act === "done" ? deleteDoc(doc(db, "noteReports", b.dataset.id)) : act === "stop" ? setDoc(doc(db, "noteStops", u), { at: serverTimestamp() }) : deleteDoc(doc(db, "noteStops", u)))
+      .then(() => alertBox(act === "done" ? "✓ 신고를 목록에서 지웠어요" : act === "stop" ? `✓ ${nm(u)} 님은 이제 쪽지를 못 보내요` : `✓ ${nm(u)} 님이 다시 쪽지를 보낼 수 있어요`, true)).catch(er => { b.disabled = false; fail(er); });
+  });
+
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
   let usageT = null;
   // 곡을 완전히 지울 때 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
@@ -1169,7 +1327,7 @@ async function start() {
   function render() {
     paint();
     if (!me) return;
-    drawAdmin();
+    drawAdmin(); drawNotes();
     $("meName").textContent = myName() || "이름을 정해 주세요"; $("meBtn").textContent = [...(myName() || "나")][0].toUpperCase();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
@@ -1309,7 +1467,7 @@ async function start() {
   });
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
+  const meGo = { name: () => askName(), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
