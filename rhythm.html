@@ -44,6 +44,7 @@ svg{display:block}
 .hero>svg{width:100%;height:auto}
 h1{font-size:clamp(40px,13vw,58px)}
 h2{font-size:34px}
+h3{font:400 24px/1.2 "Black Han Sans","Noto Sans KR",sans-serif;margin:0 0 8px}h3#place{margin:4px 0 -6px}
 .go,.sub{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 14px;border-radius:14px;font-weight:700;font-size:18px;text-align:center;text-decoration:none;color:var(--ink);border:3px solid var(--ink);line-height:1.25}
 .go{background:var(--ink);color:var(--paper);width:100%}
 .sub{background:var(--paper);font-size:16px;min-height:50px}
@@ -162,11 +163,11 @@ async function netStart() {
   A.onAuthStateChanged(A.getAuth(app), async u => {
     net.uid = u?.uid; net.name = '';
     if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
-    net.st = u ? 'in' : 'out'; if (screen === 'final') final();
+    net.st = u ? 'in' : 'out'; refresh();
   });
 }
 async function saveScore(name) {
-  const { s, c } = last;
+  const { s, c } = store.get('last', null) || last;
   if (!net.on) { const r = { id: Date.now(), n: name, s, c }; store.set('rank', [...store.get('rank', []), r].sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 20)); return { me: r.id, best: s }; }
   const { F, db, uid } = net, ref = F.doc(db, 'rhythmScores', uid);
   if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
@@ -246,7 +247,7 @@ const men = [...$('band').children];
 
 /* ── 판정 ── */
 const WIN = [[.045, 1, '딱!'], [.09, .7, '좋아'], [.14, .35, '아슬']], LATE = .14;
-let g = null, mode = 'menu', screen = '', last = store.get('last', null);
+let g = null, mode = 'menu', screen = '', last = store.get('last', null); // 이 기기에 저장된 last 는 아직 못 올린 점수 중 가장 높은 것
 let ids = FULL, resumeAt = 0, clock = 0; // clock: 노래 0초가 되는 performance.now() 값
 const held = new Map(), lit = [0, 0, 0, 0];
 
@@ -339,45 +340,65 @@ function show(name, html, veil) { screen = name; $('game').inert = true; const o
 const TITLES = [[950000, '리듬왕 후보가 나타났어요'], [850000, '합주에 꼭 필요한 박자예요'], [650000, '박자를 제대로 탔어요'], [400000, '손이 풀리고 있어요'], [0, '한 번 더 하면 더 잘돼요']];
 function finish() {
   mode = 'menu'; const r = { s: points(), c: g.best, n: g.n, units: g.units, off: g.hits ? g.off / g.hits : 0 };
-  if (ids.length === FULL.length) { last = r; store.set('last', r); final(); } else practiceEnd(r);
+  if (ids.length === FULL.length) { last = r; if (!(store.get('last', null)?.s >= r.s)) store.set('last', r); final(); } else practiceEnd(r);
 }
 const tally = r => `<div class="tally">${['딱!', '좋아', '아슬', '놓침'].map((w, i) => `<div><b>${r.n[i]}</b>${w}</div>`).join('')}</div>
   <p>최고 콤보 <b>${r.c}</b>${r.c === r.units ? ', 하나도 안 놓쳤어요!' : ''}${Math.abs(r.off) > .02 ? ` 평균 ${Math.abs(Math.round(r.off * 1000))}ms ${r.off > 0 ? '늦게' : '빨리'} 누르고 있어요.` : ''}</p>`;
 function practiceEnd(r) {
   show('prac', `<h2>${SONG[ids[0]].n} 연습 끝</h2>${tally(r)}<button class="go" data-a="again">같은 곡 한 번 더</button><div class="two"><button class="sub" data-a="practice">다른 곡 연습</button><button class="sub" data-a="home">도전하러 가기</button></div>`);
 }
-function final(err) {
+// 랭킹 표: 첫 화면, 끝난 화면, 랭킹 화면이 같이 써요
+const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+const why = e => e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.';
+function rankList(all, id, top) {
+  if (!all.length) return '<p>아직 왕좌가 비어 있어요. 첫 번째 리듬왕이 되어 보세요.</p>';
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''} ${i ? '' : 'king'}"><b>${i ? i + 1 : crown}</b><span class="n">${esc(r.n)}</span><span class="s">${num(r.s)}</span></li>`;
+  return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
+}
+async function board(top, me) {
+  const el = $('board'); if (!el) return;
+  if (net.on && net.st !== 'in') { el.innerHTML = `<p>${{ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]}</p>`; return; }
+  try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  catch (e) { console.error(e); if (el.isConnected) el.innerHTML = `<p>${why(e)}</p>`; }
+}
+const refresh = () => ({ home, final, rank: rankView })[screen]?.();
+const canSend = () => net.on && net.st === 'in' && net.name;
+async function final(err) { // 로그인한 회원은 점수가 저절로 올라가고, 바로 아래에 랭킹이 보여요
+  const mine = last;
+  if (canSend() && !mine.sent && !mine.busy && !err) return send(net.name);
   const typed = $('nick')?.value ?? store.get('nick', '');
   const input = `<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
-  const act = !net.on ? input : net.st === 'wait' ? '<p>로그인을 확인하고 있어요…</p>'
-    : net.st === 'out' ? '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a><p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수를 올릴 수 있어요. 점수는 이 기기에 남아 있어요.</p>'
-    : net.st === 'err' ? '<p>랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요. 점수는 이 기기에 남아 있어요.</p>'
-    : net.name ? `<button class="go" data-a="send">${esc(net.name)} 이름으로 랭킹에 올리기</button>` : input;
-  show('final', `<div><h2>${TITLES.find(t => last.s >= t[0])[1]}</h2><p class="big pts">${num(last.s)}</p></div>${tally(last)}
-  ${err ? `<p class="err" role="alert">${err}</p>` : ''}${act}<div class="two"><button class="sub" data-a="home">처음으로</button><button class="sub" data-a="new">다시 도전</button></div>`);
+  const act = mine.sent || mine.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수가 올라가요. 점수는 이 기기에 남아 있어요.</p>'
+    : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">점수 다시 올리기</button>' : input;
+  show('final', `<div><h2>${TITLES.find(t => mine.s >= t[0])[1]}</h2><p class="big pts">${num(mine.s)}</p></div>${tally(mine)}${act}
+  ${err ? `<p class="err" role="alert">${err}</p>` : ''}${err ? '' : `<h3 id="place" aria-live="polite">${mine.busy ? '점수를 올리는 중…' : '리듬왕 랭킹'}</h3><div id="board"><p>${WAIT}</p></div>`}
+  <div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="new">다시 도전</button></div>`);
+  if (mine.busy || err) return;
+  const all = await board(10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
+  const pos = all.findIndex(r => r.id === mine.me), old = mine.best > mine.s;
+  if (pos >= 0) $('place').textContent = old ? `내 최고 기록 ${num(mine.best)}점은 ${pos + 1}위예요` : pos ? `${pos + 1}위에 올랐어요!` : '지금 리듬왕이에요!';
 }
 async function send(name) {
-  const b = $('over').querySelector('.go'); if (b.disabled) return; b.disabled = true; b.textContent = '올리는 중…';
-  try { const r = await saveScore(name), s = last.s; last = null; store.set('last', null); rankView(r.me, r.best > s ? r.best : 0); }
-  catch (e) { console.error(e); if (screen === 'final') final(e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요. 점수는 이 기기에 남아 있으니 나중에 다시 올려 주세요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+  const mine = last; if (mine.busy || mine.sent) return; mine.busy = 1; if (canSend()) final(); else { const b = $('over').querySelector('form .go'); if (b) { b.disabled = true; b.textContent = '올리는 중…'; } }
+  let err; try { Object.assign(mine, await saveScore(name), { sent: 1 }); store.set('last', null); }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  mine.busy = 0; if (last === mine && screen === 'final') final(err);
 }
-async function rankView(me, best) {
-  const foot = me ? '<div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="new">다시 도전</button></div>' : '<button class="go" data-a="home">도전하러 가기</button>', T = '<h2>리듬왕 랭킹</h2>';
-  if (net.on && net.st !== 'in') return show('rank', `${T}<p>${net.st === 'wait' ? '로그인을 확인하고 있어요. 잠시 뒤 다시 열어 주세요.' : net.st === 'err' ? '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' : '이음에 로그인하면 회원 랭킹이 보여요.'}</p>${net.st === 'out' ? '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>' : ''}${foot}`);
-  show('rank', `${T}<p>불러오는 중…</p>${foot}`);
-  let all; try { all = await loadRank(); } catch (e) { console.error(e); if (screen === 'rank') show('rank', `${T}<p>${e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>${foot}`); return; }
-  if (screen !== 'rank') return;
-  const id = me || net.uid, pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''} ${i ? '' : 'king'}"><b>${i ? i + 1 : crown}</b><span class="n">${esc(r.n)}</span><span class="s">${num(r.s)}</span></li>`;
-  show('rank', `<h2>${me && pos >= 0 ? (best ? `내 최고 기록은 ${pos + 1}위` : pos ? `${pos + 1}위에 올랐어요!` : '지금 리듬왕이에요!') : '리듬왕 랭킹'}</h2>${best ? `<p>이번 점수보다 높은 최고 기록 ${num(best)}점이 그대로 남아 있어요.</p>` : ''}
-  ${all.length ? `<ol class="rank">${all.slice(0, 10).map(row).join('')}${pos >= 10 ? row(all[pos], pos) : ''}</ol>` : '<p>아직 왕좌가 비어 있어요. 첫 번째 리듬왕이 되어 보세요.</p>'}
-  <p class="tiny">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험판이라 이 기기에서 한 기록만 보여요.'}</p>${foot}`);
+// 전에 못 올린 점수가 이 기기에 있으면 첫 화면을 열 때 올려요
+let flushed = 0;
+async function flush() { if (flushed || !canSend() || !store.get('last', null)) return; flushed = 1; try { await saveScore(net.name); store.set('last', null); } catch (e) { console.error(e); } }
+function rankView() {
+  show('rank', `<h2>리듬왕 랭킹</h2><div id="board"><p>${WAIT}</p></div>${net.on && net.st === 'out' ? LOGIN : ''}
+  <p class="tiny">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험판이라 이 기기에서 한 기록만 보여요.'}</p><button class="go" data-a="home">도전하러 가기</button>`);
+  board(30);
 }
 const seg = (k, opts, cur) => `<div class="seg">${opts.map(([v, n]) => `<button data-${k}="${v}" aria-pressed="${v === cur}">${n}</button>`).join('')}</div>`;
 const speedOpt = () => `<div class="opt"><span>노트 속도</span>${seg('speed', Object.entries(SPEED).map(([k, v]) => [k, v[0]]), speed)}</div>`;
 const SPK = d => `<svg width="36" height="32" viewBox="0 0 36 32" fill="none" stroke="#ffc22e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4Z" fill="#ffc22e"/>${d}</svg>`;
 const options = () => `<div class="opt"><span>소리</span>${seg('sound', [['off', '끔'], ['on', '켬']], sound ? 'on' : 'off')}</div>` + speedOpt();
-function home() {
-  mode = 'menu';
+async function home() {
+  mode = 'menu'; const left = store.get('last', null);
   show('home', `<div class="hero"><svg width="480" height="216" viewBox="0 0 480 216" aria-hidden="true"><circle cx="240" cy="216" r="176" fill="#ffc22e"/><path d="M0 196h480v20H0Z" fill="#1d1a2b"/>
     <g transform="translate(194 2) scale(1.25)">${CROWN.replace('#ffc22e', '#fff4df')}</g>
     ${MAN.map((m, i) => `<svg x="${12 + i * 114}" y="${i % 3 ? 74 : 66}" width="${114}" height="${i % 3 ? 126 : 134}" viewBox="0 0 100 ${120}">${m}</svg>`).join('')}</svg></div>
@@ -385,8 +406,10 @@ function home() {
   <p>노트가 흰 선에 닿을 때 그 줄을 누르세요. 긴 노트는 끝날 때까지 누르고 있으면 돼요. 한 판은 ${Math.floor(LENGTH / 60)}분 ${LENGTH % 60}초예요.${MOUSE ? ' 컴퓨터에서는 D, F, J, K 키로 해요.' : ''}</p>
   <div class="two pick"><button class="go" data-a="loud">${SPK('<path d="M22 11q5 5 0 10M26 7q9 9 0 18"/>')}소리 버전<small>반주에 맞춰서</small></button><button class="go" data-a="mute">${SPK('<path d="M22 12l8 8M30 12l-8 8"/>')}무음 버전<small>눈으로 박자 타기</small></button></div>
   <p class="tiny">두 버전은 악보와 점수 기준이 같고, 같은 랭킹에서 겨뤄요.</p>
-  ${last ? `<button class="sub" data-a="final">안 올린 점수 ${num(last.s)}점 올리기</button>` : ''}
-  <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  ${left && !canSend() ? `<button class="sub" data-a="left">안 올린 점수 ${num(left.s)}점 올리기</button>` : ''}
+  <div><h3>리듬왕 랭킹</h3><div id="board"><p>${WAIT}</p></div></div>
+  <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 더 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  await flush(); if (screen === 'home') board(5);
 }
 function practice() { mode = 'menu'; show('practice', `<h2>어떤 곡을 연습할까요?</h2>${SONG.map((s, i) => `<button class="sub" data-p="${i}">${s.n} (${['느린', '보통', '빠른'][i]} 박자)</button>`).join('')}<p class="tiny">연습 점수는 랭킹에 올라가지 않아요.</p>${options()}<button class="sub" data-a="home">처음으로</button>`); }
 function pause() {
@@ -395,7 +418,7 @@ function pause() {
   show('pause', `<h2>잠깐 멈춤</h2><button class="go" data-a="back">계속하기</button><div class="two"><button class="sub" data-a="again">처음부터 다시</button><button class="sub" data-a="home">그만하기</button></div>${options()}`, 1);
 }
 const setSound = on => { sound = on; store.set('sound', on); };
-const ACT = { loud() { setSound(true); start(FULL); }, mute() { setSound(false); start(FULL); }, new: () => start(FULL), again: () => start(ids), practice, home, pause, final: () => final(), rank: () => rankView(), send: () => send(net.name),
+const ACT = { loud() { setSound(true); start(FULL); }, mute() { setSound(false); start(FULL); }, new: () => start(FULL), again: () => start(ids), practice, home, pause, left() { last = store.get('last', null); final(); }, rank: rankView, send: () => send(net.name),
   back() { audioOn(); g.sched = g.music.findIndex(m => m.t > g.now); if (g.sched < 0) g.sched = g.music.length; go(); mode = 'count'; resumeAt = performance.now() + 1800; } };
 
 /* ── 누르기: 노래 시간은 손가락이 닿은 순간(timeStamp)으로 재서 화면이 버벅여도 판정이 밀리지 않아요 ── */
@@ -426,7 +449,7 @@ addEventListener('pagehide', pause);
 addEventListener('contextmenu', e => { if (e.target.closest('#game')) e.preventDefault(); });
 
 home();
-if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; if (screen === 'final') final(); });
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; refresh(); });
 requestAnimationFrame(frame);
 }
 </script>
