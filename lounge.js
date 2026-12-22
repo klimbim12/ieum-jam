@@ -1,4 +1,4 @@
-// 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (index.html 이 불러요)
+// 무대 뒤 수다 (코드에서는 lounge, 라운지): 달과 상관없이 아무 때나 쓰는 자유게시판 (index.html 이 불러요)
 // lounge/{id} = { x: 글, u: 쓴 사람, h: 하트 누른 회원들, at: 쓴 때, ed: 고쳤는지, p: 사진이 있으면 { w 너비, h 높이 }, f: 악보가 있으면 { name, size, n 조각 수 } }
 // loungePics/{글 id} = { d: 사진, at }, loungeThumbs/{글 id} = { d: 갤러리용 작은 사진, b: 큰 사진 크기, u, at }
 // loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 }, loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at }
@@ -35,12 +35,12 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   const fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const seenKey = () => "om-lounge-" + me;
 
-  root.innerHTML = `<div class="lgh"><h2 id="lgT" tabindex="-1">라운지</h2><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
-    <input type="search" class="lgs" placeholder="🔍 라운지 글 검색" aria-label="라운지 글 검색" maxlength="40" enterkeyhint="search">
-    <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="라운지에 쓸 글" rows="3"></textarea></div>
+  root.innerHTML = `<div class="lgh"><h2 id="lgT" tabindex="-1">무대 뒤 수다</h2><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
+    <input type="search" class="lgs" placeholder="🔍 수다 검색" aria-label="무대 뒤 수다 검색" maxlength="40" enterkeyhint="search">
+    <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" rows="3"></textarea></div>
       <div class="lgv" hidden><img alt="올릴 사진 미리보기"><button type="button" class="ghost" data-l="nopic">사진 빼기</button></div>
       <div class="lgd" hidden><span></span><button type="button" class="ghost" data-l="nopdf">악보 빼기</button></div>
-      <div class="row"><button type="button" class="ghost" data-l="pic">🖼️ 사진</button><button type="button" class="ghost" data-l="pdf">📄 악보</button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 라운지에 글 올리기">도란도란</button></div>
+      <div class="row"><button type="button" class="ghost" data-l="pic">🖼️ 사진</button><button type="button" class="ghost" data-l="pdf">📄 악보</button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기">도란도란</button></div>
       <p class="hint">유튜브 주소를 적으면 글에서 바로 볼 수 있어요. 사진 1장, 악보 PDF 1개(5MB까지)를 붙일 수 있고, 사진은 1년이 지나면 저절로 지워져요.</p></form>
     <p class="hint lgn" role="status"></p><div class="lgl"></div><button type="button" class="ghost lgm" data-l="more" hidden>글 더 보기</button>
     <div class="lgg"></div><button type="button" class="ghost lgm" data-l="gmore" hidden>사진 더 보기</button>
@@ -91,7 +91,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     if (!me || !posts) return;
     const p = posts[0], fresh = on ? 0 : posts.filter(x => x.u !== me && ms(x.at) > seen).length;
     bar.hidden = false; bar.setAttribute("aria-pressed", on);
-    set(bar, `<b>라운지</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
+    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
     bar.classList.toggle("new", fresh > 0);
     if (!on) return;
     if (posts.length) look(ms(posts[0].at));
@@ -151,7 +151,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   }
   function drawGal() {
     if (tab !== "gal") return;
-    set($(".lgg"), !gal ? '<p class="empty">불러오는 중…</p>' : gal.length ? gal.map(g => `<button type="button" data-l="gal1" data-id="${esc(g.id)}" aria-label="${esc(nm(g.u))} 님의 사진, ${when(g.at)}"><img src="${g.s}" alt=""></button>`).join("") : '<p class="empty">아직 올라온 사진이 없어요. 라운지에 사진을 올리면 여기에 모여요.</p>');
+    set($(".lgg"), !gal ? '<p class="empty">불러오는 중…</p>' : gal.length ? gal.map(g => `<button type="button" data-l="gal1" data-id="${esc(g.id)}" aria-label="${esc(nm(g.u))} 님의 사진, ${when(g.at)}"><img src="${g.s}" alt=""></button>`).join("") : '<p class="empty">아직 올라온 사진이 없어요. 무대 뒤 수다에 사진을 올리면 여기에 모여요.</p>');
     $("[data-l=gmore]").hidden = !gal || !galEnd;
   }
   // 크게 보기. ids 가 여럿이면 앞뒤로 넘겨요
@@ -231,7 +231,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
         // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
         if (text.value.trim() === x) text.value = ""; if (pic === p) setPic(null); if (pdf === f) setPdf(null);
         if (p || f) stored(); if (me !== v.u) return;
-        tab = "new"; clearFind(); say("✓ 라운지에 올렸어요 · 모두에게 바로 보여요", true); draw();
+        tab = "new"; clearFind(); say("✓ 무대 뒤 수다에 올렸어요 · 모두에게 바로 보여요", true); draw();
       } catch (er) { fail(er); for (let i = 0; i <= n && f; i++) F.deleteDoc(doc(FILES, id + "-" + i)).catch(() => {}); }
       finally { send.disabled = false; send.textContent = "도란도란"; }
     });
@@ -316,7 +316,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     mineHtml() {
       if (!mine) return "";
       const sec = (t, l, id) => l.length ? `<h3>${t} <small>${l.length}개</small></h3>` + l.map(x => `<button type="button" class="wr" data-go-p="l" data-id="${esc(id(x))}"><span>${esc(x.x || (x.p ? "🖼️ 사진" : "📄 악보"))}</span><small>${when(x.at)}</small></button>`).join("") : "";
-      return sec("🛋️ 라운지", mine.posts, x => x.id) + sec("🗨️ 라운지에 단 댓글", mine.coms, x => x.r);
+      return sec("🎭 무대 뒤 수다", mine.posts, x => x.id) + sec("🗨️ 무대 뒤 수다에 단 댓글", mine.coms, x => x.r);
     },
     // 사진과 악보가 쓰는 저장 공간(바이트)
     bytes: async () => {
