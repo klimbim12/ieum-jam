@@ -264,7 +264,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
   <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
-  <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
+  <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span> <button class="ghost" id="trashBtn" style="margin-top:4px;min-height:36px;font-size:13px" hidden></button></p>
 </main>
 
 <footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span></footer>
@@ -336,6 +336,12 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">추가</button></div>
 </form></dialog>
 
+<dialog id="trashDlg"><div class="dl">
+  <h2>지운 곡 되살리기</h2>
+  <p class="hint">되살리면 원래 있던 달로 돌아가고, 파트에 적힌 이름과 대화, 악보도 그대로 돌아와요. 이 창은 운영자에게만 보여요.</p>
+  <div id="trash"></div>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+</div></dialog>
 <dialog id="libDlg"><div class="dl">
   <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
   <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
@@ -400,7 +406,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.125 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.126 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -508,7 +514,7 @@ async function start() {
     me = null; admin = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = null;
     stopChats();
-    revs = null; revErr = false; songs = []; allSongs = []; stage = []; orders = {}; names = {}; loaded = false;
+    revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false; $("trashBtn").hidden = true;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn"].forEach(i => $(i).hidden = true);
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
@@ -521,7 +527,7 @@ async function start() {
     $("adminTag").textContent = "";
     F.getDoc(doc(db, "adminCheck", u.uid)).then(() => {
       if (me !== u) return;
-      admin = true; $("adminTag").textContent = "운영자로 들어왔어요. 모든 곡을 지울 수 있어요."; render();
+      admin = true; $("adminTag").textContent = "운영자로 들어왔어요."; drawTrash(); sweepTrash(); render();
     }).catch(() => {});
     unUsers = onSnapshot(collection(db, "users"), snap => {
       names = {}; snap.forEach(d => names[d.id] = d.data().name);
@@ -561,6 +567,44 @@ async function start() {
 
   // 모든 달의 곡을 한 번에 듣고(1년에 백여 곡 규모), 보고 있는 달만 골라 보여 줘요. 누적 참여 현황에도 써요
   let allSongs = [];
+
+  // 지운 곡: 바로 없애지 않고 달(m)을 "0-2027-01|지운 시각"으로 바꿔 둬요. 어느 달에도 안 보이지만 이름·대화·악보는 그대로 남아요.
+  // KEEP 일이 지나면 운영자가 앱을 열었을 때 완전히 지워요
+  const KEEP = 14, TRASH = /^0-(\d{4}-\d{2})\|(\d+)$/;
+  let trash = { songs: [], stage1: [] };
+  const untrash = (c, snap) => {
+    const all = snap.docs.map(d => ({ id: d.id, ...d.data() })), gone = s => TRASH.test(s.m);
+    trash[c] = all.filter(gone).map(s => { const [, was, ts] = s.m.match(TRASH); return { ...s, c, was, ts: Number(ts) }; });
+    drawTrash(); if (!snap.metadata.fromCache) sweepTrash();
+    return all.filter(s => !gone(s));
+  };
+  const leftDays = s => Math.min(KEEP, Math.ceil(KEEP - (Date.now() - s.ts) / 864e5));
+  function toTrash(c, s) {
+    const patch = { m: `0-${s.m}|${Date.now()}` };
+    if (c === "songs") { if (!s.order) patch.order = order(s); if (s.link == null) patch.link = ""; } // 보안 규칙이 두 칸을 꼭 확인해요
+    return updateDoc(doc(db, c, s.id), patch).then(() => alertBox(`✓ 곡을 지웠어요. 잘못 지웠다면 ${KEEP}일 안에 운영자에게 말해 주세요`, true)).catch(fail);
+  }
+  function sweepTrash() {
+    if (!admin) return;
+    // 올린 시각보다 먼저 지운 것으로 적혀 있으면 지운 기기의 시계가 틀린 것이라 남겨 둬요
+    [...trash.songs, ...trash.stage1].filter(s => leftDays(s) <= 0 && s.ts > (s.at?.toMillis?.() ?? Infinity))
+      .forEach(s => F.deleteDoc(doc(db, s.c, s.id)).then(() => { if (s.c === "songs") purgeSong(s.id); }).catch(e => console.warn("sweep", e)));
+  }
+  function drawTrash() {
+    const list = [...trash.songs, ...trash.stage1].sort((a, b) => b.ts - a.ts);
+    $("trashBtn").hidden = !admin; $("trashBtn").textContent = "지운 곡 되살리기" + (list.length ? ` (${list.length})` : "");
+    $("trash").innerHTML = list.length ? `<ul class="my" style="margin:0">${list.map(s => {
+      const [y, m] = s.was.split("-").map(Number), n = leftDays(s), ppl = s.c === "songs" ? new Set(Object.values(s.parts || {}).flat()).size : 0;
+      const info = [`${y}년 ${m}월 ${s.c === "songs" ? "2부" : "1부 " + s.team}`, ppl ? `참여 ${ppl}명` : "", `${hm({ toDate: () => new Date(s.ts) })}에 지움`, n > 0 ? `${n}일 남음` : "곧 사라져요"].filter(Boolean).map(x => `<span style="display:inline-block">${esc(x)}</span>`).join(" · ");
+      return `<li style="flex-wrap:nowrap;align-items:center;padding-bottom:6px"><span>${esc(s.t)} - ${esc(s.a)}<br><small style="color:var(--mute)">${info}</small></span><button class="ghost" data-c="${s.c}" data-id="${esc(s.id)}" style="min-height:40px;flex:none">되살리기</button></li>`; }).join("")}</ul>`
+      : `<p class="hint">지운 곡이 없어요. 곡을 지우면 ${KEEP}일 동안 여기에 남아 있어요.</p>`;
+  }
+  $("trashBtn").onclick = () => { drawTrash(); $("trashDlg").showModal(); };
+  $("trash").addEventListener("click", e => {
+    const b = e.target.closest("[data-c]"), s = b && trash[b.dataset.c].find(x => x.id === b.dataset.id); if (!s) return;
+    b.disabled = true;
+    updateDoc(doc(db, s.c, s.id), { m: s.was }).then(() => ok(`${Number(s.was.slice(5))}월 ${s.c === "songs" ? "2부" : "1부"}에 "${s.t}" 곡을 되살렸어요`)).catch(er => { b.disabled = false; fail(er); });
+  });
   const pickMonth = () => {
     // 공연 순서를 정했으면 그 순서대로(그 뒤에 올라온 곡은 맨 끝), 아직이면 최근에 올린 곡부터
     const ord = orders[p2Key()]?.songs || [], at = s => s.at?.toMillis?.() ?? Date.now(), ix = s => { const i = ord.indexOf(s.id); return i < 0 ? ord.length : i; };
@@ -571,7 +615,7 @@ async function start() {
     if (unSongs) { pickMonth(); syncChats(); render(); return; }
     loaded = false; render();
     unSongs = onSnapshot(collection(db, "songs"), snap => {
-      allSongs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      allSongs = untrash("songs", snap);
       pickMonth(); loaded = true; syncChats(); render(); usageSoon();
     }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   }
@@ -584,7 +628,7 @@ async function start() {
   let stage = [], unStage = null, p1Edit = null, p1Armed = null;
   function watchStage() {
     if (unStage) return;
-    unStage = onSnapshot(collection(db, "stage1"), snap => { stage = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => console.error(e));
+    unStage = onSnapshot(collection(db, "stage1"), snap => { stage = untrash("stage1", snap); render(); }, e => console.error(e));
   }
   const goPart = v => { part = v; if (v === "r") watchReviews(); render(); };
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
@@ -773,7 +817,7 @@ async function start() {
     if (b.dataset.p1 === "backteam") { const t = b.dataset.team; saveOrder({ off: (orders[month]?.off || []).filter(x => x !== t) }); ok(t + " 팀을 다시 넣었어요"); return render(); }
     const r = stage.find(x => x.id === b.dataset.id); if (!r) return;
     if (b.dataset.p1 === "edit") { p1Armed = null; return openP1(r); }
-    if (p1Armed === r.id) { p1Armed = null; deleteDoc(doc(db, "stage1", r.id)).then(() => ok("공연 곡을 지웠어요")).catch(fail); }
+    if (p1Armed === r.id) { p1Armed = null; toTrash("stage1", r); }
     else { p1Armed = r.id; render(); }
   });
   $("teamForm").onsubmit = e => {
@@ -845,7 +889,7 @@ async function start() {
 
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
   let usageT = null;
-  // 곡을 지우면 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
+  // 곡을 완전히 지울 때 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
   async function purgeFile(ref, n) {
     for (let i = 0; i < (n || 0); i++) await F.deleteDoc(doc(ref, "chunks", String(i))).catch(() => {});
     await F.deleteDoc(ref).catch(() => {});
@@ -863,9 +907,10 @@ async function start() {
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))()]);
     if (!me) return;
-    let b = allSongs.length * 700, full = true;
+    const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
+    let b = kept.length * 700, full = true;
     // 지워진 곡에 남아 있던 악보·대화(고아 문서)는 계산에서 빼고 정리해요
-    const alive = new Set(allSongs.map(x => x.id)), orphan = d => loaded && !alive.has(d.ref.parent.parent.id);
+    const alive = new Set(kept.map(x => x.id)), orphan = d => loaded && !alive.has(d.ref.parent.parent.id);
     if (fr.status === "fulfilled") fr.value.forEach(d => { if (orphan(d)) purgeFile(d.ref, d.data().n); else b += (d.data().size || 0) * 1.37 + 300; });
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
     if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) F.deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
@@ -995,7 +1040,7 @@ async function start() {
       return;
     }
     if (act === "del") {
-      const sid = s.id; deleteDoc(doc(db, "songs", sid)).then(() => { ok("곡을 지웠어요"); purgeSong(sid); }).catch(fail);
+      toTrash("songs", s);
       return;
     }
     armed = null;
