@@ -350,7 +350,7 @@ function final(err) {
   const typed = $('nick')?.value ?? store.get('nick', '');
   const input = `<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
   const act = !net.on ? input : net.st === 'wait' ? '<p>로그인을 확인하고 있어요…</p>'
-    : net.st === 'out' ? '<a class="go" href="./">이음에서 구글로 로그인하기</a><p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수를 올릴 수 있어요. 점수는 이 기기에 남아 있어요.</p>'
+    : net.st === 'out' ? '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a><p class="tiny">로그인한 뒤 이 게임을 다시 열면 점수를 올릴 수 있어요. 점수는 이 기기에 남아 있어요.</p>'
     : net.st === 'err' ? '<p>랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요. 점수는 이 기기에 남아 있어요.</p>'
     : net.name ? `<button class="go" data-a="send">${esc(net.name)} 이름으로 랭킹에 올리기</button>` : input;
   show('final', `<div><h2>${TITLES.find(t => last.s >= t[0])[1]}</h2><p class="big pts">${num(last.s)}</p></div>${tally(last)}
@@ -363,7 +363,7 @@ async function send(name) {
 }
 async function rankView(me, best) {
   const foot = me ? '<div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="new">다시 도전</button></div>' : '<button class="go" data-a="home">도전하러 가기</button>', T = '<h2>리듬왕 랭킹</h2>';
-  if (net.on && net.st !== 'in') return show('rank', `${T}<p>${net.st === 'wait' ? '로그인을 확인하고 있어요. 잠시 뒤 다시 열어 주세요.' : net.st === 'err' ? '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' : '이음에 로그인하면 회원 랭킹이 보여요.'}</p>${net.st === 'out' ? '<a class="go" href="./">이음에서 구글로 로그인하기</a>' : ''}${foot}`);
+  if (net.on && net.st !== 'in') return show('rank', `${T}<p>${net.st === 'wait' ? '로그인을 확인하고 있어요. 잠시 뒤 다시 열어 주세요.' : net.st === 'err' ? '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' : '이음에 로그인하면 회원 랭킹이 보여요.'}</p>${net.st === 'out' ? '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>' : ''}${foot}`);
   show('rank', `${T}<p>불러오는 중…</p>${foot}`);
   let all; try { all = await loadRank(); } catch (e) { console.error(e); if (screen === 'rank') show('rank', `${T}<p>${e.code === 'permission-denied' ? '아직 랭킹이 열리지 않았어요.' : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>${foot}`); return; }
   if (screen !== 'rank') return;
@@ -386,7 +386,7 @@ function home() {
   <div class="two pick"><button class="go" data-a="loud">${SPK('<path d="M22 11q5 5 0 10M26 7q9 9 0 18"/>')}소리 버전<small>반주에 맞춰서</small></button><button class="go" data-a="mute">${SPK('<path d="M22 12l8 8M30 12l-8 8"/>')}무음 버전<small>눈으로 박자 타기</small></button></div>
   <p class="tiny">두 버전은 악보와 점수 기준이 같고, 같은 랭킹에서 겨뤄요.</p>
   ${last ? `<button class="sub" data-a="final">안 올린 점수 ${num(last.s)}점 올리기</button>` : ''}
-  <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./">이음으로 돌아가기</a>' : ''}`);
+  <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
 }
 function practice() { mode = 'menu'; show('practice', `<h2>어떤 곡을 연습할까요?</h2>${SONG.map((s, i) => `<button class="sub" data-p="${i}">${s.n} (${['느린', '보통', '빠른'][i]} 박자)</button>`).join('')}<p class="tiny">연습 점수는 랭킹에 올라가지 않아요.</p>${options()}<button class="sub" data-a="home">처음으로</button>`); }
 function pause() {
