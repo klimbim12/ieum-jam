@@ -84,7 +84,7 @@ dialog::backdrop{background:#0008}
 .dl{padding:20px;display:grid;gap:12px}
 .dl h2{margin:0;font-size:20px}
 .monl{margin:0;font-size:18px;line-height:1.4;font-weight:700;color:var(--acc);word-break:keep-all}.dl .monl{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:12px}
-#monDlg h2{line-height:1.45;word-break:keep-all}#monDlg .hint{font-size:15px}#monDlg .dl button{width:100%;min-height:48px;font-size:16px}
+#byeDlg{word-break:keep-all}#byeDlg .dl button{width:100%;min-height:48px;font-size:16px}#byeDlg h2:focus{outline:none}#monDlg h2{line-height:1.45;word-break:keep-all}#monDlg .hint{font-size:15px}#monDlg .dl button{width:100%;min-height:48px;font-size:16px}
 .over{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;word-break:keep-all}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .pri{background:var(--acc);color:#fff;font-weight:700;padding:0 18px}
@@ -262,6 +262,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
+    <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
   </div></div>
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
@@ -342,7 +343,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
   <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
-  <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요.</p></section>
+  <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -429,6 +430,8 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 
 <!-- 내 캐릭터와 이음마일리지. 속은 mile.js 가 채워요 -->
 <dialog id="avDlg" aria-labelledby="avT"></dialog>
+<!-- 계정 탈퇴. 내용은 bye.js 가 그려요 -->
+<dialog id="byeDlg" aria-labelledby="byeT"></dialog>
 
 <!-- 관리자 화면: 운영자에게만 보여요. 관리할 것을 더할 때는 details.adm 을 하나 더 붙이고 drawAdmin() 에서 채워요 -->
 <dialog id="admDlg" aria-labelledby="admT"><div class="admbar"><div><h2 id="admT">관리자 화면</h2><button type="button" data-close>‹ 이음으로 돌아가기</button></div></div><div class="dl">
@@ -564,7 +567,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.138 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.140 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -595,11 +598,12 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, BY] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=4").catch(e => { console.error(e); return null; }) // 못 불러와도 이음은 그대로 열려요
+    import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
+    import("./bye.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -707,7 +711,7 @@ async function start() {
     stopChats();
     unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice"].forEach(i => $(i).hidden = true);
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut"].forEach(i => $(i).hidden = true);
     meOpen(false); $("usageT").textContent = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
@@ -720,7 +724,7 @@ async function start() {
   const aboutDue = () => { let seen = []; try { seen = (localStorage.getItem(aboutKey()) || "").split(","); } catch (e) {} return aboutNew().some(k => !seen.includes(k)); };
   const aboutSeen = () => { if (me) try { localStorage.setItem(aboutKey(), aboutNew().join(",")); } catch (e) {} };
   function welcome() {
-    if (!me || $("aboutDlg").open) return;
+    if (!me || $("aboutDlg").open || $("byeDlg").open) return;
     if (aboutDue() && !aboutShown) { if (!document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
   }
@@ -729,7 +733,7 @@ async function start() {
   $("aboutBtn").onclick = openAbout;
   $("aboutOk").onclick = () => { aboutSeen(); $("aboutDlg").close(); };
   $("aboutDlg").addEventListener("cancel", aboutSeen);
-  ["aboutDlg", "guideDlg", "installDlg"].forEach(i => $(i).addEventListener("close", welcome));
+  ["aboutDlg", "guideDlg", "installDlg", "byeDlg"].forEach(i => $(i).addEventListener("close", welcome));
 
   function enter(u) {
     me = u; gotNames = aboutShown = false;
@@ -737,12 +741,14 @@ async function start() {
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
-    unUsers = onSnapshot(collection(db, "users"), snap => {
-      names = {}; snap.forEach(d => names[d.id] = d.data().name);
+    unUsers = onSnapshot(collection(db, "users"), { includeMetadataChanges: true }, snap => { // 서버에서 확인됐다는 소식까지 받아야 이름이 없는지 알 수 있어요
+      const had = names[u.uid]; names = {}; snap.forEach(d => names[d.id] = d.data().name);
+      if (!snap.metadata.fromCache && had && !names[u.uid] && !bye?.working()) return A.signOut(auth); // 있던 이름이 없어졌으면 다른 기기에서 탈퇴한 것
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid);
+    if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -903,7 +909,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     leave();
-    if (!u) { $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; return; }
+    if (!u) { $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } return; }
     enter(u);
   });
 
@@ -1689,9 +1695,13 @@ async function start() {
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
     mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), names });
   }
+  // ===== 계정 탈퇴 (bye.js) =====
+  // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
+  var left, bye = BY && BY.createBye({ F, A, auth, db, dlg: $("byeDlg"), esc, track, standalone, purgeSong, now: () => defMonth(), owner: () => owner,
+    busy: on => { left = false; if (on) mile?.stop(); else if (me) mile?.start(me.uid); }, done: () => { left = true; } });
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
