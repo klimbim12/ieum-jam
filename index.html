@@ -211,6 +211,16 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 .adm>div,.adm>form{display:grid;gap:10px;padding:2px 14px 14px}.adm .my{margin:0}.adm .my li{align-items:center}.adm label{font-size:14px;font-weight:700;display:grid;gap:4px}
 .adm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}.adm input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
 .adm button:disabled{opacity:.4;cursor:default}
+/* 오른쪽 위 내 메뉴. 머리(header)는 테마 그림 때문에 넘친 것을 잘라서, 머리 바로 앞에 높이 0 으로 두고 겹쳐 놓아요. --top 은 머리 위쪽 여백에 맞춘 자리 */
+.acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(+header #art){--top:30px}.acct:has(+header #lights){--top:56px}
+#meBtn{position:absolute;right:16px;top:var(--top);width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hacc,var(--acc));color:var(--t-haccink,#fff);border:2px solid #fff;font-size:19px;font-weight:700;line-height:1}
+#meBtn.new::after{content:"";position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
+#meMenu{position:absolute;right:16px;top:calc(var(--top) + 52px);width:min(280px,100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0005;padding:6px 0;overflow:hidden}
+.mewho{padding:10px 18px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}.mewho b{display:block;font-size:18px}.mewho small{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
+#meMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border-radius:0;text-align:left;font-size:16px;font-weight:500}#meMenu button:focus-visible{outline-offset:-3px}#meMenu button i{font-style:normal;width:1.4em;text-align:center}
+@media(hover:hover){#meMenu button:hover{background:var(--bg)}}#meMenu #meOut{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;min-height:54px}
+.usage{min-height:44px;margin-top:-14px;padding-right:56px}
+.wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
 </style>
 <link rel="stylesheet" href="theme.css?v=4">
 </head>
@@ -218,6 +228,15 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
 <p class="notice" id="notice" role="status" hidden></p>
+<div class="acct"><button type="button" id="meBtn" aria-label="내 메뉴" aria-expanded="false" aria-controls="meMenu" hidden></button>
+  <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. 이음마일리지는 "내 프로필 수정" 바로 아래 자리예요 -->
+  <div id="meMenu" hidden>
+    <div class="mewho"><b id="meName"></b><small id="meMail"></small></div>
+    <button type="button" data-me="name"><i aria-hidden="true">✏️</i>내 프로필 수정</button>
+    <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
+    <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
+    <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
+  </div></div>
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
@@ -226,7 +245,6 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     <button class="me" id="guideBtn">사용법</button>
     <button class="me" id="admBtn" hidden>⚙ 관리자</button>
     <div class="zoom" role="group" aria-label="화면 크기"><button data-z="0.85" aria-label="작게">가</button><button data-z="1" aria-label="보통">가</button><button data-z="1.2" aria-label="크게">가</button></div>
-    <button class="me" id="meBtn" hidden>내 이름: <span id="meName"></span></button>
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
@@ -334,7 +352,8 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 </form></dialog>
 
 <dialog id="histDlg"><div class="dl">
-  <h2>나의 연주 기록</h2>
+  <h2>나의 기록</h2>
+  <div class="pick" id="histTabs"><button type="button" class="tab2" data-h="joined">참여한 곡</button><button type="button" class="tab2" data-h="wrote">내가 쓴 글</button></div>
   <div id="hist" style="max-height:60vh;overflow:auto"></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
@@ -410,8 +429,8 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
   <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button></div>
-  <img id="guideImg1" data-src="guide1.webp?v=1" width="1080" height="3445" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
-  <img id="guideImg2" data-src="guide2.webp?v=1" width="1080" height="4880" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 8 고칠 때는 두 번 눌러 확인, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg1" data-src="guide1.webp?v=2" width="1080" height="3455" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg2" data-src="guide2.webp?v=2" width="1080" height="5019" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 8 고칠 때는 두 번 눌러 확인, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
     <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
@@ -457,7 +476,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.128 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.129 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -599,12 +618,14 @@ async function start() {
     stopChats();
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice"].forEach(i => $(i).hidden = true);
+    meOpen(false); $("usageT").textContent = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
   function enter(u) {
     me = u;
-    ["appBar", "meBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
+    ["appBar", "meBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
+    $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
     unUsers = onSnapshot(collection(db, "users"), snap => {
@@ -1149,7 +1170,8 @@ async function start() {
     paint();
     if (!me) return;
     drawAdmin();
-    $("meName").textContent = myName() || "정하기";
+    $("meName").textContent = myName() || "이름을 정해 주세요"; $("meBtn").textContent = [...(myName() || "나")][0].toUpperCase();
+    $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
     $("monD").textContent = dayText(month);
@@ -1245,21 +1267,55 @@ async function start() {
     if (act === "files") openFiles(s);
     render();
   });
-  function showHistory() {
+  function joinedHtml() {
     const mine = allSongs.filter(s => s.m >= START && myRoles(s).length)
       .sort((a, b) => b.m.localeCompare(a.m) || (b.at?.toMillis?.() ?? 0) - (a.at?.toMillis?.() ?? 0));
     const done = mine.filter(isDone).length, roleCount = {};
     mine.forEach(s => myRoles(s).forEach(k => roleCount[k] = (roleCount[k] || 0) + 1));
     const byMonth = {}; mine.forEach(s => (byMonth[s.m] = byMonth[s.m] || []).push(s));
-    $("hist").innerHTML = mine.length ? `
+    return mine.length ? `
       <div class="nums" style="margin-bottom:12px"><div><b>${mine.length}</b>곡<small>참여한 곡</small></div><div><b>${done}</b>곡<small>합주 확정</small></div><div><b>${Object.keys(byMonth).length}</b>개월<small>참여한 달</small></div></div>
       <p class="roles" style="justify-content:center;margin:0 0 14px">${Object.entries(roleCount).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<i style="--pc:${pc(k)}">${esc(k)} ${c}</i>`).join(" · ")}</p>
       ${Object.entries(byMonth).map(([m, list]) => { const [y, mo] = m.split("-").map(Number); return `<h3 style="font-size:15px;margin:14px 0 4px">${y}년 ${mo}월 <small style="color:var(--mute);font-weight:400">${list.length}곡</small></h3>
         <ul class="my" style="margin-top:0">${list.map(s => { const r = myRoles(s); return `<li><span>${esc(s.t)} - ${esc(s.a)} ${isDone(s) ? '<em class="tag ok" style="font-style:normal">확정</em>' : ""}</span><span class="roles">${r.map(k => `<i style="--pc:${pc(k)}">${ic(k)} ${esc(k)}</i>`).join("")}</span></li>`; }).join("")}</ul>`; }).join("")}`
       : '<p class="hint">아직 참여한 곡이 없어요. 마음에 드는 곡의 역할에 이름을 남겨 보세요!</p>';
-    $("histDlg").showModal();
   }
-  $("stats").addEventListener("click", e => { if (e.target.closest("#histBtn")) showHistory(); });
+  // 내가 쓴 글: 후기, 2부에 올린 곡, 1부에 올린 곡. 누르면 그 글이 있는 달로 가요
+  function wroteHtml() {
+    const mo = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, new1 = (a, b) => b.m.localeCompare(a.m) || (b.at?.toMillis?.() ?? Date.now()) - (a.at?.toMillis?.() ?? Date.now());
+    const sec = (t, unit, p, list, text, info) => list.length ? `<h3>${t} <small>${list.length}${unit}</small></h3>` + list.sort(new1).map(x =>
+      `<button type="button" class="wr" data-go-p="${p}" data-m="${esc(x.m)}" data-id="${esc(x.id)}"><span>${esc(text(x))}</span><small>${esc([mo(x.m), info(x)].filter(Boolean).join(" · "))}</small></button>`).join("") : "";
+    const by = l => l.filter(x => x.m >= START && x.by === me.uid), song = x => `${x.t} - ${x.a}`;
+    const h = sec("💬 후기", "개", "r", (revs || []).filter(r => r.u === me.uid), r => r.x, r => (r.h || []).length ? `♥ ${r.h.length}` : "")
+      + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
+      + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
+    return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
+  }
+  let histTab = "joined";
+  function drawHist() {
+    document.querySelectorAll("#histTabs [data-h]").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === histTab));
+    setHtml($("hist"), histTab === "wrote" ? wroteHtml() : joinedHtml());
+  }
+  function showHistory(tab) { histTab = tab; drawHist(); $("histDlg").showModal(); $("hist").scrollTop = 0; }
+  $("histTabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { histTab = b.dataset.h; drawHist(); $("hist").scrollTop = 0; } });
+  $("hist").addEventListener("click", e => {
+    const b = e.target.closest("[data-go-p]"); if (!b) return;
+    const { goP, m, id } = b.dataset; $("histDlg").close();
+    if (goP === "2") filter = "all";
+    if (m !== month) goMonth(m);
+    goPart(goP);
+    const at = document.querySelector(goP === "r" ? `#rvList [data-id="${CSS.escape(id)}"]` : `${goP === "1" ? "#p1List" : "#list"} [data-sid="${CSS.escape(id)}"]`);
+    if (at) (at.closest("article.rvc") || at).scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+  // 오른쪽 위 내 메뉴
+  function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
+  const meGo = { name: () => askName(), wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
+  $("meBtn").onclick = () => meOpen($("meMenu").hidden);
+  $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
+  document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
+  document.querySelector(".acct").addEventListener("focusout", e => { if (e.relatedTarget && !e.relatedTarget.closest(".acct")) meOpen(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("meMenu").hidden) { meOpen(false); $("meBtn").focus(); } });
+  $("stats").addEventListener("click", e => { if (e.target.closest("#histBtn")) showHistory("joined"); });
   $("editForm").onsubmit = e => {
     e.preventDefault(); const a = $("editA").value.trim(), t = $("editT").value.trim(), r = $("editR").value.trim(); if (!a || !t || !editId) return;
     if (r && !goodUrl(r)) { $("editR").setCustomValidity("https:// 로 시작하는 주소를 넣어 주세요"); $("editR").reportValidity(); return; }
@@ -1280,7 +1336,6 @@ async function start() {
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; goMonth(shift(month, -1)); };
   $("nextM").onclick = () => { goMonth(shift(month, 1)); };
-  $("meBtn").onclick = () => askName();
   $("nameForm").onsubmit = async e => {
     e.preventDefault(); const v = $("nameIn").value.trim(); if (!v) return;
     try { await setDoc(doc(db, "users", me.uid), { name: v }); } catch (er) { return fail(er); }
