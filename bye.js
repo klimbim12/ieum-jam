@@ -13,10 +13,10 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
   const rows = q => F.getDocsFromServer(q).then(s => s.docs.map(d => ({ ...d.data(), id: d.id, ref: d.ref }))); // 곡에는 ref(참고 링크) 칸이 있어서 문서 주소를 뒤에 적어요
   // 내가 남긴 것을 모두 찾아요 (지운 곡과 지난달 것까지)
   async function gather(u) {
-    const [songs, stage, revs, coms, chat, files, got, sent, blocks] = await Promise.all([
+    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd] = await Promise.all([Promise.all([
       collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
       query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
-    ].map(rows));
+    ].map(rows)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists())]);
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
     const myRevs = revs.filter(r => r.u === u);
     return {
@@ -24,7 +24,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
       revs: myRevs.map(r => ({ ...r, coms: coms.filter(c => c.r === r.id) })), coms: coms.filter(c => c.u === u && !myRevs.some(r => r.id === c.r)),
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd
     };
   }
 
@@ -73,7 +73,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
-      ["이름, 생일, 캐릭터, 이음마일리지, 게임 기록", ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
+      [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
     show(`${warn(msg)}${owner() ? warn("이음의 주인 계정이에요. 시험 삼아 누르지 마세요.") : ""}
       <p style="margin:0">탈퇴하면 아래 내용이 모두 지워지고, <b>다시 되살릴 수 없어요.</b></p>
