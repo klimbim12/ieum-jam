@@ -175,6 +175,7 @@ dialog::backdrop{background:#0008}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
+#p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
 .ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
 .dragging{opacity:.9;box-shadow:0 8px 24px #0003;position:relative;z-index:5;transition:none}.drop-b{box-shadow:0 -4px 0 var(--acc)}.drop-a{box-shadow:0 4px 0 var(--acc)}
 @media(max-width:719px){.grip{padding:8px 12px;font-size:18px}}.team li.dragging{background:var(--bg);border-radius:8px}
@@ -183,7 +184,7 @@ dialog::backdrop{background:#0008}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
-#p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px}
+#p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
 #showBtn{background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;zoom:var(--uz,1);width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
@@ -213,7 +214,7 @@ dialog::backdrop{background:#0008}
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
-    <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
+    <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p>
       <div class="bar"><button class="add" id="p1Add">+ 공연 곡 올리기</button></div></div>
     <div class="bar" id="tabs" hidden>
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
@@ -234,7 +235,7 @@ dialog::backdrop{background:#0008}
   <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><button type="button" id="showBtn">⛶ 공연 순서 전체화면 보기</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn">⛶ 공연 순서 전체화면 보기</button></div>
       <div id="p1List"></div>
     </div>
     <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
@@ -395,7 +396,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.110 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.111 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
