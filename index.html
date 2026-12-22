@@ -157,8 +157,9 @@ dialog::backdrop{background:#0008}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
 #p1{display:flex;flex-direction:column;gap:14px}#games{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-/* 휴대폰 1부: 이음 소개를 팀 목록 위로, 게임은 맨 아래로 */
-@media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek{order:-1;width:100%;margin:18px auto 4px}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{order:-1;margin:0 0 16px;padding-top:26px;border-top:0;border-bottom:1px solid var(--line)}main.p1 #outRow{order:1;margin:14px 0}main.p1 #games{order:2;margin-bottom:16px}}
+/* 1부: 최근 후기와 이음 소개는 이음오락실 바로 위. 휴대폰은 팀 목록 → 로그아웃 → 후기·소개 → 오락실 */
+main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{border-top:0;border-bottom:1px solid var(--line)}
+@media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #outRow{order:1;margin:14px 0}main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}main.p1 #creed{order:3;margin:0 0 20px}main.p1 #games{order:4;margin-bottom:16px}}
 #games h2{grid-column:1/-1;margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}#games h2 small{display:block;font:400 14px/1.5 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:2px}
 .game{display:grid;min-width:0}.game:last-child:nth-child(even){grid-column:1/-1}.game:has(.gplay){grid-column:1/-1}
 .gcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 10px 12px;border-radius:18px;background:linear-gradient(120deg,#5f4377,#b4566f);color:#fff;text-decoration:none}.gcard[hidden]{display:none}
@@ -171,7 +172,8 @@ dialog::backdrop{background:#0008}
 .gbar{display:grid;grid-template-columns:1fr 1fr;flex:none}.gbar button{min-height:48px;border-radius:0;color:#fff;font-weight:700;font-size:16px}.gbar button+button{border-left:1px solid #ffffff40}
 .gplay.full{border-radius:0;width:100%;height:100%;max-width:none}.gplay.full iframe{flex:1;height:auto;min-height:0}
 .gplay.fix{position:fixed;inset:0;z-index:99;height:auto}#games:has(.fix){position:static}body:has(.fix){overflow:hidden}html:has(.fix){overscroll-behavior:none}.fix .gbar{touch-action:none}
-@media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}}
+/* 컴퓨터 1부: 왼쪽은 팀 목록, 오른쪽은 위에서부터 후기·소개·오락실 */
+@media(min-width:1060px){main.p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:14px;align-items:start}main.p1>*{grid-column:1/-1}main.p1 #p1Main{grid-area:5/1/span 3}main.p1 #rvPeek{grid-area:5/2;width:100%;margin:0}main.p1 #creed{grid-area:6/2;margin:0 0 18px;padding-top:20px}main.p1 #creed .mb{display:inline}main.p1 #games{grid-area:7/2}#games{position:sticky;top:14px}main.p1 #outRow{grid-row:8}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
@@ -398,7 +400,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.124 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.125 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
