@@ -175,6 +175,7 @@ dialog::backdrop{background:#0008}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
+#p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
 .ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
 .dragging{opacity:.9;box-shadow:0 8px 24px #0003;position:relative;z-index:5;transition:none}.drop-b{box-shadow:0 -4px 0 var(--acc)}.drop-a{box-shadow:0 4px 0 var(--acc)}
 @media(max-width:719px){.grip{padding:8px 12px;font-size:18px}}.team li.dragging{background:var(--bg);border-radius:8px}
@@ -200,7 +201,7 @@ dialog::backdrop{background:#0008}
     <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><small>오픈마이크</small><b>1부</b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><small>오픈마이크</small><b>2부</b><span>🎸 합주곡 모집</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><small>오픈마이크</small><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
-    <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p><p class="sub" style="font-size:13px;opacity:.8"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>
+    <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p>
       <div class="bar"><button class="add" id="p1Add">+ 공연 곡 올리기</button></div></div>
     <div class="bar" id="tabs" hidden>
       <button class="tab" data-f="all" aria-pressed="true">전체</button>
@@ -373,7 +374,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.108 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.109 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -574,7 +575,7 @@ async function start() {
     names.sort((a, b) => ti(a) - ti(b));
     const si = r => { const i = sOrd.indexOf(r.id); return i < 0 ? 1e6 + (r.at?.toMillis?.() ?? Date.now()) / 1e6 : i; };
     let n = 0;
-    $("p1List").innerHTML = names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b)), fin = rs.length && doneT.includes(k);
+    $("p1List").innerHTML = `<p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>` + names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b)), fin = rs.length && doneT.includes(k);
       return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${rs.length ? `<button class="mdel" data-p1="${fin ? "reopen" : "finish"}" style="margin-left:auto;border:1px solid ${fin ? "var(--line)" : "var(--teal)"};color:${fin ? "var(--mute)" : "var(--teal)"};border-radius:99px;padding:0 12px;min-height:30px;font-weight:700" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : ""}${!rs.length ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
       <ol class="sl">${rs.map(r => { n++; const mine = !fin; // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요)
         return `<li data-sid="${esc(r.id)}">${fin ? `<span style="color:var(--teal);font-weight:700;width:1.6em;text-align:center">${rs.indexOf(r) + 1}</span>` : `<span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span>`}<span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
