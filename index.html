@@ -182,7 +182,7 @@ dialog::backdrop{background:#0008}
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
 #p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
-#showBtn{background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
+.p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;zoom:var(--uz,1);width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
 .showbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 18px}
@@ -191,6 +191,7 @@ dialog::backdrop{background:#0008}
 #showList>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;column-gap:.6em;padding:.45em 0}#showList>li+li{border-top:1px solid var(--line)}
 #showList .n{font-weight:700;color:var(--acc);text-align:right;font-variant-numeric:tabular-nums}#showList b{font-weight:700}
 #showList ol{list-style:none;margin:0;padding:0;display:grid;gap:.2em}#showList small{display:inline-block;font-size:.8em;color:var(--mute)}
+#showList b small{display:block;font-weight:400}.showpt{display:inline-block;margin-right:1em}
 @media(max-width:719px) and (orientation:portrait){#showList{grid-template-columns:auto minmax(0,1fr)}#showList ol{grid-column:2}}
 </style>
 <link rel="stylesheet" href="theme.css?v=3">
@@ -228,10 +229,11 @@ dialog::backdrop{background:#0008}
     <button class="login" id="loginBtn" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13 13 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>Google로 계속하기</button>
   </div>
   <section class="stats" id="stats" hidden></section>
+  <div class="p1top" id="p2top" hidden><button type="button" id="showBtn2" class="showgo">⛶ 곡과 연주자 전체화면 보기</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn">⛶ 공연 순서 전체화면 보기</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
       <div id="p1List"></div>
     </div>
     <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
@@ -392,7 +394,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.119 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.120 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -596,7 +598,7 @@ async function start() {
   function renderP1() {
     if (dragging) return;
     const { off, teams } = p1Order(), doneT = orders[month]?.done || [];
-    renderShow(teams);
+    renderShow();
     $("p1List").innerHTML = teams.map(({ k, rs }, ti2) => { const fin = rs.length && doneT.includes(k);
       return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${rs.length ? `<button class="mdel" data-p1="${fin ? "reopen" : "finish"}" style="margin-left:auto;border:1px solid ${fin ? "var(--line)" : "var(--teal)"};color:${fin ? "var(--mute)" : "var(--teal)"};border-radius:99px;padding:0 12px;min-height:30px;font-weight:700" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : ""}${!rs.length ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
       <ol class="sl">${rs.map(r => { const mine = !fin; // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요)
@@ -607,12 +609,20 @@ async function start() {
   }
   // 공연 순서 전체화면: 창을 가득 채우고, 되는 브라우저에서는 진짜 전체화면으로도 넘어가요 (아이패드는 쓸어내리면 닫혀서 빼요)
   let showLock = null;
-  function renderShow(teams) {
+  function renderShow() {
     if ($("show").hidden) return;
-    $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>1부 여는무대 공연 순서</span>`;
-    $("showList").innerHTML = teams.map(({ k, rs }, i) => `<li><span class="n">${i + 1}</span><b>${esc(k)}</b><ol>${rs.map(r => `<li>${esc(r.t)} <small>- ${esc(r.a)}</small></li>`).join("") || "<li><small>아직 올린 곡이 없어요</small></li>"}</ol></li>`).join("");
+    const p2 = part === "2", rows = p2 ? p2List().map(showSong) : p1Order().teams.map(showTeam);
+    const what = p2 ? "2부 자유무대 " + ({ open: "모집 중인 곡", done: "확정 곡", mine: "내 곡" }[filter] || "곡과 연주자") : "1부 여는무대 공연 순서";
+    $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>${what}</span>`;
+    $("showList").innerHTML = rows.map((x, i) => `<li><span class="n">${i + 1}</span>${x}</li>`).join("") || `<li><span></span><b>해당하는 곡이 없어요</b></li>`;
     fitShow();
   }
+  const showTeam = ({ k, rs }) => `<b>${esc(k)}</b><ol>${rs.map(r => `<li>${esc(r.t)} <small>- ${esc(r.a)}</small></li>`).join("") || "<li><small>아직 올린 곡이 없어요</small></li>"}</ol>`;
+  // 2부는 곡마다 파트와 연주자. 아직 모집 중이면 빈 파트도 함께 알려 줘요
+  const showSong = s => {
+    const ks = order(s), on = ks.filter(k => (s.parts[k] || []).length), none = isDone(s) ? [] : ks.filter(k => !on.includes(k));
+    return `<b>${esc(s.t)} <small>${esc(s.a)}</small></b><ol>${on.length ? `<li>${on.map(k => `<span class="showpt"><small>${esc(k)}</small> ${s.parts[k].map(u => esc(nm(u))).join(", ")}</span>`).join(" ")}</li>` : ""}${none.length ? `<li><small>모집 중: ${none.map(esc).join(", ")}</small></li>` : ""}</ol>`;
+  };
   // 모든 팀이 한 화면에 들어오는 가장 큰 글씨를 찾아요. 가장 작은 글씨로도 넘치면 위아래로 넘겨 봐요
   function fitShow() {
     const box = $("showBox"), list = $("showList"); if ($("show").hidden) return;
@@ -630,7 +640,7 @@ async function start() {
   document.addEventListener("visibilitychange", keepOn);
   async function openShow() {
     const s = $("show"); s.hidden = false; s.classList.add("fix");
-    renderShow(p1Order().teams); $("showBox").scrollTop = 0; $("showX").focus(); keepOn();
+    renderShow(); $("showBox").scrollTop = 0; $("showX").focus(); keepOn();
     const go = s.requestFullscreen || s.webkitRequestFullscreen;
     if (go && !iPad) try { await go.call(s); } catch (e) {}
   }
@@ -638,9 +648,9 @@ async function start() {
     const s = $("show"); if (s.hidden) return;
     s.hidden = true; s.classList.remove("fix"); showLock?.release().catch(() => {}); showLock = null;
     if (fsEl() === s) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    $("showBtn").focus({ preventScroll: true });
+    $(part === "2" ? "showBtn2" : "showBtn").focus({ preventScroll: true });
   }
-  $("showBtn").onclick = openShow; $("showX").onclick = closeShow;
+  $("showBtn").onclick = $("showBtn2").onclick = openShow; $("showX").onclick = closeShow;
   ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => { if (!fsEl()) closeShow(); }));
   addEventListener("keydown", e => { if (e.key === "Escape") closeShow(); });
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 끄는 동안엔 따라 움직이기만 하고, 손을 떼면 그 자리로 옮겨요
@@ -840,6 +850,8 @@ async function start() {
   function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
+  // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
+  const p2List = () => songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
   function render() {
     paint();
     if (!me) return;
@@ -860,11 +872,11 @@ async function start() {
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
     $("rvn").textContent = revs ? (revs.length ? `모두 ${revs.length}개` : "첫 소감을 기다려요") : "";
-    renderPeek();
+    renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
     if (p1) return renderP1();
     renderStats();
-    const list = songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
+    const list = p2List(); $("p2top").hidden = !list.length; renderShow();
     $("list").innerHTML = list.length ? list.map(s => {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const own = true, inS = own || myRoles(s).length > 0, tidy = inS && tidySet().has(s.id), canDel = own && !tidy;
