@@ -153,17 +153,18 @@ dialog::backdrop{background:#0008}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-#p1{display:flex;flex-direction:column;gap:14px}#games{display:grid;gap:12px}
+#p1{display:flex;flex-direction:column;gap:14px}#games{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* 휴대폰 1부: 이음 소개를 팀 목록 위로, 게임은 맨 아래로 */
 @media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek{order:-1;width:100%;margin:18px auto 4px}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{order:-1;margin:0 0 16px;padding-top:26px;border-top:0;border-bottom:1px solid var(--line)}main.p1 #outRow{order:1;margin:14px 0}main.p1 #games{order:2;margin-bottom:16px}}
-.gcard{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:linear-gradient(120deg,#5f4377,#b4566f);color:#fff;text-decoration:none}
-.gcard svg{width:64px;height:40px;flex:none}.gcard span{flex:1}.gcard b{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}.gcard small{display:block;font-size:13px;line-height:1.4}
-.gcard.king{background:#ff5a36;color:#1d1a2b}.game:has(.gplay){order:-1}
-.gcard em{flex:none;font-style:normal;font-weight:700;background:#fff;color:#16171c;border-radius:12px;padding:10px 14px;font-size:15px}
+#games h2{grid-column:1/-1;margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}#games h2 small{display:block;font:400 14px/1.5 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:2px}
+.game{display:grid;min-width:0}.game:last-child:nth-child(even){grid-column:1/-1}.game:has(.gplay){grid-column:1/-1}
+.gcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 10px 12px;border-radius:18px;background:linear-gradient(120deg,#5f4377,#b4566f);color:#fff;text-decoration:none}.gcard[hidden]{display:none}
+.gcard svg{width:80px;height:48px;flex:none}.gcard span{flex:1}.gcard b{display:block;font:400 20px/1.2 "Black Han Sans",sans-serif;word-break:keep-all}.gcard small{display:block;font-size:13px;line-height:1.4;margin-top:4px;word-break:keep-all}
+.gcard.king{background:#ff5a36;color:#1d1a2b}.gcard.emoji{background:#ffc22e;color:#1d1a2b}.gcard.cho{background:#128f86}
+.gcard em{flex:none;font-style:normal;font-weight:700;background:#fff;color:#16171c;border-radius:12px;padding:8px 18px;font-size:15px}
+.gcard.soon svg{opacity:.75}.gcard.soon em{background:none;color:inherit;border:1.5px dashed}
 .gplay{border-radius:18px;overflow:hidden;background:#8e2418}.gplay iframe{display:block;width:100%;height:min(720px,100vh - 90px);border:0}.gplay button{width:100%;color:#fff;font-weight:700;font-size:15px}
-@media(max-width:519px){.gcard small{display:none}}
-@media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}
-.gcard{flex-direction:column;text-align:center;padding:18px 20px}.gcard svg{width:min(150px,60%);height:auto;aspect-ratio:5/3}.gcard b{font-size:32px}.gcard small{font-size:15px;margin-top:6px}.gcard em{padding:12px 28px;font-size:17px}}
+@media(min-width:1060px){#p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);align-items:start}#games{position:sticky;top:14px}}
 @media(min-width:1060px) and (max-width:1359px){#games{margin-right:44px}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
@@ -213,10 +214,13 @@ dialog::backdrop{background:#0008}
   <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
     <div id="p1List"></div>
-    <!-- 기다리는 동안 하는 게임: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요 -->
-    <aside id="games" aria-label="기다리는 동안 하는 게임">
-      <div class="game"><a class="gcard king" href="rhythm.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"><path d="M27 32 23 6l14 10L50 2l13 14L77 6l-4 26Z" fill="#ffc22e"/><rect x="3" y="42" width="21" height="13" rx="4" fill="#e23d2e"/><rect x="28" y="36" width="21" height="13" rx="4" fill="#3559d6"/><rect x="53" y="44" width="21" height="13" rx="4" fill="#ffb800"/><rect x="77" y="38" width="21" height="13" rx="4" fill="#128f86"/></g></svg><span><b>이음 리듬왕 뽑기</b><small>네 악기의 박자에 맞춰 눌러요. 소리를 켜도, 무음으로도 할 수 있어요.</small></span><em>게임 하기</em></a></div>
-      <div class="game"><a class="gcard" href="game.html"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="#e39a3b" stroke="#a35a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="#f8c871"/><g fill="none" stroke="#a35a1a" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g><circle cx="19" cy="27" r="3.2" fill="#a35a1a"/></svg><span><b>이음 붕어빵집</b><small>오픈마이크를 기다리는 동안 붕어빵을 구워 팔아요. 회원끼리 점수를 겨뤄요.</small></span><em>게임 하기</em></a></div>
+    <!-- 쉬는 시간 게임 한판: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
+    <aside id="games" aria-labelledby="gamesT">
+      <h2 id="gamesT">쉬는 시간 게임 한판<small>기다리는 동안 가볍게 한 판 해요.</small></h2>
+      <div class="game"><a class="gcard king" href="rhythm.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"><path d="M27 32 23 6l14 10L50 2l13 14L77 6l-4 26Z" fill="#ffc22e"/><rect x="3" y="42" width="21" height="13" rx="4" fill="#e23d2e"/><rect x="28" y="36" width="21" height="13" rx="4" fill="#3559d6"/><rect x="53" y="44" width="21" height="13" rx="4" fill="#ffb800"/><rect x="77" y="38" width="21" height="13" rx="4" fill="#128f86"/></g></svg><span><b>이음 리듬왕 뽑기</b><small>네 악기 박자에 맞춰 눌러요</small></span><em>게임 하기</em></a></div>
+      <div class="game"><a class="gcard emoji" href="emoji.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="31" r="23" fill="#fff3c4"/><path d="M23 35c3 9 19 9 22 0Z" fill="#e23d2e"/><path d="M25 25v3M43 25v3" fill="none" stroke-width="4"/><path d="M72 44V14l18-5v30" fill="none" stroke-width="4"/><ellipse cx="66" cy="45" rx="7" ry="5.5" fill="#3559d6"/><ellipse cx="84" cy="40" rx="7" ry="5.5" fill="#3559d6"/></g></svg><span><b>이모지 노래 맞히기</b><small>이모지를 보고 제목을 맞혀요</small></span><em>게임 하기</em></a></div>
+      <div class="game"><div class="gcard cho soon"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="14" width="28" height="32" rx="6" fill="#fff"/><rect x="36" y="14" width="28" height="32" rx="6" fill="#ffc22e"/><rect x="68" y="14" width="28" height="32" rx="6" fill="#fff"/></g><g fill="none" stroke="#1d1a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="30" r="7"/><path d="M44 23v14h12M76 23h12v14"/></g></svg><span><b>이음 초성 노래방</b><small>초성만 보고 노래를 맞혀요</small></span><em>준비 중</em></div></div>
+      <div class="game"><a class="gcard" href="game.html"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="#e39a3b" stroke="#a35a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="#f8c871"/><g fill="none" stroke="#a35a1a" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g><circle cx="19" cy="27" r="3.2" fill="#a35a1a"/></svg><span><b>이음 붕어빵집</b><small>붕어빵을 구워 팔아요</small></span><em>게임 하기</em></a></div>
     </aside>
   </section>
   <section id="rv" hidden>
@@ -358,7 +362,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.79 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.80 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -511,7 +515,7 @@ async function start() {
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
   $("games").addEventListener("click", e => {
-    const a = e.target.closest(".gcard"), x = e.target.closest(".gplay button");
+    const a = e.target.closest("a.gcard"), x = e.target.closest(".gplay button");
     if (x) { const box = x.closest(".game"); box.querySelector(".gplay").remove(); box.querySelector(".gcard").hidden = false; return; }
     if (!a || !matchMedia("(min-width:1060px)").matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); a.hidden = true;
