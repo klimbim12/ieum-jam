@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이음 삑사리 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--night:#251a33;--dusk:#46355c;--wood:#b06c33;--wood2:#a4602a;--ink:#20142b;--sand:#fff6e0;--sand2:#fae9c6;--red:#ff6250;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--sand);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+h1,h2,h3,.ju{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0}
+p{margin:0}
+svg{display:block}
+#app{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.page{width:100%;max-width:560px;min-height:100%;margin:0 auto;padding:14px 16px max(18px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.mid{justify-content:center}
+h1{font-size:clamp(38px,11.5vw,52px)}
+h2{font-size:34px}
+h3{font-size:24px}
+
+/* 칸: --s 는 칸 너비 */
+.grid{display:grid;grid-template-columns:repeat(var(--cols),var(--s));grid-auto-rows:var(--s);justify-content:center}
+.x{display:grid;place-items:center;font:400 calc(var(--s)*.68)/1 "Jua","Noto Sans KR",sans-serif;background:var(--wood)}
+.x.d{background:var(--wood2)}
+.x svg{width:80%;height:80%;pointer-events:none}
+.x.o{background:var(--sand);cursor:default}.x.o.d{background:var(--sand2)}
+.x.boom{background:var(--red)!important}
+.x.bad{background:#fff!important;box-shadow:inset 0 0 0 3px var(--red)}
+.x:focus-visible{outline-offset:-3px;z-index:1}
+.x.fl svg{animation:pop .2s}
+@keyframes pop{from{transform:scale(1.7)}}
+.n1{color:#1b57cc}.n2{color:#157037}.n3{color:#cc2a2a}.n4{color:#6b2fb3}.n5{color:#9a4600}.n6{color:#0a6f78}.n7{color:#20142b}.n8{color:#5d5660}
+@media(hover:hover){.play .x:not(.o):hover{filter:brightness(1.18)}}
+
+.hero{flex:none;margin:-14px -16px 0;overflow:hidden;--s:min(calc(100vw/9),62.3px)}
+@media(min-width:560px){.hero{border-radius:0 0 28px 28px}}
+
+/* 놀이판 */
+.play{height:100%;gap:10px;padding-inline:10px}
+.top{display:flex;align-items:center;gap:16px;height:44px;flex:none;font-size:23px;padding-left:6px}
+.top>span:first-child{flex:1}
+.top .fc{display:flex;align-items:center;gap:6px}.top .fc svg{width:24px;height:24px}
+.top #time{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.top button{width:44px;height:44px;display:grid;place-items:center}
+.board{flex:1;min-height:200px;container-type:size;display:grid;place-items:center}
+.board .grid{--s:min(100cqw/var(--cols),100cqh/var(--rows),52px);border-radius:12px;overflow:hidden}
+.foot{flex:none;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.foot p{text-align:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;background:var(--dusk)}
+.seg button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.seg button+button{border-left:3px solid var(--night)}
+.seg button:focus-visible{outline-offset:-5px}
+.seg [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.foot .seg button{min-height:58px;font-size:18px}.foot .seg svg{width:28px;height:28px}
+.go,.sub{display:flex;align-items:center;justify-content:center;flex:none;min-height:56px;padding:8px 14px;border-radius:16px;font-weight:700;font-size:18px;text-align:center;text-decoration:none;color:var(--ink);background:var(--sand);line-height:1.25}
+.go{background:var(--sun)}
+.sub{font-size:16px}
+:disabled{opacity:.5;cursor:default}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvs{display:grid;gap:10px}
+.lv{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:66px;padding:8px 18px;border-radius:16px;background:var(--sand);color:var(--ink)}
+.lv .ju{font-size:25px}.lv span:last-child{text-align:right;font-size:15px;line-height:1.35}
+.lv b{display:block}.lv .ju small{display:block;font:500 14px/1.4 "Noto Sans KR",sans-serif}
+.err{background:#7a1f33;color:#fff;border-radius:12px;padding:10px 14px}
+.pts{font-size:clamp(50px,16vw,74px);font-variant-numeric:tabular-nums}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+input{font-size:16px;color:var(--ink);border:0;border-radius:14px;background:#fff;padding:10px 14px;-webkit-user-select:text;user-select:text}
+ol{list-style:none;margin:0;padding:0;background:var(--sand);color:var(--ink);border-radius:14px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 14px}
+.rank b,.rank .s{font:400 21px/1.2 "Jua",sans-serif}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rank .me{background:var(--sun)}
+.tiny{font-size:14px}
+.back{color:var(--sand);text-align:center;font-weight:700;padding:10px}
+@media(max-height:620px){.play{gap:6px;padding-block:6px}.top{height:40px}.foot{min-height:76px}.foot .seg button{min-height:46px}}
+/* 무대와 관객 */
+.stage{position:relative;flex:none;margin:-14px -16px 0;overflow:hidden}
+@media(min-width:560px){.stage{border-radius:0 0 28px 28px}}
+.stage .hero{margin:0;border-radius:0}
+.stage .crowd{position:absolute;left:0;right:0;bottom:0;margin:0}
+.crowd{width:100%;max-width:420px;margin:0 auto;flex:none}
+.stage .crowd{max-width:none}
+.crowd .p{animation:hop .5s calc(var(--i)*-.13s) infinite alternate ease-in-out}
+.crowd.oops .p{animation:jolt .3s calc(var(--i)*.03s) 2}
+@keyframes hop{to{transform:translateY(-7px)}}
+@keyframes jolt{40%{transform:translateY(-10px)}}
+.board{position:relative}
+.board.shake .grid{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.bang{position:absolute;left:50%;top:var(--y);width:min(300px,82%);transform:translate(-50%,-50%) rotate(-7deg);pointer-events:none;animation:bang 1.5s forwards}
+@keyframes bang{0%{scale:.2;opacity:0}12%{scale:1.15;opacity:1}22%,75%{scale:1;opacity:1}100%{scale:1;opacity:0}}
+@media(prefers-reduced-motion:reduce){.x.fl svg,.crowd .p,.board.shake .grid{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ── 단계 ── w 가로 칸, h 세로 칸, m 삑사리 수. 휴대폰을 세워 든 화면에 맞춘 크기예요. a, b, c 는 랭킹에 저장하는 이름 */
+const LEVEL = {
+  a: { n: '쉬움', sub: '리허설', w: 8, h: 10, m: 10 },
+  b: { n: '중간', sub: '본 공연', w: 9, h: 13, m: 18 },
+  c: { n: '어려움', sub: '앙코르 무대', w: 11, h: 17, m: 35 },
+};
+const KEYS = Object.keys(LEVEL);
+
+/* ── 그림 ── */
+const FLAG = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37C13 32 3 18 5 9 6 3 34 3 35 9c2 9-8 23-15 28Z" fill="#3fd9c3" stroke="#20142b" stroke-width="3" stroke-linejoin="round"/><path d="M11 11c4-2 9-2 12-2" fill="none" stroke="#d5fff7" stroke-width="3" stroke-linecap="round"/></svg>'; // 기타 피크
+// 삑사리: 음정이 삐끗한 음표. awake 면 들켜서 소리를 질러요
+const ppik = awake => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 25 30 15l-5-3 4-9c1 4 7 4 7 10" fill="none" stroke="#20142b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="16" cy="26" rx="13.500" ry="11" fill="${awake ? '#ffd23f' : '#ff6250'}" stroke="#20142b" stroke-width="2.500" transform="rotate(-12 16 26)"/>${awake
+  ? '<circle cx="11" cy="22" r="3.400" fill="#fff" stroke="#20142b" stroke-width="1.500"/><circle cx="20" cy="21" r="3.400" fill="#fff" stroke="#20142b" stroke-width="1.500"/><circle cx="11" cy="22" r="1.200" fill="#20142b"/><circle cx="20" cy="21" r="1.200" fill="#20142b"/><ellipse cx="16" cy="30" rx="4" ry="3.600" fill="#20142b"/>'
+  : '<path d="M8 22l5 1M23 20l-5 2" stroke="#20142b" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="25" r="1.700" fill="#20142b"/><circle cx="20.500" cy="24" r="1.700" fill="#20142b"/><path d="M11 29.500q5 4 10-1.500" fill="none" stroke="#20142b" stroke-width="2.200" stroke-linecap="round"/>'}</svg>`;
+const TILE = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="6" fill="#fff6e0" stroke="#20142b" stroke-width="3"/><text x="20" y="29" text-anchor="middle" font-family="Jua,sans-serif" font-size="25" fill="#1b57cc">1</text></svg>'; // 열린 칸
+// 관객. m: oops 깜짝, yay 환호, 없으면 뒷모습
+const SKIN = ['#ffcfa3', '#f0b27c', '#ffd9b8', '#d9935d', '#ffcfa3', '#f0b27c', '#ffd9b8'], TOP = ['#ff6250', '#3fd9c3', '#ffd23f', '#7fb2ff', '#ff9ec4', '#a6dc5a', '#ff9f43'], HAIR = ['#3a2230', '#7a4326', '#20142b', '#5a3524', '#20142b', '#94602f', '#3a2230'];
+const crowd = m => `<svg class="crowd ${m || ''}" viewBox="0 0 420 ${m ? 92 : 46}" aria-hidden="true">${SKIN.map((c, i) => {
+  const x = 30 + i * 60;
+  if (!m) return `<path d="M${x - 30} 46c0-12 10-17 18-18a16 16 0 1 1 24 0c8 1 18 6 18 18Z" fill="#251a33"/>`;
+  const arm = m === 'yay' ? `M${x - 20} 84 ${x - 25} 42M${x + 20} 84 ${x + 25} 42` : `M${x - 20} 86 ${x - 25} 64 ${x - 17} 50M${x + 20} 86 ${x + 25} 64 ${x + 17} 50`;
+  const face = m === 'yay' ? `<path d="M${x - 10} 46q3-4 6 0M${x + 4} 46q3-4 6 0" fill="none" stroke="#20142b" stroke-width="2.500" stroke-linecap="round"/><path d="M${x - 7} 52h14q-1 9-7 9t-7-9Z" fill="#20142b"/>` : `<circle cx="${x - 6}" cy="46" r="4" fill="#fff"/><circle cx="${x + 6}" cy="46" r="4" fill="#fff"/><circle cx="${x - 6}" cy="46" r="1.700" fill="#20142b"/><circle cx="${x + 6}" cy="46" r="1.700" fill="#20142b"/><ellipse cx="${x}" cy="57" rx="3.500" ry="4.500" fill="#20142b"/>`;
+  return `<g class="p" style="--i:${i}"><path d="M${x - 22} 104V86q0-14 14-14h16q14 0 14 14v18Z" fill="${TOP[i]}"/><circle cx="${x}" cy="50" r="18" fill="${c}"/><path d="M${x - 19} 48c-2-24 40-24 38 0-6-10-12-11-19-11s-13 1-19 11Z" fill="${HAIR[i]}"/>${face}<path d="${arm}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}).join('')}</svg>`;
+const BANG = '<svg viewBox="0 0 300 170"><path d="M150 4l22 30 38-24 4 36 50-10-22 34 54 10-44 24 30 32-50-4 0 36-42-24-26 24-22-28-36 26-6-34-54 8 24-34L6 94l46-20-26-34 52 6 4-36 38 24Z" fill="#ffd23f" stroke="#20142b" stroke-width="7" stroke-linejoin="round"/><text x="150" y="106" text-anchor="middle" font-family="Jua,sans-serif" font-size="58" fill="#20142b">삐익!</text></svg>';
+const OOPS = ['괜찮아요. 일부러 그런 척하면 재즈예요.', '맨 앞줄 관객이 조용히 귀마개를 꺼냈어요.', '기타가 벌써 줄 탓을 하고 있어요.', '드러머가 못 들은 척해 주고 있어요.', '동네 강아지 두 마리가 대답했어요.', '보컬이 마이크를 톡톡 치며 갸웃거려요.', '베이스만 눈치챘어요. 비밀로 해 준대요.', '방금 그건 애드리브였다고 해요.'];
+const PAUSE = '<button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#fff6e0"/></svg></button>';
+
+/* ── 판 만들기 ── 처음 누른 칸과 그 둘레에는 삑사리를 두지 않고, 찍지 않아도 끝까지 풀리는 판이 나올 때까지 다시 섞어요 */
+const around = (w, h) => Array.from({ length: w * h }, (_, i) => {
+  const x = i % w, y = (i - x) / w, r = [];
+  for (let b = y - 1; b <= y + 1; b++) for (let a = x - 1; a <= x + 1; a++) if ((a !== x || b !== y) && a >= 0 && b >= 0 && a < w && b < h) r.push(b * w + a);
+  return r;
+});
+function scatter({ w, h, m }, near, first) {
+  const free = [], mine = new Array(w * h).fill(false);
+  for (let i = 0; i < w * h; i++) if (i !== first && !near[first].includes(i)) free.push(i);
+  for (let k = 0; k < m; k++) { const j = k + Math.floor(Math.random() * (free.length - k)); [free[k], free[j]] = [free[j], free[k]]; mine[free[k]] = true; }
+  return { mine, num: near.map(a => a.reduce((s, j) => s + mine[j], 0)) };
+}
+function solvable({ mine, num }, near, first, m) {
+  const N = mine.length, st = new Uint8Array(N); // 0 모름, 1 열림, 2 삑사리로 확인
+  let left = N - m, found = 0;
+  const open = i => { const q = [i]; while (q.length) { const k = q.pop(); if (st[k]) continue; st[k] = 1; left--; if (!num[k]) q.push(...near[k]); } };
+  const mark = i => { if (!st[i]) { st[i] = 2; found++; } };
+  open(first);
+  while (left) {
+    const before = left * 1000 + found, rule = [];
+    for (let i = 0; i < N; i++) if (st[i] === 1 && num[i]) {
+      const u = near[i].filter(j => !st[j]); if (!u.length) continue;
+      const n = num[i] - near[i].filter(j => st[j] === 2).length;
+      if (!n) u.forEach(open); else if (n === u.length) u.forEach(mark); else rule.push({ i, u, n });
+    }
+    if (left * 1000 + found !== before) continue;
+    // 숫자 두 개를 견주기: b 에만 있는 칸 수가 삑사리 수 차이와 같으면 그 칸은 모두 삑사리, a 에만 있는 칸은 모두 안전
+    pairs: for (const a of rule) for (const b of rule) {
+      if (a === b || Math.abs(a.i - b.i) > near.w * 2 + 2) continue;
+      const onlyB = b.u.filter(j => !a.u.includes(j)); if (onlyB.length !== b.n - a.n) continue;
+      const onlyA = a.u.filter(j => !b.u.includes(j)); if (!onlyA.length && !onlyB.length) continue;
+      onlyB.forEach(mark); onlyA.forEach(open); break pairs;
+    }
+    if (left * 1000 + found !== before) continue;
+    if (found === m) return true; // 남은 칸은 모두 안전
+    return false;
+  }
+  return true;
+}
+function build(L, near, first) {
+  near.w = L.w; const end = performance.now() + 1500; let b;
+  do b = scatter(L, near, first); while (!solvable(b, near, first, L.m) && performance.now() < end);
+  return b;
+}
+
+/* ── 이 기기에 저장 ── */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-ppik-' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('ieum-ppik-' + k, JSON.stringify(v)) } catch {} } };
+
+/* ── 랭킹: 이음 주소에서는 앱의 구글 로그인과 Firestore를 그대로 쓰고, 다른 곳(시험용)에서는 이 기기에만 저장해요 ──
+   ppikScores/{uid} 에 단계별 가장 빠른 시간 a, b, c (0.1초 단위). 아직 못 깬 단계는 없음 */
+const net = { on: location.hostname === 'klimbim12.github.io', st: 'wait', uid: null, name: '' };
+async function netStart() {
+  const V = '13.4.0', at = f => import(`https://www.gstatic.com/firebasejs/${V}/firebase-${f}.js`);
+  const [{ initializeApp }, A, F] = await Promise.all([at('app'), at('auth'), at('firestore')]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: 'AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM', authDomain: 'klimbim12.github.io', projectId: 'ieum-music', storageBucket: 'ieum-music.firebasestorage.app', messagingSenderId: '55173062597', appId: '1:55173062597:web:601aaab2467b50241235ac' });
+  net.F = F; net.db = F.getFirestore(app);
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    net.uid = u?.uid; net.name = '';
+    if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
+    net.st = u ? 'in' : 'out'; refresh();
+  });
+}
+// 아직 못 올린 기록. 단계마다 가장 빠른 것 하나만 남겨요
+const keepBest = (k, t) => { const p = store.get('pend', {}); if (!(p[k] <= t)) store.set('pend', { ...p, [k]: t }); };
+async function upload(name) { // 못 올린 기록을 서버 기록과 견줘 더 빠른 것만 올리고, 내 최고 기록을 돌려줘요
+  const { F, db, uid } = net, ref = F.doc(db, 'ppikScores', uid), pend = store.get('pend', {});
+  if (!net.name) { await F.setDoc(F.doc(db, 'users', uid), { name }); net.name = name; }
+  const old = (await F.getDoc(ref)).data() || {}, best = {}; let better = false;
+  for (const k of KEYS) { const t = Math.min(old[k] ?? Infinity, pend[k] ?? Infinity); if (t < Infinity) best[k] = t; if (t < (old[k] ?? Infinity)) better = true; }
+  if (better) await F.setDoc(ref, { ...best, at: F.serverTimestamp() });
+  store.set('pend', {});
+  return best;
+}
+async function saveScore(name, { k, t }) {
+  if (net.on) return { me: net.uid, best: (await upload(name))[k] ?? t };
+  const r = { id: Date.now(), n: name, t }; store.set('rank-' + k, [...store.get('rank-' + k, []), r].sort((a, b) => a.t - b.t || a.id - b.id).slice(0, 20));
+  return { me: r.id, best: t };
+}
+async function loadRank(k) {
+  if (!net.on) return store.get('rank-' + k, []);
+  const { F, db } = net, [sc, us] = await Promise.all([F.getDocs(F.query(F.collection(db, 'ppikScores'), F.orderBy(k), F.limit(50))), F.getDocs(F.collection(db, 'users'))]);
+  const nm = {}; us.forEach(d => nm[d.id] = d.data().name);
+  return sc.docs.map(d => ({ id: d.id, n: nm[d.id] || '알 수 없음', t: d.data()[k] }));
+}
+const clock = t => { const m = Math.floor(t / 600), s = ((t % 600) / 10).toFixed(1); return m ? `${m}분 ${s}초` : `${s}초`; };
+
+/* ── 한 판 ── */
+let g = null, mode = 'menu', screen = '', last = null, tab = store.get('tab', 'a');
+if (!LEVEL[tab]) tab = 'a';
+function begin(k) {
+  const L = LEVEL[k], N = L.w * L.h;
+  g = { k, L, N, near: around(L.w, L.h), map: null, open: new Array(N).fill(false), flag: new Array(N).fill(false), left: N - L.m, ms: 0, tool: 'open', at: 0, end: '', boom: -1 };
+  tab = k; store.set('tab', k); mode = 'play'; draw();
+}
+const TOOL = () => `<p id="say" role="status"></p><div class="seg" role="group" aria-label="누르면 할 일"><button data-t="open" aria-pressed="${g.tool === 'open'}">${TILE}열기</button><button data-t="flag" aria-pressed="${g.tool === 'flag'}">${FLAG}피크 꽂기</button></div>`;
+function draw() {
+  const { w, h } = g.L;
+  show('play', `<div class="top ju"><span>${g.L.n}</span><span class="fc">${FLAG}<span id="left"></span></span><span id="time"></span>${PAUSE}</div>
+  <div class="board"><div class="grid" id="grid" role="group" aria-label="무대, 가로 ${w}칸 세로 ${h}칸" style="--cols:${w};--rows:${h}">${Array.from({ length: g.N }, (_, i) => `<button data-c="${i}"></button>`).join('')}</div></div>
+  <div class="foot" id="foot">${TOOL()}</div>`, 'play');
+  g.look = []; paint(); say(g.map ? '' : '아무 데나 눌러 시작하세요. 첫 칸은 안전해요.');
+}
+const say = s => { const el = $('say'); if (el) el.textContent = s; };
+function paint() {
+  const { w } = g.L, cells = $('grid').children;
+  for (let i = 0; i < g.N; i++) {
+    const o = g.open[i], f = g.flag[i], mine = g.map?.mine[i], n = o ? g.map.num[i] : 0;
+    const what = i === g.boom ? 'boom' : g.end === 'lose' && f && !mine ? 'bad' : f ? 'fl' : g.end === 'lose' && mine ? 'mine' : o ? 'n' + n : '';
+    if (g.look[i] === what) continue; g.look[i] = what;
+    const x = i % w, y = (i - x) / w, el = cells[i];
+    el.className = `x${(x + y) % 2 ? ' d' : ''}${o ? ' o' : ''}${what ? ' ' + what : ''}`;
+    el.innerHTML = what === 'boom' ? ppik(1) : what === 'mine' ? ppik(0) : what === 'fl' || what === 'bad' ? FLAG : n || '';
+    el.setAttribute('aria-label', `${y + 1}줄 ${x + 1}칸, ${{ boom: '밟은 삑사리', bad: '잘못 꽂은 피크', fl: '피크', mine: '삑사리' }[what] || (o ? (n ? `둘레 삑사리 ${n}개` : '빈칸') : '안 연 칸')}`);
+    el.tabIndex = i === g.at ? 0 : -1;
+  }
+  const left = g.L.m - g.flag.filter(Boolean).length;
+  $('left').textContent = left; $('left').parentElement.setAttribute('aria-label', `남은 삑사리 ${left}개`); tick();
+}
+function tick() { const s = Math.floor(g.ms / 1000), el = $('time'), v = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (el && el.textContent !== v) el.textContent = v; }
+function setFlag(i) {
+  if (mode !== 'play' || g.open[i]) return;
+  g.flag[i] = !g.flag[i]; say(''); paint();
+}
+function press(i, tool) {
+  if (mode !== 'play') return;
+  if (g.open[i]) { // 열린 숫자: 둘레에 피크를 숫자만큼 꽂았으면 나머지 칸을 한꺼번에 열어요
+    const n = g.map.num[i], a = g.near[i], shut = a.filter(j => !g.open[j] && !g.flag[j]);
+    if (n && shut.length && a.filter(j => g.flag[j]).length === n) dig(shut);
+    return;
+  }
+  if (tool === 'flag') return setFlag(i);
+  if (g.flag[i]) return say('피크를 꽂은 칸이에요. 뽑으려면 꾹 누르세요.');
+  if (!g.map) g.map = build(g.L, g.near, i);
+  dig([i]);
+}
+function dig(list) {
+  say('');
+  const hit = list.find(i => g.map.mine[i]);
+  if (hit !== undefined) { g.boom = hit; return lose(); }
+  const q = [...list];
+  while (q.length) { const i = q.pop(); if (g.open[i] || g.flag[i]) continue; g.open[i] = true; g.left--; if (!g.map.num[i]) q.push(...g.near[i]); }
+  paint(); if (!g.left) win();
+}
+function lose() {
+  g.end = 'lose'; mode = 'menu'; paint(); navigator.vibrate?.(120); squeak();
+  document.querySelector('[data-a=pause]').hidden = true;
+  $('foot').innerHTML = `${crowd('oops')}<p role="status">${OOPS[Math.floor(Math.random() * OOPS.length)]}</p><div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-lv="${g.k}">다시 하기</button></div>`;
+  const bd = document.querySelector('.board'), row = Math.floor(g.boom / g.L.w) / g.L.h; // 삑사리가 난 칸을 가리지 않게 반대쪽에 띄워요
+  bd.classList.add('shake'); bd.insertAdjacentHTML('beforeend', `<div class="bang" role="img" aria-label="삐익!" style="--y:${row < .5 ? 72 : 28}%">${BANG}</div>`);
+}
+function win() {
+  g.end = 'win'; mode = 'menu';
+  document.querySelector('[data-a=pause]').hidden = true; $('foot').innerHTML = `${crowd('yay')}<p class="ju" role="status" style="font-size:24px">앙코르! 앙코르!</p>`; cheer();
+  g.map.mine.forEach((m, i) => { g.flag[i] = m; }); paint();
+  const mine = last = { k: g.k, t: Math.max(10, Math.min(360000, Math.ceil(g.ms / 100))) };
+  if (net.on) keepBest(mine.k, mine.t);
+  setTimeout(() => { if (last === mine && screen === 'play' && g.end === 'win') final(); }, 1900);
+}
+/* ── 소리 ── 처음에는 꺼져 있고 첫 화면에서 켜요 */
+let sound = store.get('sound', false), ac = null;
+function tone(at, len, type, vol, ...hz) {
+  if (!sound) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(hz[0], t); hz.slice(1).forEach((f, i) => o.frequency.linearRampToValueAtTime(f, t + len * (i + 1) / (hz.length - 1)));
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .02); v.gain.setValueAtTime(vol, t + len * .7); v.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+  } catch (e) { console.error(e); }
+}
+const squeak = () => tone(0, .5, 'sawtooth', .07, 520, 1500, 1250, 1750, 1400);
+const cheer = () => [523, 659, 784, 1047].forEach((f, i) => tone(i * .13, i === 3 ? .6 : .14, 'triangle', .16, f));
+let before = 0;
+function frame(now) { const dt = Math.min(250, now - before); before = now; if (mode === 'play' && g.map) { g.ms += dt; tick(); } requestAnimationFrame(frame); }
+
+/* ── 화면들 ── */
+function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="page ${cls}">${html}</div>`; $('app').scrollTop = 0; }
+const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
+const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+function rankList(all, id, top) {
+  if (!all.length) return '<p>아직 아무도 없어요. 첫 번째 기록을 남겨 보세요.</p>';
+  const pos = all.findIndex(r => r.id === id), row = (r, i) => `<li class="${r.id === id ? 'me' : ''}"><b>${i + 1}</b><span class="n">${esc(r.n)}</span><span class="s">${clock(r.t)}</span></li>`;
+  return `<ol class="rank">${all.slice(0, top).map(row).join('')}${pos >= top ? row(all[pos], pos) : ''}</ol>`;
+}
+async function board(k, top, me) {
+  const el = $('board'); if (!el) return;
+  if (net.on && net.st !== 'in') { el.innerHTML = `<p>${{ wait: WAIT, out: '이음에 로그인하면 회원 랭킹이 보여요.', err: '랭킹에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.' }[net.st]}</p>`; return; }
+  const here = el.dataset.k = k, ok = () => el.isConnected && el.dataset.k === here;
+  try { const all = await loadRank(k); if (ok()) el.innerHTML = rankList(all, me || net.uid, top); return all; }
+  catch (e) { console.error(e); if (ok()) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
+}
+const refresh = () => ({ home, final })[screen]?.();
+const canSend = () => net.on && net.st === 'in' && net.name;
+async function final(err) {
+  const mine = last, L = LEVEL[mine.k], up = KEYS[KEYS.indexOf(mine.k) + 1];
+  if (canSend() && !mine.sent && !mine.busy && !err) return send(net.name);
+  const typed = $('nick')?.value ?? store.get('nick', '');
+  const input = `<form><input id="nick" maxlength="12" placeholder="닉네임" aria-label="닉네임" autocomplete="off" value="${esc(typed)}"><button class="go">랭킹에 올리기</button></form>`;
+  const act = mine.sent || mine.busy ? '' : !net.on ? input : net.st === 'out' ? LOGIN + '<p class="tiny">로그인한 뒤 이 게임을 다시 열면 기록이 올라가요.</p>' : net.st !== 'in' ? '' : net.name ? '<button class="sub" data-a="send">기록 다시 올리기</button>' : input;
+  show('final', `${crowd('yay')}<div><h2>앙코르! 앙코르!</h2><p class="ju pts">${clock(mine.t)}</p><p>삑사리 ${L.m}개를 모두 피해서 ${{ a: '리허설을', b: '본 공연을', c: '앙코르 무대까지' }[mine.k]} 무사히 마쳤어요.</p></div>${act}${err ? `<p class="err" role="alert">${err}</p>` : ''}
+  <div class="two"><button class="sub" data-lv="${mine.k}">${L.n} 다시 하기</button>${up ? `<button class="go" data-lv="${up}">${LEVEL[up].n} 하기</button>` : '<button class="go" data-a="home">처음으로</button>'}</div>
+  <div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${mine.busy ? '기록을 올리는 중…' : `${L.n} 랭킹`}</h3><div id="board"><p>${WAIT}</p></div></div>${up ? '<button class="back" data-a="home">처음으로</button>' : ''}`);
+  if (mine.busy) return;
+  const all = await board(mine.k, 10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
+  const pos = all.findIndex(r => r.id === mine.me);
+  if (pos >= 0) $('place').textContent = mine.best < mine.t ? `내 최고 기록 ${clock(mine.best)}는 ${L.n} ${pos + 1}위예요` : `${L.n} ${pos + 1}위에 올랐어요!`;
+}
+async function send(name) {
+  const mine = last; if (mine.busy || mine.sent) return; mine.busy = 1; if (canSend()) final(); else { const b = document.querySelector('form .go'); if (b) { b.disabled = true; b.textContent = '올리는 중…'; } }
+  let err; try { Object.assign(mine, await saveScore(name, mine), { sent: 1 }); }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? '기록은 이 기기에 남아 있어요. 랭킹이 열리면 저절로 올라가요.' : '기록을 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  mine.busy = 0; if (last === mine && screen === 'final') final(err);
+}
+// 전에 못 올린 기록이 이 기기에 있으면 첫 화면을 열 때 올려요
+let flushed = 0;
+async function flush() { if (flushed || !canSend() || !Object.keys(store.get('pend', {})).length) return; flushed = 1; try { await upload(net.name); } catch (e) { console.error(e); } }
+
+// 첫 화면 그림: 실제 규칙대로 숫자를 센 작은 무대
+const HERO = (() => {
+  const w = 9, h = 4, near = around(w, h), mine = [3, 15, 25, 27], shut = [0, 1, 2, 3, 9, 15, 16, 17, 25, 26, 27, 34, 35], flags = [3, 15];
+  return `<div class="stage" aria-hidden="true"><div class="hero grid" style="--cols:${w}">${near.map((a, i) => {
+    const o = !shut.includes(i), n = a.filter(j => mine.includes(j)).length, d = (i % w + Math.floor(i / w)) % 2 ? ' d' : '';
+    return `<div class="x${d}${o ? ` o n${n}` : ''}">${flags.includes(i) ? FLAG : i === 25 || i === 27 ? ppik(0) : o ? n || '' : ''}</div>`;
+  }).join('')}</div>${crowd()}</div>`;
+})();
+async function home() {
+  mode = 'menu';
+  show('home', `${HERO}
+  <h1>이음 삑사리 찾기</h1>
+  <p>공연 전 무대 바닥에 삑사리가 숨어 있어요. 밟지 말고 나머지 칸을 모두 열어 주세요. 숫자는 둘레 여덟 칸에 숨은 삑사리 수예요.</p>
+  <div class="lvs">${KEYS.map(k => { const L = LEVEL[k]; return `<button class="lv" data-lv="${k}"><span class="ju">${L.n}<small>${L.sub}</small></span><span><b>삑사리 ${L.m}개</b>${L.w}×${L.h}칸</span></button>`; }).join('')}</div>
+  <p>수상한 칸은 꾹 눌러 피크를 꽂아 두세요. 컴퓨터에서는 마우스 오른쪽 버튼을 누르면 돼요.</p>
+  <div class="seg" role="group" aria-label="소리"><button data-s="" aria-pressed="${!sound}">소리 끄기</button><button data-s="1" aria-pressed="${sound}">삑 소리 켜기</button></div>
+  <div><h3 style="margin-bottom:8px">가장 빠른 기록</h3><div class="seg" role="group" aria-label="랭킹 단계" style="margin-bottom:10px">${KEYS.map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${LEVEL[k].n}</button>`).join('')}</div><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  await flush(); if (screen === 'home') board(tab, 5);
+}
+function pause() {
+  if (mode !== 'play') return;
+  mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid');
+}
+const ACT = { home, pause, send: () => send(net.name), resume() { mode = 'play'; draw(); } };
+
+/* ── 누르기 ── 짧게 누르면 고른 일(열기/피크), 꾹 누르거나 마우스 오른쪽 버튼이면 언제나 피크 */
+const HOLD = 380;
+let hold = 0, held = false, touch = false, from = null;
+const app = $('app'), cellOf = e => mode === 'play' ? e.target.closest('[data-c]') : null;
+app.addEventListener('pointerdown', e => {
+  held = false; clearTimeout(hold); touch = e.pointerType !== 'mouse';
+  const c = cellOf(e); if (!c || !touch) return;
+  from = [e.clientX, e.clientY];
+  const i = +c.dataset.c; if (!g.open[i]) hold = setTimeout(() => { held = true; setFlag(i); navigator.vibrate?.(25); }, HOLD);
+});
+app.addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) clearTimeout(hold); });
+['pointerup', 'pointercancel'].forEach(t => app.addEventListener(t, () => clearTimeout(hold)));
+app.addEventListener('contextmenu', e => { if (!e.target.closest('#grid')) return; e.preventDefault(); const c = cellOf(e); if (c && !touch) setFlag(+c.dataset.c); });
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.a) ACT[d.a]();
+  else if (d.lv) begin(d.lv);
+  else if (d.tab) { tab = d.tab; store.set('tab', tab); document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x === b)); board(tab, 5); }
+  else if (d.s !== undefined) { sound = !!d.s; store.set('sound', sound); document.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); squeak(); }
+  else if (d.t) { g.tool = d.t; document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); say(d.t === 'flag' ? '이제 누르는 칸에 피크를 꽂아요.' : ''); }
+  else if (d.c) { if (held) { held = false; return; } press(+d.c, g.tool); }
+});
+app.addEventListener('keydown', e => { // 키보드: 화살표로 옮기고 Enter 로 열고 F 로 피크
+  const c = cellOf(e); if (!c) return; const i = +c.dataset.c, { w } = g.L, x = i % w;
+  if (e.key.toLowerCase() === 'f' || e.code === 'KeyF') return setFlag(i);
+  const to = { ArrowLeft: x > 0 ? i - 1 : i, ArrowRight: x < w - 1 ? i + 1 : i, ArrowUp: i - w, ArrowDown: i + w }[e.key];
+  if (to === undefined) return; e.preventDefault(); if (to < 0 || to >= g.N) return;
+  c.tabIndex = -1; g.at = to; const n = $('grid').children[to]; n.tabIndex = 0; n.focus();
+});
+app.addEventListener('input', e => { if (e.target.id === 'nick') store.set('nick', e.target.value); });
+app.addEventListener('submit', e => { e.preventDefault(); const n = $('nick').value.trim(); n ? send(n) : $('nick').focus(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+home();
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; refresh(); });
+requestAnimationFrame(frame);
+}
+</script>
+<script src="full.js"></script>
+</body>
+</html>
