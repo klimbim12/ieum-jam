@@ -205,7 +205,7 @@ J에게|이선희|GpgRMHBXJ6s
 모두 다 사랑하리|송골매|AZYNJjwtLjI
 못다 핀 꽃 한 송이|김수철|w4KM0s095Do
 매일 그대와|들국화|JSJ2bJPTuvU
-아주 오래된 연인들|공일오비|Uh0AtTa39hY
+아주 오래된 연인들|공일오비,015B|Uh0AtTa39hY
 잠 못 드는 밤 비는 내리고|김건모|VUdY66t8oYk
 가시나무|시인과 촌장|pr_44fA1_6c
 찬찬찬|편승엽|SYmJRdTkbDM
@@ -490,6 +490,325 @@ J에게|이선희|GpgRMHBXJ6s
 가을을 남기고 간 사랑|패티김|ju0SDaZcO4U
 밤에 떠난 여인|하남석|gv3tMjspYxo
 노래방에서|장범준|BUzI-awsi1s
+하입 보이|뉴진스|11cta61wi0g
+핫핑크|EXID|8NaeaLW8CLY
+덩그러니|이수영|d11FWTHBhMQ
+쓰담쓰담|10CM|S2gLIL9JJvM
+잡초|나훈아|vgIh_CjEBAQ
+너의 뒤에서|박진영|mV2EnFMpizM
+웨딩케익|트윈폴리오|N1g8lNLCQSc
+인디언 인형처럼|나미|LhgnOklISdE
+그녀에게 전해주오|소방차|8mZ2nmRN7RQ
+보고 싶은 얼굴|민해경|oyzALlQKZZ4
+너의 의미|산울림|Jm7iSKi8BDs
+사랑했어요|김현식|7JLPWjTjC9I
+희야|부활|YOWxOlHzyzU
+정신 차려|김수철|uoN3knYgMUQ
+당신만이|이치현과 벗님들|fw84G3P9ndE
+사랑은 창밖에 빗물 같아요|양수경|-0fQAmhhp3s
+거울도 안 보는 여자|태진아|z1ejnJ4UdxA
+미안 미안해|태진아|Nd9oYVyv4L8
+자옥아|박상철|SlUbMKY5EgY
+황진이|박상철|aHOFF9oQvnU
+곤드레만드레|박현빈|0ovW5xccrmc
+샤방샤방|박현빈|4XrMvAQCHmY
+사랑의 밧줄|김용임|n_6mWN4Ug88
+엄지 척|홍진영|R1UpuE393bM
+찐이야|영탁|PvHBqUcmN3w
+날 울리지 마|신승훈|PRCW0Yx-49k
+서울의 달|김건모|fMeQlwZ5MMo
+네모의 꿈|화이트|ThJBQAEC9UQ
+별이 진다네|여행스케치|5IiE3YtG40U
+귀로|박선주|YjMLcm8dMn0
+사랑은 유리 같은 것|원준희|QjjAIkU21_Q
+하나의 사랑|박상민|QnPibeL9uMU
+멀어져 간 사람아|박상민|xBPWSmE9aKI
+다짐|조성모|5PDeSWmgT7k
+오락실|한스밴드|Fx6mRpFQ5g0
+비밀의 화원|이상은|-WYq4vAf3RU
+좋을 텐데|성시경|mQ6elJ6hcXw
+허그|동방신기|xQ635vE2RQI
+로꾸거|슈퍼주니어-T|K2CNJiAq_cY
+핫이슈|포미닛|kb4iKfnW2Yo
+보핍보핍|티아라|XmXIrcUFGfA
+레이니즘|비|IVBW7sI8IhY
+부럽지가 않어|장기하|3G6tMBkt2ho
+꽃송이가|버스커 버스커|HRadddyS5jg
+이럴 거면 그러지 말지|백아연|ZfW1Tu86z00
+배드 걸 굿 걸|미쓰에이|8TeeJvcBdLA
+우아하게|트와이스|0rtV5esQT6I
+나랑 같이 걸을래|적재|rTbdLtpq30A
+이 바보야|정승환|ZDhnGA66Eoo
+사랑해도 될까요|유리상자|jQ6mRcWlYLc
+대화가 필요해|자두|oOLywBqtQgg
+왜 하늘은|이지훈|Aw2e6vHylwo
+내 안의 그대|서영은|tQCSCeAqkDM
+기억 속으로|이은미|T5G3e8VLv1k
+그랬나 봐|김형중|mSGppEd4AeE
+장미|사월과 오월|Tt8jeKnnfQc
+썸 탈꺼야|볼빨간사춘기|hZmoMyFXDoI
+비가 오는 날엔|비스트|NY47mqz4yCg
+산소 같은 너|샤이니|7_pyar0I3Rc
+니가 사는 그 집|박진영|E2BCCqPFvjs
+가을비 우산 속|최헌|iQZ60_JAzRk
+님은 먼 곳에|김추자|XTJdiTBPzOc
+가슴 아프게|남진|Qrj7rIhBEwA
+빈잔|남진|l1YmTXdEl3w
+상록수|양희은|9lkrrRaiAjA
+한계령|양희은|x8LZ_iTzJIM
+바보처럼 살았군요|김도향|r0RD6XlgZn4
+사랑이야|송창식|KYgAnLJ5qwk
+한번쯤|송창식|WhuvXmYB8jI
+추억 속의 재회|조용필|3-J9EZpD3O8
+바운스|조용필|n_RysdqskAY
+인연|이선희|SZrjNYqxi30
+파랑새|이문세|KS9TuPApu9U
+숙녀에게|변진섭|Cs8Qf2Hw_vw
+나 홀로 뜰 앞에서|김완선|itOVEO9NY1o
+나만의 것|김완선|AYv_a6m3dZ4
+기쁜 우리 사랑은|최성수|pDoy0y7b66A
+남남|최성수|fflCDDpqv48
+찻잔|노고지리|6KIp7d6Tx8A
+사랑한 후에|전인권|I467s8PmiHM
+첫눈이 온다구요|이정석|5i9W_23-HHg
+그 아픔까지 사랑한 거야|조정현|9h_eazOriNM
+슬픈 바다|조정현|bXATZs_IjTQ
+하룻밤의 꿈|이상우|kZzEHThnvqo
+네버 엔딩 스토리|부활|wfW_5tFF9V0
+오늘도 난|이승철|jbbf1y0qY3k
+말리꽃|이승철|Zx0bD-MyJpQ
+그 사람|이승철|4Q1vvjT5tW4
+그런 사람 또 없습니다|이승철|SK3LFFfWKNY
+듣고 있나요|이승철|ndkQoXm1XiA
+겨울비는 내리고|김범룡|1SN6DJs_dRA
+짝사랑|주현미|o4erwr3uOQA
+잠깐만|주현미|e5TpBFD1qZI
+또 만났네요|주현미|Un12n7_ysWE
+사랑은 아무나 하나|태진아|AS_-EpKw3hs
+유행가|송대관|AlW0fKWsrzE
+무조건|박상철|ThhkhuMNwAc
+자기야|박주희|k00xlOn2qkY
+안동역에서|진성|sybc4tRbxI0
+수은등|김연자|CenJyOcBqnQ
+바램|노사연|9PHIzu8lQsU
+막걸리 한 잔|강진|Wx0mFKCRDhY
+사랑이 떠나가네|김건모|yhoyRK-EvHY
+텅 빈 거리에서|015B|kpfq4u2K1AI
+오르막길|윤종신|oRnWJA-Hmzo
+인형의 기사|N.EX.T|t-oPxIwlUSM
+도시인|N.EX.T|JwXwr4qHv5U
+일상으로의 초대|신해철|3Vs25NtikCM
+민물장어의 꿈|신해철|M6dr6tlAy7A
+컴백홈|서태지와 아이들|7AScll0TrRI
+필승|서태지와 아이들|g9JapbJsvZo
+너에게|서태지와 아이들|cxIAiAUyvXo
+소격동|서태지|j3lJVcuDgZU
+운명|쿨|BmB6Ua0Fdis
+회상|터보|8sZ-W-bVVoA
+트위스트 킹|터보|c29vfDLMhaU
+돌아와|클론|zzyn64T0vEg
+머피의 법칙|DJ DOC|AA34O3jcW7c
+미녀와 야수|DJ DOC|euyGtZQhKQI
+어머님이 누구니|박진영|kUGQ7Tz4os0
+몰라|엄정화|DGGIXE8kZag
+포이즌|엄정화|SOTV9wfow6Q
+혼자 한 사랑|김현정|HL1nYeuij2I
+처음 느낌 그대로|이소라|r2Gb4g4VnEk
+신청곡|이소라|ij0SQZcqnPU
+어느새|장필순|OPKEMC1y9ew
+오랜만에|김현철|hJXaQY8HfjM
+브라보 마이 라이프|봄여름가을겨울|C7Zj8NAqngc
+시청 앞 지하철역에서|동물원|yidSEhI9czc
+혜화동|동물원|wx0inVds_Yw
+널 사랑하겠어|동물원|wh2f2-6Uc2c
+사랑했지만|김광석|Rc4G2CiJG3Y
+먼지가 되어|김광석|Ul1_p73NsaI
+그날들|김광석|UN088ASfMVw
+흐린 가을 하늘에 편지를 써|김광석|QZQ_mGl0nOI
+내가 만일|안치환|SmjjW0n9F_w
+향기로운 추억|박학기|Mdq71oUsWCk
+내가 아는 한 가지|이덕진|3puGeh3uy6Y
+시작되는 연인들을 위해|이원진|_q_NdWpAQJc
+이별의 그늘|윤상|uJe7dIqLVIs
+가려진 시간 사이로|윤상|9zs5uRAk5_0
+이별 아닌 이별|이범학|TF4uCjTk4Eg
+흩어진 나날들|강수지|1Hvo7i7V5-E
+세월이 가면|최호섭|0k0f5Z0aytY
+블루 레인|핑클|xgawlDI6Ftw
+너를 사랑해|S.E.S.|X90ErP7l36M
+열맞춰|H.O.T.|sIWADz0Ua_s
+아이야|H.O.T.|oCow1ceC08E
+관찰|god|dOk11lwEvP0
+니가 필요해|god|1bRVN4mUBNg
+니가 있어야 할 곳|god|FC_BPizBfhE
+미운 오리 새끼|god|Z-oMqP8_Lsk
+해결사|신화|Qcp47ImNGYw
+우연|베이비복스|R2xMW5Nzvb8
+순정|코요태|MHCBoNhQmCk
+실연|코요태|1VdPvAqVrow
+성인식|박지윤|Ceb499goxCM
+하늘색 꿈|박지윤|ld1JrpCSQrU
+잊지 말아요|백지영|cHbtAu-Fvtg
+휠릴리|이수영|o0L2UefPJZY
+해줄 수 없는 일|박효신|KWOIC4eU7io
+동경|박효신|KxLkpc4AYoY
+하루|김범수|-THW-6Cjh5M
+친구라도 될 걸 그랬어|거미|1-e_NXZbjcw
+사랑하자|SG워너비|Jkf8TrvtjTk
+모놀로그|버즈|ayuz2mrGwuk
+잠시만 안녕|엠씨더맥스|97V6jpjwfDQ
+주문|동방신기|HtJS32n6LNQ
+미인아|슈퍼주니어|tSOSxwEWFA4
+판타스틱 베이비|빅뱅|AAbokV76tkU
+루저|빅뱅|1CTced9CMMk
+에라 모르겠다|빅뱅|iIPH8LFYFRk
+쏘 핫|원더걸스|lmun5PO54VE
+노바디|원더걸스|QZBn1e9pr2Q
+라이언 하트|소녀시대|nVCubhQ454c
+론리|2NE1|5n4V3lGEyG4
+그리워해요|2NE1|AG0jlKdB1s0
+박수쳐|2NE1|ZTw-UM5Jy4E
+롤리폴리|티아라|3Xolk2cFzlo
+러비더비|티아라|CJ0djllyqwY
+니까짓 게|씨스타|DQ1hvB_L30o
+거울아 거울아|포미닛|1fOG_wcV_oU
+어쩌다|브라운 아이드 걸스|uD3Onv4N828
+기대해|걸스데이|t8YXut6_56c
+달링|걸스데이|QB4dQcxgJPY
+노노노|에이핑크|hspqQuuuGIw
+미스터 츄|에이핑크|K5H-GvnNz2Y
+얼굴 찌푸리지 말아요|하이라이트|1kcwvcbO8MI
+누난 너무 예뻐|샤이니|VTASffPQGhY
+링딩동|샤이니|roughtzsCDI
+루시퍼|샤이니|Dww9UjJ4Dt8
+우리집|2PM|u2pFB1dCSo4
+이 노래|2AM|6eWE-z_SgrQ
+잘못했어|2AM|Yo0zsqa06ZE
+바래|FT아일랜드|R0Far5Y9ZCs
+이 사랑|다비치|XyzaMpAVm3s
+텔레파시|윤하|kJuiYk_r7j0
+기다리다|윤하|_6C5-abCx6g
+오르트구름|윤하|TqFLIZG_aXA
+출첵|다이나믹 듀오|4R3i8n9K83M
+젠틀맨|싸이|ASO_zypdnsQ
+예술이야|싸이|1cKc1rkZwf8
+뉴 페이스|싸이|OwJPPaEyqhI
+텐미닛|이효리|6qJEOhpLZ3U
+배드 걸스|이효리|kLyfHxNDeVM
+이럴 거면|아이비|nbEDBwrHVIk
+나의 사춘기에게|볼빨간사춘기|yH2avtBbG6Y
+사람들이 움직이는 게|악동뮤지션|sbc2yBheAbo
+다이노소어|악동뮤지션|8Oz7DG76ibY
+어려운 여자|장범준|9hpCrJq5nEE
+잠이 오질 않네요|장범준|JR-wv5fOJEY
+이러지 마 제발|케이윌|PdUiCJnRptk
+촌스럽게 왜 이래|케이윌|alZ9hvgfIk4
+말해! 뭐해?|케이윌|SdHQkkRc-hc
+보여줄게|에일리|MCEcWcIww5k
+노래가 늘었어|에일리|gaiYK4mBAJw
+하늘바라기|정은지|nzDO6tAB6ng
+무릎|아이유|9vzI2qc4lSY
+이런 엔딩|아이유|Rh5ok0ljrzA
+블루밍|아이유|D1PvIWdJ8xo
+그대라는 시|태연|BaKQ3HiVl5w
+다른 남자 말고 너|미쓰에이|zO9RzrhYR-I
+헤픈 우연|헤이즈|W04CmBwDFCc
+열대야|여자친구|VMiYLPP4QCg
+치얼 업|트와이스|c7rCyll5AeY
+낙낙|트와이스|8A2t_tAjMz8
+러시안 룰렛|레드벨벳|QslJYDX3o8s
+덤덤|레드벨벳|XGdbaEDVWp0
+피카부|레드벨벳|6uJf2IT2Zh8
+사이코|레드벨벳|uR8Mrt1IpXg
+음오아예|마마무|pFuJAIMQjHk
+데칼코마니|마마무|u8ukVmSf2ik
+나로 말할 것 같으면|마마무|hTMlLDAclTI
+고고베베|마마무|Cp56JdkmE9s
+뿜뿜|모모랜드|JQGRg8XBnB4
+라타타|(여자)아이들|9mQk7Evt6Vs
+톰보이|(여자)아이들|xFSnVT1b0II
+퀸카|(여자)아이들|y6_8mA-H5Ic
+달라달라|있지|pNfTK39k55U
+워너비|있지|fE2h3lGlOsk
+일레븐|아이브|--FmExEAsM8
+러브 다이브|아이브|Y8JFxS1HlDo
+애프터 라이크|아이브|F0B7HDiY-10
+키치|아이브|pG6iaOMV46I
+어텐션|뉴진스|js1CtxSY38I
+디토|뉴진스|V37TaRdVUQY
+슈퍼 샤이|뉴진스|ArmDp-zijuc
+넥스트 레벨|에스파|4TWR90KJl84
+새비지|에스파|WPdWvnAAurg
+스파이시|에스파|Os_heh8vPfs
+슈퍼노바|에스파|phuiiNCxRMg
+위플래시|에스파|jWQx2f-CErU
+안티프래자일|르세라핌|pyf8cbqyfPs
+테디베어|스테이씨|MZGnQ4CDfzw
+라비앙로즈|아이즈원|WZwr2a_lFWY
+비올레타|아이즈원|6eEZ7DJMzuk
+환상동화|아이즈원|nnVjsos40qk
+에너제틱|워너원|EVaV7AwqBWg
+부메랑|워너원|pmMjkMtpnTc
+봄바람|워너원|FD2mik4V5EE
+상남자|방탄소년단|m8MfJg68oCs
+쩔어|방탄소년단|BVwAVbKYYeM
+다이너마이트|방탄소년단|gdZLi9oWNZg
+버터|방탄소년단|WMweEpGlu_U
+호르몬 전쟁|방탄소년단|XQmpVHUi-0A
+예쁘다|세븐틴|J5juKw-mnGw
+박수|세븐틴|CyzEtbG-sxY
+고맙다|세븐틴|gZItyr1SNjU
+어쩌나|세븐틴|_5PELxP8Udg
+중독|엑소|TI0DGvqKZTI
+코코밥|엑소|IdssuxDdqKk
+영웅|엔시티 127|2OvyA2__Eas
+소리꾼|스트레이 키즈|EaswWiwMVs8
+가을밤에 든 생각|잔나비|pBSyRQYYhMI
+외딴섬 로맨틱|잔나비|vrDjwvi-f94
+매일 듣는 노래|황치열|rOolTCyMZiA
+가수가 된 이유|신용재|RWwXnAA0RdU
+사랑은 향기를 남기고|테이|TohwW05kZPk
+중독된 사랑|조장혁|fa4AH91B3a0
+다시 태어나도|김돈규|ZcvmC0yIGYo
+신부에게|유리상자|VE5FQWsLBEM
+내 삶의 반|한경일|lx3HpXMtE74
+사랑의 바보|더넛츠|bKY4nqHsl6w
+눈을 보고 말해요|V.O.S|sdPcIYQQSyA
+붙잡고도|노을|Cac_N6VcKBA
+전부 너였다|노을|vSKqZ5gnbsE
+빙고|거북이|CDCoYszbCMg
+마지막 사랑|박기영|0G7_K3aEp4E
+사미인곡|서문탁|sNw3iWKjT-4
+어제처럼|제이|r90AU9BOnX0
+원하고 원망하죠|애즈원|Pj4ktP1rFVI
+꿈에|박정현|1KYKtopyTF4
+편지할게요|박정현|NzT6SGLdHkQ
+혼자가 아닌 나|서영은|LMczQxgrgCI
+그녀가 웃잖아|김형중|Iqe7U6ze-GI
+이제서야|김동률|aQHCmYKIkmY
+감사|김동률|WvJb1PtpHB4
+사랑한다는 말|김동률|fY08euV7raY
+아무리 생각해도 난 너를|스윗소로우|p-WFPISaAtA
+출국|하림|eP4FECEinBU
+아마도 그건|최용준|rT1NZHYXBdU
+너를 사랑하고도|전유나|D1MSSJpiR5M
+너를 처음 만난 그때|박준하|HFmjaFO7V9M
+사랑이 저만치 가네|김종찬|nmHeF8A2XgA
+잃어버린 우산|우순실|jrcHqzLHExU
+그댄 봄비를 무척 좋아하나요|배따라기|crBVVxNkLhc
+그대에게|무한궤도|SVxiqGiLMCM
+이젠 안녕|015B|HaNBWxk6xik
+처음엔 사랑이란 게|버스커 버스커|KEk98JAPt80
+정말로 사랑한다면|버스커 버스커|6SKunZTZzXc
+챔피언|싸이|yqPIEab9-wY
+파도|UN|vghS3zLmeOw
+일어나|김광석|EcuHePH1XQ4
+안녕|신해철|Daf3N38peIU
+새|싸이|2pB0zurYJAc
+연예인|싸이|XaBc2St5zFU
+나팔바지|싸이|tF27TNC_4pc
+낙원|싸이|iaDgfQ0sIYY
+내 마음 깊은 곳의 너|신해철|nCYh2PH1l1w
 `;
 const norm = s => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
 const LIST = VIDEOS.trim().split('\n').map(l => l.split('|')).map(([t, a, id]) => ({ t: norm(t), a: a.split(',').map(norm), id }));
