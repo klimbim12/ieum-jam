@@ -193,7 +193,7 @@ dialog::backdrop{background:#0008}
 #showList ol{list-style:none;margin:0;padding:0;display:grid;gap:.2em}#showList small{display:inline-block;font-size:.8em;color:var(--mute)}
 @media(max-width:719px) and (orientation:portrait){#showList{grid-template-columns:auto minmax(0,1fr)}#showList ol{grid-column:2}}
 </style>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
@@ -377,7 +377,7 @@ dialog::backdrop{background:#0008}
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=2"></script>
+<script src="theme.js?v=3"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -392,7 +392,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.115 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.116 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -446,7 +446,7 @@ async function start() {
 
   let editId = null, partId = null;
   let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, pending = null;
-  const paint = () => window.setTheme?.(month, month <= defMonth()); // 월별 테마 (theme.js). 아직 시작 안 한 달은 원래 모습
+  const paint = () => window.setTheme?.(month, month <= defMonth()); // 월별 테마 (theme.js). 아직 시작 안 한 달은 색만
   paint();
   let unSongs = null, unUsers = null, unChat = null, chatId = null, loaded = false;
   const nm = u => names[u] || "알 수 없음";
