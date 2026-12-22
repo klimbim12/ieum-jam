@@ -22,9 +22,8 @@ export function birthDates(b, y) {
 }
 
 const CSS = `
-#bday{white-space:pre-line;text-wrap:balance;background:#fff0b8}.notice+#bday{border-top:1px solid #0001}
 .mon #calBtn{display:inline-block;width:auto;height:auto;min-height:44px;margin-top:8px;padding:0 16px;border-radius:99px;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff);font-size:16px;font-weight:700}
-#bdIn{border:0;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}#bdIn legend{float:left;padding:0;font-weight:700;font-size:16px}#bdIn legend small{font-weight:400;color:var(--mute);font-size:14px}
+#bdIn{border:0;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}#bdIn legend{float:left;padding:0;font-weight:700;font-size:16px}#bdIn.only{border:0;padding:0}#bdIn legend small{font-weight:400;color:var(--mute);font-size:14px}
 #bdIn .pick{clear:both}#bdIn .sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdIn select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#bdIn label{--pc:var(--acc)}#bdIn .hint{font-size:14px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh h2{font:400 26px/1.2 "Black Han Sans",sans-serif;text-align:center}.calh button{flex:none;width:48px;height:48px;border:1.5px solid var(--line);font-size:22px;line-height:1}.calh button:disabled{opacity:.3;cursor:default}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal th{font-size:14px;font-weight:500;color:var(--mute);padding:4px 0}.cal td{height:56px;padding:4px 0;border-top:1px solid var(--line);text-align:center;vertical-align:top;font-size:16px;line-height:1.3}
@@ -32,7 +31,7 @@ const CSS = `
 .cal td.om{background:var(--accbg);font-weight:700;color:var(--acc)}.cal td.om.now>span{background:var(--acc);color:var(--card)}
 .call{list-style:none;margin:0;padding:0}.call li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.call time{color:var(--mute)}.call .om b{color:var(--acc)}.call small{display:inline-block;color:var(--mute);font-size:14px}.call .fc{margin-right:6px;vertical-align:middle}`;
 
-// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit, ready }
+// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit, banner, ready }
 export function createCal(o) {
   const $ = i => document.getElementById(i), { doc, collection, onSnapshot } = o.F, setDoc = o.track(o.F.setDoc), deleteDoc = o.track(o.F.deleteDoc);
   const today = () => iso(new Date(Date.now() + 9 * 36e5)), shift = (k, n) => iso(new Date(Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5)) - 1 + n, 1))).slice(0, 7);
@@ -47,7 +46,7 @@ export function createCal(o) {
     }, () => { un = null; all = null; o.ready(false); draw(); });
   }
   const start = u => { uid = u; watch(); };
-  function stop() { un?.(); un = all = uid = null; clearTimeout(timer); o.ready(false); $("bday").hidden = true; $("bdIn").hidden = true; }
+  function stop() { un?.(); un = all = uid = null; clearTimeout(timer); o.ready(false); $("bdIn").hidden = true; }
 
   // 그 달의 생일: [날짜, 회원] 을 날짜와 이름 순서로
   function births(k) {
@@ -60,9 +59,7 @@ export function createCal(o) {
   function banner() {
     clearTimeout(timer); if (!uid) return;
     const t = today(), who = births(t.slice(0, 7)).filter(x => x[0] === t).map(x => x[1]), names = o.names(), rest = who.filter(u => u !== uid);
-    const text = [who.includes(uid) && `🎂 ${names[uid]} 님, 생일을 진심으로 축하해요! 🎉`, rest.length && `🎂 오늘은 ${rest.map(u => names[u] + " 님").join(", ")} 생일이에요. 함께 축하해 주세요! 🎉`].filter(Boolean).join("\n");
-    if ($("bday").textContent !== text) $("bday").textContent = text;
-    $("bday").hidden = !text;
+    o.banner([who.includes(uid) && `🎂 ${names[uid]} 님, 생일을 진심으로 축하해요! 🎉`, rest.length && `🎂 오늘은 ${rest.map(u => names[u] + " 님").join(", ")} 생일이에요. 함께 축하해 주세요! 🎉`].filter(Boolean));
     timer = setTimeout(draw, Math.min(DAY - (Date.now() + 9 * 36e5) % DAY + 500, 6 * 36e5));
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
