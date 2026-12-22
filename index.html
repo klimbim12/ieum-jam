@@ -206,6 +206,15 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:repeat(9,auto) 1fr;column-gap:26px;align-items:start}body.dock main.wrap>*,body.dock main.wrap #p1Main{grid-area:auto/1;min-width:0;width:100%}body.dock main.wrap #info{grid-area:1/2/-1/3}body.dock main.wrap #rvPeek{display:none}.dock #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}.dock :is(#p1Main,#p1List){max-width:none}
 #info{padding:18px 0 28px 22px;border-left:1px solid color-mix(in oklab,var(--ink) 14%,transparent)}body:not(.dock) #info{display:none}
 @media(min-width:1400px){body.dock{padding-right:330px}body.dock main.wrap{grid-template-columns:minmax(0,1fr)}body.dock main.wrap #info{position:fixed;z-index:5;right:0;top:0;bottom:0;width:330px;padding:20px 14px 28px 20px;overflow:auto;overscroll-behavior:contain;background:var(--bg)}}
+/* 양쪽 가리기(.noL 왼쪽 메뉴, .noR 오른쪽 새 소식). 가린 만큼 가운데가 넓어지고, 손잡이(.edge)는 다시 펼칠 수 있게 창 끝에 남아요 */
+.edge{display:none}.dock .edge{display:grid;place-items:center;position:fixed;z-index:7;top:44vh;width:28px;height:64px;min-height:0;padding:0;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid color-mix(in oklab,var(--ink) 22%,transparent);box-shadow:0 2px 8px #0002}.edge svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#edgeL{left:218px}#edgeR{right:0;border-radius:14px 0 0 14px}@media(min-width:1400px){body:not(.noR) #edgeR{right:316px;border-radius:14px}}@media(hover:hover){.edge:hover{background:var(--ink);color:var(--bg)}}
+.noL #edgeL{left:0;border-radius:0 14px 14px 0}.noL #edgeL svg,body:not(.noR) #edgeR svg{transform:scaleX(-1)}
+body.dock.noL{padding-left:0}.dock.noL #side{display:none}.dock.noL #menuBtn{display:grid}.dock.noL .top{padding-right:210px}
+body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minmax(0,1fr)}body.dock.noR main.wrap #info{display:none}
+.dock:is(.noL,.noR) :is(.wrap,.acct){max-width:none}.dock:is(.noL,.noR) main.wrap #p1Main{max-width:1240px;margin:0 auto}.dock:is(.noL,.noR) #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
+@media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 #info h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}#info section:first-child h2{margin-top:0}#info h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir[aria-expanded=true] span{white-space:pre-wrap;overflow-wrap:anywhere}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -386,6 +395,7 @@ body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-
 
 <!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요 -->
 <div id="side"></div>
+<button type="button" class="edge" id="edgeL" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="edge" id="edgeR" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button><button type="button" data-mn="r">후기</button><button type="button" data-mn="cal">캘린더</button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
@@ -659,7 +669,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.149 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.150 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1870,8 +1880,16 @@ async function start() {
     $("menuBtn").classList.toggle("new", !!me && ($("lgBar").classList.contains("new") || !!reports?.length));
     drawInfo();
   }
+  // 양쪽 가리기. 이 기기에 적어 두어 다음에 열 때도 그대로예요
+  let hideL = false, hideR = false; try { const h = localStorage.getItem("om-hide") || ""; hideL = h.includes("L"); hideR = h.includes("R"); } catch (e) {}
+  function setSides(l, r) {
+    hideL = l; hideR = r; document.body.classList.toggle("noL", l); document.body.classList.toggle("noR", r);
+    [["edgeL", l, "메뉴"], ["edgeR", r, "새 소식"]].forEach(([i, off, t]) => { $(i).setAttribute("aria-expanded", !off); $(i).title = `${t} ${off ? "펼치기" : "가리기"}`; $(i).setAttribute("aria-label", $(i).title); });
+    try { localStorage.setItem("om-hide", (l ? "L" : "") + (r ? "R" : "")); } catch (e) {}
+  }
+  $("edgeL").onclick = () => setSides(!hideL, hideR); $("edgeR").onclick = () => setSides(hideL, !hideR); setSides(hideL, hideR);
   let sizeT; addEventListener("resize", () => { clearTimeout(sizeT); sizeT = setTimeout(drawMenu, 100); });
-  $("menuBtn").onclick = () => { meOpen(false); drawMenu(); if (document.body.classList.contains("dock")) return; $("menuDlg").showModal(); $("menuDlg").scrollTop = 0; };
+  $("menuBtn").onclick = () => { meOpen(false); drawMenu(); if (document.body.classList.contains("dock")) return setSides(false, hideR); $("menuDlg").showModal(); $("menuDlg").scrollTop = 0; };
   $("menuDlg").addEventListener("click", e => { if (e.target === $("menuDlg")) $("menuDlg").close(); });
   // 고르면 메뉴부터 닫고 그 일을 해요
   nav.addEventListener("click", e => {
