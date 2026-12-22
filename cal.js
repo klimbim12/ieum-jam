@@ -217,5 +217,5 @@ export function createCal(o) {
     if (was && was.m === b.m && was.d === b.d && was.l === b.l) return;
     await setDoc(ref, b); o.say("✓ 생일을 저장했어요", true);
   }
-  return { start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today };
+  return { start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today, births };
 }

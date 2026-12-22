@@ -299,7 +299,8 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) draw(); });
 
   const api = {
-    ready: () => !!posts, draw,
+    ready: () => !!posts, draw, all: () => posts || [], hot: () => posts.filter(p => today(p) && p.h?.length).sort((a, b) => b.h.length - a.h.length || ms(b.at) - ms(a.at)),
+    deep() { if (posts && full && lim < 300) grow(300); }, // 맨 위 돋보기로 찾을 때는 옛 글까지 읽어 둬요
     start(u) { me = u; seen = 0; try { seen = Number(localStorage.getItem(seenKey())) || 0; } catch (e) {} watch(); },
     stop() {
       unPosts?.(); [...subs.keys()].forEach(drop); pics.forEach(p => p.then(URL.revokeObjectURL, () => {})); near.disconnect(); gal?.forEach(g => URL.revokeObjectURL(g.s)); if (zoom.open) zoom.close();
