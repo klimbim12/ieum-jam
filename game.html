@@ -174,8 +174,8 @@ h3{font:20px/1.2 Jua,sans-serif;margin:0 0 4px;color:var(--red)}
       <path d="M0 240V120h50V80h70v50h40V60h80v70h50V95h70v35h40V50h75v75h45V90h80v150Z" fill="#a4587e"/>
       <path d="M0 240v-70h80v-25h70v35h60v-50h65v60h70v-45h90v30h55v-40h110v105Z" fill="#74406b"/>
       <g fill="#ffd98a"><path d="M172 78h14v16h-14zM204 78h14v16h-14zM172 106h14v16h-14zM420 70h14v16h-14zM452 70h14v16h-14zM452 98h14v16h-14zM70 96h12v14H70zM96 96h12v14H96z"/><path d="M96 160h14v14H96zM226 146h14v14h-14zM250 146h14v14h-14zM362 160h14v14h-14zM392 160h14v14h-14zM514 152h14v14h-14zM544 152h14v14h-14z"/></g>
-      <path d="M206 240V92h188v148Z" fill="#4a2350"/><path d="M196 96l18-22h172l18 22Z" fill="#35173b"/>
-      <rect x="214" y="98" width="172" height="42" rx="8" fill="#fff3dc" stroke="#ffd34d" stroke-width="5"/><text x="300" y="129" text-anchor="middle" font-family="Jua,sans-serif" font-size="29" fill="#d8432c">오픈마이크</text>
+      <path d="M196 240V92h208v148Z" fill="#4a2350"/><path d="M184 96l20-22h192l20 22Z" fill="#35173b"/>
+      <rect x="196" y="98" width="208" height="42" rx="8" fill="#fff3dc" stroke="#ffd34d" stroke-width="5"/><text id="sign" x="300" y="119" dy=".36em" text-anchor="middle" font-family="Jua,sans-serif" font-size="29" fill="#d8432c">이음 오픈마이크</text>
       <path d="M272 240v-76a28 28 0 0 1 56 0v76Z" fill="#ffcf7a"/><path d="M222 160h32v34h-32zM346 160h32v34h-32z" fill="#ffb86b"/>
       <path d="M0 58c60 34 140 34 206 26M394 84c70 8 140 6 206-26" fill="none" stroke="#35173b" stroke-width="2.5"/>
       <g fill="#ffe08a"><circle cx="40" cy="76" r="6"/><circle cx="84" cy="86" r="6"/><circle cx="130" cy="89" r="6"/><circle cx="176" cy="88" r="6"/><circle cx="424" cy="88" r="6"/><circle cx="470" cy="89" r="6"/><circle cx="516" cy="86" r="6"/><circle cx="560" cy="76" r="6"/></g>
@@ -260,6 +260,9 @@ const SAYS = {
   half: ['음이 살짝 나갔네요', '리허설 맛이에요', '조율이 필요해요'],
   flee: ['도망가자!', '귀 막아!', '무대 뒤로!'],
   swap: ['아니, 바꿀래요', '즉흥으로 바꿔요', '편곡할게요'] };
+// 가게 이름: 보통은 첫 번째, 가끔 나머지. 하루 동안은 바뀌지 않아요. 여기에 이름을 더하면 간판에도 나와요
+const SHOPS = ['이음 오픈마이크', '인터플레이', '동래문화회관 소극장', 'MG새마을금고 공연장'];
+const pickShop = () => run?.day > 1 && Math.random() < .45 ? draw1('shop', SHOPS.slice(1)) : SHOPS[0];
 const HOST = ['다음 순서 5분 전입니다!', '곧 다음 팀 올라갑니다!', '쉬는 시간이에요, 배고프시죠?', '박수 연습하고 가실게요!', '무대 바꾸는 동안 붕어빵 어때요?', '마이크 테스트, 붕어 하나 둘!'];
 // 하루 끝 관객 후기. {f}는 그날 가장 많이 판 맛
 const REVIEW = {
@@ -379,12 +382,13 @@ $('line').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<button class="cu
 $('street').insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, i) => `<i class="flake" style="left:${(i * 37) % 100}%;animation-duration:${6 + i % 5 * 1.3}s;animation-delay:-${i * 1.7}s"></i>`).join(''));
 const mEl = [...document.querySelectorAll('.mold')].map(e => ({ e, b: e.querySelector('b'), p: e.querySelector('.pg i') })), cEl = [...document.querySelectorAll('.cust')];
 
-const newDay = () => ({ t: DAY_SEC, next: .3, m: Array.from({ length: MOLDS }, () => ({ s: 'empty', t: 0 })), c: Array(SLOTS).fill(null), tray: [], earn: 0, served: 0, lost: 0, boost: 0, cd: 0, last: '', f: 'bean', extra: 0, gold: 0, raw: 0, burnt: 0, top: 0, sold: {}, host: Math.random() < .6 ? rnd(16, 30) : 0, rush: 0 });
+const newDay = () => ({ t: DAY_SEC, next: .3, m: Array.from({ length: MOLDS }, () => ({ s: 'empty', t: 0 })), c: Array(SLOTS).fill(null), tray: [], earn: 0, served: 0, lost: 0, boost: 0, cd: 0, last: '', f: 'bean', extra: 0, gold: 0, raw: 0, burnt: 0, top: 0, sold: {}, host: Math.random() < .6 ? rnd(16, 30) : 0, rush: 0, shop: pickShop() });
 function play() {
   mode = 'play'; screen = ''; last = 0; $('over').hidden = true; $('game').inert = false;
+  $('sign').textContent = g.shop; $('sign').setAttribute('font-size', Math.min(29, 225 / g.shop.length));
   g.c.forEach((c, i) => { cEl[i].className = 'cust'; cEl[i].innerHTML = ''; if (c) putCust(i); }); drawFill(); drawTray(); draw();
 }
-function startDay() { g = newDay(); save(); play(); }
+function startDay() { g = newDay(); save(); play(); show4(`<b>오늘의 가게<br>${g.shop}</b>`); }
 
 /* ── 손님 ── */
 function newCust(i) {
@@ -632,7 +636,7 @@ function home() {
   const s = store.get('run3', null);
   show('home', `<div class="hero"><svg viewBox="0 0 460 170" aria-hidden="true"><path d="M0 170V100h60V60h70v50h60V40h70v70h60V70h80v40h60v60Z" fill="#a4587e"/><path d="M0 170v-20c120-12 330-10 460 0v20Z" fill="#fbe6e2"/>
     <path d="M100 72h260v98H100Z" fill="#8e2418"/><path d="M112 82h236v46H112Z" fill="#ffd98a"/><svg x="126" y="66" width="52" height="66" viewBox="0 0 120 150">${person(FOLK.a)}</svg>
-    <path d="M84 74l24-44h244l24 44Z" fill="#d8432c"/><path d="M108 30h35l-12 44H84ZM190 30h40v44h-52ZM270 30h42l14 44h-56Z" fill="#fff3dc"/><path d="M100 128h260v14H100Z" fill="#f6d9a4"/>
+    <path d="M84 74l24-44h244l24 44Z" fill="#d8432c"/><path d="M108 30h35l-12 44H84ZM190 30h40v44h-52ZM270 30h42l14 44h-56Z" fill="#fff3dc"/><rect x="146" y="34" width="168" height="34" rx="8" fill="#fff3dc" stroke="#ffd34d" stroke-width="4"/><text x="230" y="59" text-anchor="middle" font-family="Jua,sans-serif" font-size="23" fill="#d8432c">${SHOPS[0]}</text><path d="M100 128h260v14H100Z" fill="#f6d9a4"/>
     <svg x="215" y="84" width="140" height="84" viewBox="0 0 100 60"><use href="#fish"/></svg><svg x="116" y="128" width="62" height="38" viewBox="0 0 100 60" style="${COL.gold}"><use href="#fish"/></svg>
     <g fill="#fff"><circle cx="40" cy="36" r="4"/><circle cx="410" cy="24" r="5"/><circle cx="430" cy="100" r="4"/><circle cx="70" cy="130" r="4"/><circle cx="220" cy="14" r="3"/><circle cx="20" cy="90" r="3"/></g></svg></div>
   <div><h1>이음 붕어빵집</h1><p class="tag">오픈마이크 공연장 앞, 밴드 사람들이 줄을 서요</p></div>
