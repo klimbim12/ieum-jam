@@ -32,7 +32,7 @@ const CSS = `
 .cal td.om{background:var(--accbg);font-weight:700;color:var(--acc)}.cal td.om.now>span{background:var(--acc);color:var(--card)}
 .call{list-style:none;margin:0;padding:0}.call li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.call time{color:var(--mute)}.call .om b{color:var(--acc)}.call small{display:inline-block;color:var(--mute);font-size:14px}.call .fc{margin-right:6px;vertical-align:middle}`;
 
-// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit }
+// o: { F, db, track, esc, say, names, face, openDay, start, rnd, edit, ready }
 export function createCal(o) {
   const $ = i => document.getElementById(i), { doc, collection, onSnapshot } = o.F, setDoc = o.track(o.F.setDoc), deleteDoc = o.track(o.F.deleteDoc);
   const today = () => iso(new Date(Date.now() + 9 * 36e5)), shift = (k, n) => iso(new Date(Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5)) - 1 + n, 1))).slice(0, 7);
@@ -42,12 +42,12 @@ export function createCal(o) {
   function watch() {
     un = un || onSnapshot(collection(o.db, "birthdays"), s => {
       const first = !all; all = {}; s.forEach(d => { all[d.id] = d.data(); });
-      if (first && $("nameDlg").open) fill();
+      if (first) { if ($("nameDlg").open) fill(); o.ready(true); }
       draw();
-    }, () => { un = null; all = null; draw(); });
+    }, () => { un = null; all = null; o.ready(false); draw(); });
   }
   const start = u => { uid = u; watch(); };
-  function stop() { un?.(); un = all = uid = null; clearTimeout(timer); $("bday").hidden = true; $("bdIn").hidden = true; }
+  function stop() { un?.(); un = all = uid = null; clearTimeout(timer); o.ready(false); $("bday").hidden = true; $("bdIn").hidden = true; }
 
   // 그 달의 생일: [날짜, 회원] 을 날짜와 이름 순서로
   function births(k) {
