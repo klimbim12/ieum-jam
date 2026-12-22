@@ -52,10 +52,12 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     await each(x.coms, del, noMile);
     await each(x.wishes, del);
     await each(x.likes, (b, p) => b.update(p.ref, { h: F.arrayRemove(u) })); await each(x.talkComs, del);
-    for (const r of [...x.revs, ...x.talk]) { // 라운지 사진, 글과 거기 달린 댓글은 함께 지워야 규칙이 받아 줘요
-      const b = F.writeBatch(db); noMile(b); del(b, r); if (r.ref.parent.id === "lounge") b.delete(doc(db, "loungePics", r.id)); r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
+    for (const r of [...x.revs, ...x.talk]) { // 글과 거기 달린 댓글, 라운지 사진과 악보는 함께 지워야 규칙이 받아 줘요
+      const b = F.writeBatch(db); noMile(b); del(b, r); if (r.ref.parent.id === "lounge") ["loungePics/" + r.id, "loungeThumbs/" + r.id, ...Array.from({ length: r.f?.n || 0 }, (_, i) => `loungeFiles/${r.id}-${i}`)].forEach(k => b.delete(doc(db, k)));
+      r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
       await each(r.coms.slice(400), del);
     }
+    await each(await maybe(query(collection(db, "loungeFiles"), where("u", "==", u))), del); // 글을 올리다 끊겨서 남은 악보 조각
     step("올린 곡을 지우는 중");
     await each([...x.songs, ...x.stage], del, noMile);
     for (const s of x.songs) await purgeSong(s.id);
