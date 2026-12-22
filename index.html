@@ -221,9 +221,9 @@ dialog::backdrop{background:#0008}
   <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
     <div id="p1List"></div>
-    <!-- 쉬는 시간 게임 한판: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
+    <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
     <aside id="games" aria-labelledby="gamesT">
-      <h2 id="gamesT">쉬는 시간 게임 한판<small>쉼이 필요할 때 한판 해요. <span style="white-space:nowrap">명예의 전당에 오를까요?</span></small></h2>
+      <h2 id="gamesT">이음오락실에서 <span style="white-space:nowrap">오락 한판 어때요?</span><small>쉼이 필요할 때 한판 해요. <span style="white-space:nowrap">명예의 전당에 오를까요?</span></small></h2>
       <div class="game"><a class="gcard king" href="rhythm.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"><path d="M27 32 23 6l14 10L50 2l13 14L77 6l-4 26Z" fill="#ffc22e"/><rect x="3" y="42" width="21" height="13" rx="4" fill="#e23d2e"/><rect x="28" y="36" width="21" height="13" rx="4" fill="#3559d6"/><rect x="53" y="44" width="21" height="13" rx="4" fill="#ffb800"/><rect x="77" y="38" width="21" height="13" rx="4" fill="#128f86"/></g></svg><span><b>이음 리듬왕 뽑기</b><small>네 악기 박자에 맞춰 눌러요</small></span><em>게임 하기</em></a></div>
       <div class="game"><a class="gcard emoji" href="emoji.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="31" r="23" fill="#fff3c4"/><path d="M23 35c3 9 19 9 22 0Z" fill="#e23d2e"/><path d="M25 25v3M43 25v3" fill="none" stroke-width="4"/><path d="M72 44V14l18-5v30" fill="none" stroke-width="4"/><ellipse cx="66" cy="45" rx="7" ry="5.5" fill="#3559d6"/><ellipse cx="84" cy="40" rx="7" ry="5.5" fill="#3559d6"/></g></svg><span><b>이모지 노래 맞히기</b><small>이모지를 보고 제목을 맞혀요</small></span><em>게임 하기</em></a></div>
       <div class="game"><a class="gcard cho" href="chosung.html"><svg viewBox="0 0 100 60" aria-hidden="true"><g stroke="#1d1a2b" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="14" width="28" height="32" rx="6" fill="#fff"/><rect x="36" y="14" width="28" height="32" rx="6" fill="#ffc22e"/><rect x="68" y="14" width="28" height="32" rx="6" fill="#fff"/></g><g fill="none" stroke="#1d1a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="30" r="7"/><path d="M44 23v14h12M76 23h12v14"/></g></svg><span><b>이음 초성 노래방</b><small>초성만 보고 노래를 맞혀요</small></span><em>게임 하기</em></a></div>
@@ -372,7 +372,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.97 (2026-12-22)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.98 (2026-12-22)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
