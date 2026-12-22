@@ -59,6 +59,7 @@ p{margin:0}svg{display:block}
 .say{min-height:24px;text-align:center;font-weight:700}
 .pass{align-self:center;min-height:44px;padding:0 18px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .reveal{text-align:center;display:flex;flex-direction:column;gap:12px}
+#song:empty{display:none}
 .reveal .plus{font-size:44px}
 
 .pts{font-size:clamp(56px,18vw,78px);font-variant-numeric:tabular-nums}
@@ -79,6 +80,7 @@ input{font-size:16px;border:3px solid var(--ink);border-radius:16px;background:#
 </head>
 <body>
 <main id="app"></main>
+<script src="song.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
@@ -689,7 +691,8 @@ function done(p) {
   g.live = false; g.score += p; g.log.push({ s: g.s, p });
   const end = g.i === LV.length - 1;
   show('done', `${hud().replace(/<button class="stop"[\s\S]*<\/button>/, '<span></span>')}<div class="tv"><div class="glass" style="justify-content:center">${slots().replace(/<button class="slot[^>]*>([^<]*)<\/button>/g, () => '<b class="slot win">\0</b>').replace(/\0/g, (k => () => g.ans[k++])(0))}<p style="text-align:center;font-size:20px;font-weight:700">${esc(g.s.a)}, ${ERA[g.s.y]}</p></div></div>
-  <div class="reveal"><p class="jua plus" role="status">${p ? '+' + num(p) + '점' : '다음엔 맞혀요'}</p><button class="go" data-a="next" id="next">${end ? '결과 보기' : '다음 노래'}</button></div>`);
+  <div class="reveal"><p class="jua plus" role="status">${p ? '+' + num(p) + '점' : '다음엔 맞혀요'}</p><div id="song"></div><button class="go" data-a="next" id="next">${end ? '결과 보기' : '다음 노래'}</button></div>`);
+  if (p) IeumSong.mount($('song'), g.s.t, g.s.a); // 맞혔을 때만, 노래를 켜 둔 사람에게만 나와요
   $('next').focus({ preventScroll: true });
 }
 const TITLES = [[8500, '노래방 사장님이에요!'], [6500, '걸어 다니는 노래책이에요!'], [4000, '노래방 단골이에요!'], [0, '이제 목 풀었어요!']];
@@ -751,10 +754,12 @@ const HERO = `<svg viewBox="0 0 520 300" role="img" aria-label="노래방 텔레
 async function home() {
   g = null;
   show('home', `<div class="hero">${HERO}</div><h1>이음 초성 노래방</h1>
-  <p>초성만 보고 노래 제목을 맞혀요. 500곡 가운데 열 곡이 나와요. 막히면 기다려 보세요. 시대, 가수, 첫 글자가 차례로 열려요. 빨리 맞힐수록 점수가 높고, 소리는 나지 않아요.</p>
+  <p>초성만 보고 노래 제목을 맞혀요. 500곡 가운데 열 곡이 나와요. 막히면 기다려 보세요. 시대, 가수, 첫 글자가 차례로 열려요. 빨리 맞힐수록 점수가 높아요.</p>
   <button class="go" data-a="all">열 곡 맞히기</button>
+  <div id="songSwitch"></div>
   <div><h3 style="margin-bottom:8px">초성 노래방 랭킹</h3><div id="board">${note(WAIT)}</div><p class="tiny" style="margin-top:6px">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험판이라 이 기기에서 한 기록만 보여요.'}</p></div>
   <div><h3 style="margin-bottom:8px">좋아하는 시대만 연습하기</h3><div class="two">${PICK.map((p, i) => `<button class="sub" data-e="${i}">${p[0]}</button>`).join('')}</div></div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
+  IeumSong.mountSwitch($('songSwitch'));
   await flush(); if (screen === 'home') board(5);
 }
 function pause() {
