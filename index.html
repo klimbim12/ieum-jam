@@ -165,6 +165,20 @@ dialog::backdrop{background:#0008}
 .rcs{list-style:none;margin:10px 0 0;padding:4px 0 0;border-top:1px solid var(--line)}.rcs li{padding:8px 0 0 12px}.rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rcs .who b{font-size:14px}
 .rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .who button{margin-left:auto}
 #rcEdit textarea{min-height:90px;resize:vertical;line-height:1.6}#rcQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+/* 라운지: 입구(#lgBar)는 달마다 바뀌는 그림 위 하늘 자리, 화면(#lg)은 lounge.js 가 그려요 */
+#lgBar{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;min-height:60px;margin:18px auto 0;padding:8px 18px;border-radius:99px;border:2px solid #3a3d47;background:#2a2c34;color:#d9d7d0;text-align:left;box-shadow:0 4px 14px #0002}
+#lgBar b{flex:none;font:400 26px/1.1 "Black Han Sans",sans-serif}#lgBar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}#lgBar i{font-style:normal;font-weight:700}#lgBar em{flex:none;font-style:normal;font-weight:700;font-size:15px}
+#lgBar.new em{background:var(--acc);color:var(--t-haccink,#fff);border-radius:99px;padding:3px 10px}#lgBar[aria-pressed=true]{border-color:var(--acc)}
+#lg{max-width:760px;margin:18px auto 0;scroll-margin-top:60px}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgh h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.lgh h2:focus{outline:none}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
+.lgs{margin:12px 0;min-height:48px;-webkit-appearance:none;appearance:none}.lgw{display:flex;gap:12px;align-items:flex-start}.lgw textarea{border:0;padding:8px 0;resize:vertical;min-height:84px;line-height:1.6;background:none}.lgw textarea:focus-visible{outline:none}.lgf:focus-within{border-color:var(--acc)}
+.lgme{flex:none;display:inline-flex}.lgi{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--acc);color:var(--t-caccink,#fff);font-style:normal;font-weight:700;line-height:1}
+.lgf .row .pri{margin-left:auto}#lg .who span{display:grid;line-height:1.35}#lg .who small{font-size:13px}.lgv{display:flex;align-items:flex-end;gap:10px}.lgv img{max-width:min(240px,60%);max-height:200px;border-radius:12px}
+#lg .rvc{scroll-margin-top:60px}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+.lge,.lga{margin:8px 0 0}.lge:not([hidden]){display:grid;gap:8px}.lge textarea{line-height:1.6;resize:vertical}.lga{display:flex;gap:8px}.lga .pri{flex:none}.lgn:not(:empty){margin:0 0 14px;font-size:15px;text-align:center}.lgm{display:block;margin:0 auto;padding:0 24px}
+.lgd{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}.lgd span{flex:1;overflow-wrap:anywhere}.lgd small{color:var(--mute)}.lgd :is(button,a){flex:none}.lgo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}
+.lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
+.lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
+.lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
 .pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
@@ -252,7 +266,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="theme.css?v=5">
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
@@ -294,6 +308,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
       <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
       <button class="add" id="addBtn">+ 곡 올리기</button>
     </div>
+    <button type="button" id="lgBar" aria-pressed="false" hidden></button>
   </div>
 </div></header>
 <main class="wrap">
@@ -330,6 +345,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
     </form>
     <div id="rvList"></div>
   </section>
+  <section id="lg" aria-labelledby="lgT" hidden></section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
   <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
@@ -346,7 +362,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름, 이음에 올린 곡·글·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
   <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
@@ -588,7 +604,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.139 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.141 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -619,12 +635,13 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=1").catch(e => { console.error(e); return null; })
+    import("./cal.js?v=1").catch(e => { console.error(e); return null; }),
+    import("./lounge.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -727,7 +744,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
@@ -767,7 +784,7 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid);
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid);
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -1073,7 +1090,7 @@ async function start() {
   }
   const goPart = v => { part = v; if (v === "r") watchReviews(); render(); };
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
-  const rvOpen = () => !revErr || admin, sidePart = n => { const o = rvOpen() ? ["1", "2", "r"] : ["1", "2"]; return o[o.indexOf(part) + n]; };
+  const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o[o.indexOf(part) + n]; };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) goPart(b.dataset.p); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
   // 전체화면: 브라우저가 못 하면 창 안을 가득 채워요. Esc 나 같은 버튼으로 돌아와요
@@ -1098,7 +1115,7 @@ async function start() {
     a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><div class="gbar"><button type="button" data-g="full">⛶ 전체화면</button><button type="button" data-g="close">게임 닫기</button></div></div>`);
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기
+  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기 ↔ 라운지
   let sw = null;
   addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
@@ -1346,7 +1363,7 @@ async function start() {
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
   function renderPeek() {
-    $("rvPeek").hidden = part === "r" || !revs; if (!revs) return;
+    $("rvPeek").hidden = part === "r" || part === "l" || !revs; if (!revs) return;
     $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
       + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${rvInfo(r) ? " · " + rvInfo(r) : ""}</small></button>`).join("");
   }
@@ -1533,7 +1550,7 @@ async function start() {
   async function showUsage() {
     if (!me) return;
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
-    const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))()]);
+    const [fr, cr, lr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes()]);
     if (!me) return;
     const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
     let b = kept.length * 700, full = true;
@@ -1542,7 +1559,8 @@ async function start() {
     if (fr.status === "fulfilled") fr.value.forEach(d => { if (orphan(d)) purgeFile(d.ref, d.data().n); else b += (d.data().size || 0) * 1.37 + 300; });
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
     if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) F.deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
-    const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
+    if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
+    const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
     $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
 
@@ -1596,11 +1614,12 @@ async function start() {
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     if (!loaded) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    if (part === "r" && !rvOpen()) part = "1";
+    if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready())) part = "1";
     document.querySelector("#seg .rvb").hidden = !rvOpen();
-    const p1 = part === "1", rv = part === "r";
+    const p1 = part === "1", rv = part === "r", lg = part === "l";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv;
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg);
+    $("prevM").style.visibility = $("nextM").style.visibility = lg ? "hidden" : ""; // 라운지는 달마다 나누지 않아요
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
@@ -1608,6 +1627,7 @@ async function start() {
     $("rvn").textContent = revs ? (revs.length ? `모두 ${revs.length}개` : "첫 소감을 기다려요") : "";
     renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
+    if (lg) return;
     if (p1) return renderP1();
     if (dragging) return;
     renderStats();
@@ -1706,7 +1726,7 @@ async function start() {
     const by = l => l.filter(x => x.m >= START && x.by === me.uid), song = x => `${x.t} - ${x.a}`;
     const h = sec("💬 후기", "개", "r", (revs || []).filter(r => r.u === me.uid), r => r.x, rvInfo)
       + sec("🗨️ 후기에 단 댓글", "개", "r", (coms || []).filter(c => c.u === me.uid).map(c => ({ ...c, m: (revs || []).find(r => r.id === c.r)?.m, id: c.r })).filter(c => c.m), c => c.x, () => "")
-      + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
+      + (lounge?.mineHtml() || "") + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
       + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
     return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
   }
@@ -1715,11 +1735,12 @@ async function start() {
     document.querySelectorAll("#histTabs [data-h]").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === histTab));
     setHtml($("hist"), histTab === "wrote" ? wroteHtml() : joinedHtml());
   }
-  function showHistory(tab) { histTab = tab; drawHist(); $("histDlg").showModal(); $("hist").scrollTop = 0; }
+  function showHistory(tab) { histTab = tab; lounge?.loadMine(); drawHist(); $("histDlg").showModal(); $("hist").scrollTop = 0; }
   $("histTabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { histTab = b.dataset.h; drawHist(); $("hist").scrollTop = 0; } });
   $("hist").addEventListener("click", e => {
     const b = e.target.closest("[data-go-p]"); if (!b) return;
     const { goP, m, id } = b.dataset; $("histDlg").close();
+    if (goP === "l") { goPart("l"); return lounge.go(id); }
     if (goP === "2") filter = "all";
     if (m !== month) goMonth(m);
     goPart(goP);
@@ -1730,6 +1751,11 @@ async function start() {
   var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, edit: () => askName(null, true), banner: l => { bdays = l; drawNotice(); },
     ready: on => { ["abBdGet", "abBdUse", "abBdSee"].forEach(i => $(i).hidden = !on); if (on) welcome(); } }); // 생일 칸이 열리면 이용 안내에도 생일을 적고 한 번 더 보여 줘요
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
+  // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
+  // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
+    changed: () => { clearTimeout(lgT); lgT = setTimeout(render, 50); } });
+  $("lgBar").onclick = () => { goPart("l"); $("lg").scrollIntoView({ behavior: "smooth" }); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
