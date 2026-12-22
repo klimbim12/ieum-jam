@@ -42,6 +42,10 @@ h1 b{color:var(--acc);font-weight:400}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
+.club{max-width:400px;margin:0 auto;display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+.club h2{margin:0;font-size:20px}.club p{margin:0}.club label{font-weight:700;font-size:18px}.club input{text-align:center;font-size:18px}.gate .clubErr{color:var(--acc);font-weight:700}.clubErr:empty{display:none}
+/* 저장되지 않은 것이 있을 때 맨 위에 뜨는 안내 (popover 라서 열린 창보다도 위에 보여요) */
+.net{position:fixed;inset:12px 12px auto;width:auto;margin:0;border:0;border-radius:12px;padding:12px 16px;background:#fee500;color:#191919;font-size:16px;font-weight:500;box-shadow:0 4px 14px #0004;z-index:100}
 .toast{background:var(--teal);color:#fff;padding:12px 16px;font-size:15px;font-weight:500}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
 #guideTabs .gtab{background:#eee;color:#555;border:0}#guideTabs .gtab[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:700}
@@ -198,6 +202,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
+<div class="net" id="net" popover="manual" role="status" hidden></div>
 <header><div class="wrap">
   <div class="usage" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><button type="button" id="libBtn">📁 악보 보기</button></div>
   <div class="top">
@@ -227,6 +232,15 @@ dialog::backdrop{background:#0008}
   <div class="gate" id="gate">
     <p id="gateMsg">불러오는 중…</p>
     <button class="login" id="loginBtn" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13 13 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>Google로 계속하기</button>
+    <form id="clubForm" class="club" hidden>
+      <h2>처음 한 번만 답해 주세요</h2>
+      <p>이음 회원만 들어올 수 있게 여쭤봐요. 맞히면 다음부터는 묻지 않아요.</p>
+      <label for="clubIn">이음의 회장님 이름은?</label>
+      <input id="clubIn" maxlength="20" required autocomplete="off">
+      <p class="clubErr" id="clubErr" role="alert"></p>
+      <button class="pri">들어가기</button>
+      <button type="button" class="ghost" id="clubOut">다른 구글 계정으로 들어가기</button>
+    </form>
   </div>
   <section class="stats" id="stats" hidden></section>
   <div class="p1top" id="p2top" hidden><button type="button" id="showBtn2" class="showgo">⛶ 곡과 연주자 전체화면 보기</button></div>
@@ -394,7 +408,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.120 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.121 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -433,7 +447,28 @@ async function start() {
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const auth = A.getAuth(app), db = F.getFirestore(app);
-  const { collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField, collectionGroup, getDocs, getCountFromServer } = F;
+  const { collection, doc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, FieldPath, deleteField, collectionGroup, getDocs, getCountFromServer } = F;
+
+  // 저장되지 않은 것이 있으면 알려 줘요. 인터넷이 끊기면 Firestore 는 오류 없이 기다리기만 해서, 저장이 늦어지는지 직접 세어 봐요
+  const waiting = new Set(); let warned = false;
+  function drawNet() {
+    const off = navigator.onLine === false, late = [...waiting].some(w => off || w.late), n = $("net");
+    if (late) warned = true;
+    const t = late ? "⚠ 아직 저장되지 않았어요. 인터넷 연결을 확인해 주세요. 저장될 때까지 이 창을 닫지 마세요." : off ? "⚠ 인터넷이 끊겼어요. 다시 연결되면 이어서 쓸 수 있어요." : "";
+    if (!waiting.size && warned) { warned = false; if (!off) alertBox("✓ 기다리던 것까지 모두 저장됐어요", true); }
+    if (n.textContent === t && n.hidden === !t && !(t && document.querySelector("dialog[open]"))) return; // 창이 열려 있으면 그 위로 다시 올려요
+    try { n.hidePopover(); } catch (e) {}
+    n.textContent = t; n.hidden = !t;
+    if (t) try { n.showPopover(); } catch (e) {}
+  }
+  const track = fn => (...a) => {
+    const w = { late: false }, p = fn(...a); waiting.add(w);
+    const tm = setTimeout(() => { w.late = true; drawNet(); }, 4000), end = () => { clearTimeout(tm); waiting.delete(w); drawNet(); };
+    p.then(end, end); drawNet(); return p;
+  };
+  const [setDoc, addDoc, updateDoc, deleteDoc] = [F.setDoc, F.addDoc, F.updateDoc, F.deleteDoc].map(track);
+  addEventListener("online", drawNet); addEventListener("offline", drawNet);
+  addEventListener("beforeunload", e => { if (waiting.size) { e.preventDefault(); e.returnValue = ""; } });
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
   // 오픈마이크 날: 매달 넷째 주 금요일. 다른 날에 여는 달만 여기에 적어요. 예: "2027-05": 21
@@ -447,7 +482,7 @@ async function start() {
   const hm = ts => { if (!ts) return ""; const d = ts.toDate(); return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
   let editId = null, partId = null;
-  let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, pending = null;
+  let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, armedAt = 0, pending = null;
   const paint = () => window.setTheme?.(month, month <= defMonth()); // 월별 테마 (theme.js). 아직 시작 안 한 달은 색만
   paint();
   let unSongs = null, unUsers = null, unChat = null, chatId = null, loaded = false;
@@ -476,17 +511,26 @@ async function start() {
   $("logout").onclick = () => A.signOut(auth);
   if (standalone) A.getRedirectResult(auth).catch(e => { if (!/no-auth-event|redirect-cancelled/.test(e.code || "")) $("gateMsg").textContent = "로그인하지 못했어요 (" + e.code + "). 다시 눌러 주세요."; });
 
-  A.onAuthStateChanged(auth, u => {
-    me = u; [unSongs, unUsers, unChat, unRev].forEach(f => f && f());
-    unRev = null; revs = null; revErr = false; $("rv").hidden = $("rvPeek").hidden = true;
+  // 들어오기: 구글 로그인 → 모임 질문에 답한 계정인지 확인(members/{uid}) → 화면 열기.
+  // 답이 맞는지는 보안 규칙만 알고 있어요. 이 파일에는 답을 적지 마세요 (누구나 볼 수 있어요)
+  const OKKEY = "om-member", okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
+  const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
+  let rechecked = false;
+  function leave() {
+    me = null; admin = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd].forEach(f => f && f());
+    unSongs = unUsers = unChat = unRev = unStage = unOrd = null;
     stopChats();
-    unSongs = unUsers = unChat = null; songs = []; names = {}; loaded = false;
-    $("appBar").hidden = $("meBtn").hidden = $("outRow").hidden = $("stats").hidden = $("creed").hidden = !u;
-    allSongs = [];
-    $("gate").hidden = !!u; $("loginBtn").hidden = !!u;
-    if (!u) { $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; $("list").innerHTML = ""; return; }
+    revs = null; revErr = false; songs = []; allSongs = []; stage = []; orders = {}; names = {}; loaded = false;
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "clubForm", "loginBtn"].forEach(i => $(i).hidden = true);
+    closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
+    $("list").innerHTML = ""; $("gate").hidden = false; $("gateMsg").hidden = false;
+  }
+  function enter(u) {
+    me = u;
+    ["appBar", "meBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
+    $("gate").hidden = true;
     // 운영자 여부는 보안 규칙이 판단해요: adminCheck 문서를 읽을 수 있으면 운영자
-    admin = false; $("adminTag").textContent = "";
+    $("adminTag").textContent = "";
     F.getDoc(doc(db, "adminCheck", u.uid)).then(() => {
       if (me !== u) return;
       admin = true; $("adminTag").textContent = "운영자로 들어왔어요. 모든 곡을 지울 수 있어요."; render();
@@ -495,15 +539,49 @@ async function start() {
       names = {}; snap.forEach(d => names[d.id] = d.data().name);
       if (!snap.metadata.fromCache && !names[u.uid] && !$("nameDlg").open) askName();
       render();
-    });
+    }, e => console.error(e));
     watchMonth(); watchStage(); watchOrders(); watchReviews();
+  }
+  async function checkMember(u) {
+    const here = () => auth.currentUser === u && !me;
+    $("gateMsg").textContent = "불러오는 중…";
+    let inOk;
+    try { inOk = (await F.getDocFromServer(doc(db, "members", u.uid))).exists(); if (inOk) setOkd(u.uid); }
+    catch (e) {
+      // 모임 질문이 들어간 보안 규칙을 게시하기 전에는 members 를 읽을 수 없어요. 그때는 예전처럼 바로 들어가요
+      if (e.code === "permission-denied") inOk = true;
+      else { if (here()) { $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; setTimeout(() => here() && checkMember(u), 3000); } return; }
+    }
+    if (!inOk) inOk = await F.getDocFromServer(doc(db, "adminCheck", u.uid)).then(() => true, () => false); // 운영자는 묻지 않아요
+    if (!here()) return;
+    if (inOk) return enter(u);
+    $("gateMsg").hidden = true; $("clubErr").textContent = ""; $("clubForm").reset(); $("clubForm").hidden = false;
+  }
+  // 들어와 있는데 막히면(규칙이 새로 게시됐을 때) 회원인지 한 번 다시 확인해요
+  function shut(u) { if (rechecked || me !== u) return false; rechecked = true; setOkd(""); leave(); checkMember(u); return true; }
+  $("clubOut").onclick = () => A.signOut(auth);
+  $("clubIn").oninput = () => { $("clubErr").textContent = ""; };
+  $("clubForm").onsubmit = async e => {
+    e.preventDefault(); const u = auth.currentUser, b = $("clubForm").querySelector(".pri"); if (!u) return;
+    // 띄어쓰기와 뒤에 붙인 "회장님", "님"은 봐줘요
+    const a = $("clubIn").value.normalize("NFC").replace(/\s/g, "").replace(/(회장님|회장|님)$/, ""); if (!a) return;
+    b.disabled = true;
+    try { await setDoc(doc(db, "members", u.uid), { a }); setOkd(u.uid); if (auth.currentUser === u && !me) { $("clubForm").hidden = true; enter(u); } }
+    catch (er) { $("clubErr").textContent = er.code === "permission-denied" ? "답이 달라요. 다시 적어 주세요." : "확인하지 못했어요. 잠시 뒤 다시 눌러 주세요."; $("clubIn").select(); }
+    finally { b.disabled = false; }
+  };
+
+  A.onAuthStateChanged(auth, u => {
+    leave(); rechecked = false;
+    if (!u) { setOkd(""); $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; return; }
+    if (okd(u)) enter(u); else checkMember(u);
   });
 
   // 안 읽은 글: 곡마다 대화 목록을 듣고, 이 기기에서 마지막으로 본 시각과 비교해요
   var chatSubs = {}, chatMsgs = {};
   const readKey = () => "om-read-" + me.uid;
   const readMap = () => { try { return JSON.parse(localStorage.getItem(readKey())) || {}; } catch (e) { return {}; } };
-  const markRead = id => { const r = readMap(); r[id] = Date.now(); try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
+  const markRead = id => { if (!me) return; const r = readMap(); r[id] = Date.now(); try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
   const unread = id => { const t = readMap()[id] || 0; return (chatMsgs[id] || []).filter(m => m.u !== me.uid && (m.ts?.toMillis?.() ?? Date.now()) > t).length; };
   var fileSubs = {}, fileList = {};
   function stopChats() { for (const k in chatSubs) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; } for (const k in fileSubs) { fileSubs[k](); delete fileSubs[k]; delete fileList[k]; } }
@@ -531,14 +609,14 @@ async function start() {
   function watchMonth() {
     stopChats();
     if (unSongs) { pickMonth(); syncChats(); render(); return; }
-    loaded = false; render();
+    loaded = false; render(); const u = me;
     unSongs = onSnapshot(collection(db, "songs"), snap => {
       allSongs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       pickMonth(); loaded = true; syncChats(); render(); usageSoon();
-    }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+    }, e => { console.error(e); if (e.code === "permission-denied" && shut(u)) return; $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
   }
 
-  // 2부 곡 카드의 "✓ 완료": 곡 올린 사람 화면에서 고치기 버튼들을 숨겨요 (이 기기에만 저장)
+  // 2부 곡 카드의 "고치기 숨기기": 내 화면에서만 고치기 버튼들을 숨겨요 (이 기기에만 저장)
   const tidySet = () => { try { return new Set(JSON.parse(localStorage.getItem("om-tidy-" + me.uid) || "[]")); } catch (e) { return new Set(); } };
 
   // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
@@ -792,26 +870,28 @@ async function start() {
   let usageT = null;
   // 곡을 지우면 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
   async function purgeFile(ref, n) {
-    for (let i = 0; i < (n || 0); i++) await deleteDoc(doc(ref, "chunks", String(i))).catch(() => {});
-    await deleteDoc(ref).catch(() => {});
+    for (let i = 0; i < (n || 0); i++) await F.deleteDoc(doc(ref, "chunks", String(i))).catch(() => {});
+    await F.deleteDoc(ref).catch(() => {});
   }
   async function purgeSong(sid) {
     try {
       const [fs, cs] = await Promise.all([getDocs(collection(db, "songs", sid, "files")), getDocs(collection(db, "songs", sid, "chat"))]);
-      await Promise.all([...fs.docs.map(d => purgeFile(d.ref, d.data().n)), ...cs.docs.map(d => deleteDoc(d.ref).catch(() => {}))]);
+      await Promise.all([...fs.docs.map(d => purgeFile(d.ref, d.data().n)), ...cs.docs.map(d => F.deleteDoc(d.ref).catch(() => {}))]);
     } catch (er) { console.warn("purge", er); }
     usageSoon();
   }
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
   async function showUsage() {
+    if (!me) return;
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))()]);
+    if (!me) return;
     let b = allSongs.length * 700, full = true;
     // 지워진 곡에 남아 있던 악보·대화(고아 문서)는 계산에서 빼고 정리해요
     const alive = new Set(allSongs.map(x => x.id)), orphan = d => loaded && !alive.has(d.ref.parent.parent.id);
     if (fr.status === "fulfilled") fr.value.forEach(d => { if (orphan(d)) purgeFile(d.ref, d.data().n); else b += (d.data().size || 0) * 1.37 + 300; });
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
-    if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
+    if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) F.deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
     const mb = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
     $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
@@ -882,18 +962,18 @@ async function start() {
       const own = true, inS = own || myRoles(s).length > 0, tidy = inS && tidySet().has(s.id), canDel = own && !tidy;
       return `<article class="song${d ? " done" : ""}">
       <div class="head"><div><div class="title">${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
-      ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 수정</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" style="color:var(--teal);border-color:var(--teal);font-weight:700">✓ 완료</button>`}</div>` : ""}
-      ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>‹ 이전 달</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">다음 달 ›</button></div>`:""}
+      ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 고치기 보이기</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" >고치기 숨기기</button>`}</div>` : ""}
+      ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m>START?"":"disabled"}>${armed === "prev:" + s.id ? `${Number(shift(s.m, -1).slice(5))}월로 옮길까요?` : "‹ 이전 달"}</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">${armed === "next:" + s.id ? `${Number(shift(s.m, 1).slice(5))}월로 옮길까요?` : "다음 달 ›"}</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
-      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}${canDel && !v.length && ks.length > 1 ? `<button class="mdel" data-act="rmpart" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)} 파트 빼기">×</button>` : ""}</div><div class="ppl">${v.map(u => u === me.uid && tidy ? `<span class="chip mine lock" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>` : u === me.uid
+      <div class="parts">${ks.map((k, i) => { const v = s.parts[k] || []; return `<div class="part" style="--pc:${pc(k)}"><div class="pn"><span class="ic" aria-hidden="true">${ic(k)}</span>${esc(k)}${canDel && !v.length && ks.length > 1 ? `<button class="mdel" data-act="rmpart" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)} 파트 빼기">${armed === "rmpart:" + s.id + ":" + k ? "뺄까요?" : "×"}</button>` : ""}</div><div class="ppl">${v.map(u => u === me.uid && tidy ? `<span class="chip mine lock" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>` : u === me.uid
         ? `<button class="chip mine" data-act="leave" data-id="${esc(s.id)}" data-i="${i}" aria-label="${esc(k)}에서 내 이름 빼기">${esc(nm(u))}</button>`
         : `<span class="chip" style="display:inline-flex;align-items:center">${esc(nm(u))}</span>`).join("")}${v.includes(me.uid) || s.closed ? "" : `<button class="join" data-act="join" data-id="${esc(s.id)}" data-i="${i}">+ 할래요</button>`}</div></div>`; }).join("")}${s.closed || tidy ? "" : `<div class="part" style="border-top:1px dashed var(--line)"><div></div><div><button class="join" style="--pc:var(--mute)" data-act="addpart" data-id="${esc(s.id)}">+ 파트 추가</button></div></div>`}</div>
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
         <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
-        ${canDel ? `<button class="ghost" data-act="close" data-id="${esc(s.id)}" style="${s.closed ? "" : "border-color:var(--teal);color:var(--teal);font-weight:700"}">${s.closed ? "모집 다시 열기" : "모집 완료"}</button>` : ""}
-        ${canDel ? `<button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정" style="margin-left:auto">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+        ${canDel ? `<button class="ghost" data-act="close" data-id="${esc(s.id)}" style="${s.closed ? "" : "border-color:var(--teal);color:var(--teal);font-weight:700"}">${s.closed ? "모집 다시 열기" : armed === "close:" + s.id ? "모두에게 마감돼요. 한 번 더 눌러요" : "모집 완료"}</button>` : ""}
+        ${canDel ? `<button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정" style="margin-left:auto">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`;
   }
@@ -906,6 +986,13 @@ async function start() {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
+    // 되돌리기 번거로운 단추는 한 번 더 눌러야 바뀌어요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
+    if (["rmpart", "close", "next", "prev", "del"].includes(act) && !(act === "close" && s.closed)) {
+      const key = act + ":" + s.id + (act === "rmpart" ? ":" + k : "");
+      if (armed !== key) { armed = key; armedAt = Date.now(); return render(); }
+      if (Date.now() - armedAt < 500) return;
+      armed = null; render();
+    }
     if (act === "tidy" || act === "untidy") { const t = tidySet(); act === "tidy" ? t.add(s.id) : t.delete(s.id); try { localStorage.setItem("om-tidy-" + me.uid, JSON.stringify([...t])); } catch (er) {} armed = null; return render(); }
     if (act === "edit") { editId = s.id; $("editA").value = s.a; $("editT").value = s.t; $("editR").value = s.ref || ""; $("editDlg").showModal(); $("editT").focus(); return; }
     if (act === "addpart") return needName(() => {
@@ -930,9 +1017,8 @@ async function start() {
       return;
     }
     if (act === "del") {
-      if (armed === s.id) { armed = null; const sid = s.id; deleteDoc(doc(db, "songs", sid)).then(() => { ok("곡을 지웠어요"); purgeSong(sid); }).catch(fail); }
-      else armed = s.id;
-      return render();
+      const sid = s.id; deleteDoc(doc(db, "songs", sid)).then(() => { ok("곡을 지웠어요"); purgeSong(sid); }).catch(fail);
+      return;
     }
     armed = null;
     if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).then(() => ok(k + "에 이름을 저장했어요")).catch(fail));
