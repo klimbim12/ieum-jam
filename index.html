@@ -406,7 +406,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.119 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.120 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -470,7 +470,7 @@ async function start() {
 
   const ym = (y, m) => y + "-" + String(m).padStart(2, "0");
   // 오픈마이크 날: 매달 넷째 주 금요일. 다른 날에 여는 달만 여기에 적어요. 예: "2027-05": 21
-  const DAYS = {};
+  const DAYS = { "2027-12": 17 };
   const openDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, DAYS[k] || 22 + (12 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay()) % 7)); };
   const dayText = k => { const d = openDay(k); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`; };
   // 처음 보여 줄 달: 오픈마이크가 끝나고 4일 뒤 0시부터 다음 달을 보여 줘요 (한국 시각)
