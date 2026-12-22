@@ -183,6 +183,18 @@ dialog::backdrop{background:#0008}
 .fold{border-top:1px dashed var(--line);padding:6px 0}.fold summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary small{color:var(--mute);font-weight:400}.fold[open] summary .fi::before{content:"📂"}.fold summary .fi::before{content:"📁"}
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
+/* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
+#p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+#showBtn{background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
+.show{position:fixed;inset:0;z-index:99;zoom:var(--uz,1);width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
+.showbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 18px}
+.showbox{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;padding:0 clamp(16px,4vw,64px)}
+#showList{list-style:none;margin:auto 0;padding:0;width:100%;display:grid;grid-template-columns:auto fit-content(40%) minmax(0,1fr);line-height:1.3}
+#showList>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;column-gap:.6em;padding:.45em 0}#showList>li+li{border-top:1px solid var(--line)}
+#showList .n{font-weight:700;color:var(--acc);text-align:right;font-variant-numeric:tabular-nums}#showList b{font-weight:700}
+#showList ol{list-style:none;margin:0;padding:0;display:grid;gap:.2em}#showList small{display:inline-block;font-size:.8em;color:var(--mute)}
+@media(max-width:719px) and (orientation:portrait){#showList{grid-template-columns:auto minmax(0,1fr)}#showList ol{grid-column:2}}
 </style>
 <link rel="stylesheet" href="theme.css?v=1">
 </head>
@@ -222,7 +234,10 @@ dialog::backdrop{background:#0008}
   <div id="list"></div>
   <button class="edge l" id="edgeL" hidden aria-label="1부로 가기">‹<small>1부</small></button><button class="edge r" id="edgeR" hidden aria-label="2부로 가기">›<small>2부</small></button>
   <section id="p1" hidden>
-    <div id="p1List"></div>
+    <div id="p1Main">
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn">⛶ 공연 순서 전체화면 보기</button></div>
+      <div id="p1List"></div>
+    </div>
     <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
     <aside id="games" aria-labelledby="gamesT">
       <h2 id="gamesT">이음오락실에서 <span style="white-space:nowrap">오락 한판 어때요?</span><small><span style="display:inline-block">쉼이 필요할 때 오락 한판 해요🕹️</span> <span style="display:inline-block">하다 보면 명예의 전당에 오를지도?</span></small></h2>
@@ -249,6 +264,11 @@ dialog::backdrop{background:#0008}
 </main>
 
 <footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver"></span></footer>
+
+<section class="show" id="show" aria-labelledby="showT" hidden>
+  <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
+  <div class="showbox" id="showBox" tabindex="-1"><ol id="showList"></ol></div>
+</section>
 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2>이음에서 쓸 이름</h2>
@@ -376,7 +396,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.110 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.111 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -561,33 +581,74 @@ async function start() {
   $("edgeR").onclick = () => { goPart(sidePart(1)); scrollTo({ top: 0, behavior: "smooth" }); };
   // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기
   let sw = null;
-  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
   function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); if (!dragging) render(); }, e => console.error(e)); }
   const saveOrder = (patch) => { orders[month] = { ...(orders[month] || {}), ...patch }; setDoc(doc(db, "stageOrder", month), patch, { merge: true }).catch(fail); };
-  function renderP1() {
-    if (dragging) return;
+  // 이번 달 1부 팀과 곡을 공연 순서대로
+  function p1Order() {
     const o = orders[month] || {}, rows = stage.filter(x => x.m === month);
     const tOrd = o.teams || [], sOrd = o.songs || [];
-    const doneT = o.done || [];
     const extra = o.extra || [], off = (o.off || []).filter(t => !rows.some(r => r.team === t));
     const names = TEAMS.filter(t => !off.includes(t)); extra.concat(rows.map(r => r.team)).forEach(t => names.includes(t) || off.includes(t) || names.push(t));
     const ti = k => { const i = tOrd.indexOf(k); return i < 0 ? 1000 + names.indexOf(k) : i; };
     names.sort((a, b) => ti(a) - ti(b));
     const si = r => { const i = sOrd.indexOf(r.id); return i < 0 ? 1e6 + (r.at?.toMillis?.() ?? Date.now()) / 1e6 : i; };
-    let n = 0;
-    $("p1List").innerHTML = `<p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p>` + names.map((k, ti2) => { const rs = rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b)), fin = rs.length && doneT.includes(k);
+    return { off, teams: names.map(k => ({ k, rs: rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b)) })) };
+  }
+  function renderP1() {
+    if (dragging) return;
+    const { off, teams } = p1Order(), doneT = orders[month]?.done || [];
+    renderShow(teams);
+    $("p1List").innerHTML = teams.map(({ k, rs }, ti2) => { const fin = rs.length && doneT.includes(k);
       return `<article class="team" data-team="${esc(k)}"><h3><span class="grip" title="끌어서 순서 바꾸기">≡</span><span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${rs.length ? rs.length + "곡" : ""}</small>${rs.length ? `<button class="mdel" data-p1="${fin ? "reopen" : "finish"}" style="margin-left:auto;border:1px solid ${fin ? "var(--line)" : "var(--teal)"};color:${fin ? "var(--mute)" : "var(--teal)"};border-radius:99px;padding:0 12px;min-height:30px;font-weight:700" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : ""}${!rs.length ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
-      <ol class="sl">${rs.map(r => { n++; const mine = !fin; // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요)
+      <ol class="sl">${rs.map(r => { const mine = !fin; // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요)
         return `<li data-sid="${esc(r.id)}">${fin ? `<span style="color:var(--teal);font-weight:700;width:1.6em;text-align:center">${rs.indexOf(r) + 1}</span>` : `<span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span>`}<span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
       ${fin ? "" : `<button class="join" data-p1="add" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ 곡 추가</button>`}</article>`; }).join("")
       + (off.length ? `<p class="note" style="margin:0">이번 달 빠진 팀: ${off.map(t => `<b>${esc(t)}</b> <button class="mdel" data-p1="backteam" data-team="${esc(t)}">다시 넣기</button>`).join(" · ")}</p>` : "")
       + `<button class="join" data-p1="addteam" style="--pc:var(--mute);justify-self:start;min-height:44px;padding:0 18px">+ 이번 달 팀 추가</button>`;
   }
-  // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 손가락(터치)과 마우스 모두 돼요
+  // 공연 순서 전체화면: 창을 가득 채우고, 되는 브라우저에서는 진짜 전체화면으로도 넘어가요 (아이패드는 쓸어내리면 닫혀서 빼요)
+  let showLock = null;
+  function renderShow(teams) {
+    if ($("show").hidden) return;
+    $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>1부 공연 순서</span>`;
+    $("showList").innerHTML = teams.map(({ k, rs }, i) => `<li><span class="n">${i + 1}</span><b>${esc(k)}</b><ol>${rs.map(r => `<li>${esc(r.t)} <small>- ${esc(r.a)}</small></li>`).join("") || "<li><small>아직 올린 곡이 없어요</small></li>"}</ol></li>`).join("");
+    fitShow();
+  }
+  // 모든 팀이 한 화면에 들어오는 가장 큰 글씨를 찾아요. 가장 작은 글씨로도 넘치면 위아래로 넘겨 봐요
+  function fitShow() {
+    const box = $("showBox"), list = $("showList"); if ($("show").hidden) return;
+    let lo = Math.min(innerWidth, innerHeight) < 600 ? 18 : 24, hi = 64;
+    while (lo < hi) { const f = Math.ceil((lo + hi) / 2); list.style.fontSize = f + "px"; if (list.offsetHeight <= box.clientHeight && list.scrollWidth <= list.clientWidth) lo = f; else hi = f - 1; }
+    list.style.fontSize = lo + "px";
+  }
+  new ResizeObserver(fitShow).observe($("showBox"));
+  document.fonts?.addEventListener?.("loadingdone", fitShow);
+  // 진행하는 동안 화면이 저절로 꺼지지 않게 해요 (안 되는 기기에서는 그냥 넘어가요)
+  const keepOn = async () => {
+    if ($("show").hidden || document.hidden || (showLock && !showLock.released)) return;
+    try { const l = await navigator.wakeLock.request("screen"); if ($("show").hidden) l.release(); else showLock = l; } catch (e) {}
+  };
+  document.addEventListener("visibilitychange", keepOn);
+  async function openShow() {
+    const s = $("show"); s.hidden = false; s.classList.add("fix");
+    renderShow(p1Order().teams); $("showBox").scrollTop = 0; $("showX").focus(); keepOn();
+    const go = s.requestFullscreen || s.webkitRequestFullscreen;
+    if (go && !iPad) try { await go.call(s); } catch (e) {}
+  }
+  function closeShow() {
+    const s = $("show"); if (s.hidden) return;
+    s.hidden = true; s.classList.remove("fix"); showLock?.release().catch(() => {}); showLock = null;
+    if (fsEl() === s) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    $("showBtn").focus({ preventScroll: true });
+  }
+  $("showBtn").onclick = openShow; $("showX").onclick = closeShow;
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => { if (!fsEl()) closeShow(); }));
+  addEventListener("keydown", e => { if (e.key === "Escape") closeShow(); });
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 끄는 동안엔 따라 움직이기만 하고, 손을 떼면 그 자리로 옮겨요
   function dragStart(g, y0) {
     let item, list, done;
