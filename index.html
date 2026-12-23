@@ -392,7 +392,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <aside id="info" aria-label="새 소식" hidden></aside>
 </main>
 
-<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver" hidden></span> · <button type="button" id="aboutBtn">이용 안내</button></footer>
+<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver" hidden></span> · <button type="button" id="aboutBtn">이용 안내</button><span id="visits" style="display:block;margin-top:6px" hidden></span></footer>
 
 <section class="show" id="show" aria-labelledby="showT" hidden>
   <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
@@ -698,7 +698,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.153 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.154 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -843,7 +843,7 @@ async function start() {
     stopChats();
     unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true);
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
@@ -894,6 +894,30 @@ async function start() {
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
   // 누가 무엇을 바꿀 수 있는지는 보안 규칙이 정해요. adminCheck 를 읽을 수 있으면 운영자, ownerCheck 도 읽을 수 있으면 운영자를 추가하고 빼는 주인
   var owner, unDays, unNotice, unMine, unOps, ops, notices, oldNotice, unOldN, bdays = [], opArmed, opArmedAt; // notices: [{ id, x, s, e, top, at }]. null 이면 아직 못 읽음 (규칙 게시 전이거나 불러오는 중)
+  // ===== 방문자 수: 로그인한 회원을 기기마다 하루(한국 시각) 한 번 세요. 숫자만 저장하고 누가 왔는지는 적지 않아요 =====
+  // 주인은 세지 않고(보안 규칙도 막아요), 숫자는 운영자만 읽을 수 있어요. visits/2027-1-5 는 그날, visits/all 은 지금까지의 합
+  var visitSubs = [], visitDay = "", visitN = {}, visiting = false;
+  const visitKey = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10).replace(/-0/g, "-");
+  function visitEnd() { visitSubs.forEach(f => f()); visitSubs = []; visitDay = ""; visitN = {}; $("visits").hidden = true; }
+  function visitAdd() {
+    const day = visitKey(), key = "om-visit-" + me.uid;
+    try { if (visiting || localStorage.getItem(key) === day) return; localStorage.setItem(key, ""); } catch (e) { return; } // 적어 둘 수 없는 브라우저는 열 때마다 세게 되니 아예 세지 않아요
+    visiting = true; const b = F.writeBatch(db);
+    [day, "all"].forEach(k => b.set(doc(db, "visits", k), { n: F.increment(1) }, { merge: true }));
+    b.commit().then(() => { localStorage.setItem(key, day); }).catch(e => console.warn("방문자 수", e.code)).finally(() => { visiting = false; });
+  }
+  function visitShow() {
+    const day = visitKey(); if (visitDay === day) return;
+    visitEnd(); visitDay = day;
+    visitSubs = [day, "all"].map(k => onSnapshot(doc(db, "visits", k), d => {
+      visitN[k] = d.data()?.n || 0;
+      if (!(day in visitN && "all" in visitN)) return;
+      $("visits").textContent = `방문자 오늘 ${visitN[day].toLocaleString()}명 · 지금까지 ${visitN.all.toLocaleString()}명 (운영자에게만 보여요)`; $("visits").hidden = false;
+    }, () => visitEnd())); // 규칙 게시 전이면 숨겨 둬요
+  }
+  function visit() { if (!me) return; if (owner === false && !document.hidden) visitAdd(); if (admin) visitShow(); else visitEnd(); }
+  document.addEventListener("visibilitychange", visit); // 켜 둔 채 날이 바뀌어도 다시 볼 때 세요
+
   async function checkAdmin() {
     const u = me, can = (c, now) => F.getDoc(doc(db, c, u.uid)).then(() => true, e => e.code === "permission-denied" ? false : now); // 인터넷이 끊긴 것이면 그대로 둬요
     const [a, o] = await Promise.all([can("adminCheck", admin), can("ownerCheck", owner)]);
@@ -902,7 +926,7 @@ async function start() {
     $("ver").hidden = $("admBtn").hidden = !a; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
     if (a) { watchOps(); watchReports(); } else if ($("admDlg").open) $("admDlg").close();
-    drawReports(); render();
+    drawReports(); render(); visit();
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
