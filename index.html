@@ -1397,8 +1397,8 @@ async function start() {
   // 1부 순서는 stageOrder/2027-01, 2부 순서는 stageOrder/2027-01-2 에 저장해요 (보안 규칙은 같아요)
   const p2Key = () => month + "-2";
   const saveOrder = (patch, key = month) => { orders[key] = { ...(orders[key] || {}), ...patch }; setDoc(doc(db, "stageOrder", key), patch, { merge: true }).catch(fail); };
-  // 시 낭송 순서 "시락". 팀처럼 순서에 끼고 자리도 옮길 수 있어요. 아무도 옮기지 않은 달에는 가운데에 둬요
-  const SIRAK = SR?.SIRAK, poemOn = () => !!sirak?.ready();
+  // 시 낭송 순서 "시락". 팀처럼 순서에 끼고 자리도 옮길 수 있어요. 아무도 옮기지 않은 달에는 한새 바로 다음(한새가 빠진 달은 가운데)에 둬요
+  const SIRAK = SR?.SIRAK, SIRAK_AT = "한새", poemOn = () => !!sirak?.ready();
   // 이번 달 1부 팀과 곡을 공연 순서대로. 시락에는 곡 대신 낭송 신청(n 이 있는 것)이 들어가요
   function p1Order() {
     const o = orders[month] || {}, rows = [...stage.filter(x => x.m === month), ...(poemOn() ? sirak.reads(month).map(r => ({ ...r, team: SIRAK })) : [])];
@@ -1407,7 +1407,7 @@ async function start() {
     const names = TEAMS.concat(poemOn() ? SIRAK : []).filter(t => !off.includes(t)); extra.concat(rows.map(r => r.team)).forEach(t => names.includes(t) || off.includes(t) || names.push(t));
     const ti = k => { const i = tOrd.indexOf(k); return i < 0 ? 1000 + names.indexOf(k) : i; };
     names.sort((a, b) => ti(a) - ti(b));
-    if (poemOn() && names.includes(SIRAK) && !tOrd.includes(SIRAK)) { names.splice(names.indexOf(SIRAK), 1); names.splice(Math.ceil(names.length / 2), 0, SIRAK); }
+    if (poemOn() && names.includes(SIRAK) && !tOrd.includes(SIRAK)) { names.splice(names.indexOf(SIRAK), 1); names.splice(names.indexOf(SIRAK_AT) + 1 || Math.ceil(names.length / 2), 0, SIRAK); }
     const si = r => { const i = sOrd.indexOf(r.id); return i < 0 ? 1e6 + (r.at?.toMillis?.() ?? Date.now()) / 1e6 : i; };
     return { off, teams: names.map(k => ({ k, rs: rows.filter(r => r.team === k).sort((a, b) => si(a) - si(b)) })) };
   }
