@@ -30,7 +30,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     return {
       songs: songs.filter(s => mine.has(s.id)), stage: stage.filter(s => s.by === u),
       joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
-      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge),
+      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
       poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC, noticeReacts: notices.filter(n => n.rx?.[u]),
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
       chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, wishes: wish.flat()
@@ -55,14 +55,16 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
     await each(x.coms, del, noMile);
     await each(x.wishes, del);
-    await each([...x.likes, ...x.poemLikes], (b, p) => b.update(p.ref, { h: F.arrayRemove(u) }));
+    await each([...x.likes, ...x.talkComLikes, ...x.poemLikes], (b, p) => b.update(p.ref, { h: F.arrayRemove(u) }));
     await each(x.noticeReacts, (b, p) => b.update(p.ref, new F.FieldPath("rx", u), F.deleteField()));
     await each([...x.talkComs, ...x.poemComs, ...x.noticeComs, ...x.reads, ...x.dayComs, ...x.dayReacts], del);
     for (const r of [...x.revs, ...x.talk, ...x.poems]) { // 글과 거기 달린 댓글, 라운지 사진과 악보는 함께 지워야 규칙이 받아 줘요
       const b = F.writeBatch(db); noMile(b); del(b, r); if (r.ref.parent.id === "lounge") ["loungePics/" + r.id, "loungeThumbs/" + r.id, ...Array.from({ length: r.f?.n || 0 }, (_, i) => `loungeFiles/${r.id}-${i}`)].forEach(k => b.delete(doc(db, k)));
       r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
       await each(r.coms.slice(400), del);
+      if (r.coms.some(c => c.p)) await each(await maybe(query(collection(db, "loungeComPics"), where("r", "==", r.id))), del); // 수다 댓글에 붙은 사진
     }
+    await each(await maybe(query(collection(db, "loungeComPics"), where("u", "==", u))), del); // 내가 댓글에 올린 사진
     await each(await maybe(query(collection(db, "loungeFiles"), where("u", "==", u))), del); // 글을 올리다 끊겨서 남은 악보 조각
     step("올린 곡을 지우는 중");
     await each([...x.songs, ...x.stage], del, noMile);
@@ -88,7 +90,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     const li = [
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
-      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n(x.likes, "공감한 글 #개")), ""],
+      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n([...x.likes, ...x.talkComLikes], "공감한 글과 댓글 #개")), ""],
       [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지 #개")), ""],

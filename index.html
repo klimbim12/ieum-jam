@@ -178,6 +178,10 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lge,.lga{margin:8px 0 0}.lge:not([hidden]){display:grid;gap:8px}.lge textarea{line-height:1.6;resize:vertical}.lga{display:flex;gap:8px}.lga .pri{flex:none}.lgn:not(:empty){margin:0 0 14px;font-size:15px;text-align:center}.lgm{display:block;margin:0 auto;padding:0 24px}
 .lgd{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}.lgd span{flex:1;overflow-wrap:anywhere}.lgd small{color:var(--mute)}.lgd :is(button,a){flex:none}.lgo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}
 .lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
+.lgat{color:var(--acc)}.lgat.meat{padding:1px 5px;border-radius:6px;background:var(--acc);color:#fff}#lg p .lgtag{display:inline;min-height:0;padding:3px 0;border:0;background:none;font:inherit;font-weight:700;color:var(--acc)}.lgn{scroll-margin-top:calc(var(--nt,0px) + 70px)}
+.lga{position:relative}.lgk{max-height:216px;overflow:auto;overscroll-behavior:contain;margin:4px 0 8px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 20px #0003}.lga .lgk{position:absolute;left:0;right:0;bottom:100%;z-index:3}.lgk button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 10px;border:0;border-radius:8px;background:none;font-size:16px;text-align:left}.lgk [aria-selected=true]{background:var(--bg)}
+.lgnc{display:block;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}.lgnc img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover;background:var(--bg)}.lgnc span{display:block;padding:12px 14px}.lgnc b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.lgnc small{color:var(--mute)}
+.lga{flex-wrap:wrap}.lga [type=text]{flex:1;min-width:0;width:auto}.lga>[data-l=cpic]{padding:0 12px;flex:none}.lga>:is(.lgto,.lgv){flex:0 0 100%}.lgto:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}.lgcp{display:block;max-width:min(100%,260px);width:auto;height:auto;max-height:320px;margin:6px 0 2px;border-radius:10px;background:var(--bg);cursor:zoom-in}.rcs li.rep{margin-left:22px;border-left:2px solid var(--line)}.lgr{display:flex;gap:4px;margin-left:-10px}.lgr [aria-pressed=true]{color:var(--acc)}
 .lgu a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;border-radius:12px;color:inherit;text-decoration:none}
 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
@@ -758,7 +762,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.178 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.179 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -795,9 +799,9 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
     import("./cal.js?v=9").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=8").catch(e => { console.error(e); return null; }),
+    import("./lounge.js?v=9").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./bye.js?v=1").catch(e => { console.error(e); return null; })
+    import("./bye.js?v=2").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -2239,7 +2243,7 @@ async function start() {
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
     changed: () => { if (!lounge.ready()) lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
   // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
