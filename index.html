@@ -458,7 +458,22 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div>
   <table class="cal" id="calG" aria-labelledby="calT"></table>
   <ul class="call" id="calL"></ul>
-  <div class="calf"><button type="button" class="ghost" id="calFull"></button><button type="button" class="ghost" id="calSv" hidden>📥 내 캘린더에 저장</button><button type="button" class="ghost" id="calMe" hidden></button><button type="button" class="pri" data-close>닫기</button></div>
+  <details class="fold" id="calR" hidden><summary>🥁 팀 연습 모아 보기 <small id="calRN"></small></summary><ul id="calRL"></ul></details>
+  <div class="calf"><button type="button" class="ghost" id="calFull"></button><button type="button" class="ghost" id="calSv" hidden>📥 내 캘린더에 저장</button><button type="button" class="ghost" id="calPr" hidden>🥁 연습 일정 넣기</button><button type="button" class="pri" data-close>닫기</button></div>
+</div></dialog>
+<!-- 팀 연습: 요일마다 되풀이되는 일정(prDlg)과 그날의 연습(pdDlg). 속은 cal.js 가 채워요 -->
+<dialog id="prDlg" aria-labelledby="prT"><form class="dl" id="prForm">
+  <h2 id="prT"></h2>
+  <label>팀<select id="prTeam"></select></label>
+  <label id="prNewL" hidden>팀 이름<input id="prNew" maxlength="30" autocomplete="off"></label>
+  <fieldset><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
+  <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
+  <p class="hint">매주 되풀이돼요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
+</form></dialog>
+<dialog id="pdDlg" aria-labelledby="pdT"><div class="dl">
+  <h2 id="pdT"></h2><ul id="pdL"></ul>
+  <div class="row"><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
 <dialog id="calSave" aria-labelledby="csT"><div class="dl">
   <h2 id="csT"></h2>
@@ -708,7 +723,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.160 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.161 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -744,7 +759,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=4").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=5").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=6").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
@@ -1855,8 +1870,7 @@ async function start() {
       </div>`;
   }
 
-  // 캘린더에서 생일만 적을 때(bdOnly)는 이미 정해 둔 이름을 다시 묻지 않아요
-  function askName(fn, bdOnly) { bdOnly = !!(bdOnly && myName()); pending = fn || null; $("nameIn").hidden = $("nameH").hidden = bdOnly; $("nameT").textContent = bdOnly ? myName() + " 님의 생일" : "이음에서 쓸 이름"; $("bdIn").classList.toggle("only", bdOnly); $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); if (!bdOnly) $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2095,7 +2109,7 @@ async function start() {
     goItem(e);
   });
   // ===== 캘린더와 생일 (cal.js) =====
-  var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, edit: () => askName(null, true), changed: () => drawAdmin(), needName: f => needName(f), fail: e => fail(e), isAdmin: () => admin,
+  var cal = CL && CL.createCal({ F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team), ...Object.entries(orders).flatMap(([k, x]) => k >= defMonth() ? x.extra || [] : [])])], base: TEAMS, changed: () => drawAdmin(), needName: f => needName(f), fail: e => fail(e), isAdmin: () => admin,
     canNote: u => noteOn && !!names[u], note: u => { writeNote(u); if ($("noteTo").value === u) $("noteX").value = "생일 축하해요! 🎂 "; }, banner: l => { bdays = l; drawNotice(); },
     ready: on => { ["abBdGet", "abBdUse", "abBdSee"].forEach(i => $(i).hidden = !on); if (on) welcome(); } }); // 생일 칸이 열리면 이용 안내에도 생일을 적고 한 번 더 보여 줘요
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
