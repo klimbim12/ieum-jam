@@ -301,6 +301,9 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}#bellBtn.new::after{background:#e03131}
 .top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(+header #art){--top:44px}.acct:has(+header #lights){--top:70px}}
 @media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
+/* 휴대폰에서 맨 위를 아래로 당겨 새로고침. 브라우저의 것과 겹치지 않게 html 에서 막고 pull 이 대신해요 */
+@media(pointer:coarse){html{overscroll-behavior-y:contain}}
+#pull{position:fixed;z-index:20;top:0;left:50%;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:9px 16px 9px 12px;border-radius:99px;background:var(--card);color:var(--ink);box-shadow:0 2px 12px #0004;font-size:15px;font-weight:700;line-height:1.4;word-break:keep-all;pointer-events:none;transform:translate(-50%,-70px)}#pull svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#pull.back{transition:transform .2s ease}#pull.go svg{animation:pullgo .8s linear infinite}@keyframes pullgo{to{rotate:360deg}}
 .logo,#quick{display:none}#bellL{max-height:65vh;overflow:auto;overscroll-behavior:contain}
 /* 휴대폰(body.ph): 맨 윗줄은 이름과 선 아이콘, 그 아래 자주 가는 곳 네 개. 1부·2부·캘린더 큰 단추는 거기로, 무대 뒤 수다는 세 줄 메뉴로 옮겨서 감춰요 */
 .ph .acct{height:auto;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}.ph .logo{display:block;margin-right:auto;min-height:44px;padding:0 10px 0 0;border-radius:8px;font:400 38px/1.1 "Black Han Sans",sans-serif;white-space:nowrap;color:var(--ink)}
@@ -341,6 +344,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
+<div id="pull" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.500H15"/></svg><span></span></div>
 <ul class="notice" id="notice" aria-label="중요한 공지" hidden></ul>
 <section id="ban" aria-label="공지 배너" hidden><ul class="ban" id="banL"></ul></section>
 <ul class="notice" id="roll" aria-label="공지와 생일 축하" hidden></ul>
@@ -763,7 +767,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.180 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.181 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1404,6 +1408,14 @@ async function start() {
   // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
   let part = "1"; // 앱을 열면 무대 뒤 수다부터(lgFirst). 휴대폰에서 게임을 하고 돌아왔을 때만 이음오락실부터
   try { if (sessionStorage.getItem("om-game")) part = "g"; sessionStorage.removeItem("om-game"); } catch (e) {}
+  // 당겨서 새로고침했을 때는 보던 화면(home)과 달로 돌아와요. 그 밖에는 무대 뒤 수다부터
+  let home = "l";
+  try {
+    const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
+    if (k && ["1", "2", "r", "g", "s", "n"].includes(k.p)) home = k.p;
+    if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
+  } catch (e) {}
+  const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "r" ? rvOpen() : true;
   if (part !== "g") try { history.scrollRestoration = "manual"; } catch (e) {} // 새로 고쳐도 맨 위부터
   let stage = [], unStage = null, p1Edit = null, p1Armed = null;
   function watchStage() {
@@ -1412,7 +1424,7 @@ async function start() {
   }
   // 로그인하면 무대 뒤 수다가 읽힐 때까지 잠깐 기다렸다가 펼쳐요. 못 읽거나, 곡이 다 읽히고도 2.5초가 넘거나, 다른 화면을 누르면 기다리지 않고 1부나 누른 화면을 보여요
   let lgFirst = false, lgFirstT;
-  const lgWait = () => { clearTimeout(lgFirstT); lgFirst = !!lounge && part !== "g"; lgFirstT = 0; };
+  const lgWait = () => { clearTimeout(lgFirstT); lgFirst = part !== "g" && (!!lounge || home !== "l"); lgFirstT = 0; };
   let lgFrom = "1"; // 무대 뒤 수다를 열기 전에 보던 화면
   // 공지사항에 들어가면 브라우저 기록을 한 칸 쌓아서, 휴대폰의 뒤로 가기도 이음을 닫지 않고 보던 화면으로 와요
   let nbFrom = "1", nbY = 0; const inNb = () => !!history.state?.nb;
@@ -1476,6 +1488,45 @@ async function start() {
   addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, .mon, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
+  // ===== 휴대폰: 화면 맨 위에서 아래로 당기면 새로고침 =====
+  // 홈 화면에 설치한 앱에는 새로고침 단추가 없어서 직접 만들었어요. 글칸에 커서가 있거나, 창·게임·전체화면이 열려 있거나, 순서를 끌어 옮길 때는 당겨지지 않아요
+  const PULL = 64, typed = new Set(); let pullBusy = false, pullOk = 0; // pullOk: 쓰던 글이 있다고 알려 준 때
+  document.addEventListener("input", e => typed.add(e.target));
+  const unsent = () => [...typed].some(e => e.isConnected && e.closest("main") && e.matches("textarea, input:not([type]), input[type=text]") && e.value.trim() && e.value !== e.defaultValue) || !!document.querySelector("main :is(.lgv,.lgd):not([hidden])");
+  function pullShow(t, y, turn = 0) { const p = $("pull"); p.hidden = false; p.lastElementChild.textContent = t; p.style.transform = `translate(-50%,calc(${y}px + env(safe-area-inset-top)))`; p.firstElementChild.style.transform = `rotate(${turn}deg)`; }
+  function pullHide() { const p = $("pull"); p.classList.add("back"); p.classList.remove("go"); p.style.transform = ""; setTimeout(() => { if (p.classList.contains("back")) p.hidden = true; }, 220); }
+  async function pullGo() {
+    pullBusy = true; $("pull").classList.add("go"); pullShow("새로고침하는 중", 14);
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+    try {
+      // 새 버전을 먼저 받아 둬요. 인터넷이 안 되면 보던 화면을 그대로 두고요
+      const r = await fetch(location.pathname, { cache: "reload", signal: stop.signal }); if (!r.ok) throw r.status; await r.text();
+      try { sessionStorage.setItem("om-pull", JSON.stringify({ p: part, m: month })); } catch (e) {}
+      location.reload();
+    } catch (e) { pullBusy = false; pullHide(); alertBox("새로고침하지 못했어요. 인터넷 연결을 확인해 주세요."); } finally { clearTimeout(t); }
+  }
+  document.addEventListener("touchstart", e => {
+    const a = document.activeElement, g = e.target;
+    if (pullBusy || scrollY > 0 || e.touches.length !== 1 || visualViewport?.scale > 1.01 || g.closest(".grip, .gplay, .show, dialog, input, textarea, select") || a?.matches("textarea, select, input:not([type=radio], [type=checkbox])") || document.querySelector("dialog[open], .fix")) return;
+    for (let n = g; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return; // 안에서 따로 내려가는 칸
+    const x = e.touches[0].clientX, y = e.touches[0].clientY; let on = false, d = 0;
+    const move = ev => {
+      const t = ev.touches[0], dx = t.clientX - x, dy = t.clientY - y;
+      if (!on) { if (!dx && !dy) return; if (ev.touches.length > 1 || dy <= 0 || Math.abs(dx) > dy || dragging) return end(); on = true; $("pull").classList.remove("back"); }
+      if (ev.cancelable) ev.preventDefault(); // 아이폰이 이미 화면을 움직이기 시작했으면 못 막지만, 당기는 것은 그대로 세요
+      d = Math.min(PULL + 16, Math.max(0, dy - 8) * .5);
+      pullShow(d < PULL ? "아래로 당기면 새로고침" : "놓으면 새로고침", d - 50, d * 4);
+    };
+    const end = ev => {
+      document.removeEventListener("touchmove", move); document.removeEventListener("touchend", end); document.removeEventListener("touchcancel", end);
+      if (!on) return;
+      if (ev?.type !== "touchend" || d < PULL) return pullHide();
+      if (waiting.size) { pullHide(); return alertBox("아직 저장하는 중이에요. 잠시 뒤에 다시 당겨 주세요."); }
+      if (unsent() && Date.now() - pullOk > 8000) { pullOk = Date.now(); pullHide(); return alertBox("쓰던 글이 있어요. 그래도 새로고침하려면 한 번 더 당겨 주세요."); }
+      pullGo();
+    };
+    document.addEventListener("touchmove", move, { passive: false }); document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
   function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); pickMonth(); if (!dragging) render(); }, e => console.error(e)); }
@@ -1981,7 +2032,7 @@ async function start() {
     $("monD").textContent = dayText(month);
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
-    if (loaded && lgFirst && lounge.ready()) { lgFirst = false; lgFrom = "1"; part = "l"; }
+    if (loaded && lgFirst && homeOn()) { nbStep(home); lgFirst = false; lgFrom = "1"; part = home; home = "l"; }
     if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 2500);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready())) part = "1";
@@ -2245,7 +2296,7 @@ async function start() {
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
   var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
-    changed: () => { if (!lounge.ready()) lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
+    changed: () => { if (!lounge.ready() && home === "l") lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
   // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
   function lgClose() { goPart(lgFrom); if (document.body.classList.contains("ph")) return scrollTo(0, 0); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
