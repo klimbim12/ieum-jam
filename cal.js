@@ -66,8 +66,11 @@ const CSS = `
 .pt{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1.5px solid var(--tc);border-radius:5px;background:var(--tc);color:#fff;font-weight:700}#calRL .pt,#pdL .pt{flex:none;max-width:9em;padding:3px 9px;font-size:15px;border-radius:8px}.pt.no{background:none;color:var(--mute);border-style:dashed;text-decoration:line-through}
 .cal td .prd{padding:0 1px;background:none!important}.prd .pt{margin-top:2px;padding:1px 0;font-size:10.500px;line-height:1.35;letter-spacing:-.6px;text-overflow:clip;white-space:normal;word-break:keep-all}.full .cal td .prd .pt{font-size:11.500px;margin-top:3px}
 #pdL li{display:grid;gap:8px;padding:12px 0;border-top:1px dashed var(--line)}#pdL li:first-child{border-top:0}#pdL .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#pdL .row{justify-content:flex-start;margin:0}
-#prForm fieldset{border:0;margin:0;padding:0}#prForm legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px}#prForm legend small{font-weight:400;color:var(--mute)}#prForm .pick label{--pc:var(--acc);padding:6px 12px;min-height:44px}.prm{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.prm button{width:44px;min-height:44px;padding:0;font-size:20px}.prm button:disabled{opacity:.3}.prg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.prg i{font-style:normal;font-size:13px;color:var(--mute)}.prg button{min-height:42px;padding:0;border-radius:10px;font-size:16px;background:var(--bg)}.prg button:disabled{opacity:.35}.prg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}.prg .red{color:light-dark(#c92a2a,#ff9b9b)}.prt{display:flex;align-items:center;gap:8px}.prt input{flex:1;min-width:0}#prForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
-@media(min-width:720px){.prd .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}`;
+#prForm fieldset{border:0;margin:0;padding:0}#prForm legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px}#prForm legend small{font-weight:400;color:var(--mute)}#prForm .pick label{--pc:var(--acc);padding:6px 12px;min-height:44px}.prm{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.prm button{width:44px;min-height:44px;padding:0;font-size:20px}.prm button:disabled{opacity:.3}.prg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.prg i{font-style:normal;font-size:13px;color:var(--mute)}.prg button{min-height:42px;padding:0;border-radius:10px;font-size:16px;background:var(--bg)}.prg button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:7px 1px 3px;line-height:1.3;font-weight:400}.prg .pt{border-width:0;padding:1px 0;font-size:10.500px;line-height:1.35;letter-spacing:-.6px;text-overflow:clip;white-space:normal;word-break:keep-all}.prg button[aria-pressed=true] .pt{box-shadow:0 0 0 1px var(--card)}
+@media(max-width:385px){.prg{gap:2px}.prg button{padding-inline:0}.prg .pt{font-size:10px;letter-spacing:-.9px}}
+#prW .pt{padding:1px 6px;font-size:13px}#prAt{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}#prAt div,#prAt div>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#prAt .pt{padding:1px 8px;font-size:14px}
+.prg button:disabled{opacity:.35}.prg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}.prg .red{color:light-dark(#c92a2a,#ff9b9b)}.prt{display:flex;align-items:center;gap:8px}.prt input{flex:1;min-width:0}#prForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+@media(min-width:720px){.prd .pt,.prg .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}`;
 
 // 팀 색. 1부에 늘 있는 팀은 차례대로, 다른 팀은 이름으로 정해져서 언제나 같은 색이에요. 모두 흰 글씨가 잘 보이는 색
 const BASE = ["#1864ab", "#2b7a35", "#862e9c", "#b04a00", "#0b7285", "#c2255c"], MORE = ["#5f3dc4", "#6b5900", "#495057", "#7a3b1d"];
@@ -98,7 +101,7 @@ export function createCal(o) {
   // ----- 팀 연습 -----
   let unP = null, prs = FIRST, prOk = false, pid = null, pday = null, pArm = null; // prs: 연습 일정들. prOk 가 false 면 아직 못 읽어서(규칙 게시 전이거나 불러오는 중) 기본 일정만 보이고 고칠 수 없어요
   function watchPr() {
-    unP = unP || onSnapshot(collection(o.db, "practice"), s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })); prs = [...FIRST.filter(b => !l.some(p => p.id === b.id)), ...l].filter(p => !p.off?.includes("gone")); prOk = true; draw(); drawDay(); }, () => { unP = null; prs = FIRST; prOk = false; draw(); drawDay(); });
+    unP = unP || onSnapshot(collection(o.db, "practice"), s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })); prs = [...FIRST.filter(b => !l.some(p => p.id === b.id)), ...l].filter(p => !p.off?.includes("gone")); prOk = true; draw(); drawDay(); if ($("prDlg").open) drawPick(); }, () => { unP = null; prs = FIRST; prOk = false; draw(); drawDay(); });
   }
   const dow = d => new Date(d + "T00:00:00Z").getUTCDay(), dayT = d => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${DAYS[dow(d)]}요일`;
   const color = t => { const i = o.base.indexOf(t); return i < 0 ? MORE[[...t].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % MORE.length] : BASE[i % BASE.length]; };
@@ -118,12 +121,16 @@ export function createCal(o) {
   }
   // 날짜 고르기: 달력에서 여러 날을 눌러 골라요. 고칠 때는 하루만 골라 옮겨요
   let pkM = "", pk = new Set(), kindSet = false;
+  // 그날 이미 있는 연습. 지금 고치고 있는 일정과 그날 쉬는 팀은 빼요
+  const there = d => on(d).filter(p => p.id !== pid && !rests(p, d));
   function drawPick() {
     const t = today(), n = new Date(Date.UTC(Number(pkM.slice(0, 4)), Number(pkM.slice(5)), 0)).getUTCDate(), l = [...pk].sort();
     $("prMt").textContent = `${pkM.slice(0, 4)}년 ${Number(pkM.slice(5))}월`; $("prMp").disabled = pkM <= t.slice(0, 7); $("prMn").disabled = pkM >= LAST + "-12";
     $("prDn").textContent = l.length ? l.map(d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`).join(", ") : pid ? "" : "여러 날을 골라도 돼요";
     const om = o.openDay(pkM), omIn = omDay(iso(om)); $("prOm").hidden = !omIn; $("prOm").textContent = omIn ? `🎤 ${dayT(iso(om))}은 오픈마이크 하는 날이라 연습을 넣을 수 없어요.` : "";
-    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}${omDay(d) ? " 오픈마이크" : ""}" aria-pressed="${pk.has(d)}"${omDay(d) || d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}>${i + 1}</button>`; }).join("");
+    const has = l.filter(d => there(d).length); $("prAt").hidden = !has.length;
+    $("prAt").innerHTML = has.length ? "<b>고른 날에 이미 있는 연습</b>" + has.map(d => `<div><span>${dayT(d)}</span>${there(d).map(p => `<span>${tag(p)}${span(p)}</span>`).join("")}</div>`).join("") : "";
+    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}${omDay(d) ? " 오픈마이크" : ""}${there(d).map(p => `, ${o.esc(p.team)} ${span(p)}`).join("")}" aria-pressed="${pk.has(d)}"${omDay(d) || d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}><span>${i + 1}</span>${omDay(d) ? "<span>🎤</span>" : there(d).map(p => tag(p)).join("")}</button>`; }).join("");
   }
   const err = t => { $("prErr").textContent = t; $("prErr").hidden = !t; if (t) $("prErr").scrollIntoView({ block: "nearest" }); };
   $("prG").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; const d = b.dataset.d; if (pid) pk = new Set([d]); else if (!pk.delete(d)) pk.add(d); err(""); drawPick(); $("prG").querySelector(`[data-d="${d}"]`).focus(); };
@@ -138,7 +145,7 @@ export function createCal(o) {
     $("prT").textContent = p ? "연습 일정 고치기" : "연습 일정 넣기";
     $("prTeam").innerHTML = l.map(t => `<option value="${o.esc(t)}">${o.esc(t)}</option>`).join("") + '<option value="">다른 팀 (이름 적기)</option>';
     $("prTeam").value = p ? p.team : l[0]; $("prNew").value = ""; newTeam();
-    $("prW").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="${p ? "radio" : "checkbox"}" name="prW" value="${w}"${p?.w === w ? " checked" : ""}>${DAYS[w]}</label>`).join("");
+    $("prW").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="${p ? "radio" : "checkbox"}" name="prW" value="${w}"${p?.w === w ? " checked" : ""}>${DAYS[w]}${prs.filter(x => !x.d && x.w === w && x.id !== id).sort(order).map(x => tag(x)).join("")}</label>`).join("");
     $("prMany").hidden = !!p; $("prS").value = p?.s || ""; $("prE").value = p?.e || ""; $("prDel").hidden = !p; $("prDel").textContent = p && !p.d ? "매주 일정 지우기" : "일정 지우기"; $("prK").hidden = !!p; if (p) setKind(!!p.d); else guess(); drawPick();
     $("prDlg").showModal(); $("prDlg").scrollTop = 0;
   }
