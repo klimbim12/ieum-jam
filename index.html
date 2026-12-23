@@ -47,7 +47,14 @@ h1 b{color:var(--acc);font-weight:400}
 .undo{position:fixed;inset:auto 12px 12px;width:auto;max-width:640px;margin:0 auto;border:0;border-radius:12px;z-index:9;display:flex;align-items:center;gap:12px}.undo span{flex:1;overflow-wrap:anywhere}.undo small{display:block;font-size:13px;font-weight:400;margin-top:2px}.undo button{flex:none;background:#fff;color:#16171c;padding:0 16px;min-height:44px;font-weight:700}
 .toast{background:var(--teal);color:#fff;padding:12px 16px;font-size:15px;font-weight:500}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
-#guideTabs .gtab{background:#eee;color:#555;border:0}#guideTabs .gtab[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:700}
+/* 사용법 갤러리: 옆으로는 #guideG 가 한 장씩 넘어가고, 위아래로는 그림(.gs)마다 따로 내려가요 */
+#guideDlg{width:min(720px,100vw - 16px);max-height:none;overflow:hidden}#guideDlg .gb{position:relative;display:flex;flex-direction:column;height:min(1100px,100vh - 24px);height:min(1100px,100dvh - 24px)}
+.gh{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;padding:10px 10px 8px;text-align:center}.gt{grid-column:2;grid-row:1}.gh h2{margin:0;font-size:19px;line-height:1.3}.gh p{margin:0;font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.gn{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}.gn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.gn:disabled{opacity:.25}.gh .gn{grid-row:1}.gh .gn:last-child{grid-column:3}
+#guideG{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#guideG::-webkit-scrollbar{display:none}
+.gs{flex:0 0 100%;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always;padding:0 12px 12px;outline:0}.gs img{width:100%;height:auto;border-radius:12px;display:block}
+.gf{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.gf .pri{width:100%}
+@media(min-width:760px) and (hover:hover){.gs{padding:0 72px 12px}.gh{grid-template-columns:1fr}.gt{grid-column:1}.gh .gn{position:absolute;top:50%;left:12px;z-index:1}.gh .gn:last-child{left:auto;right:12px}}
 .rnd{color:var(--acc);white-space:nowrap}
 main .bar{margin:0 0 14px}main .p1end{margin:0}@media(max-width:600px){main .bar{gap:5px;margin-top:8px}main .tab{padding:0 10px;font-size:14px}main .bar .add{padding:0 13px}main .p1end{margin:0}}main .tab{background:var(--card);color:var(--ink);border:1px solid var(--line)}main .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .add{background:var(--acc);color:#fff;font-weight:700;padding:0 18px;margin-left:auto}
@@ -141,7 +148,6 @@ dialog::backdrop{background:#0008}
 .seg b{font:400 42px/1.05 "Black Han Sans",sans-serif}.seg span{font-size:17px;font-weight:700}.seg em{font-style:normal;font-size:14px;opacity:.8;min-height:1.2em}
 .seg b i{font-style:normal}@media(max-width:719px){.seg b i{display:block;font-size:28px;line-height:1.2}}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
-.hides{display:flex;gap:6px;flex-wrap:wrap}.hides button{font-size:14px}@media(max-width:600px){.hides{flex:1 0 100%}.hides button{flex:1;padding:4px;line-height:1.35}#guideRow .pri{flex:1}}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로. 글씨 크기는 1부·2부와 똑같이 */
 @media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
 @media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
@@ -422,7 +428,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button><a href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener">이음 유튜브 채널</a></section>
   <section class="mng" data-in><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
-  <section class="mng"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</h3><button type="button" data-guide="1">1부 사용법</button><button type="button" data-guide="2">2부 사용법</button><button type="button" data-guide="3">새 기능 사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
+  <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
 </nav></dialog>
@@ -651,11 +657,14 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
-  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button><button type="button" class="tab gtab" data-g="3" aria-pressed="false">새 기능 사용법</button></div>
-  <img id="guideImg1" data-src="guide1.webp?v=3" width="1080" height="3614" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 1부 여는무대를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
-  <img id="guideImg2" data-src="guide2.webp?v=3" width="1080" height="5285" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 2부 자유무대를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 악보 보기, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
-  <img id="guideImg3" data-src="guide3.webp?v=1" width="1080" height="3302" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더 보기와 내 생일 적기, 5 편지 봉투에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+<!-- 사용법 갤러리: 그림을 더할 때는 .gs 를 하나 더 넣으면 돼요. 이름은 aria-label 에서 가져가요 -->
+<dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
+  <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+  <div id="guideG">
+    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=3" width="1080" height="3614" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 1부 여는무대를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=3" width="1080" height="5285" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 2부 자유무대를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 악보 보기, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=1" width="1080" height="3302" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더 보기와 내 생일 적기, 5 편지 봉투에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
+  </div>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
     <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
@@ -666,9 +675,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <p style="margin:10px 0 0;font-size:13px;color:#5b6070">카톡 안에서 열었다면 먼저 ⋯ → 다른 브라우저로 열기. 아이폰 앱은 처음 한 번 구글 로그인을 다시 해 주세요.</p>
     <button type="button" class="pri" id="guideInstall" style="margin-top:12px">📲 지금 설치하기</button>
   </section>
-  <div class="row" id="guideRow" style="position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;justify-content:space-between">
-    <span class="hides"><button type="button" class="ghost" data-hide="1">하루 동안<br class="mb"> 열지 않기</button><button type="button" class="ghost" data-hide="7">1주일 동안<br class="mb"> 열지 않기</button><button type="button" class="ghost" data-hide="30">30일 동안<br class="mb"> 열지 않기</button></span>
-    <button type="button" class="pri" data-close>닫기</button></div>
+  <div class="gf"><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
 
 <dialog id="installDlg"><div class="dl">
@@ -701,7 +708,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.158 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.159 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -2273,31 +2280,28 @@ async function start() {
   };
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-// 사용법 팝업: 앱을 열 때 한 번만 (탭으로 1부·2부·새 기능을 모두 볼 수 있음). 지금 보는 부의 그림이 먼저 보여요.
-// "하루" / "1주일" / "30일" 동안 열지 않기는 누른 때부터 세고, 이 기기에만 저장돼요
+// 사용법 갤러리: 메뉴의 "사용법"을 누르면 열려요. 휴대폰은 옆으로 밀고, 컴퓨터는 화살표 단추나 키보드 화살표로 넘겨요
 {
-  const gd = document.getElementById("guideDlg");
-  const KEY = "om-guide-hide";
-  const curPart = () => document.querySelector('#seg [data-p="2"]').getAttribute("aria-pressed") === "true" ? "2" : "1";
-  let gNow = "2";
-  const showG = g => {
-    gNow = g;
-    const im = document.getElementById("guideImg" + g); if (!im.getAttribute("src")) im.src = im.dataset.src; // 그림은 볼 때만 받아요
-    ["1", "2", "3"].forEach(n => document.getElementById("guideImg" + n).hidden = g !== n);
-    document.querySelectorAll("#guideTabs [data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
-    gd.querySelector(".dl").scrollTop = 0;
-  };
-  const openG = g => { showG(g); if (!gd.open) gd.showModal(); };
-  document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => openG(b.dataset.guide)); // 전체 메뉴의 사용법 세 줄
-  document.getElementById("guideTabs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) showG(b.dataset.g); });
-  document.getElementById("guideRow").addEventListener("click", e => {
-    const b = e.target.closest("[data-hide]"); if (!b) return;
-    const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.hide));
-    try { localStorage.setItem(KEY, String(d.getTime())); } catch (er) {}
-    gd.close();
-  });
-  let until = 0; try { until = Number(localStorage.getItem(KEY)) || 0; } catch (er) {}
-  if (Date.now() >= until) openG(curPart());
+  const $g = i => document.getElementById(i), gd = $g("guideDlg"), box = $g("guideG"), pages = [...box.children];
+  let now = -1;
+  const load = i => { const im = pages[i]?.querySelector("img"); if (im && !im.getAttribute("src")) im.src = im.dataset.src; }; // 그림은 볼 때만 받아요
+  function show(i) {
+    if (i === now) return; now = i; load(i); load(i + 1); load(i - 1); // 옆 그림은 넘기는 동안 비어 보이지 않게 미리
+    $g("guideT").textContent = pages[i].getAttribute("aria-label"); $g("guideC").textContent = `${i + 1} / ${pages.length}`;
+    $g("guideP").disabled = !i; $g("guideN").disabled = i === pages.length - 1;
+    pages.forEach((p, n) => { p.inert = n !== i; if (n !== i) p.scrollTop = 0; });
+    pages[i].append($g("guideApp")); // 앱 설치 안내는 보고 있는 그림 아래에
+  }
+  const go = (i, quick) => { if (pages[i]) box.scrollTo({ left: i * box.clientWidth, behavior: quick || matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" }); };
+  const step = d => { const i = now + d; if (!pages[i]) return; show(i); go(i); pages[i].focus({ preventScroll: true }); };
+  // 손가락으로 밀 때: 반 넘게 넘어가면 그 그림으로 쳐요. 단추로 넘기는 중에는 지나가는 그림을 세지 않아요
+  let still; box.addEventListener("scroll", () => { clearTimeout(still); still = setTimeout(() => { if (gd.open && box.clientWidth) show(Math.round(box.scrollLeft / box.clientWidth)); }, 90); });
+  function open() { now = -1; if (!gd.open) gd.showModal(); show(0); go(0, true); pages[0].scrollTop = 0; pages[0].focus({ preventScroll: true }); }
+  $g("guideBtn").onclick = open; $g("guideP").onclick = () => step(-1); $g("guideN").onclick = () => step(1);
+  gd.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+  addEventListener("resize", () => { if (gd.open) go(now, true); });
+  // 처음 온 분에게만 한 번 저절로 열어요. 이음을 써 본 기기에는 om- 으로 시작하는 기록이 남아 있어요
+  try { if (!Object.keys(localStorage).some(k => k.startsWith("om-"))) { localStorage.setItem("om-guide-seen", "1"); open(); } } catch (e) {}
 }
 </script>
 <script>
