@@ -189,7 +189,7 @@ dialog::backdrop{background:#0008}
 .srm ol{list-style:none;margin:0 0 10px;padding:0}.srm li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}.srm li>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}.srm li small{color:var(--mute)}.srm .none{color:var(--mute);font-size:16px}.srm .mv button{min-height:40px;padding:0 10px;font-size:14px;color:var(--mute)}
 .srk{display:flex;gap:6px;margin-bottom:12px}.srk .tab2{min-height:44px;font-size:15px}#sr .rvc{padding:22px 20px 14px;scroll-margin-top:calc(var(--nt,0px) + 14px)}#sr .rvc h3{margin:0 0 14px;font:700 23px/1.4 "Gowun Batang",serif;overflow-wrap:anywhere}#sr .rvc h3 small{font-weight:400;font-size:16px;color:var(--mute);margin-left:4px}
 #sr .srx{margin:0 0 18px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all}#sr .love .srx{font:inherit;font-size:17px;line-height:1.7}.sro{margin:-8px 0 14px;padding:0;min-height:44px;font-weight:700;font-size:15px;color:var(--acc)}#sr .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}#sr .rcs .who{margin:0}.srd{width:min(640px,100vw - 24px);max-width:none}.srd textarea{font:400 17px/1.8 "Gowun Batang",serif;resize:vertical}
-.srdh{margin-bottom:12px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{margin-left:auto;font-size:13px;color:var(--mute);min-height:40px;display:inline-flex;align-items:center}
+.srdh{margin-bottom:12px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
 .team .srn{flex:1;min-width:0;overflow-wrap:anywhere}.team .srn small{color:var(--mute);font-size:.88em}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
@@ -742,7 +742,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.171 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.172 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -780,7 +780,7 @@ async function start() {
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
     import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
-    import("./sirak.js?v=1").catch(e => { console.error(e); return null; }),
+    import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
@@ -2183,7 +2183,7 @@ async function start() {
   function lgClose() { goPart(lgFrom); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
   $("lgBar").onclick = () => { if (part === "l") return lgClose(); land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
-  var srT, sirak = SR && SR.createSirak({ F, db, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
+  var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
