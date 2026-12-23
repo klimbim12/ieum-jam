@@ -92,7 +92,7 @@ dialog::backdrop{background:#0008}
 .dl{padding:20px;display:grid;gap:12px}
 .dl h2{margin:0;font-size:20px}
 .monl{margin:0;font-size:18px;line-height:1.4;font-weight:700;color:var(--acc);word-break:keep-all}.dl .monl{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:12px}
-#monDlg h2{line-height:1.45;word-break:keep-all}#monDlg .hint{font-size:15px}#monDlg .dl button{width:100%;min-height:48px;font-size:16px}
+#byeDlg{word-break:keep-all}#byeDlg .dl button{width:100%;min-height:48px;font-size:16px}#byeDlg h2:focus{outline:none}#monDlg h2{line-height:1.45;word-break:keep-all}#monDlg .hint{font-size:15px}#monDlg .dl button{width:100%;min-height:48px;font-size:16px}
 .over{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;word-break:keep-all}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .pri{background:var(--acc);color:#fff;font-weight:700;padding:0 18px}
@@ -236,7 +236,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
 .nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
-.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}
+.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
 #info .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}#info [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -344,6 +344,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
+    <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
   </div></div>
 <header><div class="wrap">
   <div class="top">
@@ -426,7 +427,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
   <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
-  <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요.</p></section>
+  <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -582,6 +583,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 
 <!-- 내 캐릭터와 이음마일리지. 속은 mile.js 가 채워요 -->
 <dialog id="avDlg" aria-labelledby="avT"></dialog>
+<!-- 계정 탈퇴. 내용은 bye.js 가 그려요 -->
+<dialog id="byeDlg" aria-labelledby="byeT"></dialog>
 
 <!-- 관리자 화면: 운영자에게만 보여요. 관리할 것을 더할 때는 details.adm 을 하나 더 붙이고 drawAdmin() 에서 채워요 -->
 <dialog id="admDlg" aria-labelledby="admT"><div class="admbar"><div><h2 id="admT">관리자 화면</h2><button type="button" data-close>‹ 이음으로 돌아가기</button></div></div><div class="dl">
@@ -739,7 +742,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.168 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.172 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -770,14 +773,15 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
     import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
-    import("./sirak.js?v=2").catch(e => { console.error(e); return null; })
+    import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
+    import("./bye.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -883,9 +887,9 @@ async function start() {
     stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
-    unCom?.(); unCom = coms = rvPick = rcFor = null; $("rcX").value = "";
+    unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
@@ -908,7 +912,7 @@ async function start() {
     welcome();
   }
   function welcome() {
-    if (!me || $("aboutDlg").open) return;
+    if (!me || $("aboutDlg").open || $("byeDlg").open) return;
     if (aboutDue() && !aboutShown) { if (aboutAcc && !document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
   }
@@ -917,7 +921,7 @@ async function start() {
   $("aboutBtn").onclick = openAbout;
   $("aboutOk").onclick = () => { aboutSeen(); $("aboutDlg").close(); };
   $("aboutDlg").addEventListener("cancel", aboutSeen);
-  ["aboutDlg", "guideDlg", "installDlg"].forEach(i => $(i).addEventListener("close", welcome));
+  ["aboutDlg", "guideDlg", "installDlg", "byeDlg"].forEach(i => $(i).addEventListener("close", welcome));
 
   function enter(u) {
     me = u; gotNames = aboutShown = false; aboutAcc = null;
@@ -925,12 +929,14 @@ async function start() {
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
-    unUsers = onSnapshot(collection(db, "users"), snap => {
-      names = {}; snap.forEach(d => names[d.id] = d.data().name);
+    unUsers = onSnapshot(collection(db, "users"), { includeMetadataChanges: true }, snap => { // 서버에서 확인됐다는 소식까지 받아야 이름이 없는지 알 수 있어요
+      const had = names[u.uid]; names = {}; snap.forEach(d => names[d.id] = d.data().name);
+      if (!snap.metadata.fromCache && had && !names[u.uid] && !bye?.working()) return A.signOut(auth); // 있던 이름이 없어졌으면 다른 기기에서 탈퇴한 것
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); lgWait();
+    if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
@@ -973,16 +979,18 @@ async function start() {
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
     if (!me) return;
-    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, raw: v.at }; };
+    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, raw: v.at, rx: v.rx || {} }; };
     unNotice = unNotice || onSnapshot(collection(db, "notices"), s => { notices = s.docs.map(row); drawNotice(); drawAdmin(); }, () => { unNotice = null; notices = null; drawNotice(); drawAdmin(); });
     // 공지를 하나만 두던 때(v2.138까지)의 자리. 남아 있으면 함께 보여 주고, 고치면 새 자리로 옮겨요
     unOldN = unOldN || onSnapshot(doc(db, "settings", "notice"), d => { oldNotice = d.exists() ? { ...row(d), id: "" } : null; drawNotice(); drawAdmin(); }, () => { unOldN = null; });
+    unNCom = unNCom || onSnapshot(query(collection(db, "noticeComments"), orderBy("at")), s => { nComs = s.docs.map(d => ({ id: d.id, ...d.data() })); drawBoard(); }, () => { unNCom = nComs = null; drawBoard(); });
     let was = null; // 운영자가 되거나 빠지면 새로고침하지 않아도 바로 바뀌어요
     unMine = unMine || onSnapshot(doc(db, "admins", me.uid), d => { if (was !== null && was !== d.exists()) checkAdmin(); was = d.exists(); }, () => { unMine = null; });
   }
   // 공지는 모두 게시판에 남고, 시작(s)과 끝(e) 사이에는 배너로도 보여요. 둘 다 없으면 내릴 때까지, off 면 게시판에만 있어요
   // x 제목, b 내용, l 링크, n 링크 단추 글, k 배너 윗줄, h 노란 줄을 칠 말, c 배너 색, t 작은 사진. 큰 사진은 noticePics/{같은 id}
-  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; // ntEdit: 고치는 중인 공지의 id
+  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
+  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick; // ntEdit: 고치는 중인 공지의 id
   const allNotices = () => [...(notices || []), ...(oldNotice ? [oldNotice] : [])].sort((a, b) => b.top - a.top || b.at - a.at);
   const noticeRef = id => id ? doc(db, "notices", id) : doc(db, "settings", "notice");
   const noticeAt = (n, now = Date.now()) => n.off ? "over" : n.e && now >= n.e ? "over" : now < n.s ? "soon" : "on";
@@ -1024,25 +1032,32 @@ async function start() {
   const kText = t => dText(new Date(Date.parse(kDay(t) + "T00:00:00Z"))), pinned = n => n.top && noticeAt(n) === "on";
   const board = () => allNotices().filter(n => admin || noticeAt(n) !== "soon").sort((a, b) => pinned(b) - pinned(a) || b.at - a.at);
   const linked = x => x.split(/(https?:\/\/[^\s<>"']+)/).map((s, i) => i % 2 ? `<a href="${esc(s)}" target="_blank" rel="noopener nofollow">${esc(s)}</a>` : esc(s)).join("");
+  const nComsOf = id => (nComs || []).filter(c => c.r === id);
+  const nReacts = n => ["♥", ...Object.keys(REACTS)].map(k => [k, Object.keys(n.rx).filter(u => n.rx[u].includes?.(k))]).filter(x => x[0] === "♥" || x[1].length).sort((a, b) => (b[0] === "♥") - (a[0] === "♥") || b[1].length - a[1].length);
+  const nbInfo = n => nComs && n.id ? [...nReacts(n).filter(x => x[1].length).slice(0, 4).map(([k, us]) => `${k} ${us.length}`), nComsOf(n.id).length ? `💬 ${nComsOf(n.id).length}` : ""].filter(Boolean).join("  ") : "";
+  function nbReact(n, k) {
+    const now = n.rx[me.uid] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
+    updateDoc(noticeRef(n.id), { ["rx." + me.uid]: next.length ? next : deleteField() }).catch(ntFail);
+  }
   function drawBoard() {
     if (part !== "n" || $("nb").hidden) return;
     $("nbNew").hidden = !admin;
     setHtml($("nbL"), board().map(n => {
       const o = nbOpen.has(n.id), st = noticeAt(n), id = esc(n.id);
-      const info = [kText(n.at || Date.now()), admin && (st === "soon" ? `예약: ${kText(n.s)}부터 배너` : st === "on" ? `배너 ${n.e ? kText(n.e - 1) + "까지" : "내릴 때까지"}` : "게시판에만")].filter(Boolean).join(" · ");
+      const info = [kText(n.at || Date.now()), admin && (st === "soon" ? `예약: ${kText(n.s)}부터 배너` : st === "on" ? `배너 ${n.e ? kText(n.e - 1) + "까지" : "내릴 때까지"}` : "게시판에만"), !o && nbInfo(n)].filter(Boolean).join(" · ");
       return `<article class="rvc" data-id="${id}"><button type="button" class="nbh" data-o="${id}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`
-        + (o ? `<div class="nbb">${n.t ? `<img data-p="${id}" src="${blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.b || n.l || n.t ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}</div>` : "")
+        + (o ? `<div class="nbb">${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${id}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.b || n.l || n.t ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id))}` : ""}</div>` : "")
         + (admin ? `<div class="act"><button type="button" data-a="edit" data-id="${id}">고치기</button>${st === "over" ? "" : `<button type="button" data-a="off" data-id="${id}">배너 내리기</button>`}<button type="button" data-a="del" data-id="${id}" class="gap">${nbArmed === n.id ? "정말 지울까요?" : "지우기"}</button></div>` : "") + "</article>";
     }).join("") || '<p class="empty">아직 공지가 없어요.</p>');
     $("nbL").querySelectorAll("img[data-p]").forEach(bigPic);
   }
   // 큰 사진은 글을 펼칠 때만 읽고, 그동안은 작은 사진을 보여 줘요
-  const bigs = new Map();
+  const bigs = new Map(), bigOk = new Map(); // bigOk: 다 읽은 큰 사진. 다시 그릴 때 깜빡이지 않게 바로 써요
   async function bigPic(img) {
     const small = img.src;
     try {
       if (!bigs.has(small)) bigs.set(small, F.getDoc(doc(db, "noticePics", img.dataset.p)).then(d => d.exists() ? blobOf(d.data().d) : small));
-      const u = await bigs.get(small); if (img.src !== u) img.src = u;
+      const u = await bigs.get(small); bigOk.set(small, u); if (img.src !== u) img.src = u;
     } catch (e) { bigs.delete(small); console.warn(e); }
   }
   // 아직 안 본 공지가 있으면 메뉴에 "새 글"
@@ -1059,10 +1074,20 @@ async function start() {
   const ntFail = e => e.code === "permission-denied" ? (console.error(e), alertBox("저장하지 못했어요. Firestore 보안 규칙을 새로 게시하면 돼요.")) : fail(e);
   // 배너만 내려요. 글은 게시판에 남아요
   const offNotice = n => { const b = F.writeBatch(db); b.update(noticeRef(n.id), { off: true, s: deleteField(), e: deleteField(), by: me.uid }); return commit(b).then(() => { if (ntEdit === n.id) fillNotice(); alertBox("✓ 배너를 내렸어요. 글은 공지사항에 남아 있어요", true); }).catch(ntFail); };
-  const delNotice = n => { const b = F.writeBatch(db); b.delete(noticeRef(n.id)); if (n.t) b.delete(doc(db, "noticePics", n.id)); return commit(b).then(() => { if (ntEdit === n.id) fillNotice(); alertBox("✓ 공지를 지웠어요", true); }).catch(ntFail); };
+  const delNotice = n => { const b = F.writeBatch(db); b.delete(noticeRef(n.id)); nComsOf(n.id).slice(0, 400).forEach(c => b.delete(doc(db, "noticeComments", c.id))); if (n.t) b.delete(doc(db, "noticePics", n.id)); return commit(b).then(() => { if (ntEdit === n.id) fillNotice(); alertBox("✓ 공지를 지웠어요", true); }).catch(ntFail); };
   function writeNt(n) { $("admBtn").onclick(); $("ntForm").closest("details").open = true; if (n) fillNotice(n); $("ntIn").focus(); }
   $("nbNew").onclick = () => writeNt();
   $("nbL").addEventListener("click", e => {
+    const v = e.target.closest("[data-rv]");
+    if (v) {
+      const act = v.dataset.rv, n = allNotices().find(x => x.id === v.dataset.id), c = nComs?.find(x => x.id === v.dataset.c), was = rcArmed; if (!n) return;
+      rcArmed = nbArmed = null; nbPick = act === "pick" && nbPick !== n.id ? n.id : null;
+      if (act === "react") nbReact(n, v.dataset.k);
+      if (act === "more") rcAll.add(n.id);
+      if (act === "com") needName(() => { if (rcFor !== n.id) $("rcX").value = ""; rcFor = n.id; $("rcQ").textContent = n.x; $("rcDlg").showModal(); $("rcX").focus(); });
+      if (act === "cdel" && c) { if (was !== c.id) rcArmed = c.id; else deleteDoc(doc(db, "noticeComments", c.id)).then(() => ok("댓글을 지웠어요")).catch(ntFail); }
+      return drawBoard();
+    }
     const h = e.target.closest("[data-o]"), b = e.target.closest("[data-a]"), n = b && allNotices().find(x => x.id === b.dataset.id), was = nbArmed; nbArmed = null;
     if (h) { const id = h.dataset.o; if (!nbOpen.delete(id)) nbOpen.add(id); drawBoard(); document.querySelector(`#nbL [data-o="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); return; }
     if (!n) return drawBoard();
@@ -1198,7 +1223,9 @@ async function start() {
     if (v.b) d.e = F.Timestamp.fromMillis(kStart(v.b, 1));
     if (ntPic) { d.t = F.Bytes.fromUint8Array(ntPic.t); b.set(doc(db, "noticePics", to.id), { d: F.Bytes.fromUint8Array(ntPic.d) }); }
     else if (old?.t) { if (ntPic === null) b.delete(doc(db, "noticePics", to.id)); else d.t = old.t; }
-    b.set(to, d); if (id === "") b.delete(noticeRef(""));
+    // 고칠 때는 비운 칸만 지워요. 통째로 덮어쓰면 회원들의 반응(rx)이 사라져요
+    if (id) b.update(to, { ...Object.fromEntries(["b", "l", "n", "k", "h", "c", "t", "off", "s", "e"].map(k => [k, deleteField()])), ...d }); else b.set(to, d);
+    if (id === "") b.delete(noticeRef(""));
     $("ntOn").disabled = true;
     commit(b).then(() => { fillNotice(); return later ? alertBox(`✓ 공지를 저장했어요. ${dText(new Date(v.a + "T00:00:00Z"))}부터 보여요`, true) : ok(id === null ? "공지를 올렸어요" : "공지를 바꿨어요"); }).catch(e => { drawSpan(); ntFail(e); });
   };
@@ -1238,7 +1265,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     leave();
-    if (!u) { $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; return; }
+    if (!u) { $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } return; }
     enter(u);
   });
 
@@ -1650,15 +1677,20 @@ async function start() {
     if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
     $("rvList").innerHTML = list.length ? list.map(r => {
       const mine = r.u === me.uid, id = esc(r.id), pick = rvPick === r.id;
-      const pills = reactsOf(r).map(([k, us]) => { const on = us.includes(me.uid), n = us.length, t = k === "♥" ? "공감" : REACTS[k];
-        return `<button class="hb" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${on}" aria-label="${t} ${n}개" title="${esc(n ? us.map(nm).join(", ") : t)}">${k === "♥" && !on ? "♡" : k} ${n || t}</button>`; }).join("");
       return `<article class="rvc"><div class="who">${face(r.u, 32)}<b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
-      <div class="act">${pills}${coms ? `<button class="hb" data-rv="pick" data-id="${id}" aria-expanded="${pick}" aria-label="다른 반응 고르기">🙂＋</button><button class="hb" data-rv="com" data-id="${id}">💬 댓글 달기</button>` : ""}<span class="gap">${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span></div>${pick && coms ? `<div class="rvk" role="group" aria-label="반응 고르기">${Object.keys(REACTS).map(k => `<button type="button" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${!!r.rx?.[me.uid]?.includes?.(k)}" aria-label="${REACTS[k]}" title="${REACTS[k]}">${k}</button>`).join("")}</div>` : ""}${comHtml(r)}</article>`; }).join("")
+      <div class="act">${pillsHtml(id, reactsOf(r), !!coms, pick)}<span class="gap">${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span></div>${pick && coms ? pickHtml(id, r.rx?.[me.uid]) : ""}${comHtml(r)}</article>`; }).join("")
       : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
   }
-  // 후기 아래 댓글: 다섯 개가 넘으면 마지막 세 개만 보여요
-  function comHtml(r) {
-    const l = comsOf(r.id), cut = l.length > 5 && !rcAll.has(r.id) ? l.length - 3 : 0; if (!l.length) return "";
+  // 반응 단추와 댓글. 후기와 공지사항이 같이 써요 (누른 단추는 data-rv 로 알아봐요)
+  function pillsHtml(id, list, more, pick) {
+    return list.map(([k, us]) => { const on = us.includes(me.uid), n = us.length, t = k === "♥" ? "공감" : REACTS[k];
+      return `<button type="button" class="hb" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${on}" aria-label="${t} ${n}개" title="${esc(n ? us.map(nm).join(", ") : t)}">${k === "♥" && !on ? "♡" : k} ${n || t}</button>`; }).join("")
+      + (more ? `<button type="button" class="hb" data-rv="pick" data-id="${id}" aria-expanded="${pick}" aria-label="다른 반응 고르기">🙂＋</button><button type="button" class="hb" data-rv="com" data-id="${id}">💬 댓글 달기</button>` : "");
+  }
+  const pickHtml = (id, my) => `<div class="rvk" role="group" aria-label="반응 고르기">${Object.keys(REACTS).map(k => `<button type="button" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${!!my?.includes?.(k)}" aria-label="${REACTS[k]}" title="${REACTS[k]}">${k}</button>`).join("")}</div>`;
+  // 댓글은 다섯 개가 넘으면 마지막 세 개만 보여요
+  function comHtml(r, l = comsOf(r.id)) {
+    const cut = l.length > 5 && !rcAll.has(r.id) ? l.length - 3 : 0; if (!l.length) return "";
     return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${esc(r.id)}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${esc(c.id)}" data-id="${esc(r.id)}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p></li>`).join("")}</ul>`;
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
@@ -1696,10 +1728,10 @@ async function start() {
     render();
   });
   $("rcEdit").onsubmit = e => {
-    e.preventDefault(); const x = $("rcX").value.trim(), r = (revs || []).find(v => v.id === rcFor); if (!x) return;
-    if (!r) { $("rcDlg").close(); return alertBox("그 사이에 후기가 지워졌어요."); }
+    e.preventDefault(); const x = $("rcX").value.trim(), n = allNotices().find(v => v.id && v.id === rcFor), r = n || (revs || []).find(v => v.id === rcFor); if (!x) return;
+    if (!r) { $("rcDlg").close(); return alertBox("그 사이에 글이 지워졌어요."); }
     $("rcSend").disabled = true;
-    addComment(r, x).then(() => { $("rcX").value = ""; $("rcDlg").close(); rcAll.add(r.id); ok("댓글을 남겼어요"); }).catch(fail).finally(() => { $("rcSend").disabled = false; });
+    (n ? addDoc(collection(db, "noticeComments"), { r: n.id, u: me.uid, x, at: serverTimestamp() }) : addComment(r, x)).then(() => { $("rcX").value = ""; $("rcDlg").close(); rcAll.add(r.id); ok("댓글을 남겼어요"); }).catch(fail).finally(() => { $("rcSend").disabled = false; });
   };
   $("rvEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rvEX").value.trim(); if (!x || !rvEditId) return;
@@ -2027,6 +2059,7 @@ async function start() {
     const by = l => l.filter(x => x.m >= START && x.by === me.uid), song = x => `${x.t} - ${x.a}`;
     const h = sec("💬 후기", "개", "r", (revs || []).filter(r => r.u === me.uid), r => r.x, rvInfo)
       + sec("🗨️ 후기에 단 댓글", "개", "r", (coms || []).filter(c => c.u === me.uid).map(c => ({ ...c, m: (revs || []).find(r => r.id === c.r)?.m, id: c.r })).filter(c => c.m), c => c.x, () => "")
+      + sec("📢 공지에 단 댓글", "개", "n", (nComs || []).filter(c => c.u === me.uid).map(c => ({ ...c, n: allNotices().find(n => n.id === c.r) })).filter(c => c.n).map(c => ({ ...c, id: c.r, m: kDay(c.at?.toMillis?.()).slice(0, 7) })), c => c.x, c => c.n.x)
       + (lounge?.mineHtml() || "") + (sirak?.mineHtml() || "") + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
       + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
     return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
@@ -2071,7 +2104,8 @@ async function start() {
       + sec("🗨️ 후기 댓글", "개", "r", rvOpen() ? (coms || []).map(c => ({ ...c, go: c.r, m: rs.find(r => r.id === c.r)?.m })).filter(c => c.m) : [], x => [x.x, nm(x.u)], x => x.x, x => nm(x.u))
       + sec("🎭 무대 뒤 수다", "개", "l", lounge?.all?.() || [], x => [x.x, nm(x.u)], x => x.x || "사진이나 악보", x => nm(x.u))
       + sec("📜 이음시락실", "편", "s", sirak?.all() || [], x => [x.t, x.a, x.x, nm(x.u)], x => x.a ? `${x.t} - ${x.a}` : x.t, x => nm(x.u))
-      + sec("📢 공지사항", "개", "n", board(), x => [x.x, x.b], x => x.x, x => kText(x.at));
+      + sec("📢 공지사항", "개", "n", board(), x => [x.x, x.b], x => x.x, x => kText(x.at))
+      + sec("🗨️ 공지 댓글", "개", "n", (nComs || []).filter(c => board().some(n => n.id === c.r)).map(c => ({ ...c, go: c.r })), x => [x.x, nm(x.u)], x => x.x, x => nm(x.u));
     setHtml($("fiL"), h || `<p class="hint">"${esc(q)}"에 맞는 것을 찾지 못했어요. 짧게 줄여서 찾아 보세요.</p>`);
   }
   function openFind() { meOpen(false); lounge?.deep?.(); sirak?.deep(); $("fiX").value = ""; $("findDlg").showModal(); drawFind(); $("fiX").focus(); }
@@ -2164,9 +2198,13 @@ async function start() {
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
     mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), names });
   }
+  // ===== 계정 탈퇴 (bye.js) =====
+  // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
+  var left, bye = BY && BY.createBye({ F, A, auth, db, dlg: $("byeDlg"), esc, track, standalone, purgeSong, now: () => defMonth(), owner: () => owner,
+    busy: on => { left = false; if (on) mile?.stop(); else if (me) mile?.start(me.uid); }, done: () => { left = true; } });
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth) };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => A.signOut(auth), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });

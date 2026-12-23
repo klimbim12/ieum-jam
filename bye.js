@@ -1,0 +1,146 @@
+// 계정 탈퇴 (index.html 이 불러요). 내가 올린 글과 내 정보를 모두 지우고, 마지막에 구글 로그인 기록까지 지워요
+// 도중에 끊겨도 다시 누르면 남은 것부터 이어서 지워요. 이름(users)은 맨 뒤에 지워서, 그전에 끊기면 회원으로 남아 있어요
+// 신고된 쪽지(noteReports)는 운영자가 확인할 때까지 남겨 둬요
+// 회원마다 문서 하나씩 있는 자리. 새 기능이 회원 자료를 저장하면 여기에 더하고, 보안 규칙에서 본인이 지울 수 있게 해 주세요
+const MINE = ["avatars", "birthdays", "gameScores", "rhythmScores", "emojiScores", "chosungScores", "pairScores", "pitchScores", "ppikScores", "quizScores", "noteSent", "noteStops", "admins"];
+const LATER = ["scoreKey"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
+const FRESH = 4 * 6e4; // 구글은 로그인한 지 5분이 안 됐을 때만 계정을 지워 줘요
+
+// track: 저장이 늦으면 알려 주는 포장, busy(on): 지우기 시작하거나 멈출 때, purgeSong(id): 지운 곡의 악보와 대화 정리, now(): 지금 모집하는 달, owner(): 주인 계정인지, done(): 다 끝났을 때
+export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, purgeSong, now, owner, done }) {
+  const { doc, collection, query, where } = F, BACK = "om-leave";
+  let working = false, authAt = 0, has = null;
+
+  const rows = q => F.getDocsFromServer(q).then(s => s.docs.map(d => ({ ...d.data(), id: d.id, ref: d.ref }))); // 곡에는 ref(참고 링크) 칸이 있어서 문서 주소를 뒤에 적어요
+  const maybe = q => rows(q).catch(e => { if (e.code === "permission-denied") return []; throw e; }); // 규칙에 아직 없는 자리는 건너뛰어요
+  // 내가 남긴 것을 모두 찾아요 (지운 곡과 지난달 것까지)
+  async function gather(u) {
+    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, ...wish] = await Promise.all([Promise.all([
+      collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
+      query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
+    ].map(rows)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()),
+      maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 무대 뒤 수다
+      maybe(collection(db, "poems")), maybe(collection(db, "poemComments")), // 이음시락실
+      maybe(collection(db, "notices")), ...["noticeComments", "readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지에 단 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
+      ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
+    const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
+    // 후기, 수다, 시: 내 글(달린 댓글과 함께)과, 남의 글에 단 내 댓글
+    const board = (posts, coms) => { const my = posts.filter(p => p.u === u); return [my.map(p => ({ ...p, coms: coms.filter(c => c.r === p.id) })), coms.filter(c => c.u === u && !my.some(p => p.id === c.r))]; };
+    const [myRevs, myComs] = board(revs, coms), [myTalk, myTalkComs] = board(lounge, talk), [myPoems, myPoemComs] = board(poems, poemC), liked = l => l.filter(p => p.u !== u && (p.h || []).includes(u));
+    return {
+      songs: songs.filter(s => mine.has(s.id)), stage: stage.filter(s => s.by === u),
+      joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
+      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge),
+      poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC, noticeReacts: notices.filter(n => n.rx?.[u]),
+      hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, wishes: wish.flat()
+    };
+  }
+
+  async function wipe(u, x, step) {
+    // 한 번에 조금씩 저장해요. 통장(mile)을 함께 지우면 글마다 받은 마일리지를 따로 빼지 않아도 규칙이 받아 줘요
+    const send = track(b => b.commit()), noMile = b => b.delete(doc(db, "mile", u));
+    const each = async (list, f, also, n = 20) => { for (let i = 0; i < list.length; i += n) { const b = F.writeBatch(db); also?.(b); list.slice(i, i + n).forEach(v => f(b, v)); await send(b); } };
+    const del = (b, v) => b.delete(v.ref);
+    step("다른 곡에 적은 이름을 빼는 중");
+    await each(x.joined, (b, s) => {
+      const a = s.mine.flatMap(k => [new F.FieldPath("parts", k), F.arrayRemove(u)]);
+      if (!s.order) a.push("order", Object.keys(s.parts)); if (s.link == null) a.push("link", ""); // 보안 규칙이 두 칸을 꼭 확인해요
+      b.update(s.ref, ...a);
+    });
+    await each(x.chat, del);
+    await each(x.files, (b, f) => { for (let i = 0; i < (f.n || 0); i++) b.delete(doc(f.ref, "chunks", String(i))); del(b, f); }, null, 5);
+    step("후기, 수다 글, 시, 댓글을 지우는 중");
+    await each(x.hearts, (b, r) => b.update(r.ref, { h: F.arrayRemove(u) }), noMile);
+    await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
+    await each(x.coms, del, noMile);
+    await each(x.wishes, del);
+    await each([...x.likes, ...x.poemLikes], (b, p) => b.update(p.ref, { h: F.arrayRemove(u) }));
+    await each(x.noticeReacts, (b, p) => b.update(p.ref, new F.FieldPath("rx", u), F.deleteField()));
+    await each([...x.talkComs, ...x.poemComs, ...x.noticeComs, ...x.reads, ...x.dayComs, ...x.dayReacts], del);
+    for (const r of [...x.revs, ...x.talk, ...x.poems]) { // 글과 거기 달린 댓글, 라운지 사진과 악보는 함께 지워야 규칙이 받아 줘요
+      const b = F.writeBatch(db); noMile(b); del(b, r); if (r.ref.parent.id === "lounge") ["loungePics/" + r.id, "loungeThumbs/" + r.id, ...Array.from({ length: r.f?.n || 0 }, (_, i) => `loungeFiles/${r.id}-${i}`)].forEach(k => b.delete(doc(db, k)));
+      r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
+      await each(r.coms.slice(400), del);
+    }
+    await each(await maybe(query(collection(db, "loungeFiles"), where("u", "==", u))), del); // 글을 올리다 끊겨서 남은 악보 조각
+    step("올린 곡을 지우는 중");
+    await each([...x.songs, ...x.stage], del, noMile);
+    for (const s of x.songs) await purgeSong(s.id);
+    step("내 정보를 지우는 중");
+    const me = b => { noMile(b); b.delete(doc(db, "users", u)); };
+    await each([...x.notes, ...x.blocks], del, me);
+    await each(MINE.map(c => ({ ref: doc(db, c, u) })), del, me);
+    for (const c of LATER) await F.deleteDoc(doc(db, c, u)).catch(e => { if (e.code !== "permission-denied") throw e; });
+  }
+
+  // ----- 화면 -----
+  const $ = s => dlg.querySelector(s), fresh = () => Date.now() - authAt < FRESH;
+  const show = (body, btns) => { dlg.innerHTML = `<div class="dl"><h2 id="byeT" tabindex="-1">계정 탈퇴</h2>${body}${btns || ""}</div>`; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $("#byeT").focus(); };
+  const btn = (k, t, c = "ghost") => `<button type="button" class="${c}" data-b="${k}">${t}</button>`;
+  const warn = t => t ? `<p class="warn" role="alert" style="margin:0">${t}</p>` : "";
+  const SHUT = btn("shut", "그만두기");
+
+  function list(msg) {
+    const x = has, n = (l, t) => l.length ? t.replace("#", l.length) : "", live = x.songs.filter(s => /^\d{4}-\d\d$/.test(s.m)), u = auth.currentUser.uid;
+    const with_ = live.filter(s => Object.values(s.parts || {}).flat().some(v => v !== u)), soon = with_.filter(s => s.m >= now()), team = x.stage.filter(s => s.m >= now());
+    const line = (...a) => a.filter(Boolean).join(", ");
+    const li = [
+      [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
+      [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
+      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n(x.likes, "공감한 글 #개")), ""],
+      [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
+      [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
+      [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지 #개")), ""],
+      [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
+      [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
+    ].filter(l => l[0]);
+    show(`${warn(msg)}${owner() ? warn("이음의 주인 계정이에요. 시험 삼아 누르지 마세요.") : ""}
+      <p style="margin:0">탈퇴하면 아래 내용이 모두 지워지고, <b>다시 되살릴 수 없어요.</b></p>
+      <ul class="my" style="margin:0">${li.map(([a, b]) => `<li style="display:block">${a}${b ? `<br><small style="color:var(--mute)">${b}</small>` : ""}</li>`).join("")}</ul>
+      ${soon.length ? warn(`<b>다른 분이 참여 중인 곡이 ${soon.length}곡 있어요.</b> 탈퇴하면 그분들의 합주도 함께 사라져요.<br>${soon.map(s => `${Number(s.m.slice(5))}월 "${esc(s.t)}"`).join(", ")}`) : ""}
+      ${team.length ? warn(`<b>1부 공연 순서에서도 ${team.length}곡이 빠져요.</b><br>${team.map(s => `${Number(s.m.slice(5))}월 ${esc(s.team)} "${esc(s.t)}"`).join(", ")}`) : ""}
+      ${fresh() ? "" : `<p class="hint" style="font-size:15px">본인인지 구글 로그인으로 한 번 확인해요.</p>`}`, SHUT + btn("next", "계속하기", "pri"));
+  }
+  // 빠르게 두 번 눌러도 탈퇴되지 않게, "계속하기"가 있던 자리에 "그만두기"가 와요
+  const sure = msg => show(`${warn(msg)}<p style="margin:0;font-size:18px"><b>정말 탈퇴할까요?</b><br>지운 글과 기록은 운영자도 되살릴 수 없어요.</p>`, btn("go", "네, 모두 지우고 탈퇴하기") + btn("shut", "그만두기", "pri"));
+
+  async function open(msg) {
+    if (working) return; const u = auth.currentUser; if (!u) return;
+    show('<p style="margin:0">지워질 내용을 찾고 있어요…</p>', SHUT);
+    try { const [x, t] = await Promise.all([gather(u.uid), u.getIdTokenResult()]); authAt = Date.parse(t.authTime) || 0; if (!dlg.open || auth.currentUser !== u) return; has = x; list(msg); }
+    catch (e) { console.error(e); if (dlg.open) show(warn("불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요."), SHUT); }
+  }
+  async function next() {
+    if (fresh()) return sure();
+    const p = new A.GoogleAuthProvider(), u = auth.currentUser; p.setCustomParameters({ login_hint: u.email || "" });
+    try {
+      // 홈 화면 앱에서는 로그인할 때처럼 페이지가 넘어갔다 돌아와요. 돌아오면 resume 이 이 창을 다시 열어요
+      if (standalone) { sessionStorage.setItem(BACK, u.uid); return await A.reauthenticateWithRedirect(u, p); }
+      await A.reauthenticateWithPopup(u, p); authAt = Date.now(); if (dlg.open) sure();
+    } catch (e) {
+      if (/popup-closed|cancelled-popup/.test(e.code)) return;
+      console.error(e); if (dlg.open) list(/user-mismatch/.test(e.code) ? "지금 로그인한 계정과 다른 계정이에요. 같은 구글 계정을 골라 주세요." : /popup-blocked/.test(e.code) ? "구글 창이 막혔어요. 한 번 더 눌러 주세요." : "본인 확인을 하지 못했어요. 다시 해 주세요.");
+    }
+  }
+  async function go() {
+    if (working) return; if (!fresh()) return list("시간이 조금 지났어요. 한 번 더 확인해 주세요.");
+    const u = auth.currentUser, step = t => { const p = $("#byeS"); if (p) p.textContent = t + "…"; };
+    working = true; busy(true); show('<p style="margin:0" id="byeS" role="status">시작하는 중…</p><p class="hint" style="font-size:15px">끝날 때까지 이 창을 닫지 마세요.</p>');
+    try {
+      await wipe(u.uid, await gather(u.uid), step); step("구글 로그인 기록을 지우는 중");
+      try { for (const k of Object.keys(localStorage)) if (k.endsWith("-" + u.uid)) localStorage.removeItem(k); } catch (e) {}
+      done(); await A.deleteUser(u); working = false;
+    } catch (e) {
+      console.error(e); working = false; busy(false);
+      if (/recent-login/.test(e.code)) authAt = 0;
+      open("아직 다 지우지 못했어요. 인터넷 연결을 확인하고, 아래에서 한 번 더 눌러 주세요. 남은 것부터 이어서 지워요.");
+    }
+  }
+  dlg.addEventListener("click", e => { const b = e.target.closest("[data-b]")?.dataset.b; if (b) ({ shut: () => dlg.close(), next, go })[b](); });
+  dlg.addEventListener("cancel", e => { if (working) e.preventDefault(); });
+  dlg.addEventListener("close", () => { if (working && auth.currentUser) dlg.showModal(); }); // 뒤로 가기를 두 번 눌러도 끝날 때까지 떠 있어요
+  // 홈 화면 앱에서 본인 확인을 하고 돌아왔을 때
+  function resume(u) { let b = null; try { b = sessionStorage.getItem(BACK); sessionStorage.removeItem(BACK); } catch (e) {} if (b === u) open(); }
+  return { open: () => open(), resume, working: () => working };
+}
