@@ -466,9 +466,14 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <h2 id="prT"></h2>
   <label>팀<select id="prTeam"></select></label>
   <label id="prNewL" hidden>팀 이름<input id="prNew" maxlength="30" autocomplete="off"></label>
-  <fieldset><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
+  <fieldset id="prK"><legend>언제 연습하나요?</legend><div class="pick"><label><input type="radio" name="prK" id="prKd">날짜 고르기</label><label><input type="radio" name="prK" id="prKw">매주 같은 요일</label></div></fieldset>
+  <fieldset id="prDs"><legend>연습하는 날짜 <small id="prDn"></small></legend>
+    <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div>
+    <div class="prg" id="prG"></div></fieldset>
+  <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
-  <p class="hint">매주 되풀이돼요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="hint" id="prH">매주 되풀이돼요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="over" id="prErr" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
 </form></dialog>
 <dialog id="pdDlg" aria-labelledby="pdT"><div class="dl">
