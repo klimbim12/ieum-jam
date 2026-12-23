@@ -29,9 +29,7 @@ header{background:var(--stage);color:#f6f4ef;padding:22px 16px 18px}
 header .wrap{padding:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* 황금비율(1.618): 제목 50.5 : 달 제목 31.2 : 작은 줄 19.3, 넓은 화면 버튼 글씨 44 : 27 : 17, 버튼 너비 1부·2부 1.618 : 후기 1. 휴대폰은 읽기 쉬운 크기가 먼저 */
-.top{container-type:inline-size}h1{font:400 min(50.5px,12.8cqi)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
-h1 b{color:var(--acc);font-weight:400}
-.since{font-size:clamp(16px,4.9cqi,19.3px);color:#a3a5ad;margin-top:-3px;letter-spacing:.3px;text-align:right}
+.top{container-type:inline-size}h1{font:400 72px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 .sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
 .me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
 .me span{color:var(--acc)}
@@ -136,8 +134,9 @@ dialog::backdrop{background:#0008}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .nums b{font:400 32px/1.1 "Black Han Sans";color:var(--ink)}.nums small{display:block;font-size:13px;color:var(--mute)}
 .creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
-.creed{display:grid;justify-items:center;gap:11px}.creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 -3px}.creed h2 b{color:var(--acc);font-weight:400}
+.creed{display:grid;justify-items:center;gap:11px}
 .creed .yt{margin:6px 0 5px;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#e62117;color:#fff;font-weight:700;text-decoration:none;min-height:44px}
+footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mute)}.bye{margin:18px 0 0;font-size:16px;line-height:1.5}.bye b{display:block;font:400 26px/1.3 "Black Han Sans",sans-serif;color:var(--ink)}
 .creed{word-break:keep-all}.mb{display:none}@media(max-width:600px){.mb{display:inline}}
 .creed p{margin:0;line-height:1.6;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
@@ -149,8 +148,7 @@ dialog::backdrop{background:#0008}
 .seg b i{font-style:normal}@media(max-width:719px){.seg b i{display:block;font-size:28px;line-height:1.2}}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로. 글씨 크기는 1부·2부와 똑같이 */
-@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
-@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
+@media(min-width:720px){.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
 @media(min-width:720px) and (max-width:1059px){.seg button{padding:18px 16px}.seg em{font-size:14px}.seg b{font-size:36px}.seg span{font-size:20px}}
 #rv{max-width:760px;margin:18px auto 0}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
@@ -296,15 +294,20 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .acts{position:absolute;right:16px;top:var(--top);display:flex;gap:6px}
 .act1{position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff)}.act1 svg,.mnh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pln{width:1.3em;height:1.3em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
+.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}#bellBtn.new::after{background:#e03131}
 .top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(+header #art){--top:44px}.acct:has(+header #lights){--top:70px}}
 @media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
 .logo,#quick{display:none}#bellL{max-height:65vh;overflow:auto;overscroll-behavior:contain}
-/* 휴대폰(body.ph): 맨 윗줄은 이름과 선 아이콘, 그 아래 자주 가는 곳 네 개. 1부·2부·캘린더 큰 단추는 거기로 옮겨서 감춰요 */
-.ph .acct{height:auto;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}.ph .logo{display:block;flex:1;font:400 clamp(15px,calc((100vw - 224px)/7.6),24px)/1.2 "Black Han Sans",sans-serif;white-space:nowrap;color:var(--ink)}.logo i{font-style:normal;color:var(--acc)}
+/* 휴대폰(body.ph): 맨 윗줄은 이름과 선 아이콘, 그 아래 자주 가는 곳 네 개. 1부·2부·캘린더 큰 단추는 거기로, 무대 뒤 수다는 세 줄 메뉴로 옮겨서 감춰요 */
+.ph .acct{height:auto;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}.ph .logo{display:block;margin-right:auto;min-height:44px;padding:0 10px 0 0;border-radius:8px;font:400 38px/1.1 "Black Han Sans",sans-serif;white-space:nowrap;color:var(--ink)}
 .ph .acts{position:static;flex:none;gap:0;align-items:center}.ph .act1{width:38px;background:none;color:var(--ink)}.ph .act1 svg{stroke-width:1.7}.ph .act1 b{right:-1px;top:0}.ph #meBtn{order:-1;width:40px;height:40px;min-height:0;margin-right:2px}.ph #meMenu{top:100%;right:12px}@media(max-width:345px){.ph .act1{width:34px}}
 .ph #quick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px 8px 8px}#quick button{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:16px;font-weight:500;line-height:1.4;color:var(--ink)}#quick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#quick [aria-current]{color:var(--acc);font-weight:700}
-.ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg [data-p="1"],#seg [data-p="2"]){display:none}.ph header:has(#art){padding-top:20px}
+.ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg,#lgBar){display:none}
+/* 휴대폰에서는 달 그림을 낮춰서 목록이 빨리 보이게. theme.css 보다 앞서도록 body 를 붙여요 */
+body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph header:has(#lights){padding-top:56px}body.ph #art{height:max(80px,12vw)}.ph .mon{margin-top:0}
+/* 휴대폰에서는 공지를 한 칸에: 윗줄은 늘 보이는 중요한 공지, 아랫줄은 나머지 공지와 생일이 넘어가요 */
+.ph #ban{padding:4px 12px 8px}.ph .bn{min-height:56px}.ph .bn img{width:34px;height:44px;margin:6px 0 6px 10px}.ph .bnt{padding:8px 8px 8px 12px;gap:0}.ph .bnt small{font-size:12px}.ph .bnt b{font-size:16px}.ph .bng{width:88px}.ph .bng small{display:none}.ph .bng b{font-size:14px;white-space:nowrap}
+.ph #ban:not([hidden]):has(+#roll:not([hidden])){padding-bottom:0}.ph #ban:not([hidden]):has(+#roll:not([hidden])) .ban{border-radius:14px 14px 0 0}.ph #roll{margin:4px 12px 8px;border-radius:14px}.ph #ban:not([hidden])+#roll{margin-top:0;border-radius:0 0 14px 14px}
 #menuDlg[open]{position:fixed;inset:0 0 0 auto;width:min(420px,100%);height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain;display:flex;flex-direction:column}@media(max-width:719px){#menuDlg[open]{width:100%}}
 .mnh{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 22px;background:var(--card);border-bottom:1px solid var(--line)}.mnh h2{margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}.mnh button{width:48px;height:48px;display:grid;place-items:center}
 .mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden]))){display:none}
@@ -329,7 +332,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="theme.css?v=9">
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
@@ -337,7 +340,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <ul class="notice" id="notice" aria-label="중요한 공지" hidden></ul>
 <section id="ban" aria-label="공지 배너" hidden><ul class="ban" id="banL"></ul></section>
 <ul class="notice" id="roll" aria-label="공지와 생일 축하" hidden></ul>
-<div class="acct"><b class="logo" aria-hidden="true">이음-<i>음악으로 잇다</i></b><div class="acts">
+<div class="acct"><button type="button" class="logo" aria-label="이음, 첫 화면으로">이음</button><div class="acts">
     <button type="button" class="act1" id="findBtn" aria-label="찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.300 15.300 20.500 20.500"/></svg></button>
     <button type="button" class="act1" id="noteTop" aria-label="쪽지" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg><b id="noteTopN" hidden></b></button>
     <button type="button" class="act1" id="bellBtn" aria-label="알림" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15ZM12 5V3.200M10 20.800h4"/></svg></button>
@@ -359,12 +362,12 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <nav id="quick" aria-label="자주 가는 곳" hidden><button type="button" data-q="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>1부</button><button type="button" data-q="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z"/></svg>2부</button><button type="button" data-q="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button><button type="button" data-q="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>캘린더</button></nav>
 <header><div class="wrap">
   <div class="top">
-    <div style="display:inline-block"><h1>이음-<b>음악으로 잇다</b></h1><div class="since">2016년 8월부터 이어지다</div></div>
+    <div style="display:inline-block"><h1>이음</h1></div>
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <button type="button" id="calBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".700" y="2.200" width="22.600" height="21.100" rx="4.800" fill="#fff"/><rect x="2" y="3.500" width="20" height="18.500" rx="3.500" fill="#fff" stroke="#8d1220"/><path d="M2 9.500V7a3.500 3.500 0 0 1 3.500-3.500h13A3.500 3.500 0 0 1 22 7v2.500Z" fill="#e0242f" stroke="#8d1220"/><path d="M7.500 1.800v4M16.500 1.800v4" stroke="#39404f" stroke-width="2" stroke-linecap="round"/><path d="M6 12.500h3v2.500H6ZM10.500 12.500h3v2.500h-3ZM15 12.500h3v2.500h-3ZM6 16.700h3v2.500H6Z" fill="#9aa3b2"/><path d="M10.500 16.700h3v2.500h-3Z" fill="#e0242f"/></svg>캘린더 보기</button>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
     <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p></div>
@@ -418,12 +421,12 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <div class="game"><a class="gcard" href="game.html"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="#e39a3b" stroke="#a35a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="#f8c871"/><g fill="none" stroke="#a35a1a" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g><circle cx="19" cy="27" r="3.2" fill="#a35a1a"/></svg><span><b>이음 붕어빵집</b><small>붕어빵을 구워 팔아요</small></span><em>게임 하기</em></a></div>
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
-  <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
+  <section class="creed" id="creed" hidden><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
   <aside id="info" aria-label="새 소식" hidden></aside>
 </main>
 
-<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver" hidden></span> · <button type="button" id="aboutBtn">이용 안내</button><span id="visits" style="display:block;margin-top:6px" hidden></span></footer>
+<footer class="wrap"><button type="button" id="aboutBtn">이용 안내</button> <span id="ver" hidden></span><span id="visits" style="display:block;margin-top:6px" hidden></span><p class="bye"><b>음악으로 잇다. 이음</b>Since 2016.8</p></footer>
 
 <section class="show" id="show" aria-labelledby="showT" hidden>
   <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
@@ -755,7 +758,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.177 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.178 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1019,9 +1022,12 @@ async function start() {
     const list = allNotices(), on = list.filter(n => noticeAt(n) === "on"), top = on.filter(n => n.top);
     // 배너는 중요한 공지가 먼저 써요. 그동안 나머지 공지는 가는 줄에서 넘어가서, 같은 공지가 두 번 보이지 않아요
     const big = top.length ? top : on, small = top.length ? on.filter(n => !n.top) : [];
-    fillRoll($("banL"), big.map((n, i) => `<li data-c="${esc(n.c)}">${banner(n, n.t && blobOf(n.t), big.length > 1 ? `공지 ${i + 1}/${big.length}` : undefined)}</li>`).join("")); $("ban").hidden = !big.length;
+    // 휴대폰에서는 줄을 아껴요. 중요한 공지가 없으면 생일 축하도 배너에서 함께 넘어가요
+    const join = document.body.classList.contains("ph") && !top.length && big.length ? bdays : [];
+    fillRoll($("banL"), big.map((n, i) => `<li data-c="${esc(n.c)}">${banner(n, n.t && blobOf(n.t), big.length > 1 ? `공지 ${i + 1}/${big.length}` : undefined)}</li>`).join("")
+      + join.map(([t, w]) => `<li><button type="button" class="bn" data-w="${esc(w.join(" "))}"><span class="bnt"><b>${esc(t)}</b></span></button></li>`).join("")); $("ban").hidden = !big.length;
     setHtml($("notice"), top.slice(0, 2).map(n => `<li><button type="button" data-nb="${esc(n.id)}">📌 ${esc(n.x)}</button></li>`).join("")); $("notice").hidden = !top.length; setNt();
-    const roll = bdays.map(([t, w]) => `<li><button type="button" data-w="${esc(w.join(" "))}">${esc(t)}</button></li>`).join("") + small.map(n => `<li><button type="button" data-nb="${esc(n.id)}">📢 ${esc(n.x)}</button></li>`).join("");
+    const roll = (join.length ? [] : bdays).map(([t, w]) => `<li><button type="button" data-w="${esc(w.join(" "))}">${esc(t)}</button></li>`).join("") + small.map(n => `<li><button type="button" data-nb="${esc(n.id)}">📢 ${esc(n.x)}</button></li>`).join("");
     fillRoll($("roll"), roll); $("roll").hidden = !roll;
     drawInfo(); drawBoard(); drawNew();
     const next = Math.min(...list.flatMap(n => noticeAt(n) === "soon" ? [n.s] : noticeAt(n) === "on" && n.e ? [n.e] : []));
@@ -1036,7 +1042,7 @@ async function start() {
     b.classList.remove("out"); void b.offsetWidth; // 막 나간 것도 왼쪽에서 다시 들어오게
     a.className = "out"; b.className = "on"; setTimeout(() => a.classList.remove("out"), 700);
   }
-  $("roll").onclick = e => {
+  $("roll").onclick = $("ban").onclick = e => {
     const w = e.target.closest("[data-w]")?.dataset.w.split(" "); // 생일 축하를 누르면 축하 창으로. 여러 명이면 캘린더에서 골라요
     if (w) return w.length === 1 ? cal.wish(w[0], cal.today()) : cal.open(); };
   ["ban", "notice", "roll"].forEach(i => $(i).addEventListener("click", e => { const b = e.target.closest("[data-nb]"); if (b) openNb(b.dataset.nb); }));
@@ -1789,7 +1795,7 @@ async function start() {
   function drawNoteBtn() {
     const n = noteOn ? notesIn.filter(x => !x.r).length : 0;
     $("noteBtn").hidden = $("abNote").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
-    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); $("mnN").textContent = n ? `새 쪽지 ${n}개` : "";
+    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); $("mnN").textContent = n ? `새 쪽지 ${n}개` : ""; drawInfo();
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
   const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
@@ -1974,7 +1980,6 @@ async function start() {
     if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 2500);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready())) part = "1";
-    document.querySelector("#seg .rvb").hidden = !rvOpen();
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
     $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); setNt();
@@ -1982,7 +1987,6 @@ async function start() {
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
-    $("rvn").textContent = revs ? (revs.length ? `모두 ${revs.length}개` : "첫 소감을 기다려요") : "";
     renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
     if (lg || gm || sr || nt) return;
@@ -2144,9 +2148,11 @@ async function start() {
   // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
   function setPhone() {
     const ph = !!me && innerWidth < 720, b = document.body; $("quick").hidden = !ph;
-    if (ph !== b.classList.contains("ph")) { b.classList.toggle("ph", ph); const a = document.querySelector(".acct"); (ph ? $("notice") : document.querySelector("body>header")).before(...(ph ? [a, $("quick")] : [$("quick"), a])); }
+    if (ph !== b.classList.contains("ph")) { b.classList.toggle("ph", ph); const a = document.querySelector(".acct"); (ph ? $("notice") : document.querySelector("body>header")).before(...(ph ? [a, $("quick")] : [$("quick"), a])); drawNotice(); }
     document.querySelectorAll("[data-q]").forEach(x => { const k = x.dataset.q; if (k === "s") x.hidden = !sirak?.ready(); if (k === "cal") x.hidden = !cal; if (k === part) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
   }
+  // 맨 위 "이음"을 누르면 첫 화면(무대 뒤 수다) 맨 위로
+  document.querySelector(".logo").onclick = () => { meOpen(false); if (lounge?.ready()) goPart("l"); scrollTo(0, 0); };
   $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) mnGo[b.dataset.q](); });
   function drawMenu() {
     setPhone();
@@ -2177,7 +2183,7 @@ async function start() {
   }, true);
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
   // 이미 읽어 둔 것만 써요. 따로 더 읽지 않아요
-  const INFO = { join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  const INFO = { mail: "M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700", join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
   // 종을 마지막으로 열었을 때 본 가장 새 소식의 때. 이 기기에만 적어요
   let bellSeen = 0; try { bellSeen = Number(localStorage.getItem("om-bell")) || 0; } catch (e) {}
   const bellAt = t => { if (t > bellSeen) { bellSeen = t; try { localStorage.setItem("om-bell", t); } catch (e) {} } return bellSeen; };
@@ -2191,10 +2197,14 @@ async function start() {
     const sec = (i, t, rows) => rows.length ? `<section><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO[i]}"/></svg>${t}</h2>${rows.join("")}</section>` : "";
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
+    // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
+    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [];
     if (!dock) {
-      // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때
-      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)));
-      if (bell) bellAt(last); const on = last > bellAt(); $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
+      // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls].map(x => ms(x.at)));
+      // 종은 빨간 점만. 안 읽은 쪽지 수는 옆의 종이비행기에 나와요
+      if (bell) bellAt(last); const on = last > bellSeen;
+      $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
       if (!bell) return;
     }
     const t = cal?.today() || "", md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`, left = d => { const n = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return n ? `${n}일 뒤` : "오늘"; };
@@ -2206,7 +2216,8 @@ async function start() {
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     const joins = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
     if (need.length > 6) joins.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
-    const h = sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
+    const h = sec("mail", "나에게 온 소식", [...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
+      + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", joins)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
       + sec("talk", "무대 뒤 수다", posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
@@ -2216,7 +2227,7 @@ async function start() {
   }
   for (const i of ["info", "bellL"]) $(i).addEventListener("click", e => {
     const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
-    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt();
+    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes();
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
@@ -2232,7 +2243,7 @@ async function start() {
     changed: () => { if (!lounge.ready()) lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
   // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
-  function lgClose() { goPart(lgFrom); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
+  function lgClose() { goPart(lgFrom); if (document.body.classList.contains("ph")) return scrollTo(0, 0); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
   $("lgBar").onclick = () => { if (part === "l") return lgClose(); land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
