@@ -467,7 +467,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 
 <!-- 캘린더: 오픈마이크 날짜와 생일. 속은 cal.js 가 채워요 -->
 <dialog id="calDlg" aria-labelledby="calT"><div class="dl">
-  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div>
+  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">옆으로 밀면 달이 넘어가요</p>
   <table class="cal" id="calG" aria-labelledby="calT"></table>
   <ul class="call" id="calL"></ul>
   <details class="fold" id="calR" hidden><summary>🥁 팀 연습 모아 보기 <small id="calRN"></small></summary><ul id="calRL"></ul></details>
@@ -480,11 +480,11 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <label id="prNewL" hidden>팀 이름<input id="prNew" maxlength="30" autocomplete="off"></label>
   <fieldset id="prK"><legend>언제 연습하나요?</legend><div class="pick"><label><input type="radio" name="prK" id="prKd">날짜 고르기</label><label><input type="radio" name="prK" id="prKw">매주 같은 요일</label></div></fieldset>
   <fieldset id="prDs"><legend>연습하는 날짜 <small id="prDn"></small></legend>
-    <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div>
+    <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">옆으로 밀면 달이 넘어가요</p>
     <div class="prg" id="prG"></div><p class="hint" id="prOm" hidden></p></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
-  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날은 빠져요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날과 명절, 공휴일은 빠져요. 공휴일에 연습할 때는 "날짜 고르기"로 그날만 넣어 주세요. 다른 날 쉴 때는 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
   <p class="over" id="prErr" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -742,7 +742,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.174 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.175 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -778,8 +778,8 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=7").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=8").catch(e => { console.error(e); return null; }),
+    import("./lounge.js?v=8").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=1").catch(e => { console.error(e); return null; })
   ]);
@@ -1436,8 +1436,20 @@ async function start() {
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기 ↔ 라운지
+  // 화살표로 넘기는 곳을 손가락으로도: el 을 옆으로 밀면 앞 단추(back)나 다음 단추(next)를 누른 것과 같아요. 끝이라 단추가 꺼져 있으면 그대로예요
+  function swipe(el, back, next, move = el) {
+    let p = null; el.addEventListener("touchstart", e => { p = e.touches.length === 1 && !e.target.closest("input, select, textarea") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    el.addEventListener("touchcancel", () => { p = null; });
+    el.addEventListener("touchend", e => {
+      if (!p) return; const t = e.changedTouches[0], dx = t.clientX - p.x, dy = t.clientY - p.y, b = dx < 0 ? next : back; p = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || b.disabled) return; b.click();
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) move.animate?.([{ transform: `translateX(${dx < 0 ? 40 : -40}px)`, opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+    }, { passive: true });
+  }
+  const monEl = document.querySelector(".mon"); swipe(monEl, $("prevM"), $("nextM"), monEl.querySelector("div"));
+  swipe($("calDlg"), $("calP"), $("calN"), $("calG")); swipe($("prDs"), $("prMp"), $("prMn"), $("prG"));
   let sw = null;
-  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, .mon, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
   addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
@@ -2176,7 +2188,7 @@ async function start() {
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
     changed: () => { if (!lounge.ready()) lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
   // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요

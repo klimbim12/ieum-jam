@@ -29,7 +29,7 @@ export async function squeeze(img, side, max, square) {
 }
 
 // root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, close(): 제목을 눌러 닫을 때, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ F, db, root, bar, esc, track, say, nm, face, needName, isAdmin, room, stored, close, changed }) {
+export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, face, needName, isAdmin, room, stored, close, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -63,6 +63,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     <div class="lgg"></div><button type="button" class="ghost lgm" data-l="gmore" hidden>사진 더 보기</button>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-l="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-l="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-l="post">글로 가기</button><button type="button" class="pri" data-l="shut">닫기</button></div></div></dialog>`;
   const form = $("form"), text = $("form textarea"), [file, pdfIn] = root.querySelectorAll("[type=file]"), send = $("form .pri"), list = $(".lgl"), note = $(".lgn"), box = $(".lgs"), zoom = $(".lgz");
+  swipe?.(zoom, zoom.querySelector("[data-l=prev]"), zoom.querySelector("[data-l=next]"), zoom.querySelector("img"));
 
   // ----- 읽기 -----
   function watch() {
