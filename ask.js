@@ -68,7 +68,7 @@ export function timeKinds(now) {
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const oneOf = l => l[Math.floor(Math.random() * l.length)];
-let sky = read(SKY_KEY, null), seen = read(SEEN_KEY, []), asking = null;
+let sky = read(SKY_KEY, null), seen = read(SEEN_KEY, []), asking = null, wait = 0; // wait: 날씨를 못 받으면 이때까지는 다시 묻지 않아요
 if (!Array.isArray(seen)) seen = [];
 const age = () => sky && typeof sky.at === "number" ? Math.abs(Date.now() - sky.at) : Infinity;
 
@@ -81,7 +81,7 @@ function getSky() {
       const { weather_code: c, apparent_temperature: t, wind_speed_10m: w, is_day: d } = (await r.json()).current;
       if (![c, t, w].every(Number.isFinite)) throw new Error("weather shape");
       sky = { at: Date.now(), c, t, w, d: !!d }; keep(SKY_KEY, sky); return true;
-    } catch (e) { console.warn(e); return false; } finally { asking = null; }
+    } catch (e) { console.warn(e); wait = Date.now() + FRESH; return false; } finally { asking = null; }
   })();
 }
 
@@ -97,7 +97,7 @@ function pick(skyOnly) {
 // 글 쓰는 칸 el 에 새 질문을 보여 줘요. 날씨가 늦게 오면 아직 손대지 않은 칸만 날씨 질문으로 바꿔요
 export function ask(el) {
   const q = el.placeholder = pick();
-  if (age() < FRESH) return;
+  if (age() < FRESH || Date.now() < wait) return;
   const had = age() < STALE;
   getSky().then(ok => { if (ok && !had && el.placeholder === q && !el.value && document.activeElement !== el) el.placeholder = pick(true); });
 }
