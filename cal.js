@@ -100,15 +100,17 @@ export function createCal(o) {
   const dow = d => new Date(d + "T00:00:00Z").getUTCDay(), dayT = d => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${DAYS[dow(d)]}요일`;
   const color = t => { const i = o.base.indexOf(t); return i < 0 ? MORE[[...t].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % MORE.length] : BASE[i % BASE.length]; };
   const order = (a, b) => (a.s || "99").localeCompare(b.s || "99") || (o.base.indexOf(a.team) + 99) % 99 - (o.base.indexOf(b.team) + 99) % 99 || a.team.localeCompare(b.team, "ko");
-  // 오픈마이크 하는 날(운영자가 바꾼 날짜도)에는 매주 연습이 안 보여요. 날짜를 골라 넣은 연습은 보여요
+  // 오픈마이크 하는 날(운영자가 바꾼 날짜도)에는 연습을 넣을 수 없어요. 이미 넣은 연습도 그날은 안 보이고, 날짜가 바뀌면 다시 보여요 (보안 규칙의 practice 도 같은 날을 막아요)
   const omDay = d => d.slice(0, 7) >= o.start && iso(o.openDay(d.slice(0, 7))) === d;
-  const on = d => prs.filter(p => p.d ? p.d === d : p.w === dow(d) && !omDay(d)).sort(order), rests = (p, d) => (p.off || []).includes(d);
+  // 한 팀은 하루에 한 번만 보여요. 날짜를 골라 넣은 연습이 매주 연습보다 먼저예요
+  const once = l => [...l].sort((a, b) => !a.d - !b.d || order(a, b) || a.id.localeCompare(b.id)).filter((p, i, a) => a.findIndex(x => x.team === p.team) === i);
+  const on = d => omDay(d) ? [] : once(prs.filter(p => p.d ? p.d === d : p.w === dow(d))).sort(order), rests = (p, d) => (p.off || []).includes(d);
   const tag = (p, no) => `<span class="pt${no ? " no" : ""}" style="--tc:${color(p.team)}">${o.esc(p.team)}</span>`;
   // 매주 연습과 앞으로 할 하루 연습을 한 줄씩 모아 봐요
   function drawPr() {
     $("calPr").hidden = !prOk; $("calR").hidden = true; const t = today(), l = prs.filter(p => !p.d || p.d >= t); if (!l.length) return;
     $("calR").hidden = false; $("calRN").textContent = `${l.length}개`;
-    $("calRL").innerHTML = l.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.w + 6) % 7 - (b.w + 6) % 7 || order(a, b)).map(p => `<li><button type="button" data-pe="${o.esc(p.id)}"${prOk ? "" : " disabled"}>${tag(p)}<span>${p.d ? dayT(p.d) : `매주 ${DAYS[p.w]}요일`}${p.s ? " " + span(p) : ""}</span>${prOk ? "<u>고치기</u>" : ""}</button></li>`).join("");
+    $("calRL").innerHTML = l.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.w + 6) % 7 - (b.w + 6) % 7 || order(a, b)).map(p => `<li><button type="button" data-pe="${o.esc(p.id)}"${prOk ? "" : " disabled"}>${tag(p)}<span>${p.d ? dayT(p.d) : `매주 ${DAYS[p.w]}요일`}${p.s ? " " + span(p) : ""}${p.d && omDay(p.d) ? "<br>오픈마이크 날이라 연습에서 빠졌어요" : ""}</span>${prOk ? "<u>고치기</u>" : ""}</button></li>`).join("");
   }
   // 날짜 고르기: 달력에서 여러 날을 눌러 골라요. 고칠 때는 하루만 골라 옮겨요
   let pkM = "", pk = new Set(), kindSet = false;
@@ -116,7 +118,8 @@ export function createCal(o) {
     const t = today(), n = new Date(Date.UTC(Number(pkM.slice(0, 4)), Number(pkM.slice(5)), 0)).getUTCDate(), l = [...pk].sort();
     $("prMt").textContent = `${pkM.slice(0, 4)}년 ${Number(pkM.slice(5))}월`; $("prMp").disabled = pkM <= t.slice(0, 7); $("prMn").disabled = pkM >= LAST + "-12";
     $("prDn").textContent = l.length ? l.map(d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`).join(", ") : pid ? "" : "여러 날을 골라도 돼요";
-    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}" aria-pressed="${pk.has(d)}"${d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}>${i + 1}</button>`; }).join("");
+    const om = o.openDay(pkM), omIn = omDay(iso(om)); $("prOm").hidden = !omIn; $("prOm").textContent = omIn ? `🎤 ${dayT(iso(om))}은 오픈마이크 하는 날이라 연습을 넣을 수 없어요.` : "";
+    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}${omDay(d) ? " 오픈마이크" : ""}" aria-pressed="${pk.has(d)}"${omDay(d) || d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}>${i + 1}</button>`; }).join("");
   }
   const err = t => { $("prErr").textContent = t; $("prErr").hidden = !t; if (t) $("prErr").scrollIntoView({ block: "nearest" }); };
   $("prG").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; const d = b.dataset.d; if (pid) pk = new Set([d]); else if (!pk.delete(d)) pk.add(d); err(""); drawPick(); $("prG").querySelector(`[data-d="${d}"]`).focus(); };
@@ -126,13 +129,13 @@ export function createCal(o) {
   const guess = () => { const t = $("prTeam").value; setKind(!t || FREE.includes(t) || prs.some(p => !p.d && p.team === t)); };
   $("prKd").onchange = $("prKw").onchange = () => { kindSet = true; setKind($("prKd").checked); };
   function editPr(id) {
-    const p = prs.find(x => x.id === id); pid = p ? id : null; pArm = null; kindSet = !!p; pk = new Set(p?.d ? [p.d] : []); pkM = p?.d ? p.d.slice(0, 7) : [cur || "", today().slice(0, 7)].sort()[1];
+    const p = prs.find(x => x.id === id); pid = p ? id : null; pArm = null; kindSet = !!p; pk = new Set(p?.d && !omDay(p.d) ? [p.d] : []); pkM = p?.d ? p.d.slice(0, 7) : [cur || "", today().slice(0, 7)].sort()[1];
     const l = [...new Set([...o.teams(), ...prs.map(x => x.team)])];
     $("prT").textContent = p ? "연습 일정 고치기" : "연습 일정 넣기";
     $("prTeam").innerHTML = l.map(t => `<option value="${o.esc(t)}">${o.esc(t)}</option>`).join("") + '<option value="">다른 팀 (이름 적기)</option>';
     $("prTeam").value = p ? p.team : l[0]; $("prNew").value = ""; newTeam();
     $("prW").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="${p ? "radio" : "checkbox"}" name="prW" value="${w}"${p?.w === w ? " checked" : ""}>${DAYS[w]}</label>`).join("");
-    $("prMany").hidden = !!p; $("prS").value = p?.s || ""; $("prE").value = p?.e || ""; $("prDel").hidden = !p; $("prDel").textContent = "일정 지우기"; $("prK").hidden = !!p; if (p) setKind(!!p.d); else guess(); drawPick();
+    $("prMany").hidden = !!p; $("prS").value = p?.s || ""; $("prE").value = p?.e || ""; $("prDel").hidden = !p; $("prDel").textContent = p && !p.d ? "매주 일정 지우기" : "일정 지우기"; $("prK").hidden = !!p; if (p) setKind(!!p.d); else guess(); drawPick();
     $("prDlg").showModal(); $("prDlg").scrollTop = 0;
   }
   const newTeam = () => { const v = !$("prTeam").value; $("prNewL").hidden = !v; $("prNew").required = v; };
@@ -142,20 +145,22 @@ export function createCal(o) {
     ev.preventDefault(); if (!prOk) return;
     const team = $("prTeam").value || $("prNew").value.trim(), ws = [...$("prW").querySelectorAll(":checked")].map(x => Number(x.value)), s = $("prS").value, e = $("prE").value, byDay = $("prKd").checked, ds = [...pk].sort(); if (!team) return;
     if (byDay ? !ds.length : !ws.length) return err(byDay ? "연습하는 날짜를 골라 주세요." : "연습하는 요일을 골라 주세요.");
+    const mic = byDay && ds.find(omDay); if (mic) { pk.delete(mic); drawPick(); return err(`${dayT(mic)}은 오픈마이크 하는 날이라 연습을 넣을 수 없어요. 다른 날을 골라 주세요.`); }
     if (e && !s) return err("시작 시간도 적어 주세요.");
     if (e && e <= s) return err("끝나는 시간이 시작 시간보다 늦어야 해요.");
-    const same = p => p.id !== pid && p.team === team && (p.s || "") === s, dup = byDay && ds.find(d => on(d).some(p => same(p) && !rests(p, d)));
-    if (dup) return err(`${team} 팀은 ${dayT(dup)}에 이미 같은 일정이 있어요.`);
-    if (!byDay && prs.some(p => same(p) && !p.d && ws.includes(p.w))) return err("이 팀은 그 요일에 이미 같은 일정이 있어요.");
+    const same = p => p.id !== pid && p.team === team && (p.s || "") === s, dup = byDay && ds.find(d => on(d).some(p => p.id !== pid && p.team === team && (p.d || same(p) && !rests(p, d))));
+    if (dup) return err(`${team} 팀은 ${dayT(dup)}에 이미 연습 일정이 있어요. 그 일정을 눌러 고쳐 주세요.`);
+    if (!byDay && prs.some(p => p.id !== pid && p.team === team && !p.d && ws.includes(p.w))) return err("이 팀은 그 요일에 이미 매주 일정이 있어요. 그 일정을 눌러 고쳐 주세요.");
     const was = prs.find(p => p.id === pid), v = k => ({ team, ...(byDay ? { d: k } : { w: k }), ...(s ? { s } : {}), ...(e ? { e } : {}), off: !byDay && was?.w === k ? was.off || [] : [] });
     $("prDlg").close();
     try {
-      const b = o.F.writeBatch(o.db); (byDay ? ds : ws).forEach(k => b.set(pid ? doc(o.db, "practice", pid) : doc(collection(o.db, "practice")), v(k)));
-      await o.track(() => b.commit())(); o.say("✓ 연습 일정을 저장했어요 · 모두에게 보여요", true);
+      // 보안 규칙이 날짜마다 그 달의 오픈마이크 날을 읽어서(한 번에 20번까지) 8개씩 나눠 저장해요
+      const ks = byDay ? ds : ws, bs = []; ks.forEach((k, i) => { if (i % 8 === 0) bs.push(o.F.writeBatch(o.db)); bs.at(-1).set(pid ? doc(o.db, "practice", pid) : doc(collection(o.db, "practice")), v(k)); });
+      await o.track(() => Promise.all(bs.map(b => b.commit())))(); o.say("✓ 연습 일정을 저장했어요 · 모두에게 보여요", true);
     } catch (er) { o.fail(er); }
   };
   $("prDel").onclick = () => {
-    if (!pArm) { pArm = true; $("prDel").textContent = "정말 지울까요? 한 번 더 눌러요"; return; }
+    if (!pArm) { pArm = true; const p = prs.find(x => x.id === pid); $("prDel").textContent = p && !p.d ? `모든 ${DAYS[p.w]}요일에서 지워져요. 한 번 더 눌러요` : "정말 지울까요? 한 번 더 눌러요"; return; }
     $("prDlg").close(); const b = FIRST.find(x => x.id === pid), ref = doc(o.db, "practice", pid);
     (b ? setDoc(ref, { team: b.team, w: b.w, off: ["gone"] }) : deleteDoc(ref)).then(() => o.say("✓ 연습 일정을 지웠어요", true)).catch(o.fail);
   };
