@@ -422,7 +422,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button><a href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener">이음 유튜브 채널</a></section>
   <section class="mng" data-in><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
-  <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
+  <section class="mng"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</h3><button type="button" data-guide="1">1부 사용법</button><button type="button" data-guide="2">2부 사용법</button><button type="button" data-guide="3">새 기능 사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
 </nav></dialog>
@@ -652,9 +652,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 </div></dialog>
 
 <dialog id="guideDlg" style="width:min(720px,100vw - 16px)"><div class="dl" style="padding:12px">
-  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button></div>
-  <img id="guideImg1" data-src="guide1.webp?v=2" width="1080" height="3455" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
-  <img id="guideImg2" data-src="guide2.webp?v=2" width="1080" height="5019" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 8 고칠 때는 두 번 눌러 확인, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <div class="bar" id="guideTabs" style="margin:0 0 10px"><button type="button" class="tab gtab" data-g="1" aria-pressed="true">1부 사용법</button><button type="button" class="tab gtab" data-g="2" aria-pressed="false">2부 사용법</button><button type="button" class="tab gtab" data-g="3" aria-pressed="false">새 기능 사용법</button></div>
+  <img id="guideImg1" data-src="guide1.webp?v=3" width="1080" height="3614" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 1부 여는무대를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg2" data-src="guide2.webp?v=3" width="1080" height="5285" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 2부 자유무대를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 악보 보기, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
+  <img id="guideImg3" data-src="guide3.webp?v=1" width="1080" height="3302" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더 보기와 내 생일 적기, 5 편지 봉투에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기" style="width:100%;height:auto;border-radius:12px;display:block" hidden>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
     <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
@@ -700,7 +701,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.157 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.158 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -2272,7 +2273,7 @@ async function start() {
   };
 }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-// 사용법 팝업: 앱을 열 때 한 번만 (1부·2부 탭으로 둘 다 볼 수 있음). 지금 보는 부의 그림이 먼저 보여요.
+// 사용법 팝업: 앱을 열 때 한 번만 (탭으로 1부·2부·새 기능을 모두 볼 수 있음). 지금 보는 부의 그림이 먼저 보여요.
 // "하루" / "1주일" / "30일" 동안 열지 않기는 누른 때부터 세고, 이 기기에만 저장돼요
 {
   const gd = document.getElementById("guideDlg");
@@ -2282,13 +2283,12 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   const showG = g => {
     gNow = g;
     const im = document.getElementById("guideImg" + g); if (!im.getAttribute("src")) im.src = im.dataset.src; // 그림은 볼 때만 받아요
-    document.getElementById("guideImg1").hidden = g !== "1";
-    document.getElementById("guideImg2").hidden = g !== "2";
+    ["1", "2", "3"].forEach(n => document.getElementById("guideImg" + n).hidden = g !== n);
     document.querySelectorAll("#guideTabs [data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
     gd.querySelector(".dl").scrollTop = 0;
   };
   const openG = g => { showG(g); if (!gd.open) gd.showModal(); };
-  document.getElementById("guideBtn").onclick = () => openG(curPart());
+  document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => openG(b.dataset.guide)); // 전체 메뉴의 사용법 세 줄
   document.getElementById("guideTabs").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) showG(b.dataset.g); });
   document.getElementById("guideRow").addEventListener("click", e => {
     const b = e.target.closest("[data-hide]"); if (!b) return;
