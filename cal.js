@@ -42,7 +42,7 @@ export function holidays(y) {
 }
 
 const CSS = `
-#calBtn{display:block;width:100%;min-height:52px;margin-top:14px;padding:0 16px;border-radius:16px;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff);font-size:19px;font-weight:700}
+#calBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:14px;padding:0 16px;border-radius:16px;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff);font-size:19px;font-weight:700}#calBtn[hidden]{display:none}#calBtn svg{width:26px;height:26px;flex:none}
 .calf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.calf button{min-height:48px;padding:4px 8px;font-size:15px;line-height:1.3}.calf button:last-child:nth-child(odd){grid-column:1/-1}
 .cal td button{display:block;width:100%;min-height:0;padding:0;border-radius:6px;font:inherit;line-height:1.3;color:inherit;overflow-wrap:anywhere}.call button{min-height:40px;margin:-6px 0;padding:0 8px 0 0;text-align:left;border-radius:8px}.call button u{color:var(--acc);font-size:14px;font-weight:700;text-underline-offset:3px;white-space:nowrap}
 #calDlg.full{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain}.full .dl{padding:calc(12px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
