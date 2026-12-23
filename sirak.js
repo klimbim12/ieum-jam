@@ -3,6 +3,7 @@
 // poemComments/{id} = { r: 어느 시, u: 쓴 사람, x: 글, at }
 // readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, u: 신청한 회원, at }
 // 1부에서 시락이 몇 번째인지와 낭송 순서는 다른 팀처럼 stageOrder 에 저장해요 (index.html 의 p1Order)
+// 오늘의 시는 poems.js 에 들어 있어요. 저작권 보호 기간이 끝난 시만 넣고, 한국 날짜로 하루에 한 편씩, 그 철에 어울리는 시를 차례로 보여 줘요
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴에도 1부에도 안 보여요
 const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 많은 시는 접어 둬요
 export const SIRAK = "시락";
@@ -12,7 +13,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), commit = track(b => b.commit());
-  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false;
+  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null;
   const coms = new Map(), subs = new Map(), els = new Map(), all = new Set(), wide = new Set(); // 시 id 마다: 댓글, 댓글 듣기, 화면 조각, 댓글을 다 펼친 시, 접지 않고 펼친 시
 
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
@@ -23,6 +24,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const can = r => r.u === me || isAdmin();
 
   root.innerHTML = `<div class="srt"><div><h2 id="srT">시락실 <small lang="zh-Hant">詩樂室</small></h2><p>시를 쓰고 읽고 나누는 방</p></div><button type="button" class="pri" data-s="new">시 올리기</button></div>
+    <article class="rvc srday" aria-label="오늘의 시" hidden></article>
     <div class="srm"><h3></h3><p class="hint"></p><ol></ol><button type="button" class="join" data-s="read" style="--pc:var(--acc)">+ 시 낭송 신청</button></div>
     <div class="srk" role="group" aria-label="시 고르기"><button type="button" class="tab2" data-s="all">모두</button><button type="button" class="tab2" data-s="own">자작시</button><button type="button" class="tab2" data-s="love">좋아하는 시</button></div>
     <p class="empty" role="status" hidden></p><div class="srl"></div><button type="button" class="ghost lgm" data-s="more" hidden>시 더 보기</button>`;
@@ -63,10 +65,23 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const drop = id => { subs.get(id)?.(); subs.delete(id); coms.delete(id); };
   const readsOf = m => (reads || []).filter(r => r.m === m).sort((a, b) => ms(a.at) - ms(b.at));
 
+  // ----- 오늘의 시: 모두가 같은 날 같은 시를 봐요 -----
+  const dayPoem = () => { // 한국 날짜가 같으면 누구에게나 같은 시
+    const t = Date.now() + 9 * 36e5, w = ["겨울", "봄", "여름", "가을"][Math.floor((new Date(t).getUTCMonth() + 1) % 12 / 3)], l = daily.filter(p => !p.w || p.w === w);
+    return l[Math.floor(t / 864e5) % l.length];
+  };
+  function drawDay() {
+    const e = $(".srday"); e.hidden = !daily?.length; if (e.hidden) return;
+    const p = dayPoem(), d = new Date(Date.now() + 9 * 36e5), l = p.x.split("\n"), long = !wide.has(p.s) && l.length > LONG;
+    set(e, `<div class="srdh"><b>오늘의 시</b> ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일</div><h3>${esc(p.t)} <small>${esc(p.a)}${p.tr ? `, ${esc(p.tr)} 옮김` : ""}</small></h3><p class="srx">${esc(long ? l.slice(0, LONG - 6).join("\n") : p.x)}</p>${long ? `<button type="button" class="sro" data-s="dopen">시 끝까지 보기</button>` : ""}
+      <div class="act">${over() ? "" : `<button type="button" class="hb" data-s="dread">🎙️ 낭송 신청</button>`}<a class="srsrc" href="${esc(p.s)}" target="_blank" rel="noopener">출처: ${p.b ? `『${esc(p.b)}』, ` : ""}위키문헌 ↗</a></div>`);
+  }
+  document.addEventListener("visibilitychange", () => { if (on && !document.hidden) drawDay(); }); // 자정을 넘겨 다시 열었을 때
+
   // ----- 그리기 -----
   function draw() {
     if (!me || !on || !api.ready()) return;
-    const m = month(), end = over(), l = api.reads(m);
+    drawDay(); const m = month(), end = over(), l = api.reads(m);
     set($(".srm h3"), `${Number(m.slice(5))}월의 시락 <small lang="zh-Hant">詩樂</small>`);
     set($(".srm .hint"), `${esc(head())} 1부에서 시를 낭송하는 시간이에요. ${end ? "이 달은 끝났어요." : "내가 쓴 시도, 좋아하는 시도 좋아요. 누구나 할 수 있어요."}`);
     set($(".srm ol"), l.map(r => `<li>${line(r)}${can(r) && !end ? `<span class="mv"><button type="button" data-s="redit" data-r="${esc(r.id)}" aria-label="낭송 신청 고치기">✎</button><button type="button" data-s="rdel" data-r="${esc(r.id)}" style="color:var(--acc)">${armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`).join("") || `<li class="none">${end ? "낭송 신청이 없었어요." : "아직 신청한 분이 없어요. 첫 낭송을 맡아 보세요!"}</li>`);
@@ -142,6 +157,8 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   // ----- 누르기 -----
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-s]"), k = b?.dataset.s; if (!k || !api.ready()) return;
+    if (k === "dopen") { wide.add(dayPoem().s); return drawDay(); }
+    if (k === "dread") { const t = dayPoem().t; return ask(() => openRead({ t })); }
     const card = b.closest("article"), p = card && poems.find(x => x.id === card.dataset.id), r = b.dataset.r && reads.find(x => x.id === b.dataset.r); if (card && !p) return;
     const key = k === "del" ? p.id : k === "cdel" ? b.dataset.c : k === "rdel" ? b.dataset.r : null;
     if (key && armed !== key) { armed = key; return draw(); } // 지우기는 한 번 더 눌러야 지워요
@@ -184,6 +201,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     // 시락실을 열고 닫을 때 (바깥 render 가 불러요). 시에 쓰는 글씨체는 처음 열 때 받아요
     open(v) {
       if (v && !font) { font = true; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"; document.head.append(l); }
+      if (v && !daily) import("./poems.js?v=1").then(m => { daily = m.POEMS; draw(); }, e => console.warn(e));
       if (on && !v) armed = null;
       on = v; root.hidden = !v; draw();
     },
