@@ -1,7 +1,7 @@
 // 시락실: 시를 나누는 방과, 1부 중간의 시 낭송 순서 "시락(詩樂)" 신청 (index.html 이 불러요)
 // poems/{id} = { t: 제목, a: 시인(빈칸이면 자작시), x: 자작시는 시, 다른 시인의 시는 느낌, u: 올린 사람, h: 하트 누른 회원들, at: 올린 때, ed: 고쳤는지 }
 // poemComments/{id} = { r: 어느 시, u: 쓴 사람, x: 글, at }
-// readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, a: 시인(빈칸이면 자작시), u: 신청한 회원, at }
+// readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, u: 신청한 회원, at }
 // 1부에서 시락이 몇 번째인지와 낭송 순서는 다른 팀처럼 stageOrder 에 저장해요 (index.html 의 p1Order)
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴에도 1부에도 안 보여요
 const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 많은 시는 접어 둬요
@@ -19,8 +19,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const ms = t => t?.toMillis?.() ?? Date.now(), row = d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
   const when = t => { const d = new Date(ms(t)), y = d.getFullYear(); return (y === new Date().getFullYear() ? "" : y + "/") + `${d.getMonth() + 1}/${d.getDate()}`; };
   const fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
-  const poet = r => r.a ? esc(r.a) : "자작시";
-  const line = r => `<b>${esc(r.n)}</b> <span>「${esc(r.t)}」 <small>${poet(r)}</small></span>`;
+  const line = r => `<b>${esc(r.n)}</b> <span>「${esc(r.t)}」</span>`;
   const can = r => r.u === me || isAdmin();
 
   root.innerHTML = `<div class="srt"><div><h2 id="srT">시락실 <small lang="zh-Hant">詩樂室</small></h2><p>시를 쓰고 읽고 나누는 방</p></div><button type="button" class="pri" data-s="new">시 올리기</button></div>
@@ -30,23 +29,20 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const list = $(".srl"), note = $(".empty");
 
   const box = document.createElement("div"); document.body.append(box);
-  const kind = (name, own, other) => `<div class="pick" style="--pc:var(--acc)"><label><input type="radio" name="${name}" value="own" checked>${own}</label><label><input type="radio" name="${name}" value="love">${other}</label></div>`;
-  box.innerHTML = `<dialog aria-labelledby="srPH" class="srd"><form class="dl"><h2 id="srPH"></h2>${kind("srk1", "내가 쓴 시", "다른 시인의 시")}
+  box.innerHTML = `<dialog aria-labelledby="srPH" class="srd"><form class="dl"><h2 id="srPH"></h2><div class="pick" style="--pc:var(--acc)"><label><input type="radio" name="srk1" value="own" checked>내가 쓴 시</label><label><input type="radio" name="srk1" value="love">다른 시인의 시</label></div>
       <input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off"><input name="a" placeholder="시인 이름" aria-label="시인 이름" maxlength="40" autocomplete="off">
       <textarea name="x" rows="10"></textarea><p class="hint"></p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">올리기</button></div></form></dialog>
     <dialog aria-labelledby="srRH"><form class="dl"><p class="monl"></p><h2 id="srRH"></h2><input name="n" placeholder="낭송하는 분 이름" aria-label="낭송하는 분 이름" required maxlength="20" autocomplete="off">
-      ${kind("srk2", "내가 쓴 시", "다른 시인의 시")}<input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off"><input name="a" placeholder="시인 이름" aria-label="시인 이름" maxlength="40" autocomplete="off">
+      <input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off">
       <p class="hint">1부 공연 순서의 "시락" 자리에 바로 보여요.</p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">신청</button></div></form></dialog>`;
   const [pDlg, rDlg] = box.querySelectorAll("dialog"), pf = pDlg.querySelector("form"), rf = rDlg.querySelector("form");
-  // form.a 처럼 이름으로 찾으면 라디오와 헷갈릴 일이 없게 칸을 미리 찾아 둬요
-  const at = (f, n) => f.querySelector(`[name="${n}"]`), isOwn = f => f.querySelector("[type=radio]:checked").value === "own", pick = (f, own) => { f.querySelector(`[value=${own ? "own" : "love"}]`).checked = true; };
-  function shape(f) {
-    const own = isOwn(f), a = at(f, "a"), x = at(f, "x"); a.hidden = own; a.required = !own;
-    if (!x) return;
+  const at = (f, n) => f.querySelector(`[name="${n}"]`), isOwn = () => pf.querySelector("[type=radio]:checked").value === "own";
+  function shape() { // 내가 쓴 시인지 다른 시인의 시인지에 맞춰 칸을 바꿔요
+    const own = isOwn(), a = at(pf, "a"), x = at(pf, "x"); a.hidden = own; a.required = !own;
     x.maxLength = own ? 3000 : 500; x.required = own; x.placeholder = own ? "시를 적어 주세요. 줄을 바꾼 그대로 보여요." : "이 시를 좋아하는 까닭이나 느낌을 적어 주세요."; x.setAttribute("aria-label", own ? "시" : "느낌");
-    f.querySelector(".hint").textContent = own ? "로그인한 회원에게만 보여요." : "다른 시인의 시는 저작권이 있을 수 있어요. 시 전체를 옮겨 적지 말고 제목과 시인, 느낌만 적어 주세요.";
+    pf.querySelector(".hint").textContent = own ? "로그인한 회원에게만 보여요." : "다른 시인의 시는 저작권이 있을 수 있어요. 시 전체를 옮겨 적지 말고 제목과 시인, 느낌만 적어 주세요.";
   }
-  for (const d of [pDlg, rDlg]) { d.addEventListener("change", () => shape(d.querySelector("form"))); d.querySelector("[data-x]").onclick = () => d.close(); }
+  pDlg.addEventListener("change", shape); for (const d of [pDlg, rDlg]) d.querySelector("[data-x]").onclick = () => d.close();
 
   // ----- 읽기 -----
   function watch() {
@@ -109,12 +105,12 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
 
   // ----- 시 올리기와 고치기 -----
   function openPoem(p) {
-    if (p || poemId) { pf.reset(); if (p) { pick(pf, !p.a); for (const k of ["t", "a", "x"]) at(pf, k).value = p[k]; } } // 새로 쓰다 닫은 시는 그대로 남아 있어요
+    if (p || poemId) { pf.reset(); if (p) { pf.querySelector(`[value=${p.a ? "love" : "own"}]`).checked = true; for (const k of ["t", "a", "x"]) at(pf, k).value = p[k]; } } // 새로 쓰다 닫은 시는 그대로 남아 있어요
     poemId = p?.id || null; pDlg.querySelector("h2").textContent = p ? "시 고치기" : "시 올리기"; pf.querySelector(".row .pri").textContent = p ? "저장" : "올리기";
-    shape(pf); pDlg.showModal(); if (!p) at(pf, "t").focus();
+    shape(); pDlg.showModal(); if (!p) at(pf, "t").focus();
   }
   pf.onsubmit = e => {
-    e.preventDefault(); const own = isOwn(pf), t = at(pf, "t").value.trim(), a = own ? "" : at(pf, "a").value.trim(), x = at(pf, "x").value.replace(/^\s*\n|\s+$/g, ""), b = pf.querySelector(".row .pri"); // 첫 줄 들여쓰기는 남겨요
+    e.preventDefault(); const own = isOwn(), t = at(pf, "t").value.trim(), a = own ? "" : at(pf, "a").value.trim(), x = at(pf, "x").value.replace(/^\s*\n|\s+$/g, ""), b = pf.querySelector(".row .pri"); // 첫 줄 들여쓰기는 남겨요
     if (!t || (!own && !a) || (own && !x)) return at(pf, !t ? "t" : own ? "x" : "a").focus();
     if (!own && x.length > 500) return say("느낌은 500자까지 적을 수 있어요.");
     b.disabled = true; const id = poemId;
@@ -129,17 +125,16 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
 
   // ----- 낭송 신청과 고치기 -----
   function openRead(r) {
-    readId = r?.id || null; readM = r?.m || month(); rf.reset(); at(rf, "n").value = r?.n || nm(me);
-    if (r) { pick(rf, !r.a); at(rf, "t").value = r.t || ""; at(rf, "a").value = r.a || ""; }
+    readId = r?.id || null; readM = r?.m || month(); at(rf, "n").value = r?.n || nm(me); at(rf, "t").value = r?.t || "";
     rDlg.querySelector("h2").textContent = readId ? "시 낭송 신청 고치기" : "시 낭송 신청"; rDlg.querySelector(".monl").textContent = head() + " 1부"; rf.querySelector(".row .pri").textContent = readId ? "저장" : "신청";
-    shape(rf); rDlg.showModal(); if (!r) at(rf, "t").focus();
+    rDlg.showModal(); if (!r) at(rf, "t").focus();
   }
   rf.onsubmit = e => {
-    e.preventDefault(); const own = isOwn(rf), n = at(rf, "n").value.trim(), t = at(rf, "t").value.trim(), a = own ? "" : at(rf, "a").value.trim(), b = rf.querySelector(".row .pri");
-    if (!n || !t || (!own && !a)) return at(rf, !n ? "n" : !t ? "t" : "a").focus();
+    e.preventDefault(); const n = at(rf, "n").value.trim(), t = at(rf, "t").value.trim(), b = rf.querySelector(".row .pri");
+    if (!n || !t) return at(rf, !n ? "n" : "t").focus();
     if (over()) { rDlg.close(); return late(); }
     b.disabled = true; const id = readId;
-    (id ? upd(doc(READS, id), { n, t, a }) : add(READS, { m: readM, n, t, a, u: me, at: serverTimestamp() }))
+    (id ? upd(doc(READS, id), { n, t }) : add(READS, { m: readM, n, t, u: me, at: serverTimestamp() }))
       .then(() => { rDlg.close(); say(id ? "✓ 낭송 신청을 고쳤어요" : "✓ 시 낭송을 신청했어요 · 1부 시락 자리에 보여요", true); }).catch(fail).finally(() => { b.disabled = false; });
   };
   const dropRead = id => del(doc(READS, id)).then(() => say("✓ 낭송 신청을 지웠어요", true)).catch(fail);
@@ -153,7 +148,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     armed = null;
     if (k === "new") return needName(() => openPoem());
     if (k === "read") return ask(() => openRead());
-    if (k === "recite") return ask(() => openRead({ t: p.t, a: p.a || (p.u === me ? "" : nm(p.u)) }));
+    if (k === "recite") return ask(() => openRead({ t: p.t }));
     if (k === "redit" && r) return openRead(r);
     if (k === "rdel") dropRead(key);
     if (k === "edit") return openPoem(p);
