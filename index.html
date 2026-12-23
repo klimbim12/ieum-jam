@@ -472,7 +472,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <div class="prg" id="prG"></div></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
-  <p class="hint" id="prH">매주 되풀이돼요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날은 빠져요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
   <p class="over" id="prErr" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -728,7 +728,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.162 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.164 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -764,7 +764,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=5").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=7").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);

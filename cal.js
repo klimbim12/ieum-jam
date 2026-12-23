@@ -68,8 +68,8 @@ const CSS = `
 
 // 팀 색. 1부에 늘 있는 팀은 차례대로, 다른 팀은 이름으로 정해져서 언제나 같은 색이에요. 모두 흰 글씨가 잘 보이는 색
 const BASE = ["#1864ab", "#2b7a35", "#862e9c", "#b04a00", "#0b7285", "#c2255c"], MORE = ["#5f3dc4", "#6b5900", "#495057", "#7a3b1d"];
-// 처음부터 들어 있는 매주 연습 [요일, 팀], 모두 오후 6시~9시. 고치거나 쉬면 practice/base{요일} 에 적히고, 지우면 그 자리의 off 에 "gone" 을 적어 숨겨요
-const FIRST = [[1, "바라"], [2, "자아실현"], [3, "뮤스"], [4, "한새"]].map(([w, team]) => ({ id: "base" + w, team, w, s: "18:00", e: "21:00", off: [] }));
+// 처음부터 들어 있는 매주 연습 [요일, 팀]. 월~목은 오후 6시~9시, 금요일은 시간 없이. 고치거나 쉬면 practice/base{요일} 에 적히고, 지우면 그 자리의 off 에 "gone" 을 적어 숨겨요
+const FIRST = [[1, "바라"], [2, "자아실현"], [3, "뮤스"], [4, "한새"], [5, "달의이름"]].map(([w, team]) => ({ id: "base" + w, team, w, ...(w < 5 ? { s: "18:00", e: "21:00" } : {}), off: [] }));
 const FREE = ["달의이름", "밴드 병아리"]; // 그때그때 날짜를 정하는 팀. 고르면 날짜 고르기가 먼저 나와요
 const DAYS = "일월화수목금토", clock = t => { const [h, m] = t.split(":").map(Number); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${m ? ` ${m}분` : ""}`; };
 const span = p => !p.s ? "" : clock(p.s) + (p.e ? "~" + (p.s < "12:00" === p.e < "12:00" ? clock(p.e).slice(3) : clock(p.e)) : "");
@@ -100,7 +100,9 @@ export function createCal(o) {
   const dow = d => new Date(d + "T00:00:00Z").getUTCDay(), dayT = d => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${DAYS[dow(d)]}요일`;
   const color = t => { const i = o.base.indexOf(t); return i < 0 ? MORE[[...t].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % MORE.length] : BASE[i % BASE.length]; };
   const order = (a, b) => (a.s || "99").localeCompare(b.s || "99") || (o.base.indexOf(a.team) + 99) % 99 - (o.base.indexOf(b.team) + 99) % 99 || a.team.localeCompare(b.team, "ko");
-  const on = d => prs.filter(p => p.d ? p.d === d : p.w === dow(d)).sort(order), rests = (p, d) => (p.off || []).includes(d);
+  // 오픈마이크 하는 날(운영자가 바꾼 날짜도)에는 매주 연습이 안 보여요. 날짜를 골라 넣은 연습은 보여요
+  const omDay = d => d.slice(0, 7) >= o.start && iso(o.openDay(d.slice(0, 7))) === d;
+  const on = d => prs.filter(p => p.d ? p.d === d : p.w === dow(d) && !omDay(d)).sort(order), rests = (p, d) => (p.off || []).includes(d);
   const tag = (p, no) => `<span class="pt${no ? " no" : ""}" style="--tc:${color(p.team)}">${o.esc(p.team)}</span>`;
   // 매주 연습과 앞으로 할 하루 연습을 한 줄씩 모아 봐요
   function drawPr() {
