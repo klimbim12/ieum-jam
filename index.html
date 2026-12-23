@@ -229,7 +229,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .dock:is(.noL,.noR) :is(.wrap,.acct){max-width:none}.dock:is(.noL,.noR) main.wrap #p1Main{max-width:1240px;margin:0 auto}.dock:is(.noL,.noR) #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
-#info h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}#info section:first-child h2{margin-top:0}#info h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
@@ -239,7 +239,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
 .nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
-#info .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}#info [data-ntw]{margin:4px 6px;font-size:15px}
+:is(#info,#bellL) .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}:is(#info,#bellL) [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
@@ -296,8 +296,15 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .acts{position:absolute;right:16px;top:var(--top);display:flex;gap:6px}
 .act1{position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff)}.act1 svg,.mnh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pln{width:1.3em;height:1.3em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}#menuBtn.new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
+.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
 .top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(+header #art){--top:44px}.acct:has(+header #lights){--top:70px}}
+@media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
+.logo,#quick{display:none}#bellL{max-height:65vh;overflow:auto;overscroll-behavior:contain}
+/* 휴대폰(body.ph): 맨 윗줄은 이름과 선 아이콘, 그 아래 자주 가는 곳 네 개. 1부·2부·캘린더 큰 단추는 거기로 옮겨서 감춰요 */
+.ph .acct{height:auto;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}.ph .logo{display:block;flex:1;font:400 clamp(15px,calc((100vw - 224px)/7.6),24px)/1.2 "Black Han Sans",sans-serif;white-space:nowrap;color:var(--ink)}.logo i{font-style:normal;color:var(--acc)}
+.ph .acts{position:static;flex:none;gap:0;align-items:center}.ph .act1{width:38px;background:none;color:var(--ink)}.ph .act1 svg{stroke-width:1.7}.ph .act1 b{right:-1px;top:0}.ph #meBtn{order:-1;width:40px;height:40px;min-height:0;margin-right:2px}.ph #meMenu{top:100%;right:12px}@media(max-width:345px){.ph .act1{width:34px}}
+.ph #quick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px 8px 8px}#quick button{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:16px;font-weight:500;line-height:1.4;color:var(--ink)}#quick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#quick [aria-current]{color:var(--acc);font-weight:700}
+.ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg [data-p="1"],#seg [data-p="2"]){display:none}.ph header:has(#art){padding-top:20px}
 #menuDlg[open]{position:fixed;inset:0 0 0 auto;width:min(420px,100%);height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain;display:flex;flex-direction:column}@media(max-width:719px){#menuDlg[open]{width:100%}}
 .mnh{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 22px;background:var(--card);border-bottom:1px solid var(--line)}.mnh h2{margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}.mnh button{width:48px;height:48px;display:grid;place-items:center}
 .mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden]))){display:none}
@@ -330,9 +337,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <ul class="notice" id="notice" aria-label="중요한 공지" hidden></ul>
 <section id="ban" aria-label="공지 배너" hidden><ul class="ban" id="banL"></ul></section>
 <ul class="notice" id="roll" aria-label="공지와 생일 축하" hidden></ul>
-<div class="acct"><div class="acts">
+<div class="acct"><b class="logo" aria-hidden="true">이음-<i>음악으로 잇다</i></b><div class="acts">
     <button type="button" class="act1" id="findBtn" aria-label="찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.300 15.300 20.500 20.500"/></svg></button>
     <button type="button" class="act1" id="noteTop" aria-label="쪽지" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg><b id="noteTopN" hidden></b></button>
+    <button type="button" class="act1" id="bellBtn" aria-label="알림" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15ZM12 5V3.200M10 20.800h4"/></svg></button>
     <button type="button" id="meBtn" aria-label="내 메뉴" aria-expanded="false" aria-controls="meMenu" hidden></button>
     <button type="button" class="act1" id="menuBtn" aria-label="전체 메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button></div>
   <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. -->
@@ -347,6 +355,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
   </div></div>
+<!-- 휴대폰에서만: 자주 가는 곳. 휴대폰이면 drawMenu 가 윗줄(.acct)과 이 줄을 공지보다 위로 옮겨요. 바꿀 때는 data-q 에 mnGo 이름을 적어요 -->
+<nav id="quick" aria-label="자주 가는 곳" hidden><button type="button" data-q="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>1부</button><button type="button" data-q="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z"/></svg>2부</button><button type="button" data-q="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button><button type="button" data-q="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>캘린더</button></nav>
 <header><div class="wrap">
   <div class="top">
     <div style="display:inline-block"><h1>이음-<b>음악으로 잇다</b></h1><div class="since">2016년 8월부터 이어지다</div></div>
@@ -445,6 +455,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
 </nav></dialog>
+<!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
+<dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
 <!-- 찾기: 1부·2부 곡, 후기, 무대 뒤 수다 -->
 <dialog id="findDlg" aria-labelledby="fiT"><div class="dl">
   <h2 id="fiT">찾기</h2>
@@ -743,7 +755,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.176 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.177 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -890,7 +902,7 @@ async function start() {
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
@@ -2129,14 +2141,22 @@ async function start() {
   const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, note: () => openNotes(), n: () => land("n"), about: () => $("aboutBtn").click(),
     g: () => land("g"), s: () => land("s") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
+  // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
+  function setPhone() {
+    const ph = !!me && innerWidth < 720, b = document.body; $("quick").hidden = !ph;
+    if (ph !== b.classList.contains("ph")) { b.classList.toggle("ph", ph); const a = document.querySelector(".acct"); (ph ? $("notice") : document.querySelector("body>header")).before(...(ph ? [a, $("quick")] : [$("quick"), a])); }
+    document.querySelectorAll("[data-q]").forEach(x => { const k = x.dataset.q; if (k === "s") x.hidden = !sirak?.ready(); if (k === "cal") x.hidden = !cal; if (k === part) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+  }
+  $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) mnGo[b.dataset.q](); });
   function drawMenu() {
+    setPhone();
     const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
     const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), note: !!noteOn };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
-    $("menuBtn").classList.toggle("new", !!me && ($("lgBar").classList.contains("new") || !!reports?.length));
+    $("menuBtn").classList.toggle("new", !!me && (dock && $("lgBar").classList.contains("new") || !!reports?.length)); // 새 글은 종에 표시해요
     drawInfo();
   }
   // 양쪽 가리기. 이 기기에 적어 두어 다음에 열 때도 그대로예요
@@ -2158,13 +2178,25 @@ async function start() {
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
   // 이미 읽어 둔 것만 써요. 따로 더 읽지 않아요
   const INFO = { join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  // 종을 마지막으로 열었을 때 본 가장 새 소식의 때. 이 기기에만 적어요
+  let bellSeen = 0; try { bellSeen = Number(localStorage.getItem("om-bell")) || 0; } catch (e) {}
+  const bellAt = t => { if (t > bellSeen) { bellSeen = t; try { localStorage.setItem("om-bell", t); } catch (e) {} } return bellSeen; };
+  $("bellBtn").onclick = () => { meOpen(false); $("bellDlg").showModal(); drawInfo(); $("bellL").scrollTop = 0; };
   function drawInfo() {
-    if (!me || !document.body.classList.contains("dock")) return void ($("info").hidden = true);
+    const dock = document.body.classList.contains("dock"), bell = $("bellDlg").open; $("bellBtn").hidden = !me || dock;
+    if (!me || !dock) $("info").hidden = true;
+    if (!me) return; if (dock && bell) $("bellDlg").close();
     const ms = t => typeof t === "number" ? t : t?.toMillis?.() ?? Date.now(), one = x => (x || "").replace(/\s+/g, " ").trim();
     const ago = t => { const m = Math.floor((Date.now() - ms(t)) / 6e4), d = new Date(ms(t)); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${d.getMonth() + 1}/${d.getDate()}`; };
     const sec = (i, t, rows) => rows.length ? `<section><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO[i]}"/></svg>${t}</h2>${rows.join("")}</section>` : "";
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
+    if (!dock) {
+      // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)));
+      if (bell) bellAt(last); const on = last > bellAt(); $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
+      if (!bell) return;
+    }
     const t = cal?.today() || "", md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`, left = d => { const n = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return n ? `${n}일 뒤` : "오늘"; };
     const days = t ? [...[0, 1].map(n => openDay(shift(defMonth(), n)).toISOString().slice(0, 10)).map(d => [d, "🎤 오픈마이크", ""]), ...cal.births(t.slice(0, 7)).concat(cal.births(shift(t.slice(0, 7), 1))).filter(b => left(b[0]) === "오늘" || Date.parse(b[0]) - Date.parse(t) <= 30 * 864e5).map(([d, u]) => [d, `🎂 ${nm(u)} 님 생일`, u])].filter(d => d[0] >= t).sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6) : [];
     const posts = lounge?.ready() ? lounge.all() : [], hot = lounge?.ready() ? lounge.hot() : [];
@@ -2180,11 +2212,11 @@ async function start() {
       + sec("talk", "무대 뒤 수다", posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
       + sec("hot", "오늘의 인기글", hot.slice(0, 5).map((x, i) => row(go("l", "", x.id), talk(x), `♡ ${x.h.length}`, i + 1)))
       + sec("heart", "최근 후기", rvOpen() ? (revs || []).slice(0, 5).map(x => row(go("r", x.m, x.id), one(x.x), ago(x.at))) : []);
-    if ($("info")._h !== h) setHtml($("info"), h); $("info").hidden = !h;
+    const to = $(dock ? "info" : "bellL"); if (to._h !== h) setHtml(to, h); if (dock) to.hidden = !h;
   }
-  $("info").addEventListener("click", e => {
-    if (e.target.closest("[data-ntw]")) return writeNt();
-    const b = e.target.closest(".ir"); if (!b) return;
+  for (const i of ["info", "bellL"]) $(i).addEventListener("click", e => {
+    const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
+    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt();
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
