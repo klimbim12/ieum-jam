@@ -25,7 +25,7 @@
 [data-theme-on] #lgBar[aria-pressed=true]{background:var(--t-hon);color:var(--t-honink);border-color:var(--t-hacc)}
 [data-theme-on] #lgBar[aria-pressed=true] b{color:var(--t-cacc)}
 /* 카드와 창 */
-[data-theme-on] :is(.song,.team,.st,.rvf,.over,.rvc,.pk,dialog){--ink:var(--t-cink);--mute:var(--t-cmute);--acc:var(--t-cacc);--bg:var(--t-cbg);color:var(--ink)}
+[data-theme-on] :is(.song,.team,.st,.rvf,.over,.rvc,.pk,.srm,dialog){--ink:var(--t-cink);--mute:var(--t-cmute);--acc:var(--t-cacc);--bg:var(--t-cbg);color:var(--ink)}
 [data-theme-on] :is(.pri,main .add,.chat.unread){background:var(--t-cacc);color:var(--t-caccink)}
 /* 카드까지 어두운 달 (dark) */
 [data-theme-dark]{color-scheme:dark}
