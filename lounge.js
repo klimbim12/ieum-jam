@@ -13,6 +13,22 @@ const ASK = ["요즘 가장 많이 듣는 노래는 무엇인가요?", "처음 �
 const PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const KST = 9 * 36e5, dayNo = t => Math.floor((t + KST) / 864e5);
 
+// 사진 줄이기: 긴 쪽 side, max 바이트 아래로. 공지 사진(index.html)에서도 써요
+export async function squeeze(img, side, max, square) {
+  const W = img.naturalWidth, H = img.naturalHeight, m = Math.min(W, H);
+  for (; side >= 100; side *= .8) {
+    const k = Math.min(1, side / (square ? m : Math.max(W, H))), c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = Math.max(1, Math.round((square ? m : W) * k)); c.height = Math.max(1, Math.round((square ? m : H) * k));
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    if (square) g.drawImage(img, (W - m) / 2, (H - m) / 2, m, m, 0, 0, c.width, c.height); else g.drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [.8, .68, .55]) {
+      const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (b && b.size <= max) return { w: c.width, h: c.height, b, d: new Uint8Array(await b.arrayBuffer()) };
+    }
+  }
+  throw new Error("too big");
+}
+
 // root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, close(): 제목을 눌러 닫을 때, changed(): 바깥도 다시 그려야 할 때
 export function createLounge({ F, db, root, bar, esc, track, say, nm, face, needName, isAdmin, room, stored, close, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
@@ -174,20 +190,6 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   zoom.addEventListener("close", () => { view = null; });
 
   // ----- 사진: 긴 쪽 1280, 150KB 아래로 줄여서 올려요. 다시 그리면서 찍은 곳 같은 정보도 사라져요 -----
-  async function squeeze(img, side, max, square) {
-    const W = img.naturalWidth, H = img.naturalHeight, m = Math.min(W, H);
-    for (; side >= 100; side *= .8) {
-      const k = Math.min(1, side / (square ? m : Math.max(W, H))), c = document.createElement("canvas"), g = c.getContext("2d");
-      c.width = Math.max(1, Math.round((square ? m : W) * k)); c.height = Math.max(1, Math.round((square ? m : H) * k));
-      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-      if (square) g.drawImage(img, (W - m) / 2, (H - m) / 2, m, m, 0, 0, c.width, c.height); else g.drawImage(img, 0, 0, c.width, c.height);
-      for (const q of [.8, .68, .55]) {
-        const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
-        if (b && b.size <= max) return { w: c.width, h: c.height, b, d: new Uint8Array(await b.arrayBuffer()) };
-      }
-    }
-    throw new Error("too big");
-  }
   async function shrink(f) {
     const url = URL.createObjectURL(f), img = new Image();
     try { img.src = url; await img.decode(); const p = await squeeze(img, PIC, PIC_MAX), t = await squeeze(img, THUMB, THUMB_MAX, true); return { ...p, t: t.d, url: URL.createObjectURL(p.b) }; }
