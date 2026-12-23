@@ -1,8 +1,9 @@
 // 월별 테마: 보고 있는 달에 따라 배경, 그림, 글씨 색이 바뀌어요 (모양은 theme.css)
 // 예약: 그림(art)과 내리는 것(fall), 전구(lights)는 앱의 첫 화면이 그 달로 넘어가는 날(앞 달 오픈마이크 4일 뒤 화요일 0시)부터 보여요. 그전에는 그 달의 배경색과 글씨 색만 입혀요
-// THEMES 에 달 번호로 하나씩 있어요. 한 달만 바꾸려면 그 달 덩어리만 고치고, 지우면 그 달은 원래 모습이에요
+// THEMES 에 달 번호로 하나씩 있어요. "2027-01" 처럼 해까지 적은 것은 그해 그 달에만 먼저 써요. 한 달만 바꾸려면 그 달 덩어리만 고치고, 지우면 그 달은 원래 모습이에요
 //   color: stage 머리 배경, h… 머리 글씨와 버튼, bg·ink·mute·pacc 바탕과 그 위 글씨, card·c… 카드, teal 확정 색
 //   fall: 머리에 내리는 것 (FALL), lights: 맨 위 전구 색, dark: 카드까지 어두운 달
+//   sky: 머리 전체에 까는 그림 (글씨 뒤라서 바탕과 비슷한 색만)
 //   art: 머리 아래쪽 그림 (1200×200, 휴대폰에서는 가운데 700쯤만 보여요)
 {
   // 그림 조각: P 도형, C 원, E 타원, G 옮기고 키우기, L 선
@@ -39,6 +40,18 @@
   const bench=(x,y,s)=>G(x,y,s,`<rect x="-52" y="-42" width="104" height="8" rx="2" fill="#a4602c"/><rect x="-52" y="-31" width="104" height="8" rx="2" fill="#a4602c"/><rect x="-56" y="-19" width="112" height="8" rx="2" fill="#8a4c20"/><path d="M-42-42V2M42-42V2" stroke="#4a3420" stroke-width="5"/>`+`<rect x="8" y="-27" width="20" height="4" fill="#2f726e"/><rect x="6" y="-23" width="24" height="4" fill="#d6365c"/>`+P("M-28-33H-14L-16-19H-26Z","#fff")+P("M-14-31q8 0 1 9","none",'stroke="#fff" stroke-width="2"'));
   const snowBase=P("M0 176Q200 150 420 170T820 164T1200 160V201H0Z","#fff")+P("M0 186Q200 168 420 182T820 178T1200 176V201H0Z","#dfeaf2")+base;
   const bulbs=(cs,w)=>`<svg viewBox="0 0 1200 54" preserveAspectRatio="xMidYMin slice">`+many(6,k=>{const x=k*200;return L(`M${x} 4Q${x+100} 52 ${x+200} 4`,w,2)+many(5,i=>{const t=(i+.5)/5,X=x+200*t,Y=4+96*t*(1-t);return G(X.toFixed(1),(Y+3).toFixed(1),1,C(0,9,13,cs[(i+k*5)%cs.length],'opacity=".22"')+`<rect x="-2.500" y="-3" width="5" height="5" rx="1" fill="${w}"/>`+P("M-4.500 6C-5 1 5 1 4.500 6C5 11 1.500 15 0 16C-1.500 15-5 11-4.500 6Z",cs[(i+k*5)%cs.length])+C(-1.4,6,1.2,"#fff",'opacity=".8"'),(t-.5)*-24)})})+`</svg>`;
+  // 붓 자국: n개를 w×h 안에 뿌리고, 소용돌이(vs: [x, y, 반지름, 세기])를 따라 휘게 그려요. pick(x, y, r) 이 색을 골라요 (없으면 안 그림). 늘 같은 그림이 나와요
+  const brush=(n,x0,y0,w,h,vs,pick,len=26,sw=5)=>{
+    let s=11; const r=()=>(s=s*16807%2147483647)/2147483647, by={};
+    const dir=(x,y)=>{let a=1,b=.38*Math.cos(x/95+y/160);for(const [X,Y,R,k] of vs){const dx=x-X,dy=y-Y,d=Math.hypot(dx,dy)||1,q=k*Math.exp(-((d/R)**2))*3;a+=(-dy/d-dx/d*.18)*q;b+=(dx/d-dy/d*.18)*q}const l=Math.hypot(a,b)||1;return[a/l,b/l]};
+    for(let i=0;i<n;i++){let x=x0+r()*w,y=y0+r()*h;const c=pick(x,y,r());if(!c)continue;const l=len*(.6+r()*.8)/3;let d=`M${x.toFixed(0)} ${y.toFixed(0)}`;for(let k=0;k<3;k++){const[a,b]=dir(x,y);x+=a*l;y+=b*l;d+=`L${x.toFixed(1)} ${y.toFixed(1)}`}const key=c+"|"+(sw*(.7+Math.floor(r()*3)*.3)).toFixed(1);by[key]=(by[key]||"")+d}
+    return Object.entries(by).map(([k,d])=>{const[c,q]=k.split("|");return L(d,c,q)}).join("")};
+  // 붓 자국으로 두른 별이나 달: r 부터 R 까지 동그랗게
+  const glow=(x,y,r,R,cs,sw=4)=>{let o="",k=0;for(let q=r;q<R;q+=sw*1.25,k++){const n=Math.max(5,Math.round(q/5));for(let i=0;i<n;i++){const a=(i+k*.37)*2*Math.PI/n,b=a+2*Math.PI/n*.72,p=t=>`${(x+q*Math.cos(t)).toFixed(1)} ${(y+q*Math.sin(t)).toFixed(1)}`;o+=`<path d="M${p(a)}A${q.toFixed(1)} ${q.toFixed(1)} 0 0 1 ${p(b)}" fill="none" stroke="${cs[(i*7+k*3)%cs.length]}" stroke-width="${sw}" stroke-linecap="round" opacity="${(1-(q-r)/(R-r)*.75).toFixed(2)}"/>`}}return o};
+  const moon=(x,y,s)=>G(x,y,s,C(0,0,62,"#f3e27a",'opacity=".28"')+glow(0,0,30,74,["#f7e463","#fff3a0","#e9cf4a","#a9c98a","#ffe978"],5)+C(0,0,30,"#f2a21c")+C(8,-3,21,"#ffe45c")+L("M8-19Q18-8 12 10M-22-10Q-26 6-14 20","#d9820f",3)+L("M12-14Q18-4 14 8","#fff3a0",3));
+  const nstar=(x,y,s)=>G(x,y,s,glow(0,0,8,26,["#fff3a0","#f7e463","#a9c9e8","#e9d66a"],4)+C(0,0,7,"#fffbd6"));
+  // 펼친 책
+  const book=(x,y,s)=>G(x,y,s,P("M-86-34Q-44-50 0-30Q44-50 86-34V6Q44-8 0 8Q-44-8-86 6Z","#a9b9dc")+P("M-80-40Q-40-58 0-36V2Q-40-14-80 0Z","#fffdf4")+P("M80-40Q40-58 0-36V2Q40-14 80 0Z","#fff")+P("M0-36Q-14-44-26-46V-9Q-12-6 0 2Z","#dfe5f3")+[0,1,2,3].map(i=>L(`M-68 ${-37+i*8}Q-50 ${-43+i*8}-34 ${-41+i*8}M20 ${-40+i*8}Q44 ${-45+i*8} ${i===3?50:66} ${-37+i*8-(i===3?4:0)}`,"#8b9cc4",1.8)).join(""));
   const FALL = {
     눈: '<circle r="4" fill="#fff"/>',
     꽃잎: '<path d="M0-7C-6-3-5 5 0 7C5 5 6-3 0-7Z" fill="#ff8fb3"/>',
@@ -57,6 +70,24 @@
       bg: "#dcf0fb", ink: "#10314d", mute: "#3f6079", pacc: "#b3132b",
       card: "#fff", cink: "#17344b", cmute: "#52697b", cline: "#d5e5ef", cacc: "#c41f37", caccink: "#fff", cbg: "#edf6fb", teal: "#14757a" },
       art: () => C(880,48,24,"#fff6cf")+C(880,48,36,"#fff6cf",'opacity=".4"')+E(330,42,60,12,"#e6f5fd")+E(370,32,36,14,"#e6f5fd")+hills("#cbe7f7","#e4f3fb")+many(8,i=>tree(60+i*160,164-(i%2)*9,.72,"#6fa9b8","#5791a3","#fff"))+snowBase+house(380,182,1.05,"#d9584f","#a83c37","#fff0b3","#fff")+snowman(610,188,1.02,"#c41f37")+tree(760,186,1.2,"#2f7f79","#24645f","#fff")+gift(530,192,.62,"#ffd15c","#c41f37")+base },
+    // 2027년 1월에만: 창밖에 별이 빛나는 방 (이음 식구의 출판 축하). 다음 해 1월에는 위의 눈사람이 나와요
+    "2027-01": { color: {
+      stage: "#b7caec", hink: "#14264f", hsub: "#2f4270", hacc: "#8f2f08", haccink: "#fff", hbtn: "#d8e3f7", hbtnink: "#14264f", hon: "#fff", honink: "#14264f",
+      bg: "#fbf1dc", ink: "#2a2440", mute: "#625a70", pacc: "#8f2f08",
+      card: "#fff", cink: "#1b2a50", cmute: "#5a6684", cline: "#ecdfc4", cacc: "#23479c", caccink: "#fff", cbg: "#fdf8ec", teal: "#14757a" },
+      sky: () => `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">${brush(1300,-20,-20,1240,840,[],(x,y,r)=>["#bdcfef","#b1c5e9","#c1d2f0","#b4c7ea"][Math.floor(r*4)],40,9)}</svg>`,
+      art: () => P("M0 150H1200V201H0Z","#c98f4e")+brush(260,0,154,1200,50,[],(x,y,r)=>["#d9a25f","#b87c3e","#e0b070","#a96f36"][Math.floor(r*4)],44,4)+`<rect y="144" width="1200" height="8" fill="#7f97c8"/>`
+        +G(600,138,.86,`<g transform="translate(-600 -138)"><rect x="478" y="-14" width="244" height="146" rx="3" fill="#8a5a24"/><rect x="484" y="-8" width="232" height="134" fill="#c98a2e"/><clipPath id="winC"><rect width="212" height="114"/></clipPath><g transform="translate(494 2)" clip-path="url(#winC)"><rect width="212" height="114" fill="#1c3474"/>${brush(420,-10,-10,232,134,[[70,52,34,2.4],[118,64,22,-2]],(x,y,r)=>{const d=Math.abs(y-58-12*Math.sin(x/34));return d<15?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:["#28498c","#3a64a8","#132453","#4a78bd"][Math.floor(r*4)]},15,3)}${glow(70,52,3,22,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8"],3)}${moon(172,28,.5)}${nstar(24,20,.5)}${nstar(62,14,.4)}${nstar(104,24,.55)}${nstar(134,12,.36)}${P("M0 96Q50 78 100 92T212 86V114H0Z","#13224f")}${many(6,i=>`<rect x="${40+i*27}" y="${92+i%2*4}" width="5" height="6" fill="#ffdf57"/>`)}${P("M14 114C8 90 18 74 20 44C28 70 34 92 28 114Z","#0c2a2b")}</g><rect x="597" y="-8" width="6" height="134" fill="#c98a2e"/><rect x="484" y="54" width="232" height="5" fill="#c98a2e"/><rect x="468" y="126" width="264" height="12" rx="2" fill="#a9702a"/>`
+        +G(552,127,.46,book(0,-4,1))+"</g>")
+        // 침대
+        +G(860,192,1,`<rect x="-92" y="-86" width="12" height="88" rx="2" fill="#c77d1e"/><rect x="-80" y="-78" width="26" height="60" fill="#e0a030"/>`+P("M-80-50Q-60-64-34-52L-30-40H-80Z","#fffbe9")+P("M-80-42H-30Q40-50 96-40V-14H-80Z","#c8401f")+P("M-30-42Q-22-30-30-14H-46Q-36-28-44-42Z","#f4d77a")+`<rect x="-84" y="-16" width="184" height="12" fill="#d8932a"/><rect x="92" y="-62" width="12" height="64" rx="2" fill="#c77d1e"/>`)
+        // 노란 의자
+        +G(420,186,.9,L("M-24 0V-88M20-4V-88M-24-80H20M-24-64H20M30 0V-36M-34 4V-34","#b87414",6)+P("M-38-40 24-40 34-32-30-32Z","#f0b93a")+L("M-34-16H30","#b87414",4))
+        +guitar(350,187,.78,-10)
+        // 해바라기 탁자
+        +G(692,194,1,P("M-34-46H34L30-38H-30Z","#a9702a")+L("M-24-40-28 0M24-40 28 0","#8a5a24",6)+P("M-14-74H14Q18-58 11-46H-11Q-18-58-14-74Z","#f4d77a")+P("M-15-62H15L13-54H-13Z","#7f97c8")+L("M-4-74-16-100M2-74 2-108M6-74 20-96","#4f7a35",3.5)+[[-18,-104,.62],[2,-116,.7],[22,-101,.6]].map(([x,y,s])=>G(x,y,s,petal(12,22,6,"#f7b91f")+C(0,0,9,"#7a4310")+C(0,0,4.5,"#a9702a"))).join(""))
+        +G(210,192,1,P("M-70-96H40V0H-70Z","#a9702a")+P("M-64-90H34V-52H-64ZM-64-46H34V-6H-64Z","#7f4f1f")+many(9,i=>`<rect x="${-62+i*10}" y="${-86+i%3*4}" width="8" height="${34-i%3*4}" fill="${["#23479c","#f0b93a","#a9b9dc","#c8401f"][i%4]}"/>`)+many(8,i=>`<rect x="${-60+i*11}" y="${-42+i%2*5}" width="9" height="${36-i%2*5}" fill="${["#c8401f","#a9b9dc","#23479c","#fffbe9","#f0b93a"][i%5]}"/>`))
+        +base },
     // 2월 눈 속의 동백
     2: { fall: "눈", color: {
       stage: "#cfc8f0", hink: "#2a2150", hsub: "#463c70", hacc: "#ab1238", haccink: "#fff", hbtn: "#e6e1fa", hbtnink: "#2a2150", hon: "#fff", honink: "#2a2150",
@@ -129,10 +160,10 @@
   let now = "";
   // month: "2027-01" 같은 글자, open: 그 달이 시작됐는지 (아니면 색만). 달이나 예약 상태가 바뀔 때만 다시 그려요
   window.setTheme = (month, open) => {
-    const m = Number(month.slice(5)), t = THEMES[m], b = document.body, key = t ? m + (open ? "" : " 색만") : "none";
+    const m = Number(month.slice(5)), t = THEMES[month] || THEMES[m], b = document.body, key = t ? (THEMES[month] ? month : m) + (open ? "" : " 색만") : "none";
     if (key === now) return;
     now = key;
-    document.querySelectorAll("#art, #fall, #lights").forEach(e => e.remove());
+    document.querySelectorAll("#sky, #art, #fall, #lights").forEach(e => e.remove());
     [...b.style].filter(k => k.startsWith("--t-")).forEach(k => b.style.removeProperty(k));
     b.toggleAttribute("data-theme-on", !!t);
     b.toggleAttribute("data-theme-dark", !!t?.dark);
@@ -144,6 +175,6 @@
       `<svg width="1" height="1" style="left:${(i * 61.8 + 7) % 100}%;top:${i * 37 % 92}%;opacity:${.35 + i % 4 * .12};--d:${15 + i * 7 % 12}s;--w:-${(i * 3.1).toFixed(1)}s;--x:${(i % 5 - 2) * 22}px"><g transform="scale(${.7 + i % 3 * .35})">${FALL[t.fall]}</g></svg>`)}</div>` : "";
     const lights = t.lights ? `<div id="lights" aria-hidden="true">${bulbs(t.lights, t.color.hbtnink)}</div>` : "";
     document.querySelector("header").insertAdjacentHTML("afterbegin",
-      `${fall}${lights}<div id="art" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">${t.art()}</svg></div>`);
+      `${t.sky ? `<div id="sky" aria-hidden="true">${t.sky()}</div>` : ""}${fall}${lights}<div id="art" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">${t.art()}</svg></div>`);
   };
 }
