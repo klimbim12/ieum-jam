@@ -219,8 +219,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
-/* 뒤로·처음으로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
-.nbn{position:sticky;top:var(--nt,0px);z-index:4;display:flex;gap:8px;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
+/* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
+.nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
 .nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
@@ -375,7 +375,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   </section>
   <section id="lg" aria-labelledby="lgT" hidden></section>
   <!-- 공지사항 게시판: 쓰기와 고치기는 관리자 화면의 공지 칸에서 해요 -->
-  <section id="nb" aria-labelledby="nbT" hidden><div class="nbn"><button type="button" id="nbBack">‹ 뒤로</button><button type="button" id="nbHome">처음으로</button></div><div class="nbt"><h2 id="nbT">공지사항</h2><button type="button" class="pri" id="nbNew" hidden>공지 쓰기</button></div><div id="nbL"></div></section>
+  <section id="nb" aria-labelledby="nbT" hidden><div class="nbn"><button type="button" id="nbBack">‹ 뒤로</button></div><div class="nbt"><h2 id="nbT">공지사항</h2><button type="button" class="pri" id="nbNew" hidden>공지 쓰기</button></div><div id="nbL"></div></section>
   <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
   <section id="games" aria-labelledby="gamesT" hidden>
     <h2 id="gamesT">이음오락실에서 <span style="white-space:nowrap">오락 한판 어때요?</span><small><span style="display:inline-block">쉼이 필요할 때 오락 한판 해요🕹️</span> <span style="display:inline-block">하다 보면 명예의 전당에 오를지도?</span></small></h2>
@@ -700,7 +700,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.154 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.155 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1303,7 +1303,7 @@ async function start() {
   let nbFrom = "1", nbY = 0; const inNb = () => !!history.state?.nb;
   if (inNb()) history.replaceState(null, ""); // 공지사항에서 새로 고친 경우
   function nbStep(v) {
-    if (v === "n" && part !== "n") { nbFrom = part; nbY = scrollY; try { history.scrollRestoration = "manual"; } catch (e) {} if (!inNb()) history.pushState({ nb: 1 }, ""); }
+    if (v === "n" && part !== "n") { nbFrom = lgFirst ? "l" : part; nbY = scrollY; try { history.scrollRestoration = "manual"; } catch (e) {} if (!inNb()) history.pushState({ nb: 1 }, ""); }
     else if (v !== "n" && part === "n" && inNb()) history.back(); // 다른 단추로 나가면 쌓아 둔 칸도 치워요
   }
   function nbLeave() { const y = nbY, f = lgFrom; goPart(nbFrom); lgFrom = f; scrollTo(0, y); }
@@ -1314,8 +1314,7 @@ async function start() {
     if (d) { history.pushState({ nb: 1 }, ""); d.close(); } else nbLeave();
   });
   $("nbBack").onclick = () => inNb() ? history.back() : nbLeave();
-  $("nbHome").onclick = () => { goPart(lounge?.ready() ? "l" : "1"); lgFrom = "1"; scrollTo(0, 0); }; // 이음을 열 때의 첫 화면
-  const goPart = v => { lgFirst = false; nbStep(v); if (v === "l" && part !== "l" && part !== "n") lgFrom = part; part = v; if (v === "r") watchReviews(); render(); };
+  const goPart = v => { nbStep(v); lgFirst = false; if (v === "l" && part !== "l" && part !== "n") lgFrom = part; part = v; if (v === "r") watchReviews(); render(); };
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   // 화면을 바꾸고 그 화면이 시작하는 자리(머리 그림 바로 아래)로 가요. 떠 있는 중요한 공지(--nt)에 가리지 않게 멈춰요
