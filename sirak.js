@@ -74,7 +74,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     const e = $(".srday"); e.hidden = !daily?.length; if (e.hidden) return;
     const p = dayPoem(), d = new Date(Date.now() + 9 * 36e5), l = p.x.split("\n"), long = !wide.has(p.s) && l.length > LONG;
     set(e, `<div class="srdh"><b>오늘의 시</b> ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일</div><h3>${esc(p.t)} <small>${esc(p.a)}${p.tr ? `, ${esc(p.tr)} 옮김` : ""}</small></h3><p class="srx">${esc(long ? l.slice(0, LONG - 6).join("\n") : p.x)}</p>${long ? `<button type="button" class="sro" data-s="dopen">시 끝까지 보기</button>` : ""}
-      <div class="act">${over() ? "" : `<button type="button" class="hb" data-s="dread">🎙️ 낭송 신청</button>`}<a class="srsrc" href="${esc(p.s)}" target="_blank" rel="noopener">출처: ${p.b ? `『${esc(p.b)}』, ` : ""}위키문헌 ↗</a></div>`);
+      <div class="act"><a class="srsrc" href="${esc(p.s)}" target="_blank" rel="noopener">출처: ${p.b ? `『${esc(p.b)}』, ` : ""}위키문헌 ↗</a></div>`);
   }
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) drawDay(); }); // 자정을 넘겨 다시 열었을 때
 
@@ -114,7 +114,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     set(q("h3"), esc(p.t) + (p.a ? ` <small>${esc(p.a)}</small>` : ""));
     set(q(".srx"), esc(long ? p.x.split("\n").slice(0, LONG - 6).join("\n") : p.x)); q(".srx").hidden = !p.x; q(".sro").hidden = !long;
     set(q(".who"), `${face(p.u, 32)}<span><b>${esc(nm(p.u))}</b> ${p.a ? "님이 좋아하는 시" : "지음"} · ${when(p.at)}${p.ed ? " · 수정됨" : ""}</span>`);
-    set(q(".act"), `<button type="button" class="hb" data-s="heart" aria-pressed="${hit}" aria-label="공감 ${h.length}개" title="${esc(h.map(nm).join(", ") || "공감")}">${hit ? "♥" : "♡"} ${h.length || "공감"}</button><button type="button" class="hb" data-s="com" aria-expanded="${!q(".lga").hidden}">💬 댓글 ${l.length || "달기"}</button>${over() ? "" : `<button type="button" class="hb" data-s="recite">🎙️ 낭송 신청</button>`}<span class="gap">${p.u === me ? `<button type="button" data-s="edit">수정</button>` : ""}${can(p) ? `<button type="button" data-s="del" style="color:var(--acc)">${armed === p.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span>`);
+    set(q(".act"), `<button type="button" class="hb" data-s="heart" aria-pressed="${hit}" aria-label="공감 ${h.length}개" title="${esc(h.map(nm).join(", ") || "공감")}">${hit ? "♥" : "♡"} ${h.length || "공감"}</button><button type="button" class="hb" data-s="com" aria-expanded="${!q(".lga").hidden}">💬 댓글 ${l.length || "달기"}</button>${over() || p.a ? "" : `<button type="button" class="hb" data-s="recite">🎙️ 낭송 신청</button>`}<span class="gap">${p.u === me ? `<button type="button" data-s="edit">수정</button>` : ""}${can(p) ? `<button type="button" data-s="del" style="color:var(--acc)">${armed === p.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span>`);
     set(q(".src"), l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-s="allc">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 28)}<b>${esc(nm(c.u))}</b> <small>${when(c.at)}</small>${can(c) ? `<button type="button" data-s="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p></li>`).join("")}</ul>` : "");
   }
 
@@ -158,7 +158,6 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-s]"), k = b?.dataset.s; if (!k || !api.ready()) return;
     if (k === "dopen") { wide.add(dayPoem().s); return drawDay(); }
-    if (k === "dread") { const t = dayPoem().t; return ask(() => openRead({ t })); }
     const card = b.closest("article"), p = card && poems.find(x => x.id === card.dataset.id), r = b.dataset.r && reads.find(x => x.id === b.dataset.r); if (card && !p) return;
     const key = k === "del" ? p.id : k === "cdel" ? b.dataset.c : k === "rdel" ? b.dataset.r : null;
     if (key && armed !== key) { armed = key; return draw(); } // 지우기는 한 번 더 눌러야 지워요
