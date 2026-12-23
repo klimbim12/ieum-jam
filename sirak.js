@@ -23,7 +23,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const line = r => `<b>${esc(r.n)}</b> <span>「${esc(r.t)}」</span>`;
   const can = r => r.u === me || isAdmin();
 
-  root.innerHTML = `<div class="srt"><div><h2 id="srT">시락실 <small lang="zh-Hant">詩樂室</small></h2><p>시를 쓰고 읽고 나누는 방</p></div><button type="button" class="pri" data-s="new">시 올리기</button></div>
+  root.innerHTML = `<div class="srt"><div><h2 id="srT">이음시락실 <small lang="zh-Hant">詩樂室</small></h2><p>시를 쓰고 읽고 나누는 방</p></div><button type="button" class="pri" data-s="new">시 올리기</button></div>
     <article class="rvc srday" aria-label="오늘의 시" hidden></article>
     <div class="srm"><h3></h3><p class="hint"></p><ol></ol><button type="button" class="join" data-s="read" style="--pc:var(--acc)">+ 시 낭송 신청</button></div>
     <div class="srk" role="group" aria-label="시 고르기"><button type="button" class="tab2" data-s="all">모두</button><button type="button" class="tab2" data-s="own">자작시</button><button type="button" class="tab2" data-s="love">좋아하는 시</button></div>
@@ -130,7 +130,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     if (!own && x.length > 500) return say("느낌은 500자까지 적을 수 있어요.");
     b.disabled = true; const id = poemId;
     (id ? upd(doc(POEMS, id), { t, a, x, ed: true }) : add(POEMS, { t, a, x, u: me, h: [], at: serverTimestamp() }))
-      .then(() => { if (poemId === id) { pDlg.close(); pf.reset(); poemId = null; } if (!id && tab !== "all") { tab = "all"; draw(); } say(id ? "✓ 시를 고쳤어요" : "✓ 시락실에 시를 올렸어요 · 모두에게 바로 보여요", true); })
+      .then(() => { if (poemId === id) { pDlg.close(); pf.reset(); poemId = null; } if (!id && tab !== "all") { tab = "all"; draw(); } say(id ? "✓ 시를 고쳤어요" : "✓ 이음시락실에 시를 올렸어요 · 모두에게 바로 보여요", true); })
       .catch(fail).finally(() => { b.disabled = false; });
   };
   async function wipe(p) { // 시와 댓글을 함께 지워요
@@ -213,7 +213,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     mineHtml() {
       if (!mine) return "";
       const sec = (t, unit, l, id, text) => l.length ? `<h3>${t} <small>${l.length}${unit}</small></h3>` + l.map(x => `<button type="button" class="wr" data-go-p="s" data-id="${esc(id(x))}"><span>${esc(text(x))}</span><small>${when(x.at)}</small></button>`).join("") : "";
-      return sec("📜 시락실에 올린 시", "편", mine.p, x => x.id, x => x.a ? `${x.t} - ${x.a}` : x.t) + sec("🗨️ 시에 단 댓글", "개", mine.c, x => x.r, x => x.x);
+      return sec("📜 이음시락실에 올린 시", "편", mine.p, x => x.id, x => x.a ? `${x.t} - ${x.a}` : x.t) + sec("🗨️ 시에 단 댓글", "개", mine.c, x => x.r, x => x.x);
     }
   };
   return api;

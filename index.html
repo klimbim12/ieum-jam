@@ -437,7 +437,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button><button type="button" data-mn="r">후기</button><button type="button" data-mn="cal">캘린더</button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button><a href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener">이음 유튜브 채널</a></section>
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
   <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
@@ -482,7 +482,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <div class="prg" id="prG"></div></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
-  <p class="hint" id="prH">매주 되풀이돼요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날은 빠져요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
   <p class="over" id="prErr" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -738,7 +738,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.163 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.165 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -774,7 +774,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=5").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=1").catch(e => { console.error(e); return null; })
   ]);
@@ -2056,7 +2056,7 @@ async function start() {
   const flat = t => t.toLowerCase().replace(/\s+/g, "");
   function drawFind() {
     const q = $("fiX").value.trim(), k = flat(q); if (!$("findDlg").open) return;
-    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 후기, 무대 뒤 수다, 시락실, 공지사항에서 찾아요.</p>');
+    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 후기, 무대 뒤 수다, 이음시락실, 공지사항에서 찾아요.</p>');
     const cut = t => { const i = t.toLowerCase().indexOf(q.toLowerCase()), a = i > 50 ? "…" + t.slice(i - 30) : t; const j = a.toLowerCase().indexOf(q.toLowerCase()); return j < 0 ? esc(a) : esc(a.slice(0, j)) + "<mark>" + esc(a.slice(j, j + q.length)) + "</mark>" + esc(a.slice(j + q.length)); };
     const at = x => typeof x.at === "number" ? x.at : x.at?.toMillis?.() ?? Date.now(), mo = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, song = x => `${x.t} - ${x.a}`, ppl = s => [...new Set(order(s).flatMap(p => s.parts?.[p] || []))].map(u => names[u] || "");
     const sec = (t, unit, p, list, hay, text, info) => {
@@ -2069,7 +2069,7 @@ async function start() {
       + sec("💬 후기", "개", "r", rvOpen() ? rs : [], x => [x.x, nm(x.u)], x => x.x, x => nm(x.u))
       + sec("🗨️ 후기 댓글", "개", "r", rvOpen() ? (coms || []).map(c => ({ ...c, go: c.r, m: rs.find(r => r.id === c.r)?.m })).filter(c => c.m) : [], x => [x.x, nm(x.u)], x => x.x, x => nm(x.u))
       + sec("🎭 무대 뒤 수다", "개", "l", lounge?.all?.() || [], x => [x.x, nm(x.u)], x => x.x || "사진이나 악보", x => nm(x.u))
-      + sec("📜 시락실", "편", "s", sirak?.all() || [], x => [x.t, x.a, x.x, nm(x.u)], x => x.a ? `${x.t} - ${x.a}` : x.t, x => nm(x.u))
+      + sec("📜 이음시락실", "편", "s", sirak?.all() || [], x => [x.t, x.a, x.x, nm(x.u)], x => x.a ? `${x.t} - ${x.a}` : x.t, x => nm(x.u))
       + sec("📢 공지사항", "개", "n", board(), x => [x.x, x.b], x => x.x, x => kText(x.at));
     setHtml($("fiL"), h || `<p class="hint">"${esc(q)}"에 맞는 것을 찾지 못했어요. 짧게 줄여서 찾아 보세요.</p>`);
   }
