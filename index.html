@@ -231,6 +231,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 #info h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}#info section:first-child h2{margin-top:0}#info h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
+.ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
@@ -481,7 +482,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <fieldset id="prK"><legend>언제 연습하나요?</legend><div class="pick"><label><input type="radio" name="prK" id="prKd">날짜 고르기</label><label><input type="radio" name="prK" id="prKw">매주 같은 요일</label></div></fieldset>
   <fieldset id="prDs"><legend>연습하는 날짜 <small id="prDn"></small></legend>
     <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">옆으로 밀면 달이 넘어가요</p>
-    <div class="prg" id="prG"></div><p class="hint" id="prOm" hidden></p></fieldset>
+    <div class="prg" id="prG"></div><p class="hint" id="prOm" hidden></p><div id="prAt" aria-live="polite" hidden></div></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
   <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날과 명절, 공휴일은 빠져요. 공휴일에 연습할 때는 "날짜 고르기"로 그날만 넣어 주세요. 다른 날 쉴 때는 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
@@ -742,7 +743,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.175 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.176 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -778,7 +779,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=8").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=9").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=8").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=1").catch(e => { console.error(e); return null; })
@@ -2156,7 +2157,7 @@ async function start() {
   }, true);
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
   // 이미 읽어 둔 것만 써요. 따로 더 읽지 않아요
-  const INFO = { say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  const INFO = { join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
   function drawInfo() {
     if (!me || !document.body.classList.contains("dock")) return void ($("info").hidden = true);
     const ms = t => typeof t === "number" ? t : t?.toMillis?.() ?? Date.now(), one = x => (x || "").replace(/\s+/g, " ").trim();
@@ -2168,7 +2169,13 @@ async function start() {
     const days = t ? [...[0, 1].map(n => openDay(shift(defMonth(), n)).toISOString().slice(0, 10)).map(d => [d, "🎤 오픈마이크", ""]), ...cal.births(t.slice(0, 7)).concat(cal.births(shift(t.slice(0, 7), 1))).filter(b => left(b[0]) === "오늘" || Date.parse(b[0]) - Date.parse(t) <= 30 * 864e5).map(([d, u]) => [d, `🎂 ${nm(u)} 님 생일`, u])].filter(d => d[0] >= t).sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6) : [];
     const posts = lounge?.ready() ? lounge.all() : [], hot = lounge?.ready() ? lounge.hot() : [];
     const say = board().filter(n => noticeAt(n) !== "soon").slice(0, 5).map(n => row(go("n", "", n.id), n.x, n.at ? ago(n.at) : "", pinned(n) ? "📌" : ""));
+    // 2부에서 아직 모집 중인 곡과 빈 파트. 지금 준비하는 달부터 차례대로, 2부 화면과 같은 순서로
+    const at2 = x => { const i = (orders[x.m + "-2"]?.songs || []).indexOf(x.id); return i < 0 ? 1e4 : i; };
+    const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
+    const joins = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
+    if (need.length > 6) joins.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
     const h = sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
+      + sec("join", "2부 모집 중인 곡", joins)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
       + sec("talk", "무대 뒤 수다", posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
       + sec("hot", "오늘의 인기글", hot.slice(0, 5).map((x, i) => row(go("l", "", x.id), talk(x), `♡ ${x.h.length}`, i + 1)))
@@ -2178,6 +2185,7 @@ async function start() {
   $("info").addEventListener("click", e => {
     if (e.target.closest("[data-ntw]")) return writeNt();
     const b = e.target.closest(".ir"); if (!b) return;
+    if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
   });
