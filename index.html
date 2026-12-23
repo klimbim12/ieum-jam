@@ -481,7 +481,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <fieldset id="prK"><legend>언제 연습하나요?</legend><div class="pick"><label><input type="radio" name="prK" id="prKd">날짜 고르기</label><label><input type="radio" name="prK" id="prKw">매주 같은 요일</label></div></fieldset>
   <fieldset id="prDs"><legend>연습하는 날짜 <small id="prDn"></small></legend>
     <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div>
-    <div class="prg" id="prG"></div></fieldset>
+    <div class="prg" id="prG"></div><p class="hint" id="prOm" hidden></p></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
   <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날은 빠져요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
@@ -742,7 +742,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.172 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.174 (2026-12-23)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -778,7 +778,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=7").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=1").catch(e => { console.error(e); return null; })
