@@ -8,6 +8,7 @@
 #art svg{width:100%;height:100%;display:block;overflow:visible}
 #lights{position:absolute;left:0;right:0;top:0;height:54px;z-index:1;pointer-events:none}#lights svg{width:100%;height:100%;display:block}
 [data-theme-on] header:has(#lights){padding-top:70px}
+#sky{position:absolute;inset:0;z-index:0;pointer-events:none}#sky svg{width:100%;height:100%;display:block}
 #fall{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #fall svg{position:absolute;overflow:visible}
 @media(prefers-reduced-motion:no-preference){#fall svg{top:0!important;animation:fall var(--d) linear var(--w) infinite}}
