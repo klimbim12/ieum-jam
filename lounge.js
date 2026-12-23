@@ -4,16 +4,32 @@
 // loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 }, loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at }
 // 글은 계속 쌓이니 조금씩만 읽어요. 댓글은 화면에 나온 글 것만, 사진은 가까이 내려갔을 때만 읽어요
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 입구도 안 보여요
+import { ask } from "./ask.js?v=2"; // 글 쓰는 칸에 날씨와 시간에 맞춰 나오는 질문
 const STEP = 20, FIND = 500;            // 한 번에 보여 주는 글, 검색할 때 살펴보는 글
 const PIC = 1280, PIC_MAX = 150000, THUMB = 320, THUMB_MAX = 25000; // 사진 긴 쪽(픽셀)과 저장 크기(바이트). 보안 규칙에는 200000, 30000 까지로 적혀 있어요
 const OLD = 365 * 864e5;                // 사진은 1년이 지나면 저절로 지워요 (글과 댓글, 악보는 남아요). 보안 규칙의 365일과 같아야 해요
 const FILE_MAX = 5 * 1048576, PIECE = 900000, GAL = 30; // 악보 PDF 크기와 나누어 저장하는 조각 크기, 갤러리에서 한 번에 보여 주는 사진
-// 글 쓰는 칸에 날마다 하나씩 나오는 가벼운 질문. 자유롭게 더하고 빼도 돼요
-const ASK = ["요즘 가장 많이 듣는 노래는 무엇인가요?", "처음 배운 악기는 무엇이었나요?", "언젠가 꼭 합주해 보고 싶은 곡은요?", "오늘 하루는 어떤 노래와 어울렸나요?", "가장 기억에 남는 공연은 무엇인가요?", "요즘 연습하고 있는 곡이 있나요?", "비 오는 날 듣고 싶은 노래는요?", "노래방에 가면 꼭 부르는 곡은요?", "내 악기에게 이름을 지어 준다면요?", "연습실에 꼭 챙겨 가는 간식은요?", "새로 배워 보고 싶은 악기가 있나요?", "학창 시절에 좋아했던 가수는요?", "무대에 오르기 전에 꼭 하는 일이 있나요?", "주말에 가장 하고 싶은 일은요?"];
+const PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const KST = 9 * 36e5, dayNo = t => Math.floor((t + KST) / 864e5);
 
-// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ F, db, root, bar, esc, track, say, nm, face, needName, isAdmin, room, stored, changed }) {
+// 사진 줄이기: 긴 쪽 side, max 바이트 아래로. 공지 사진(index.html)에서도 써요
+export async function squeeze(img, side, max, square) {
+  const W = img.naturalWidth, H = img.naturalHeight, m = Math.min(W, H);
+  for (; side >= 100; side *= .8) {
+    const k = Math.min(1, side / (square ? m : Math.max(W, H))), c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = Math.max(1, Math.round((square ? m : W) * k)); c.height = Math.max(1, Math.round((square ? m : H) * k));
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    if (square) g.drawImage(img, (W - m) / 2, (H - m) / 2, m, m, 0, 0, c.width, c.height); else g.drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [.8, .68, .55]) {
+      const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (b && b.size <= max) return { w: c.width, h: c.height, b, d: new Uint8Array(await b.arrayBuffer()) };
+    }
+  }
+  throw new Error("too big");
+}
+
+// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, close(): 제목을 눌러 닫을 때, changed(): 바깥도 다시 그려야 할 때
+export function createLounge({ F, db, root, bar, esc, track, say, nm, face, needName, isAdmin, room, stored, close, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -35,13 +51,14 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   const fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const seenKey = () => "om-lounge-" + me;
 
-  root.innerHTML = `<div class="lgh"><h2 id="lgT" tabindex="-1">무대 뒤 수다</h2><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
+  root.innerHTML = `<h2 class="lgt" id="lgT" tabindex="-1"><button type="button" data-l="close" aria-label="무대 뒤 수다 닫기">무대 뒤 수다 <span>닫기 ✕</span></button></h2>
+    <div class="lgh"><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
     <input type="search" class="lgs" placeholder="🔍 수다 검색" aria-label="무대 뒤 수다 검색" maxlength="40" enterkeyhint="search">
     <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" rows="3"></textarea></div>
       <div class="lgv" hidden><img alt="올릴 사진 미리보기"><button type="button" class="ghost" data-l="nopic">사진 빼기</button></div>
       <div class="lgd" hidden><span></span><button type="button" class="ghost" data-l="nopdf">악보 빼기</button></div>
       <div class="row"><button type="button" class="ghost" data-l="pic">🖼️ 사진</button><button type="button" class="ghost" data-l="pdf">📄 악보</button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기">도란도란</button></div>
-      <p class="hint">유튜브 주소를 적으면 글에서 바로 볼 수 있어요. 사진 1장, 악보 PDF 1개(5MB까지)를 붙일 수 있고, 사진은 1년이 지나면 저절로 지워져요.</p></form>
+      <p class="hint">유튜브 주소를 적으면 글에서 바로 볼 수 있어요. 사진 1장, 악보 PDF 1개(5MB까지)를 붙일 수 있고, 사진은 1년이 지나면 저절로 지워져요. 질문은 날씨에 따라 바뀌어요(<a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보 Open-Meteo</a>).</p></form>
     <p class="hint lgn" role="status"></p><div class="lgl"></div><button type="button" class="ghost lgm" data-l="more" hidden>글 더 보기</button>
     <div class="lgg"></div><button type="button" class="ghost lgm" data-l="gmore" hidden>사진 더 보기</button>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-l="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-l="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-l="post">글로 가기</button><button type="button" class="pri" data-l="shut">닫기</button></div></div></dialog>`;
@@ -91,12 +108,12 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     if (!me || !posts) return;
     const p = posts[0], fresh = on ? 0 : posts.filter(x => x.u !== me && ms(x.at) > seen).length;
     bar.hidden = false; bar.setAttribute("aria-pressed", on);
-    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
+    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : on ? "닫기 ✕" : "›"}</em>`);
     bar.classList.toggle("new", fresh > 0);
     if (!on) return;
     if (posts.length) look(ms(posts[0].at));
     root.querySelectorAll(".lgh [data-l]").forEach(b => b.setAttribute("aria-pressed", !find && b.dataset.l === tab));
-    set($(".lgme"), who(me, 40)); text.placeholder = ASK[dayNo(Date.now()) % ASK.length];
+    set($(".lgme"), who(me, 40));
     const g = tab === "gal"; for (const e of [form, box, note, list]) e.hidden = g; $(".lgg").hidden = !g;
     if (g) { $("[data-l=more]").hidden = true; return drawGal(); }
     $("[data-l=gmore]").hidden = true;
@@ -121,7 +138,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   }
   function make(x) {
     const e = document.createElement("article"); e.className = "rvc"; e.dataset.id = x.id;
-    e.innerHTML = `<div class="who"></div><p class="lgx"></p><div class="lgy"></div>${x.p && gone(x) ? `<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>` : x.p ? `<img class="lgp" data-l="zoom" tabindex="0" role="button" data-id="${esc(x.id)}" width="${Number(x.p.w)}" height="${Number(x.p.h)}" alt="${esc(nm(x.u))} 님이 올린 사진, 크게 보기">` : ""}${x.f ? `<div class="lgd"><span>📄 ${esc(x.f.name)} <small>${size(x.f.size)}</small></span><button type="button" class="ghost" data-l="read">열기</button></div>` : ""}<form class="lge" hidden><textarea maxlength="1000" rows="4" aria-label="글 고치기"></textarea><div class="row"><button type="button" class="ghost" data-l="noedit">취소</button><button class="pri">저장</button></div></form>
+    e.innerHTML = `<div class="who"></div><p class="lgx"></p><div class="lgy"></div><div class="lgu"></div>${x.p && gone(x) ? `<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>` : x.p ? `<img class="lgp" data-l="zoom" tabindex="0" role="button" data-id="${esc(x.id)}" width="${Number(x.p.w)}" height="${Number(x.p.h)}" alt="${esc(nm(x.u))} 님이 올린 사진, 크게 보기">` : ""}${x.f ? `<div class="lgd"><span>📄 ${esc(x.f.name)} <small>${size(x.f.size)}</small></span><button type="button" class="ghost" data-l="read">열기</button></div>` : ""}<form class="lge" hidden><textarea maxlength="1000" rows="4" aria-label="글 고치기"></textarea><div class="row"><button type="button" class="ghost" data-l="noedit">취소</button><button class="pri">저장</button></div></form>
       <div class="act"></div><div class="lgc"></div><form class="lga" hidden><input maxlength="300" placeholder="댓글을 적어 주세요" aria-label="댓글" autocomplete="off"><button class="pri">남기기</button></form>`;
     if (e.querySelector(".lgp")) near.observe(e.querySelector(".lgp"));
     return e;
@@ -131,6 +148,8 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     set(q(".who"), `${who(x.u, 40)}<span><b>${esc(nm(x.u))}</b><small>${ago(x.at)}${x.ed ? " · 수정됨" : ""}</small></span>`);
     set(q(".lgx"), link(x.x)); q(".lgx").hidden = !x.x || !q(".lge").hidden;
     const v = tube(x.x); set(q(".lgy"), v ? `<button type="button" data-l="play" data-v="${v}" aria-label="유튜브 영상 보기"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true">▶</i></button>` : "");
+    // 휴대폰에서는 이 주소가 유튜브 앱으로 열리고, 앱이 없거나 컴퓨터면 유튜브 누리집이 새 창으로 열려요
+    set(q(".lgu"), v ? `<a class="ghost" data-l="app" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${PHONE ? "유튜브 앱에서 보기" : "유튜브에서 보기"} ↗</a>` : "");
     set(q(".act"), `<button type="button" class="hb" data-l="heart" aria-pressed="${hit}" aria-label="공감 ${h.length}개" title="${esc(h.map(nm).join(", ") || "공감")}">${hit ? "♥" : "♡"} ${h.length || "공감"}</button><button type="button" class="hb" data-l="com" aria-expanded="${!q(".lga").hidden}">💬 댓글 ${l.length || "달기"}</button><span class="gap">${my ? `<button type="button" data-l="edit">수정</button>` : ""}${my || isAdmin() ? `<button type="button" data-l="del" style="color:var(--acc)">${armed === x.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span>`);
     set(q(".lgc"), l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-l="all">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${who(c.u, 30)}<span><b>${esc(nm(c.u))}</b><small>${ago(c.at)}</small></span>${c.u === me || isAdmin() ? `<button type="button" data-l="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${link(c.x)}</p></li>`).join("")}</ul>` : "");
   }
@@ -170,20 +189,6 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   zoom.addEventListener("close", () => { view = null; });
 
   // ----- 사진: 긴 쪽 1280, 150KB 아래로 줄여서 올려요. 다시 그리면서 찍은 곳 같은 정보도 사라져요 -----
-  async function squeeze(img, side, max, square) {
-    const W = img.naturalWidth, H = img.naturalHeight, m = Math.min(W, H);
-    for (; side >= 100; side *= .8) {
-      const k = Math.min(1, side / (square ? m : Math.max(W, H))), c = document.createElement("canvas"), g = c.getContext("2d");
-      c.width = Math.max(1, Math.round((square ? m : W) * k)); c.height = Math.max(1, Math.round((square ? m : H) * k));
-      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-      if (square) g.drawImage(img, (W - m) / 2, (H - m) / 2, m, m, 0, 0, c.width, c.height); else g.drawImage(img, 0, 0, c.width, c.height);
-      for (const q of [.8, .68, .55]) {
-        const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
-        if (b && b.size <= max) return { w: c.width, h: c.height, b, d: new Uint8Array(await b.arrayBuffer()) };
-      }
-    }
-    throw new Error("too big");
-  }
   async function shrink(f) {
     const url = URL.createObjectURL(f), img = new Image();
     try { img.src = url; await img.decode(); const p = await squeeze(img, PIC, PIC_MAX), t = await squeeze(img, THUMB, THUMB_MAX, true); return { ...p, t: t.d, url: URL.createObjectURL(p.b) }; }
@@ -212,6 +217,9 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     } catch (e) { console.error(e); b.textContent = "다시 시도"; b.disabled = false; }
   }
 
+  // 한참 뒤에 다시 돌아오면 그때의 날씨와 시간에 맞는 질문으로
+  let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (on && away && Date.now() - away > 20 * 6e4 && !text.value && document.activeElement !== text) ask(text); });
+
   // ----- 쓰기 -----
   form.onsubmit = e => {
     e.preventDefault(); if (send.disabled) return; if (!text.value.trim() && !pic && !pdf) return text.focus();
@@ -231,7 +239,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
         // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
         if (text.value.trim() === x) text.value = ""; if (pic === p) setPic(null); if (pdf === f) setPdf(null);
         if (p || f) stored(); if (me !== v.u) return;
-        tab = "new"; clearFind(); say("✓ 무대 뒤 수다에 올렸어요 · 모두에게 바로 보여요", true); draw();
+        tab = "new"; clearFind(); if (!text.value) ask(text); say("✓ 무대 뒤 수다에 올렸어요 · 모두에게 바로 보여요", true); draw();
       } catch (er) { fail(er); for (let i = 0; i <= n && f; i++) F.deleteDoc(doc(FILES, id + "-" + i)).catch(() => {}); }
       finally { send.disabled = false; send.textContent = "도란도란"; }
     });
@@ -262,6 +270,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
     if (k === "read") return void readPdf(x, b);
     if (k === "zoom") return void open1([x.id], 0);
     if (k === "play") { b.outerHTML = `<iframe src="https://www.youtube.com/embed/${b.dataset.v}?autoplay=1&playsinline=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
+    if (k === "app") { const y = q(".lgy"); if (y.querySelector("iframe")) { y._h = null; draw(); } return; } // 여기서 틀던 영상은 멈춰요
     armed = null;
     if (k === "del") wipe(x).then(() => say("✓ 글을 지웠어요", true)).catch(fail);
     if (k === "cdel") del(doc(COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
@@ -283,6 +292,7 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-l]"), k = b?.dataset.l;
     if (k === "gal") { tab = k; clearFind(); draw(); loadGal(); }
+    if (k === "close") return close();
     if (k === "gmore") loadGal(true);
     if (k === "gal1") open1(gal.map(g => g.id), gal.findIndex(g => g.id === b.dataset.id));
     if (k === "prev" || k === "next") open1(view.ids, view.i + (k === "next" ? 1 : -1));
@@ -299,14 +309,19 @@ export function createLounge({ F, db, root, bar, esc, track, say, nm, face, need
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) draw(); });
 
   const api = {
-    ready: () => !!posts, draw,
+    ready: () => !!posts, draw, all: () => posts || [], hot: () => posts.filter(p => today(p) && p.h?.length).sort((a, b) => b.h.length - a.h.length || ms(b.at) - ms(a.at)),
+    deep() { if (posts && full && lim < 300) grow(300); }, // 맨 위 돋보기로 찾을 때는 옛 글까지 읽어 둬요
     start(u) { me = u; seen = 0; try { seen = Number(localStorage.getItem(seenKey())) || 0; } catch (e) {} watch(); },
     stop() {
       unPosts?.(); [...subs.keys()].forEach(drop); pics.forEach(p => p.then(URL.revokeObjectURL, () => {})); near.disconnect(); gal?.forEach(g => URL.revokeObjectURL(g.s)); if (zoom.open) zoom.close();
       me = posts = unPosts = want = armed = mine = gal = galEnd = null; galN++; on = full = swept = false; lim = show = STEP; tab = "new"; pics.clear(); els.clear(); all.clear(); list.textContent = ""; clearFind(); setPic(null); setPdf(null); text.value = ""; bar.hidden = root.hidden = true;
     },
     // 라운지 화면을 열고 닫을 때 (바깥 render 가 불러요)
-    open(v) { on = v; root.hidden = !v; draw(); },
+    open(v) {
+      if (on && !v) root.querySelectorAll(".lgy iframe").forEach(f => { const y = f.parentNode; y._h = null; y.textContent = ""; }); // 화면을 떠나면 틀어 둔 영상도 멈춰요
+      if (v && !on && !text.value) ask(text); // 열 때마다 새 질문
+      on = v; root.hidden = !v; draw();
+    },
     go(id) { want = id || null; tab = "new"; clearFind(); draw(); if (id && posts && !posts.some(p => p.id === id) && full) grow(lim + 200); },
     // 내가 쓴 글 창에 넣을 것. 창을 열 때 한 번 읽어요
     loadMine() {
