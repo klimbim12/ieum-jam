@@ -1355,7 +1355,7 @@ function done(p) {
 const TITLES = [[8500, '노래방 사장님이에요!'], [6500, '걸어 다니는 노래책이에요!'], [4000, '노래방 단골이에요!'], [0, '이제 목 풀었어요!']];
 // 랭킹 표: 첫 화면과 끝난 화면이 같이 써요
 const WAIT = '불러오는 중…', LOGIN = '<a class="go" href="./" target="_top">이음에서 구글로 로그인하기</a>';
-const SHUT = '랭킹이 아직 열리지 않았어요. 운영자가 새 보안 규칙을 게시하면 여기에 보여요.';
+const SHUT = '랭킹은 이음 회원에게만 보여요. 이음 첫 화면에서 가입한 뒤에 다시 열어 주세요.';
 const note = t => `<p class="empty">${t}</p>`;
 function rankList(all, id, top) {
   if (!all.length) return note('아직 기록이 없어요. 첫 번째 주인공이 되어 보세요.');
@@ -1394,7 +1394,7 @@ async function result(err) { // 로그인한 회원은 점수가 저절로 올�
 async function send(name) {
   const L = last; if (L.busy || L.sent) return; L.busy = 1; result(); let err;
   try { Object.assign(L, await saveScore(name, net.on && store.get('last', null) || L), { sent: 1 }); store.set('last', null); }
-  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 열리면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+  catch (e) { console.error(e); err = e.code === 'permission-denied' ? SHUT + ' 점수는 이 기기에 남아 있고, 가입하면 저절로 올라가요.' : '점수를 올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
   L.busy = 0; if (last === L && screen === 'final') result(err);
 }
 // 전에 못 올린 점수가 이 기기에 있으면 첫 화면을 열 때 올려요
