@@ -274,7 +274,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
       while (n === turn && end && !list.some(p => p.id === id)) { const e = end; await loadMore(200); if (end === e) return; }
       if (n === turn && on) see(id);
     },
-    foot(link, text) { const g = $(".alg"); g.hidden = !link; g.firstElementChild.textContent = link && text || ""; if (link) g.lastElementChild.href = link; else g.lastElementChild.removeAttribute("href"); }, // 맨 아래 드라이브 줄. 운영자에게만
+    foot(link, text) { const g = $(".alg"); g.hidden = !link; g.firstElementChild.textContent = link && text || ""; if (link) g.lastElementChild.href = link; else g.lastElementChild.removeAttribute("href"); }, // 맨 아래 드라이브 줄. 주인에게만
     ready: () => ready, busy: () => !!busy,
     // 달 고르는 칸은 사진이 있는 가장 새 해부터 보여 줘요
     start(u) {
