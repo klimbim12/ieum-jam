@@ -185,6 +185,10 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lgu a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;border-radius:12px;color:inherit;text-decoration:none}
 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
+/* 사진갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
+#al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
+.aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly b{min-width:96px;text-align:center;font-size:20px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly button:disabled{opacity:.3}
+.alm{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.alm button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}.alm small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}.alm [aria-pressed=true]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.aln{margin:18px 0 0;font-size:19px}
 /* 시락실 (sirak.js). 시는 바탕체로, 줄 바꾼 그대로 */
 #sr{max-width:760px;margin:18px auto 28px}.srt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}.srt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.srt h2 small,.srm h3 small{font:400 .6em/1 "Gowun Batang",serif;color:var(--mute)}.srt p{margin:4px 0 0;font-size:16px;word-break:keep-all}.srt .pri{flex:none;min-height:48px;font-size:16px}
 .srm{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:22px}.srm h3{margin:0;font-size:20px}.srm .hint{margin:4px 0 8px;font-size:15px;word-break:keep-all}
@@ -200,7 +204,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-#p1{display:flex;flex-direction:column;gap:14px}main{min-height:100vh}:is(#p1Main,#tabs,#rv,#games,#nb,#sr){scroll-margin-top:calc(var(--nt,0px) + 14px)}#games:not([hidden]){display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px auto 28px;max-width:1000px;}@media(min-width:720px){#games:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+#p1{display:flex;flex-direction:column;gap:14px}main{min-height:100vh}:is(#p1Main,#tabs,#rv,#games,#nb,#sr,#al){scroll-margin-top:calc(var(--nt,0px) + 14px)}#games:not([hidden]){display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px auto 28px;max-width:1000px;}@media(min-width:720px){#games:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
 /* 1부: 휴대폰은 팀 목록 → 로그아웃 → 후기·소개. 이음오락실은 v2.145부터 따로 한 화면(메뉴에서 열어요) */
 main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{border-top:0;border-bottom:1px solid var(--line)}
 @media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #outRow{order:1;margin:14px 0}main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}main.p1 #creed{order:3;margin:0 0 20px}}
@@ -417,6 +421,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section id="lg" aria-labelledby="lgT" hidden></section>
   <!-- 시락실: 시를 나누는 방. 속은 sirak.js 가 채워요 -->
   <section id="sr" aria-labelledby="srT" hidden></section>
+  <!-- 사진갤러리: 년도와 달마다 모은 사진. 속은 album.js 가 채워요 -->
+  <section id="al" aria-labelledby="alT" hidden></section>
   <!-- 공지사항 게시판: 쓰기와 고치기는 관리자 화면의 공지 칸에서 해요 -->
   <section id="nb" aria-labelledby="nbT" hidden><div class="nbn"><button type="button" id="nbBack">‹ 뒤로</button></div><div class="nbt"><h2 id="nbT">공지사항</h2><button type="button" class="pri" id="nbNew" hidden>공지 쓰기</button></div><div id="nbL"></div></section>
   <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
@@ -454,6 +460,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
+  <section><h3>사진갤러리</h3><p>사진은 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -464,7 +471,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button><button type="button" data-mn="r">후기</button><button type="button" data-mn="cal">캘린더</button></section>
   <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button></section>
+  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button><button type="button" data-mn="a">사진갤러리</button></section>
   <section class="mng" data-in><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
   <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
@@ -770,7 +777,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.182 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.186 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -801,7 +808,7 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
@@ -809,7 +816,8 @@ async function start() {
     import("./cal.js?v=10").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=10").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./bye.js?v=2").catch(e => { console.error(e); return null; })
+    import("./bye.js?v=3").catch(e => { console.error(e); return null; }),
+    import("./album.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -912,7 +920,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = null; $("rcX").value = "";
@@ -963,7 +971,7 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); lgWait();
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); lgWait();
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -1416,10 +1424,10 @@ async function start() {
   let home = "l";
   try {
     const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
-    if (k && ["1", "2", "r", "g", "s", "n"].includes(k.p)) home = k.p;
+    if (k && ["1", "2", "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
     if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
   } catch (e) {}
-  const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "r" ? rvOpen() : true;
+  const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "a" ? album?.ready() : home === "r" ? rvOpen() : true;
   if (part !== "g") try { history.scrollRestoration = "manual"; } catch (e) {} // 새로 고쳐도 맨 위부터
   let stage = [], unStage = null, p1Edit = null, p1Armed = null;
   function watchStage() {
@@ -1459,7 +1467,7 @@ async function start() {
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   // 화면을 바꾸고 그 화면이 시작하는 자리(머리 그림 바로 아래)로 가요. 떠 있는 중요한 공지(--nt)에 가리지 않게 멈춰요
-  const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb" };
+  const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb", a: "al" };
   const land = (v, soft) => { goPart(v); $(START_AT[part] || "p1Main").scrollIntoView({ block: "start", behavior: soft ? "smooth" : "auto" }); };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) land(b.dataset.p, true); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
@@ -1545,7 +1553,7 @@ async function start() {
       document.removeEventListener("touchmove", move); document.removeEventListener("touchend", end); document.removeEventListener("touchcancel", end);
       if (!on) return;
       if (ev?.type !== "touchend" || d < PULL) return pullHide();
-      if (waiting.size) { pullHide(); return alertBox("아직 저장하는 중이에요. 잠시 뒤에 다시 당겨 주세요."); }
+      if (waiting.size || album?.busy()) { pullHide(); return alertBox("아직 저장하는 중이에요. 잠시 뒤에 다시 당겨 주세요."); }
       if (unsent() && Date.now() - pullOk > 8000) { pullOk = Date.now(); pullHide(); return alertBox("쓰던 글이 있어요. 그래도 새로고침하려면 한 번 더 당겨 주세요."); }
       pullGo();
     };
@@ -1806,7 +1814,7 @@ async function start() {
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
   function renderPeek() {
-    $("rvPeek").hidden = part === "r" || part === "l" || part === "g" || part === "s" || !revs; if (!revs) return;
+    $("rvPeek").hidden = part === "r" || part === "l" || part === "g" || part === "s" || part === "a" || !revs; if (!revs) return;
     $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
       + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${rvInfo(r) ? " · " + rvInfo(r) : ""}</small></button>`).join("");
   }
@@ -1993,7 +2001,7 @@ async function start() {
   async function showUsage() {
     if (!me) return;
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
-    const [fr, cr, lr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes()]);
+    const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
     const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
     let b = kept.length * 700, full = true;
@@ -2003,6 +2011,7 @@ async function start() {
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
     if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) F.deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
     if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
+    if (ar.status === "fulfilled") b += ar.value || 0; else { full = false; console.warn("usage album", ar.reason); }
     const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
     $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
@@ -2059,17 +2068,17 @@ async function start() {
     if (loaded && lgFirst && homeOn()) { nbStep(home); lgFirst = false; lgFrom = "1"; part = home; home = "l"; }
     if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 2500);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready())) part = "1";
-    const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", nt = part === "n";
+    if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
+    const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); setNt();
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
     renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
-    if (lg || gm || sr || nt) return;
+    if (lg || gm || sr || al || nt) return;
     if (p1) return renderP1();
     if (dragging) return;
     renderStats();
@@ -2223,7 +2232,7 @@ async function start() {
   $("noteTop").onclick = () => { meOpen(false); openNotes(); };
   // ===== 전체 메뉴 (세 줄 단추) =====
   const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, note: () => openNotes(), n: () => land("n"), about: () => $("aboutBtn").click(),
-    g: () => land("g"), s: () => land("s") };
+    g: () => land("g"), s: () => land("s"), a: () => land("a") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
   // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
   function setPhone() {
@@ -2238,7 +2247,7 @@ async function start() {
     setPhone();
     const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
-    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), note: !!noteOn };
+    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready(), note: !!noteOn };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
@@ -2325,6 +2334,9 @@ async function start() {
   // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
   function lgClose() { goPart(lgFrom); if (document.body.classList.contains("ph")) return scrollTo(0, 0); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
   $("lgBar").onclick = () => { if (part === "l") return lgClose(); land("l", true); $("lgT").focus({ preventScroll: true }); };
+  // ===== 사진갤러리 (album.js) =====
+  var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
+    changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
