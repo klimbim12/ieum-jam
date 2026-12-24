@@ -74,7 +74,7 @@ main{padding:18px 0 60px}
 .chip.mine{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.mine::after{content:" ✕";font-size:12px;opacity:.7}.chip.mine.lock::after{content:none}
 .join{border:1.5px dashed var(--acc);color:var(--acc);padding:0 12px;min-height:36px;border-radius:99px;font-size:15px;font-weight:500}
-.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.foot,.fend{display:flex;gap:8px;flex-wrap:wrap}.foot{margin-top:12px}.fend{margin-left:auto;justify-content:flex-end}
 .ghost{border:1.5px solid var(--line);padding:0 14px;font-size:15px}
 .chat{background:var(--teal);color:#fff;font-weight:700;padding:0 14px;font-size:15px}
 .kakao{display:inline-flex;align-items:center;background:#fee500;color:#191919;font-weight:700;padding:0 14px;border-radius:12px;min-height:44px;text-decoration:none;font-size:15px}
@@ -246,7 +246,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
 .nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
-.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
+.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{margin-bottom:12px;display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
 :is(#info,#bellL) .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}:is(#info,#bellL) [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -260,7 +260,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
-#p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+#p1Main{width:100%;max-width:760px}@media(max-width:1059px){#p1Main{margin-inline:auto}}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
 .p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
@@ -813,7 +813,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.200 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.203 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1005,7 +1005,11 @@ async function start() {
     $("adminTag").textContent = ""; checkAdmin();
     unUsers = onSnapshot(collection(db, "users"), { includeMetadataChanges: true }, snap => { // 서버에서 확인됐다는 소식까지 받아야 이름이 없는지 알 수 있어요
       const had = names[u.uid]; names = {}; snap.forEach(d => names[d.id] = d.data().name);
-      if (!snap.metadata.fromCache && had && !names[u.uid] && !bye?.working()) return A.signOut(auth); // 있던 이름이 없어졌으면 다른 기기에서 탈퇴한 것
+      // 있던 이름이 없어졌으면 다른 기기에서 탈퇴한 것. 방금 적은 이름도 다른 분의 이름과 함께 저장되면 빠져 보일 때가 있어서, 서버에 정말 없는지 세어 보고 내보내요
+      if (!snap.metadata.fromCache && had && !names[u.uid] && !bye?.working()) {
+        names[u.uid] = had;
+        getCountFromServer(query(collection(db, "users"), where(F.documentId(), "==", u.uid))).then(c => { if (me === u && !c.data().count && !bye?.working()) A.signOut(auth); }, e => console.warn(e));
+      }
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => console.error(e));
@@ -2183,7 +2187,7 @@ async function start() {
         <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
         ${canDel ? `<button class="ghost" data-act="close" data-id="${esc(s.id)}" style="${s.closed ? "" : "border-color:var(--teal);color:var(--teal);font-weight:700"}">${s.closed ? "모집 다시 열기" : armed === "close:" + s.id ? "모두에게 마감돼요. 한 번 더 눌러요" : "모집 완료"}</button>` : ""}
-        ${canDel ? `<button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정" style="margin-left:auto">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+        ${canDel ? `<span class="fend"><button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button></span>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : over ? `${mm}월에 올라온 곡이 없어요.` : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`);
   }
