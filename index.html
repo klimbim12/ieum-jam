@@ -517,7 +517,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2 id="nameT">이음에서 쓸 이름</h2>
   <p class="hint" id="nameH">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
-  <input id="nameIn" maxlength="12" required autocomplete="nickname">
+  <input id="nameIn" maxlength="12" required autocomplete="nickname" aria-describedby="nameErr">
+  <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 이름이에요. 다른 이름을 적어 주세요.</p>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -813,7 +814,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.203 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.205 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1934,7 +1935,9 @@ async function start() {
     $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); drawInfo();
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
-  const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
+  // 띄어쓰기와 대소문자만 다른 이름, 눈에 안 보이는 글자를 끼운 이름도 같은 이름으로 봐요
+  const nameKey = x => x.normalize("NFKC").replace(/[\s\p{Cf}\u115f\u1160]/gu, "").toLowerCase();
+  const sameName = u => Object.keys(names).some(x => x !== u && nameKey(names[x]) === nameKey(nm(u)));
   const noteName = u => nm(u) + (sameName(u) ? ` (참여 ${allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length}곡)` : "");
   function drawNotes() {
     drawNoteBtn();
@@ -2134,7 +2137,7 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2481,8 +2484,12 @@ async function start() {
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; goMonth(shift(month, -1)); };
   $("nextM").onclick = () => { goMonth(shift(month, 1)); };
+  $("nameIn").addEventListener("input", () => { $("nameErr").hidden = true; });
   $("nameForm").onsubmit = async e => {
-    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v || cal?.check() === false) return;
+    e.preventDefault(); const v = $("nameIn").value.trim(), k = nameKey(v); if (!k) return $("nameIn").focus();
+    // 이름을 새로 정하거나 바꿀 때만 봐요. 전부터 이름이 같던 분은 생일만 고칠 수도 있게 그대로 둬요
+    if (v !== names[me.uid] && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
+    if (cal?.check() === false) return;
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { return fail(er); }
     names[me.uid] = v; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
