@@ -420,12 +420,11 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
     <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
-  <section class="stats" id="stats" hidden></section>
-  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
       <div id="p1List"></div>
     </div>
   </section>
@@ -458,6 +457,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
   <section class="creed" id="creed" hidden><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
+  <!-- 2부: 나의 합주와 이번 달 합주 현황. 화면 맨 아래에 둬요 -->
+  <section class="stats" id="stats" hidden></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
   <aside id="info" aria-label="새 소식" hidden></aside>
 </main>
@@ -798,7 +799,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.193 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.194 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
