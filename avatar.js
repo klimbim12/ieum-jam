@@ -309,3 +309,31 @@ export function faceImg(d,size=26){
   if(!made.has(key))made.set(key,URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${DEFSIN}${backdrop(o.stage,'width="96" height="96"')}${avatar(o,{box:o.hat==="no"?ROUND.no:ROUND.hat}).replace("<svg",'<svg width="96" height="96"')}</svg>`],{type:"image/svg+xml"})));
   return `<img class="fc" src="${made.get(key)}" width="${size}" height="${size}" alt="" decoding="sync" style="width:${size}px;height:${size}px;border-radius:50%;vertical-align:middle;flex:none">`;
 }
+
+// ----- 다른 회원의 캐릭터를 누르면 크게 보기 (이음 화면과 게임 랭킹이 함께 써요) -----
+// 동그란 얼굴 그림에 누구 것인지(data-who) 적어 둬요. plain 이면 단추 안에 들어가는 얼굴이라 따로 누르지 않아요
+const attr=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+export const whoFace=(html,id,name,plain)=>html.replace("<img ",`<img data-who="${attr(id)}" ${plain?"":`role="button" tabindex="0" aria-label="${attr(name?name+" 님 ":"")}캐릭터 크게 보기" `}`);
+const SEECSS=`<style>[data-who][role=button]{cursor:pointer}[data-who][role=button]:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+#avSee{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(360px,100vw - 32px);max-height:calc(100dvh - 32px);background:#16171c;color:#fff}#avSee::backdrop{background:#000a}
+#avSee .sceneBox{position:relative;height:min(420px,100dvh - 120px);overflow:hidden}#avSee .av-bg{position:absolute;inset:0;width:100%;height:100%}#avSee .av{position:absolute;inset:12px 0 8px;width:100%;height:calc(100% - 20px)}
+#avSee .nameBar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px}#avSee h2{margin:0;flex:1;min-width:0;font:700 20px/1.3 "Noto Sans KR",system-ui,sans-serif;overflow-wrap:anywhere;color:#fff}
+#avSee button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#16171c;font:700 16px/1 "Noto Sans KR",system-ui,sans-serif;cursor:pointer}</style>`;
+// look(회원) 은 저장된 캐릭터를, name(회원, 그림) 은 이름을 돌려줘요. 이름과 캐릭터만 보여요
+export function watchFaces(look,name){
+  const dlg=document.createElement("dialog"); dlg.id="avSee"; dlg.setAttribute("aria-labelledby","avSeeT");
+  document.head.insertAdjacentHTML("beforeend",SEECSS); document.body.prepend(dlg);
+  const near=e=>[...(e.target.parentElement||e.target).querySelectorAll("[data-who]")].find(i=>{const r=i.getBoundingClientRect();return e.clientX>r.left-9&&e.clientX<r.right+9&&e.clientY>r.top-9&&e.clientY<r.bottom+9}); // 얼굴이 작아서 조금 빗나가도 받아요
+  const open=img=>{
+    const d=look(img.dataset.who); if(!d)return; const o=unpack(d),n=name(img.dataset.who,img)||"알 수 없음";
+    dlg.innerHTML=`${DEFS}<div class="sceneBox">${backdrop(o.stage)}${avatar(o,{label:attr(n)+" 님의 캐릭터"})}</div><div class="nameBar"><h2 id="avSeeT">${attr(n)}</h2><button type="button">닫기</button></div>`;
+    dlg.showModal();
+  };
+  dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("button"))dlg.close()});
+  dlg.addEventListener("close",()=>{dlg.innerHTML=""});
+  document.addEventListener("click",e=>{
+    if(!(e.target instanceof Element)||dlg.open||e.target.closest("button,a,label,summary,input,textarea,select,[role=option]"))return; // 단추 안의 얼굴은 그 단추의 일을 해요
+    const img=e.target.closest("[data-who]")||near(e); if(img){e.stopPropagation();open(img)}
+  },true);
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.("[data-who][role=button]")){e.preventDefault();e.stopPropagation();open(e.target)}},true);
+}
