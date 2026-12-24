@@ -22,7 +22,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 무대 뒤 수다
       maybe(collection(db, "poems")), maybe(collection(db, "poemComments")), // 이음시락실
       maybe(collection(db, "notices")), ...["noticeComments", "readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지에 단 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
-      maybe(query(collection(db, "photos"), where("u", "==", u))), // 사진갤러리
+      maybe(query(collection(db, "photos"), where("u", "==", u))), // 이음갤러리
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
     // 후기, 수다, 시: 내 글(달린 댓글과 함께)과, 남의 글에 단 내 댓글
@@ -95,7 +95,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n([...x.likes, ...x.talkComLikes], "공감한 글과 댓글 #개")), ""],
       [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
-      [n(x.photos, "사진갤러리에 올린 사진 #장"), ""],
+      [n(x.photos, "이음갤러리에 올린 사진 #장"), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]

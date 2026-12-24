@@ -1,4 +1,4 @@
-// 사진갤러리 (index.html 이 불러요): 올리면 찍은 날짜에 맞춰 년도와 달로 저절로 나뉘는 곳. 이미지만 올릴 수 있고, 저절로 지워지지 않아요
+// 이음갤러리. 처음 이름은 사진갤러리 (index.html 이 불러요): 올리면 찍은 날짜에 맞춰 년도와 달로 저절로 나뉘는 곳. 이미지만 올릴 수 있고, 저절로 지워지지 않아요
 // photos/{id} = { k: "2026-12|찍은 때(밀리초, 모르면 올린 때)", u: 올린 사람, at, w 너비, h 높이, t: 목록용 작은 사진, b: 큰 사진 크기 }, photoPics/{같은 id} = { d: 큰 사진 }
 // k 하나로 달을 고르고 차례도 정해요 (칸이 하나라 Firestore 색인을 따로 만들지 않아도 돼요)
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴 줄도 안 보여요
@@ -53,7 +53,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
-  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">사진갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
+  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">이음갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
     <div class="ala" role="group" aria-label="모아 보기"></div>
     <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
     <div class="alm" role="group" aria-label="달 고르기"></div>
@@ -154,20 +154,20 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     confirm(`사진 ${l.length}장을 지울까요?`, `${other ? `다른 분이 올린 사진 ${other}장도 들어 있어요. ` : ""}지우면 이음에서는 되돌릴 수 없어요.`, `${l.length}장 지우기`, kill);
   }
   async function kill() {
-    const u = me, l = list.filter(p => picks.has(p.id)), gone = new Set(); let next = 0, stuck = false;
+    const u = me, l = list.filter(p => picks.has(p.id)), gone = new Set(); let stuck = false;
     const show = () => { busy = `${gone.size}/${l.length}장 지우는 중…`; draw(); };
-    async function hand() {
-      while (next < l.length && !stuck && me === u) {
-        const part = l.slice(next, next += 8), b = F.writeBatch(db); // 보안 규칙이 한 묶음에서 확인할 수 있는 문서가 스무 개라서 여덟 장씩
-        part.forEach(p => { b.delete(doc(PHOTOS, p.id)); b.delete(doc(PICS, p.id)); });
-        try { await commit(b); part.forEach(p => gone.add(p.id)); } catch (e) {
-          // 그 사이에 다른 분이 지운 사진이 섞이면 묶음이 통째로 안 돼요. 남아 있는 것만 한 장씩 다시 해요
-          try { for (const p of part) { if ((await F.getDoc(doc(PHOTOS, p.id))).exists()) { const c = F.writeBatch(db); c.delete(doc(PHOTOS, p.id)); c.delete(doc(PICS, p.id)); await commit(c); } gone.add(p.id); } } catch (e2) { console.error(e2); stuck = true; }
-        }
-        if (me === u) show();
+    const wipe = part => { const b = F.writeBatch(db); part.forEach(p => { b.delete(doc(PHOTOS, p.id)); b.delete(doc(PICS, p.id)); }); return commit(b); };
+    // 그 사이에 다른 분이 지운 사진이 섞이면 묶음이 통째로 안 돼요. 그때는 한 장씩 다시 하고, 이미 없는 사진은 지운 것으로 해요
+    const one = p => wipe([p]).catch(async e => { if ((await F.getDoc(doc(PHOTOS, p.id))).exists()) throw e; });
+    told = ""; show();
+    // 한 묶음씩 차례로 보내요. 여럿을 함께 보내면 하나가 막혔을 때 이미 지운 묶음까지 다시 보내져서 실패로 나와요. 보안 규칙이 한 묶음에서 확인할 수 있는 문서가 스무 개라서 여덟 장씩
+    for (let i = 0; i < l.length && !stuck && me === u; i += 8) {
+      const part = l.slice(i, i + 8);
+      try { await wipe(part); part.forEach(p => gone.add(p.id)); } catch (e) {
+        try { for (const p of part) { await one(p); gone.add(p.id); } } catch (e2) { console.error(e2); stuck = true; }
       }
+      if (me === u) show();
     }
-    told = ""; show(); await Promise.all(Array.from({ length: HANDS }, hand));
     if (me !== u) return; busy = ""; picks = null; // 나갔다가 다시 들어온 동안에는 화면을 건드리지 않아요
     if (list) { list.forEach(p => { if (gone.has(p.id)) URL.revokeObjectURL(p.s); }); list = list.filter(p => !gone.has(p.id)); }
     if (gone.size) { stored(); recount(l.filter(p => gone.has(p.id)).map(monthOf)); }
