@@ -3,7 +3,7 @@
 // 신고된 쪽지(noteReports)는 운영자가 확인할 때까지 남겨 둬요
 // 회원마다 문서 하나씩 있는 자리. 새 기능이 회원 자료를 저장하면 여기에 더하고, 보안 규칙에서 본인이 지울 수 있게 해 주세요
 const MINE = ["avatars", "birthdays", "gameScores", "rhythmScores", "emojiScores", "chosungScores", "pairScores", "pitchScores", "ppikScores", "quizScores", "noteSent", "noteStops", "admins"];
-const LATER = ["scoreKey"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
+const LATER = ["scoreKey", "joins"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
 const FRESH = 4 * 6e4; // 구글은 로그인한 지 5분이 안 됐을 때만 계정을 지워 줘요
 
 // track: 저장이 늦으면 알려 주는 포장, busy(on): 지우기 시작하거나 멈출 때, purgeSong(id): 지운 곡의 악보와 대화 정리, now(): 지금 모집하는 달, owner(): 주인 계정인지, done(): 다 끝났을 때
@@ -15,10 +15,12 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
   const maybe = q => rows(q).catch(e => { if (e.code === "permission-denied") return []; throw e; }); // 규칙에 아직 없는 자리는 건너뛰어요
   // 내가 남긴 것을 모두 찾아요 (지운 곡과 지난달 것까지)
   async function gather(u) {
+    // 이름까지 지운 뒤에 끊겼으면 이제 회원이 아니라서 다른 자리는 읽을 수 없어요. 그 글들은 이름보다 먼저 지웠으니 비었다고 보고, 쪽지와 내 정보만 마저 지워요
+    const member = (await F.getDocFromServer(doc(db, "users", u))).exists(), rows2 = member ? rows : maybe;
     const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, photos, ...wish] = await Promise.all([Promise.all([
       collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
       query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
-    ].map(rows)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()),
+    ].map(rows2)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()).catch(e => { if (!member && e.code === "permission-denied") return false; throw e; }),
       maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 무대 뒤 수다
       maybe(collection(db, "poems")), maybe(collection(db, "poemComments")), // 이음시락실
       maybe(collection(db, "notices")), maybe(collection(db, "noticeComments")), ...["readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지와 거기 달린 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
