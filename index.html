@@ -300,12 +300,12 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .adm .ntop{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}.ntop input{flex:none;width:22px;height:22px;accent-color:var(--acc)}#ntList li>span:first-child{flex:1 1 12em;overflow-wrap:anywhere}#ntList small{display:block;color:var(--mute)}#ntList button{min-height:40px}
 .adm button:disabled{opacity:.4;cursor:default}
 /* 오른쪽 위 내 메뉴. 머리(header)는 테마 그림 때문에 넘친 것을 잘라서, 머리 바로 앞에 높이 0 으로 두고 겹쳐 놓아요. --top 은 머리 위쪽 여백에 맞춘 자리 */
-.acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(+header #art){--top:30px}.acct:has(+header #lights){--top:56px}
+.acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(~header #art){--top:30px}.acct:has(~header #lights){--top:56px}
 .acts{position:absolute;right:16px;top:var(--top);display:flex;gap:6px}
 .act1{position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff)}.act1 svg,.mnh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pln{width:1.3em;height:1.3em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}#bellBtn.new::after{background:#e03131}
-.top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(+header #art){--top:44px}.acct:has(+header #lights){--top:70px}}
+.top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(~header #art){--top:44px}.acct:has(~header #lights){--top:70px}}
 @media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
 /* 휴대폰: 자주 가는 곳(#quick)은 내려도 맨 위에 붙어 있고, 붙으면(slim) 얇아져요. 자리는 72px 그대로라 아래 화면이 움직이지 않아요. --qs 는 붙은 줄의 높이 */
 html:has(body.ph){--qs:40px}.ph #quick{position:sticky;top:0;z-index:5;height:72px;box-sizing:border-box;background:var(--bg)}.ph #notice{top:var(--qs)}.ph #notice button{min-height:32px;font-size:14px}
@@ -767,7 +767,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=4"></script>
+<script src="theme.js?v=5"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -782,7 +782,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.190 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.191 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
