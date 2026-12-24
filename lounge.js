@@ -42,8 +42,8 @@ export function paper(x) {
   return "";
 }
 
-// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, changed }) {
+// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, called(k, id, to): 새 글(post)이나 댓글(com)에서 @로 부른 회원들, changed(): 바깥도 다시 그려야 할 때
+export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -74,6 +74,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     return out;
   }
   const calls = x => !!me && x.u !== me && x.x.includes("@") && bits(x.x).some(b => b.us?.includes(me)); // 나를 부른 글인지
+  const tell = (k, id, x) => { const to = [...new Set(bits(x).flatMap(b => b.us || []))].filter(u => u !== me); if (to.length) called?.(k, id, to); };
   const tagged = (x, t) => x.includes("#") && bits(x).some(b => b.k === "tag" && b.s.toLowerCase() === t);
   const link = x => bits(x).map(({ k, s, us }) => k === "url" ? `<a href="${esc(s)}" target="_blank" rel="noopener nofollow">${esc(s)}</a>` : k === "at" ? `<b class="lgat${us.includes(me) ? " meat" : ""}">${esc(s)}</b>` : k === "tag" ? `<button type="button" class="lgtag" data-l="tag" data-t="${esc(s)}">${esc(s)}</button>` : esc(s)).join("");
   // 신문기사 카드: 제목과 사진이 있으면 함께, 없으면 신문사 주소만
@@ -363,7 +364,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
         const c = await getCard(paper(x)); if (c) v.c = c; // 신문기사 카드
         const b = F.writeBatch(db);
         if (p) { v.p = { w: p.w, h: p.h }; b.set(doc(PICS, id), { d: F.Bytes.fromUint8Array(p.d), at: v.at }); b.set(doc(THUMBS, id), { d: F.Bytes.fromUint8Array(p.t), b: p.d.length, u: v.u, at: v.at }); }
-        b.set(doc(POSTS, id), v); await commit(b);
+        b.set(doc(POSTS, id), v); await commit(b); if (me === v.u) tell("post", id, x);
         // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
         if (text.value.trim() === x) { text.value = ""; seePaper(); } if (pic === p) setPic(null); if (pdf === f) setPdf(null);
         if (p || f) stored(); if (me !== v.u) return;
@@ -392,7 +393,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
       if (o && (coms.get(id) || []).some(c => c.id === o)) v.o = o; // 그 사이에 지워진 댓글이면 보통 댓글로
       if (p) { v.p = { w: p.w, h: p.h }; b.set(doc(COMPICS, ref.id), { d: F.Bytes.fromUint8Array(p.d), b: p.d.length, r: id, u: me, at: v.at }); }
       b.set(ref, v);
-      try { await commit(b); if (i.value.trim() === x) i.value = ""; if (a._pic === p) comPic(a, null); if (a._to === o) comTo(a, null); all.add(id); if (p) stored(); draw(); } catch (er) { fail(er); } finally { btn.disabled = false; }
+      try { await commit(b); if (me === v.u) tell("com", ref.id, x); if (i.value.trim() === x) i.value = ""; if (a._pic === p) comPic(a, null); if (a._to === o) comTo(a, null); all.add(id); if (p) stored(); draw(); } catch (er) { fail(er); } finally { btn.disabled = false; }
     });
   });
   list.addEventListener("click", e => {
