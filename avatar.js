@@ -257,7 +257,7 @@ STAGE.inter={n:"클럽 인터플레이",p:350,f:()=>R(0,0,600,400,0,"#2a1713")+m
   +R(160,8,280,58,10,"#120c0b")+R(165,13,270,48,7,"none",'stroke="#ffb347" stroke-width="3"')+`<g text-anchor="middle" font-family="'Black Han Sans',sans-serif"><text x="300" y="52" font-size="41" fill="#fff4dc">인터플레이</text><g font-size="25" fill="#ffb347"><text x="164" y="112">LIVE</text><text x="438" y="112">CLUB</text></g></g>`
   +[50,130,470,550].map(x=>R(x-16,-4,32,20,5,"#0d0807")+EL(x,17,13,5,"#ffe9b0")).join("")
   +R(0,322,600,80,0,"#5a3423")+many(9,i=>R(i*70,322,2,80,0,"#3f2317"))+R(0,322,600,6,0,"#8a5538")+P("M180 330Q300 318 420 330L470 372Q300 392 130 372Z","#8f2a26")+L("M186 335Q300 324 414 335L456 367Q300 384 144 367Z","#e2a34c",3)};
-const BOX={full:"14 -22 312 380",head:"54 -6 192 208",body:"46 178 208 176",legs:"80 262 140 98",wide:"30 -8 300 366"};
+const BOX={full:"-20 -22 340 380",head:"54 -6 192 208",body:"46 178 208 176",legs:"80 262 140 98",wide:"30 -8 300 366"};
 export function avatar(o,{box="full",label="",cls=""}={}){
   const sk=SKIN[o.skin],hc=HAIRC[o.hc],tc=TOPC[o.tc],T=TOP[o.top],H=HAIR[o.hair],I=INST[o.inst],nm=(o.name??"이음").trim(),F=SHAPE[o.shape],w=5;
   const pants=T.pants==="tc"?dark(tc,.9):T.pants||(o.tc===6?"#5f7fb8":"#3d4157"),sl=T.s?T.s(tc):dark(tc,.93);
@@ -269,7 +269,7 @@ export function avatar(o,{box="full",label="",cls=""}={}){
   const shoes=EL(124,344,21,10,sc)+EL(176,344,21,10,sc);
   const ink=`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const pw=Math.max(70,Math.min(190,units(nm)*24+34)),plate=box==="full"&&nm&&o.sign?R(150-pw/2,360,pw,34,8,"#16171c",'stroke="#f6f4ef" stroke-width="2.5"')+word(nm,150,385,pw-24,24,"#ffd24d"):"";
-  return `<svg class="av ${cls}" viewBox="${box==="full"&&o.spk!=="no"&&!plate?"-10 -22 336 380":plate?"-14 -24 352 424":BOX[box]||box}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'} style="--sk:${sk}"><ellipse cx="150" cy="350" rx="92" ry="9" fill="#0003"/><g ${ink}>`
+  return `<svg class="av ${cls}" viewBox="${box==="full"&&o.spk!=="no"&&!plate?"-36 -22 372 380":plate?"-38 -24 376 424":BOX[box]||box}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'} style="--sk:${sk}"><ellipse cx="150" cy="350" rx="92" ry="9" fill="#0003"/><g ${ink}>`
    +SPK[o.spk].f()+(H.b?H.b(hc):"")+shoes+legs+R(136,180,28,28,8,dark(sk,.88),N)+T.f(tc,nm,["keys","cajon"].includes(o.inst))+arms+(I.front?"":I.b(nm))
    +EAR[o.ear].f(sk,dark(sk,.8))+P("M84 126C84 82 114 64 150 64S216 82 216 126"+F.d,sk)
    +EL(105+F.q,158,11,7,"#ff6b5a",N+' opacity=".38"')+EL(195-F.q,158,11,7,"#ff6b5a",N+' opacity=".38"')
@@ -301,9 +301,11 @@ export function unpack(d){
 }
 export const backdrop=(k,x="")=>`<svg class="av-bg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" ${x}>${STAGE[k].f()}</svg>`;
 // 이름 옆에 붙이는 동그란 얼굴. 화면에 수십 개가 나와도 가볍게 그림 파일(blob)로 만들어 두고 다시 써요
+// 얼굴이 동그라미 한가운데에 오게 잘라요. 모자를 쓰면 모자까지 들어가게 조금 넓게
+const ROUND={no:"46 18 208 208",hat:"40 -14 220 220"};
 const made=new Map();
 export function faceImg(d,size=26){
   const o={...unpack(d),name:"",pal:"no",spk:"no"},key=JSON.stringify(o);
-  if(!made.has(key))made.set(key,URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${DEFSIN}${backdrop(o.stage,'width="96" height="96"')}${avatar(o,{box:"head"}).replace("<svg",'<svg width="96" height="96"')}</svg>`],{type:"image/svg+xml"})));
+  if(!made.has(key))made.set(key,URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${DEFSIN}${backdrop(o.stage,'width="96" height="96"')}${avatar(o,{box:o.hat==="no"?ROUND.no:ROUND.hat}).replace("<svg",'<svg width="96" height="96"')}</svg>`],{type:"image/svg+xml"})));
   return `<img class="fc" src="${made.get(key)}" width="${size}" height="${size}" alt="" decoding="sync" style="width:${size}px;height:${size}px;border-radius:50%;vertical-align:middle;flex:none">`;
 }

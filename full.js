@@ -3,7 +3,7 @@ window.ieumPlayed = () => { try { localStorage.setItem("ieum-played", Date.now()
 // 랭킹 이름 옆에 붙일 회원 캐릭터 얼굴: { 회원: 그림 }. 아직 못 읽으면 빈 채로 랭킹만 보여요
 window.ieumFaces = async (F, db) => {
   try {
-    const [av, s] = await Promise.all([import("./avatar.js?v=1"), F.getDocs(F.collection(db, "avatars"))]), m = {};
+    const [av, s] = await Promise.all([import("./avatar.js?v=2"), F.getDocs(F.collection(db, "avatars"))]), m = {};
     s.forEach(d => { m[d.id] = av.faceImg(d.data(), 28); }); return m;
   } catch (e) { return {}; }
 };
