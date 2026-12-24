@@ -12,8 +12,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="이음">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+// 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
+var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
+var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=13", sirak: "./sirak.js?v=2", bye: "./bye.js?v=7", album: "./album.js?v=5", menu: "./menu.js?v=1" };
+Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
+</script>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 글꼴을 기다리느라 첫 화면이 늦지 않게 따로 받아요 -->
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121318);--card:light-dark(#fff,#1c1e25);--ink:light-dark(#16171c,#f1f0ec);--mute:light-dark(#6b6d76,#a3a5ad);--line:light-dark(#e3e0d8,#2c2f38);--stage:#16171c;--acc:#ff5a36;--teal:#1fa9a6;--tealbg:light-dark(#e2f5f4,#173a3a);--accbg:light-dark(#ffe9e3,#3d2119)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -379,10 +390,60 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .nt .act{display:flex;flex-wrap:wrap;gap:6px}.nt .act button{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 첫 화면(#splash): "이"와 "음"이 만나고 밑줄이 이어져요. 다 불러오면 글자가 맨 위 이음 자리로 날아가요(.out). 앱 아이콘과 같은 그림 */
+#splash{position:fixed;inset:0;z-index:1000;animation:spEnd .3s 12s forwards}/* 코드가 멈춰도 12초 뒤에는 걷혀요 */
+#splash::before{content:"";position:absolute;inset:0;background:#16171c}
+#spW{position:absolute;left:50%;top:46%;width:min(48vw,230px);aspect-ratio:1662/1440;translate:-50% -50%;transform-origin:0 0}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}/* 그림마다 따로 움직여야 불러오느라 바쁠 때도 끊기지 않아요 */
+#spA{fill:#f6f4ef;animation:spA .5s cubic-bezier(.2,.9,.3,1.15) both}#spB{fill:#ff5a36;animation:spB .5s cubic-bezier(.2,.9,.3,1.15) both}
+#spL{transform-origin:4% 50%;animation:spL .4s .4s ease-out both}
+.spN{animation:spN .35s .7s ease-out both,spBob 1.6s 1.1s ease-in-out infinite alternate}.spN+.spN{animation-delay:.8s,1.5s}
+#splash.out{pointer-events:none}#splash.out::before{opacity:0;transition:opacity .5s ease .08s}
+#splash.out #spW{transition:transform .55s cubic-bezier(.6,0,.2,1),opacity .3s ease .1s}
+#splash.out :is(#spA,#spB){transition:fill .45s}#spX{transition:opacity .15s}#splash.out #spX{opacity:0}
+@keyframes spA{from{transform:translateX(-25%);opacity:0}}@keyframes spB{from{transform:translateX(25%);opacity:0}}@keyframes spL{from{transform:scaleX(0);opacity:0}}
+@keyframes spN{from{transform:translateY(6%);opacity:0}}@keyframes spBob{to{transform:translateY(-3%)}}@keyframes spEnd{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash svg{animation:none !important}}
 </style>
 <link rel="stylesheet" href="theme.css?v=9">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div id="spW"><svg id="spA" viewBox="0 -1020 1662 1440"><path d="M574 -760V0H762V-760ZM284 -752Q174 -752 117 -694Q60 -636 60 -524V-258Q60 -146 117 -88Q174 -30 284 -30Q394 -30 451 -88Q508 -146 508 -258V-524Q508 -636 451 -694Q394 -752 284 -752ZM284 -602Q321 -602 321 -564V-218Q321 -180 284 -180Q247 -180 247 -218V-564Q247 -602 284 -602Z"/></svg><svg id="spB" viewBox="0 -1020 1662 1440"><path transform="translate(822)" d="M760 -605Q760 -671 716 -710Q672 -749 603 -749H237Q168 -749 124 -710Q80 -671 80 -605Q80 -539 124 -500Q168 -461 237 -461H603Q672 -461 716 -500Q760 -539 760 -605ZM287 -586Q279 -586 274 -592Q268 -597 268 -605Q268 -613 274 -618Q279 -624 287 -624H553Q561 -624 566 -618Q572 -613 572 -605Q572 -597 566 -592Q561 -586 553 -586ZM780 -429H60V-309H780ZM80 -278V0H760V-278ZM267 -158H573V-120H267Z"/></svg><div id="spX"><svg id="spL" viewBox="0 -1020 1662 1440"><path d="M125 310 1537 260" stroke="#ff5a36" stroke-width="130" stroke-linecap="round"/></svg><svg class="spN" viewBox="0 -1020 1662 1440" fill="none"><path d="M118 -815 82 -960Q160 -925 142 -850" stroke="#ffc94d" stroke-width="20" stroke-linejoin="round"/><ellipse cx="92" cy="-806" rx="32" ry="24" transform="rotate(-20 92 -806)" fill="#ffc94d"/></svg><svg class="spN" viewBox="0 -1020 1662 1440" fill="none"><path d="M1418 -810 1450 -985 1600 -992 1562 -802" stroke="#1fa9a6" stroke-width="26"/><path d="M1446 -968 1598 -976" stroke="#1fa9a6" stroke-width="46"/><ellipse cx="1384" cy="-808" rx="44" ry="32" transform="rotate(-18 1384 -808)" fill="#1fa9a6"/><ellipse cx="1528" cy="-800" rx="44" ry="32" transform="rotate(-18 1528 -800)" fill="#1fa9a6"/></svg></div></div></div>
+<script>
+// 첫 화면. 볼 것이 준비되면 splashEnd() 를 불러요. 여러 번 불러도 괜찮아요
+(function () {
+  var sp = document.getElementById("splash"), ending = false, from = performance.now();
+  window.splashOn = function () { return !!sp; };
+  function gone() { if (!sp) return; sp.remove(); sp = null; document.dispatchEvent(new Event("splashend")); }
+  // 당겨서 새로고침하거나 게임에서 돌아온 때는 이미 쓰고 있던 중이라 보여 주지 않아요
+  try { if (sessionStorage.getItem("om-pull") || sessionStorage.getItem("om-game")) gone(); } catch (e) {}
+  function fly() {
+    if (!sp) return;
+    var svg = sp.querySelector("#spW"), a = svg.getBoundingClientRect(), to = null, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    // 휴대폰은 맨 윗줄의 이음, 컴퓨터는 제목 이음. 보이지 않으면 그 자리에서 커지며 사라져요
+    [document.querySelector(".logo"), document.querySelector("h1")].forEach(function (e) {
+      if (to || !e || !e.offsetWidth) return;
+      var r = document.createRange(); r.selectNodeContents(e); var b = r.getBoundingClientRect();
+      if (b.top >= 0 && b.bottom <= innerHeight) to = { e: e, b: b, c: getComputedStyle(e) };
+    });
+    sp.classList.add("out");
+    if (to && !calm) {
+      var fs = parseFloat(to.c.fontSize), k = a.width / 1662, s = fs / 1000 / k; // 글자 그림은 1000칸이 글자 크기 하나, 글자 밑선은 위에서 1020칸
+      var base = to.b.top + (to.b.height - fs) / 2 + fs * .79;
+      svg.style.transform = "translate(" + (to.b.left - a.left) + "px," + (base - a.top - 1020 * k * s) + "px) scale(" + s + ")";
+      svg.style.opacity = 1; to.e.style.visibility = "hidden";
+      sp.querySelector("#spA").style.fill = sp.querySelector("#spB").style.fill = to.c.color;
+    } else { svg.style.opacity = 0; if (!calm) { svg.style.transformOrigin = "50% 50%"; svg.style.transform = "scale(1.6)"; } }
+    setTimeout(function () { if (to) to.e.style.visibility = ""; gone(); }, 640);
+  }
+  window.splashEnd = function () {
+    if (!sp || ending) return; ending = true;
+    // 글자가 이어지는 모습은 끝까지 보여 주고, 아래 화면이 다 그려진 다음에 넘어가요
+    setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(fly); }); if (document.hidden) gone(); }, Math.max(60, 1000 - (performance.now() - from)));
+  };
+  setTimeout(window.splashEnd, 7000); // 인터넷이 느리면 "불러오는 중" 화면이라도 보여 줘요
+})();
+</script>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
 <div id="pull" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.500H15"/></svg><span></span></div>
@@ -848,8 +909,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.211 (2026-12-25)"; // 고칠 때마다 올려요
-const V = "13.4.0";
+const APP_VERSION = "v2.212 (2026-12-25)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -873,23 +933,15 @@ if (inApp) {
 }
 
 if (firebaseConfig.apiKey === "REPLACE_ME") {
-  $("gateMsg").textContent = "아직 Firebase 설정 전이에요. 설정 안내서의 순서대로 값을 넣어 주세요.";
+  $("gateMsg").textContent = "아직 Firebase 설정 전이에요. 설정 안내서의 순서대로 값을 넣어 주세요."; splashEnd();
 } else {
-  start().catch(e => { console.error(e); $("gateMsg").textContent = "불러오지 못했어요. 새로고침해 주세요."; });
+  start().catch(e => { console.error(e); $("gateMsg").textContent = "불러오지 못했어요. 새로고침해 주세요."; splashEnd(); });
 }
 
 async function start() {
   const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN] = await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=6").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=12").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
-    import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./bye.js?v=7").catch(e => { console.error(e); return null; }),
-    import("./album.js?v=5").catch(e => { console.error(e); return null; }),
-    import("./menu.js?v=1").catch(e => { console.error(e); return null; })
+    import(MODS.app), import(MODS.auth), import(MODS.store),
+    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1021,7 +1073,7 @@ async function start() {
     welcome();
   }
   function welcome() {
-    if (!me || $("aboutDlg").open || $("byeDlg").open) return;
+    if (!me || splashOn() || $("aboutDlg").open || $("byeDlg").open) return; // 첫 화면이 걷힌 다음에 물어요
     if (aboutDue() && !aboutShown) { if (aboutAcc && !document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
     else if (gotNames && joinedNow && (sameName(me.uid) || !$("abBdGet").hidden) && !$("nameDlg").open && !document.querySelector("dialog[open]")) { // 방금 가입한 분은 생일도 적을 수 있게 이름 창을 한 번 보여 줘요
@@ -1031,6 +1083,7 @@ async function start() {
   }
   var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
   const openAbout = () => { $("aboutDlg").showModal(); $("aboutDlg").scrollTop = 0; $("aboutT").focus({ preventScroll: true }); };
+  document.addEventListener("splashend", welcome);
   $("aboutBtn").onclick = openAbout;
   $("aboutOk").onclick = () => { aboutSeen(); $("aboutDlg").close(); };
   $("aboutDlg").addEventListener("cancel", aboutSeen);
@@ -1065,7 +1118,7 @@ async function start() {
     } catch (e) {
       console.error(e); if (!here()) return;
       $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; gateT = setTimeout(() => here() && checkMember(u), 3000);
-    }
+    } finally { if (!me) splashEnd(); } // 가입 질문이나 안내를 보여 줄 때도 첫 화면을 걷어요
   }
   // 들어와 있는데 회원이 아니게 됐을 때(내보냈거나, 이름을 정하기 전에 규칙이 게시됐을 때) 처음 화면으로 돌아가요
   function gateBack(u) { if (me !== u) return; setOkd(""); leave(); checkMember(u); }
@@ -1498,7 +1551,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     leave();
-    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } return; }
+    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } splashEnd(); return; }
     if (okd(u)) enter(u); else checkMember(u);
   });
 
@@ -1604,7 +1657,7 @@ async function start() {
     unSongs = onSnapshot(collection(db, "songs"), snap => {
       allSongs = untrash("songs", snap);
       pickMonth(); loaded = true; syncChats(); render(); usageSoon();
-    }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; });
+    }, e => { console.error(e); $("list").innerHTML = '<p class="empty">불러오지 못했어요. 새로고침해 주세요.</p>'; splashEnd(); });
   }
 
   // 2부 곡 카드의 "고치기 숨기기": 내 화면에서만 고치기 버튼들을 숨겨요 (이 기기에만 저장)
@@ -2321,6 +2374,7 @@ async function start() {
     if (loaded && lgFirst && homeOn()) { nbStep(home); lgFirst = false; part = home; home = "l"; }
     if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 6000);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    if (gotNames || myName()) splashEnd(); // 볼 화면과 내 이름까지 준비됐으니 첫 화면을 걷어요
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
