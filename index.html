@@ -321,8 +321,10 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 #menuDlg[open]{position:fixed;inset:0 0 0 auto;width:min(420px,100%);height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain;display:flex;flex-direction:column}@media(max-width:719px){#menuDlg[open]{width:100%}}
 .mnh{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 22px;background:var(--card);border-bottom:1px solid var(--line)}.mnh h2{margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}.mnh button{width:48px;height:48px;display:grid;place-items:center}
 .mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden]))){display:none}
-.mng h3{margin:0;display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.4}
-.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}#side .mng>[aria-current]::before{left:16px}
+.mng h3{margin:0;font-size:18px;line-height:1.4}.mnf{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 8px 0 0;border-radius:10px;text-align:left;font:inherit;color:inherit}
+/* 묶음 제목을 누르면 접고 펼쳐요. 접힌 묶음에 새 글이 있으면 제목에 점을 찍어요 */
+.mnf::after{content:"";order:2;flex:none;width:8px;height:8px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mnf[aria-expanded=false]::after{transform:translateX(-2px) rotate(-45deg)}.mng.shut>:is(button,a){display:none}.mng.shut:has(>[aria-current]) .mnf{color:var(--acc)}.mng.shut:has(>button:not([hidden]) em:not(:empty)) .mnf::before{content:"";order:1;width:8px;height:8px;border-radius:50%;background:#e03131}
+.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mnf{min-height:36px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}#side .mng>[aria-current]::before{left:16px}
 .mng>:is(button,a){display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 8px 0 42px;border-radius:10px;text-align:left;font-size:17px;color:var(--ink);text-decoration:none;position:relative}.mng>[aria-current]{font-weight:700}.mng>[aria-current]::before{content:"";position:absolute;left:20px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .mng em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc)}@media(hover:hover){.mng>:is(button,a):hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 #fiL{max-height:60vh;overflow:auto;overscroll-behavior:contain}#fiL h3{font-size:15px;margin:14px 0 4px}#fiL h3 small{color:var(--mute);font-weight:400}#fiL mark{background:var(--accbg);color:inherit;border-radius:3px}
@@ -458,15 +460,17 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
 
-<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요 -->
+<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 묶음 제목은 h3 안의 .mnf 단추예요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요 -->
 <div id="side"></div>
 <button type="button" class="edge" id="edgeL" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="edge" id="edgeR" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button><button type="button" data-mn="r">후기</button><button type="button" data-mn="cal">캘린더</button></section>
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button></section>
-  <section class="mng" data-in><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
-  <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
+  <section class="mng" data-in><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button><button type="button" data-mn="r">후기</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</button></h3><button type="button" id="libBtn">악보모음</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
+  <section class="mng"><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
 </nav></dialog>
@@ -770,7 +774,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.182 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.185 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -2225,6 +2229,13 @@ async function start() {
   const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, note: () => openNotes(), n: () => land("n"), about: () => $("aboutBtn").click(),
     g: () => land("g"), s: () => land("s") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
+  // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
+  let shut = []; try { shut = JSON.parse(localStorage.getItem("om-shut")) || []; } catch (e) {}
+  const foldName = b => b.textContent.trim(), fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
+  nav.querySelectorAll(".mnf").forEach(b => {
+    fold(b, Array.isArray(shut) && shut.includes(foldName(b)));
+    b.onclick = () => { fold(b, b.getAttribute("aria-expanded") === "true"); try { localStorage.setItem("om-shut", JSON.stringify([...nav.querySelectorAll(".mnf[aria-expanded=false]")].map(foldName))); } catch (e) {} };
+  });
   // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
   function setPhone() {
     const ph = !!me && innerWidth < 720, b = document.body; $("quick").hidden = !ph;
@@ -2258,7 +2269,7 @@ async function start() {
   $("menuDlg").addEventListener("click", e => { if (e.target === $("menuDlg")) $("menuDlg").close(); });
   // 고르면 메뉴부터 닫고 그 일을 해요
   nav.addEventListener("click", e => {
-    const b = e.target.closest("button, a"); if (!b) return;
+    const b = e.target.closest("button, a"); if (!b || b.matches(".mnf")) return;
     if ($("menuDlg").open) $("menuDlg").close(); mnGo[b.dataset.mn]?.();
   }, true);
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
