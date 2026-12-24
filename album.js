@@ -43,7 +43,7 @@ async function idOf(f) {
 // root: 갤러리 화면, squeeze: 사진 줄이기(lounge.js), track: 저장이 늦으면 알려 주는 포장, room(b): 사진을 b 바이트 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
 export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed, canAsk, asked, ask }) {
   const { doc, collection, query, where, orderBy, limit } = F, PHOTOS = collection(db, "photos"), PICS = collection(db, "photoPics"), commit = track(b => b.commit());
-  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "";
+  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "", openY = 0; // openY: 월별 카드를 펼친 연도
   // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달, TRIPS 의 id 는 MT
   const counts = new Map(), big = new Map(); // 달마다 사진 수, 크게 읽은 사진. picks: 옮기려고 고른 사진들(고르는 중이 아니면 null), told: 올린 결과
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h === h) return; if (el._h && h.startsWith(el._h)) el.insertAdjacentHTML("beforeend", h.slice(el._h.length)); else el.innerHTML = h; el._h = h; }; // 이어 읽은 사진은 뒤에 붙이기만 해요
@@ -55,8 +55,8 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
 
   root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">이음갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
     <div class="ala" role="group" aria-label="모아 보기"></div>
-    <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
-    <div class="alm" role="group" aria-label="달 고르기"></div>
+    <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y" aria-controls="alM"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
+    <div class="alm" id="alM" role="group" aria-label="달 고르기"></div>
     <p class="alr" role="status"></p><button type="button" class="ghost ald" data-a="dir">📁 폴더째 올리기</button><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
     <div class="alv" hidden><span aria-live="polite"></span><button type="button" class="ghost" data-a="all">모두 고르기</button><button type="button" class="pri" data-a="kill">지우기</button><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="ghost" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button><div class="alg" hidden><span></span><a target="_blank" rel="noopener">📂 구글 드라이브 폴더 열기</a></div>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="ghost" data-a="req"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>
@@ -100,7 +100,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     set($(".ala"), wide("", "전체 사진") + TRIPS.map(t => wide(t.id, t.label)).join(""));
     $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = $("[data-a=dir]").disabled = !!busy;
     $("[data-a=dir]").hidden = !matchMedia("(pointer:fine)").matches; // 폴더는 컴퓨터에서만 고를 수 있어요
-    const yb = $(".alY"), yn = counts.get(String(year)); yb.textContent = `${year}년${yn ? ` ${yn}장` : ""}`; yb.setAttribute("aria-pressed", month === String(year)); $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
+    const yb = $(".alY"), yn = counts.get(String(year)); yb.textContent = `${year}년${yn ? ` ${yn}장` : ""}`; yb.toggleAttribute("aria-current", month === String(year)); yb.setAttribute("aria-expanded", openY === year); $(".alm").hidden = openY !== year; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
     set($(".alm"), Array.from({ length: 12 }, (_, i) => { const m = key(year, i + 1), c = counts.get(m); return `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}"${open(m) ? "" : " disabled"}>${i + 1}월<small>${c ? c + "장" : "&nbsp;"}</small></button>`; }).join(""));
     $(".aln").textContent = title(month) + (n ? ` · 사진 ${n}장` : "");
     const mine = list?.some(can), pb = $("[data-a=pick]"), v = $(".alv"); $(".alr").textContent = told; $(".alr").hidden = !told;
@@ -252,8 +252,8 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     const b = e.target.closest("[data-a]"), k = b?.dataset.a; if (!k) return;
     if (k === "add" || k === "dir") room(0) ? needName(() => (k === "add" ? file : dir).click()) : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요.");
     if (k === "m") { told = ""; const m = b.dataset.m; go(m && m === month ? m.slice(0, 4).replace(/\D.*/, "") : m); } // 고른 달을 다시 누르면 그 해 전체로, 고른 MT 를 다시 누르면 전체로
-    if (k === "y") { told = ""; go(String(year)); }
-    if (k === "py" || k === "ny") { told = ""; year += k === "ny" ? 1 : -1; go(String(year)); countYear(); }
+    if (k === "y") { openY = openY === year ? 0 : year; if (!openY || month.startsWith(String(year))) draw(); else { told = ""; go(String(year)); } } // 월별 카드를 펼치며 그 해 사진을 보여 줘요. 접을 때는 보던 사진 그대로
+    if (k === "py" || k === "ny") { told = ""; openY = 0; year += k === "ny" ? 1 : -1; go(String(year)); countYear(); }
     if (k === "more") { b.disabled = true; loadMore().finally(() => { b.disabled = false; }); }
     if (k === "see") { const id = b.dataset.id; if (!picks) see(id); else { picks.has(id) ? picks.delete(id) : picks.add(id); draw(); } }
     if (k === "pick") { if (picks) picks = null; else startPick(); draw(); }
@@ -282,7 +282,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     // 달 고르는 칸은 사진이 있는 가장 새 해부터 보여 줘요
     start(u) {
       me = u;
-      F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
+      F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; openY = 0; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
     },
     stop() { this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
     open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(""); countYear(); } else draw(); },
