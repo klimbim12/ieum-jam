@@ -522,7 +522,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2 id="nameT">이음에서 쓸 이름</h2>
   <p class="hint" id="nameH">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
-  <input id="nameIn" maxlength="12" required autocomplete="nickname">
+  <input id="nameIn" maxlength="12" required autocomplete="nickname" aria-describedby="nameErr">
+  <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 이름이에요. 다른 이름을 적어 주세요.</p>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -771,9 +772,9 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
   <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <div id="guideG">
-    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=3" width="1080" height="3614" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 1부 여는무대를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=3" width="1080" height="5285" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 2부 자유무대를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 악보 보기, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=1" width="1080" height="3302" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더 보기와 내 생일 적기, 5 편지 봉투에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=4" width="1080" height="3661" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 1부 공연순서 전체화면"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=4" width="1080" height="5385" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=2" width="1080" height="3449" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더와 내 프로필 수정에서 생일 적기, 5 종이비행기에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
   </div>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
@@ -818,7 +819,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.204 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.207 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -1939,7 +1940,9 @@ async function start() {
     $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); drawInfo();
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
-  const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
+  // 띄어쓰기와 대소문자만 다른 이름, 눈에 안 보이는 글자를 끼운 이름도 같은 이름으로 봐요
+  const nameKey = x => x.normalize("NFKC").replace(/[\s\p{Cf}\u115f\u1160]/gu, "").toLowerCase();
+  const sameName = u => Object.keys(names).some(x => x !== u && nameKey(names[x]) === nameKey(nm(u)));
   const noteName = u => nm(u) + (sameName(u) ? ` (참여 ${allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length}곡)` : "");
   function drawNotes() {
     drawNoteBtn();
@@ -2139,7 +2142,7 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2486,8 +2489,12 @@ async function start() {
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; goMonth(shift(month, -1)); };
   $("nextM").onclick = () => { goMonth(shift(month, 1)); };
+  $("nameIn").addEventListener("input", () => { $("nameErr").hidden = true; });
   $("nameForm").onsubmit = async e => {
-    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v || cal?.check() === false) return;
+    e.preventDefault(); const v = $("nameIn").value.trim(), k = nameKey(v); if (!k) return $("nameIn").focus();
+    // 이름을 새로 정하거나 바꿀 때만 봐요. 전부터 이름이 같던 분은 생일만 고칠 수도 있게 그대로 둬요
+    if (v !== names[me.uid] && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
+    if (cal?.check() === false) return;
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { return fail(er); }
     names[me.uid] = v; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
