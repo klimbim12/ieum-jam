@@ -467,7 +467,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
   <section class="mng" data-in><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button><button type="button" data-mn="r">후기</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</button></h3><button type="button" id="libBtn">악보모음</button></section>
   <section class="mng" data-in><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
   <section class="mng"><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
@@ -1879,7 +1879,7 @@ async function start() {
   function drawNoteBtn() {
     const n = noteOn ? notesIn.filter(x => !x.r).length : 0;
     $("noteBtn").hidden = $("abNote").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
-    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); $("mnN").textContent = n ? `새 쪽지 ${n}개` : ""; drawInfo();
+    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); drawInfo();
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
   const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
@@ -2226,7 +2226,7 @@ async function start() {
   $("fiX").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("fiX").blur(); } }; // 휴대폰 자판을 내려 결과가 보이게
   $("noteTop").onclick = () => { meOpen(false); openNotes(); };
   // ===== 전체 메뉴 (세 줄 단추) =====
-  const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, note: () => openNotes(), n: () => land("n"), about: () => $("aboutBtn").click(),
+  const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, n: () => land("n"), about: () => $("aboutBtn").click(),
     g: () => land("g"), s: () => land("s") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
   // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
@@ -2249,7 +2249,7 @@ async function start() {
     setPhone();
     const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
-    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), note: !!noteOn };
+    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready() };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
