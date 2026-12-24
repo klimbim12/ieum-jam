@@ -502,7 +502,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
   <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 운영자에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
@@ -813,7 +813,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.200 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.201 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -2065,21 +2065,21 @@ async function start() {
     usageSoon();
   }
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
-  // 이음갤러리를 저장하는 구글 드라이브에서 쓴 양: 운영자에게만 보여요. 드라이브 쪽 프로그램이 로그인 표시를 보고 운영자인지 한 번 더 확인해서, 이 주소만으로는 아무것도 알 수 없어요
+  // 이음갤러리를 저장하는 구글 드라이브에서 쓴 양: 주인에게만 보여요(다른 운영자에게도 안 보여요). 드라이브 쪽 프로그램이 로그인 표시를 보고 한 번 더 확인해서, 이 주소만으로는 아무것도 알 수 없어요
   const DRIVE = "https://script.google.com/macros/s/AKfycbyr5bsq5YvuDAubbtr5HWwIac2drOIHMTZEMKH8tKvWFphvDJfajujOs6g7TaVJ9rm38A/exec";
   // 폴더는 공유하지 않아서, 주소를 알아도 사진용 계정(이나 그 계정이 초대한 분)만 열려요
   const DRIVE_DIR = "https://drive.google.com/drive/folders/1nlMf22_R98G0S_DkzW7m8_bziZUJd1j5";
   var driveAt = 0; // 마지막으로 물어본 때. 한 시간에 한 번만 물어봐요
   const bytesText = b => b < 1073741824 ? Math.max(1, Math.round(b / 1048576)) + "MB" : b < 1099511627776 ? +(b / 1073741824).toFixed(1) + "GB" : +(b / 1099511627776).toFixed(2) + "TB";
   async function showDrive() {
-    const u = me, el = $("driveT"); album?.foot(admin ? DRIVE_DIR : "", el.textContent); if (!u || !admin) { el.hidden = true; el.textContent = ""; driveAt = 0; return; }
+    const u = me, el = $("driveT"); album?.foot(owner ? DRIVE_DIR : "", el.textContent); if (!u || !owner) { el.hidden = true; el.textContent = ""; driveAt = 0; return; }
     if (Date.now() - driveAt < 36e5) return; driveAt = Date.now();
     let t = "구글 드라이브 용량을 지금은 볼 수 없어요";
     try {
       const d = await (await fetch(DRIVE, { method: "POST", body: await u.getIdToken() })).json(); // 글자로만 보내야 브라우저가 미리 묻지 않아요
       if (d.ok) t = `구글 드라이브 ${bytesText(d.used)}` + (d.max > 0 ? ` / ${bytesText(d.max)}` : " 사용");
     } catch (e) { console.warn("drive usage", e); }
-    if (me === u && admin) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
+    if (me === u && owner) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
   }
   async function showUsage() {
     if (!me) return;
