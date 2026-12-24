@@ -58,7 +58,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
     <div class="alm" role="group" aria-label="달 고르기"></div>
     <p class="alr" role="status"></p><button type="button" class="ghost ald" data-a="dir">📁 폴더째 올리기</button><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
-    <div class="alv" hidden><span aria-live="polite"></span><button type="button" class="ghost" data-a="all">모두 고르기</button><button type="button" class="pri" data-a="kill">지우기</button><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="ghost" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button>
+    <div class="alv" hidden><span aria-live="polite"></span><button type="button" class="ghost" data-a="all">모두 고르기</button><button type="button" class="pri" data-a="kill">지우기</button><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="ghost" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button><div class="alg" hidden><span></span><a target="_blank" rel="noopener">📂 구글 드라이브 폴더 열기</a></div>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="ghost" data-a="req"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>
     <dialog class="alk" aria-labelledby="alkT"><div class="dl"><h2 id="alkT"></h2><p></p><div class="row"><button type="button" class="ghost" data-a="keep">그만두기</button><button type="button" class="pri" data-a="yes"></button></div></div></dialog>`;
   const [file, dir] = root.querySelectorAll("[type=file]"), zoom = $(".lgz"), sure = $(".alk"), z = s => zoom.querySelector(s);
@@ -277,13 +277,14 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
       while (n === turn && end && !list.some(p => p.id === id)) { const e = end; await loadMore(200); if (end === e) return; }
       if (n === turn && on) see(id);
     },
+    foot(link, text) { const g = $(".alg"); g.hidden = !link; g.firstElementChild.textContent = link && text || ""; if (link) g.lastElementChild.href = link; else g.lastElementChild.removeAttribute("href"); }, // 맨 아래 드라이브 줄. 운영자에게만
     ready: () => ready, busy: () => !!busy,
     // 달 고르는 칸은 사진이 있는 가장 새 해부터 보여 줘요
     start(u) {
       me = u;
       F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
     },
-    stop() { turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
+    stop() { this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
     open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(""); countYear(); } else draw(); },
     // 저장 공간(바이트). 작은 사진은 한 장에 20KB 로 어림해요
     bytes: async () => { if (!ready) return 0; const s = (await F.getAggregateFromServer(PHOTOS, { b: F.sum("b"), n: F.count() })).data(); return s.b + s.n * 20000; }
