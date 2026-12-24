@@ -21,7 +21,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     ].map(rows)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()),
       maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 무대 뒤 수다
       maybe(collection(db, "poems")), maybe(collection(db, "poemComments")), // 이음시락실
-      maybe(collection(db, "notices")), ...["noticeComments", "readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지에 단 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
+      maybe(collection(db, "notices")), maybe(collection(db, "noticeComments")), ...["readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지와 거기 달린 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
       maybe(query(collection(db, "photos"), where("u", "==", u))), // 이음갤러리
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
@@ -32,7 +32,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       songs: songs.filter(s => mine.has(s.id)), stage: stage.filter(s => s.by === u),
       joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
       revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
-      poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC, noticeReacts: notices.filter(n => n.rx?.[u]),
+      poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
       chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, photos, wishes: wish.flat()
     };
@@ -96,7 +96,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
       [n(x.photos, "이음갤러리에 올린 사진 #장"), ""],
-      [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지 #개")), ""],
+      [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
