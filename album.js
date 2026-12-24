@@ -3,11 +3,13 @@
 // k 하나로 달을 고르고 차례도 정해요 (칸이 하나라 Firestore 색인을 따로 만들지 않아도 돼요)
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴 줄도 안 보여요
 const PIC = 1280, PIC_MAX = 150000, THUMB = 320, THUMB_MAX = 25000; // 긴 쪽(픽셀)과 저장 크기(바이트). 보안 규칙에는 200000, 30000 까지로 적혀 있어요
-const FIRST = "2016-08", PAGE = 30, ONCE = 100; // 이음이 시작한 달, 한 번에 보여 주는 사진, 한 번에 올리는 사진
+const FIRST = "2016-08", PAGE = 30, HANDS = 3; // 이음이 시작한 달, 한 번에 보여 주는 사진, 동시에 올리는 사진
+// 폴더째 고르면 텔레그램이 내보낸 폴더의 미리보기 사진과 그림 단추, 스티커는 빼요
+const JUNK = f => /_thumb\.\w+$/i.test(f.name) || /\/(css|js|images|stickers|video_files|round_video_messages|voice_messages)\//.test("/" + f.webkitRelativePath);
 const KST = 9 * 36e5, thisMonth = () => new Date(Date.now() + KST).toISOString().slice(0, 7);
 const name = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
 
-// 찍은 때(밀리초). 사진 속 정보(EXIF)를 먼저 보고, 없으면 파일 이름의 날짜(photo_2024-05-12_18-30-11, IMG_20240512_183011)를 봐요. 둘 다 없거나 이음이 시작하기 전, 앞날이면 0
+// 찍은 때(밀리초). 사진 속 정보(EXIF)를 먼저 보고, 없으면 파일 이름의 날짜(photo_2024-05-12_18-30-11, IMG_20240512_183011, 텔레그램에서 내보낸 photo_12@12-05-2024_18-30-11)를 봐요. 둘 다 없거나 이음이 시작하기 전, 앞날이면 0
 const kst = (y, mo, d, h = 12, mi = 0, s = 0) => { const t = Date.UTC(y, mo - 1, d, h, mi, s), v = new Date(t); if (v.getUTCMonth() !== mo - 1 || v.getUTCDate() !== +d) return 0; const m = v.toISOString().slice(0, 7); return m >= FIRST && m <= thisMonth() ? t - KST : 0; };
 function exif(b) { // JPEG 의 앞부분에서 찍은 날짜 글자만 찾아요
   const v = new DataView(b); if (v.getUint16(0) !== 0xFFD8) return "";
@@ -24,11 +26,18 @@ function exif(b) { // JPEG 의 앞부분에서 찍은 날짜 글자만 찾아요
 }
 async function takenAt(f) {
   let t = ""; try { t = exif(await f.slice(0, 262144).arrayBuffer()); } catch (e) {} // 앞부분이 깨진 사진은 날짜가 없는 것으로
+  const tg = f.name.match(/@(\d\d)-(\d\d)-(20\d\d)_(\d\d)-(\d\d)-(\d\d)/); // 텔레그램은 일-월-연 차례로 적어요
   const a = t.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/), n = f.name.match(/(?<!\d)(20\d\d)([-_.]?)(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?:[-_. T]+([01]\d|2[0-3])[-_.:]?([0-5]\d)[-_.:]?([0-5]\d))?(?!\d)/);
-  return (a && kst(...a.slice(1))) || (n && kst(n[1], n[3], n[4], n[5], n[6], n[7])) || 0;
+  return (a && kst(...a.slice(1))) || (tg && kst(tg[3], tg[2], tg[1], tg[4], tg[5], tg[6])) || (n && kst(n[1], n[3], n[4], n[5], n[6], n[7])) || 0;
 }
 
-// root: 갤러리 화면, squeeze: 사진 줄이기(lounge.js), track: 저장이 늦으면 알려 주는 포장, room(): 사진을 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
+// 사진 내용으로 만드는 문서 이름(스무 글자). 같은 파일을 또 올리면 이름이 같아서 건너뛸 수 있어요. 드라이브에 저장하는 프로그램도 스무 글자 이름을 찾아요
+async function idOf(f) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer())), C = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  return Array.from(h.subarray(0, 20), b => C[b % 62]).join("");
+}
+
+// root: 갤러리 화면, squeeze: 사진 줄이기(lounge.js), track: 저장이 늦으면 알려 주는 포장, room(b): 사진을 b 바이트 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
 export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed }) {
   const { doc, collection, query, where, orderBy, limit } = F, PHOTOS = collection(db, "photos"), PICS = collection(db, "photoPics"), commit = track(b => b.commit());
   let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, view = null, armed = false, busy = "", picks = null, told = "";
@@ -38,13 +47,13 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
-  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">사진갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden></div>
+  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">사진갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
     <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><b aria-live="polite"></b><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
     <div class="alm" role="group" aria-label="달 고르기"></div>
-    <p class="alr" role="status"></p><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
+    <p class="alr" role="status"></p><button type="button" class="ghost ald" data-a="dir">📁 폴더째 올리기</button><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
     <div class="alv" hidden><span aria-live="polite"></span><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="pri" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>`;
-  const file = $("[type=file]"), zoom = $(".lgz"), z = s => zoom.querySelector(s);
+  const [file, dir] = root.querySelectorAll("[type=file]"), zoom = $(".lgz"), z = s => zoom.querySelector(s);
   swipe?.(zoom, z("[data-a=prev]"), z("[data-a=next]"), z("img"));
 
   // ----- 읽기: 고른 달의 작은 사진만 30장씩 읽고, 큰 사진은 누를 때 읽어요 -----
@@ -72,7 +81,8 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   function draw() {
     if (!on) return;
     const now = thisMonth(), n = counts.get(month);
-    $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = !!busy;
+    $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = $("[data-a=dir]").disabled = !!busy;
+    $("[data-a=dir]").hidden = !matchMedia("(pointer:fine)").matches; // 폴더는 컴퓨터에서만 고를 수 있어요
     $(".aly b").textContent = year + "년"; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
     set($(".alm"), Array.from({ length: 12 }, (_, i) => { const m = key(year, i + 1), c = counts.get(m); return `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}"${open(m) ? "" : " disabled"}>${i + 1}월<small>${c ? c + "장" : "&nbsp;"}</small></button>`; }).join(""));
     $(".aln").textContent = name(month) + (n ? ` · 사진 ${n}장` : "");
@@ -122,28 +132,45 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     const s = URL.createObjectURL(f), img = new Image();
     try { img.src = s; await img.decode(); return [await squeeze(img, PIC, PIC_MAX), await squeeze(img, THUMB, THUMB_MAX, true)]; } finally { URL.revokeObjectURL(s); }
   }
-  file.onchange = async () => {
-    const all = [...file.files], fs = all.filter(f => !/^video\//.test(f.type)).slice(0, ONCE), u = me, t0 = Date.now(), now = thisMonth(), into = new Map(); file.value = ""; picks = null; told = "";
-    const movies = all.filter(f => /^video\//.test(f.type)).length, over = all.length - movies - fs.length; let done = 0, bad = 0, lost = 0, plain = 0;
-    for (const [i, f] of fs.entries()) {
-      busy = `${i + 1}/${fs.length}장 올리는 중…`; draw(); let p;
-      try { p = await shrink(f); } catch (e) { console.warn(e); bad++; continue; }
-      const at = await takenAt(f), m = at ? new Date(at + KST).toISOString().slice(0, 7) : now;
-      if (me !== u) break;
-      const id = doc(PHOTOS).id, b = F.writeBatch(db);
+  async function upload(all) {
+    const movies = all.filter(f => /^video\//.test(f.type)).length, fs = all.filter(f => /^image\//.test(f.type) || (!f.type && /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)));
+    const u = me, t0 = Date.now(), now = thisMonth(), into = new Map(), seen = new Set(); picks = null; told = "";
+    let next = 0, ended = 0, done = 0, bad = 0, plain = 0, twin = 0, bytes = 0, why = "";
+    async function one(f, i) {
+      const id = await idOf(f); if (seen.has(id)) return twin++; // 고른 것 안에 같은 사진이 두 번 들어 있을 때
+      seen.add(id); if ((await F.getDoc(doc(PHOTOS, id))).exists()) return twin++;
+      let p; try { p = await shrink(f); } catch (e) { console.warn(e); return bad++; }
+      const at = await takenAt(f), m = at ? new Date(at + KST).toISOString().slice(0, 7) : now, size = p[0].d.length + p[1].d.length;
+      if (me !== u || why) return; if (!room(bytes + size)) return why = "full"; bytes += size;
+      const b = F.writeBatch(db);
       b.set(doc(PICS, id), { d: F.Bytes.fromUint8Array(p[0].d) });
       b.set(doc(PHOTOS, id), { k: `${m}|${at || t0 + fs.length - i}`, u, at: F.serverTimestamp(), w: p[0].w, h: p[0].h, t: F.Bytes.fromUint8Array(p[1].d), b: p[0].d.length }); // 날짜를 모르는 사진은 이번 달에 고른 차례대로
-      try { await commit(b); done++; into.set(m, (into.get(m) || 0) + 1); if (!at) plain++; } catch (e) { console.error(e); lost = fs.length - i; break; }
+      await commit(b); done++; into.set(m, (into.get(m) || 0) + 1); if (!at) plain++;
     }
+    const show = () => { busy = `${ended}/${fs.length}장 올리는 중…`; draw(); };
+    async function hand() {
+      while (next < fs.length && !why && me === u) {
+        const i = next++;
+        try { await one(fs[i], i); } catch (e) { console.error(e); why = why || "net"; return; }
+        ended++; if (me === u) show();
+      }
+    }
+    if (fs.length) { show(); await Promise.all(Array.from({ length: HANDS }, hand)); }
     busy = ""; if (me !== u) return;
-    if (done) {
-      const l = [...into.keys()].sort().reverse(); stored(); count(l); go(into.has(month) ? month : l[0]);
-      told = `${l.map(m => `${name(m)} ${into.get(m)}장`).join(", ")}을 넣었어요.` + (plain ? ` 찍은 날짜가 없는 ${plain}장은 이번 달에 넣었으니, 다른 때 사진이면 "골라서 옮기기"로 옮겨 주세요.` : "");
-    }
-    draw();
-    const no = [movies && `동영상 ${movies}개는 올릴 수 없어요`, bad && `${bad}장은 열 수 없는 사진이에요`, over && `한 번에 ${ONCE}장까지라 ${over}장은 남았어요`, lost && `${lost}장은 저장하지 못했어요. 잠시 뒤 다시 올려 주세요`].filter(Boolean).join(". ");
-    if (no) say((done ? `${done}장을 올렸어요. ` : "") + no + (/요$/.test(no) ? "." : "")); else if (done) say(`✓ 사진 ${done}장을 올렸어요`, true);
-  };
+    const l = [...into.keys()].sort().reverse(), left = fs.length - done - bad - twin;
+    if (done) { stored(); count(l); go(into.has(month) ? month : l[0]); }
+    const lines = [
+      done && (l.length > 6 ? `${name(l.at(-1))}부터 ${name(l[0])}까지 ${l.length}달에 ${done}장을 넣었어요.` : `${l.map(m => `${name(m)} ${into.get(m)}장`).join(", ")}을 넣었어요.`),
+      plain && `찍은 날짜가 없는 ${plain}장은 이번 달에 넣었으니, 다른 때 사진이면 "골라서 옮기기"로 옮겨 주세요.`,
+      twin && `이미 있는 사진 ${twin}장은 건너뛰었어요.`, movies && `동영상 ${movies}개는 올릴 수 없어요.`, bad && `${bad}장은 열 수 없는 사진이에요.`,
+      why === "full" && `저장 공간이 얼마 남지 않아서 ${left}장은 올리지 않았어요.`,
+      why === "net" && `${left}장은 저장하지 못했어요. 같은 사진을 다시 고르면 남은 것부터 이어서 올려요.`, !fs.length && !movies && "올릴 사진이 없어요."
+    ].filter(Boolean);
+    told = lines.join(" "); draw(); if (done) say(`✓ 사진 ${done}장을 올렸어요`, true); else say(told);
+  }
+  file.onchange = () => { const l = [...file.files]; file.value = ""; if (l.length) upload(l); };
+  dir.onchange = () => { const l = [...dir.files].filter(f => !JUNK(f)); dir.value = ""; upload(l); };
+  addEventListener("beforeunload", e => { if (busy) e.preventDefault(); }); // 올리는 동안 창을 닫으려고 하면 한 번 물어요
   async function remove() {
     const id = view, m = month, b = F.writeBatch(db), btn = z("[data-a=del]");
     if (!armed) { armed = true; btn.textContent = "정말 지울까요?"; return; } // 한 번 더 눌러야 지워요
@@ -157,7 +184,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
 
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"), k = b?.dataset.a; if (!k) return;
-    if (k === "add") room() ? needName(() => file.click()) : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요.");
+    if (k === "add" || k === "dir") room(0) ? needName(() => (k === "add" ? file : dir).click()) : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요.");
     if (k === "m") { told = ""; go(b.dataset.m); }
     if (k === "py" || k === "ny") { year += k === "ny" ? 1 : -1; draw(); countYear(); }
     if (k === "more") { b.disabled = true; load(true).finally(() => { b.disabled = false; }); }
