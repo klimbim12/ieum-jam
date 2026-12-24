@@ -248,7 +248,7 @@ export function createCal(o) {
     while (cells.length % 7) cells.push("<td></td>");
     $("calG").style.setProperty("--rows", cells.length / 7);
     $("calG").innerHTML = `<thead><tr>${[..."일월화수목금토"].map(w => `<th scope="col"${w === "일" ? ' class="red"' : ""}>${w}</th>`).join("")}</tr></thead><tbody>${cells.map((c, i) => (i % 7 ? "" : "<tr>") + c + (i % 7 === 6 ? "</tr>" : "")).join("")}</tbody>`;
-    const rows = list.map(([d, u]) => [d, 1, `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.face(u, 24)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""} <u>${u === uid ? "축하 보기" : "축하하기"}</u></button>`]);
+    const rows = list.map(([d, u]) => [d, 1, `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.face(u, 24, true)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""} <u>${u === uid ? "축하 보기" : "축하하기"}</u></button>`]);
     for (let i = 1; i <= n; i++) { const d = `${cur}-${String(i).padStart(2, "0")}`; offs(d).forEach(x => rows.push([d, -1, `<b class="red">${o.esc(x)}</b>`])); }
     if (om) rows.push([om, 0, `🎤 <b>${m}월 오픈마이크</b> <small>${o.rnd(cur)}회</small>`]);
     rows.sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);

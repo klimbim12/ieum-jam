@@ -42,8 +42,8 @@ export function paper(x) {
   return "";
 }
 
-// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, close(): 제목을 눌러 닫을 때, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, close, changed }) {
+// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
+export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -55,7 +55,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   const when = t => { const d = new Date(ms(t)), n = new Date(); return (d.getFullYear() === n.getFullYear() ? "" : d.getFullYear() + "/") + `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
   // 하루가 안 지난 글은 "13분 전", 그 뒤에는 날짜로. 1분마다 다시 그려요
   const ago = t => { const m = Math.floor((Date.now() - ms(t)) / 6e4), s = m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : when(t); return `<time title="${when(t)}">${s}</time>`; };
-  const who = (u, n) => face(u, n) || `<i class="lgi" style="width:${n}px;height:${n}px;font-size:${Math.round(n * .45)}px" aria-hidden="true">${esc([...nm(u)][0])}</i>`;
+  const who = (u, n, plain) => face(u, n, plain) || `<i class="lgi" style="width:${n}px;height:${n}px;font-size:${Math.round(n * .45)}px" aria-hidden="true">${esc([...nm(u)][0])}</i>`;
   // 글을 조각으로: 주소, @회원 이름, #해시태그, 나머지. 이름에는 띄어쓰기가 있을 수 있어서 회원 이름과 견주어 가장 긴 것을 골라요
   function bits(x) {
     const l = Object.entries(names()).filter(e => e[1]).sort((a, b) => b[1].length - a[1].length), out = [];
@@ -85,7 +85,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   const fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const seenKey = () => "om-lounge-" + me;
 
-  root.innerHTML = `<h2 class="lgt" id="lgT" tabindex="-1"><button type="button" data-l="close" aria-label="무대 뒤 수다 닫기">무대 뒤 수다 <span>닫기 ✕</span></button></h2>
+  root.innerHTML = `<h2 class="lgt" id="lgT" tabindex="-1">무대 뒤 수다</h2>
     <div class="lgh"><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
     <input type="search" class="lgs" placeholder="🔍 수다 검색" aria-label="무대 뒤 수다 검색" maxlength="40" enterkeyhint="search">
     <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" rows="3"></textarea></div>
@@ -160,7 +160,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     if (!me || !posts) return;
     const p = posts[0], fresh = on ? 0 : posts.filter(x => x.u !== me && ms(x.at) > seen).length;
     bar.hidden = false; bar.setAttribute("aria-pressed", on);
-    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : on ? "닫기 ✕" : "›"}</em>`);
+    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
     bar.classList.toggle("new", fresh > 0);
     if (!on) return;
     if (posts.length) look(ms(posts[0].at));
@@ -308,7 +308,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     const k = m[1].toLowerCase(), l = Object.entries(names()).filter(([u, n]) => n && u !== me && n.toLowerCase().includes(k)).sort((a, b) => b[1].toLowerCase().startsWith(k) - a[1].toLowerCase().startsWith(k) || a[1].localeCompare(b[1], "ko"));
     if (!l.length) return noPick();
     pickAt = { f, from: end - m[1].length, end };
-    picker.innerHTML = l.map(([u, n], i) => `<button type="button" role="option" tabindex="-1" aria-selected="${!i}" data-n="${esc(n)}">${who(u, 30)}<span>${esc(n)}</span></button>`).join("");
+    picker.innerHTML = l.map(([u, n], i) => `<button type="button" role="option" tabindex="-1" aria-selected="${!i}" data-n="${esc(n)}">${who(u, 30, true)}<span>${esc(n)}</span></button>`).join("");
     if (f.closest(".lga")) f.closest(".lga").append(picker); else (f.closest(".lgw") || f).after(picker);
     picker.scrollTop = 0;
   }
@@ -435,7 +435,6 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-l]"), k = b?.dataset.l;
     if (k === "gal") { tab = k; clearFind(); draw(); loadGal(); }
-    if (k === "close") return close();
     if (k === "gmore") loadGal(true);
     if (k === "gal1") open1(gal.map(g => g.id), gal.findIndex(g => g.id === b.dataset.id));
     if (k === "prev" || k === "next") open1(view.ids, view.i + (k === "next" ? 1 : -1));
