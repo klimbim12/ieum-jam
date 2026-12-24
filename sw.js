@@ -1,4 +1,4 @@
-// 홈 화면 앱 설치용 서비스 워커 (v2)
+// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v3)
 // 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 그대로 인터넷에서 가져오고,
 // 인터넷이 끊겼을 때만 짧은 안내를 보여 줘요. (예전 안드로이드 Chrome은 fetch 처리기가 있어야 설치 가능)
 self.addEventListener("install", () => self.skipWaiting());
@@ -8,4 +8,23 @@ self.addEventListener("fetch", e => {
   e.respondWith(fetch(e.request).catch(() => new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이음</title><body style="font-family:sans-serif;background:#16171c;color:#f6f4ef;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div><h2>인터넷에 연결되어 있지 않아요</h2><p>연결된 뒤 다시 열어 주세요.</p><button onclick="location.reload()" style="font-size:16px;padding:10px 18px;border:0;border-radius:99px;background:#ff5a36;color:#fff">다시 열기</button></div>',
     { headers: { "Content-Type": "text/html; charset=utf-8" } })));
+});
+
+// ----- 휴대폰 알림 (push.js 에서 켜요) -----
+// 보내는 프로그램은 무엇(k), 보낸 분 이름(n), 글(id)만 보내요. 아이폰은 받을 때마다 꼭 보여 줘야 해서, 모르는 것이 와도 짧게 보여 줘요
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json().data || {}; } catch (x) {}
+  const n = d.n || "이음 회원";
+  const [title, body] = { note: ["새 쪽지", `${n} 님이 쪽지를 보냈어요`], call: ["무대 뒤 수다", `${n} 님이 나를 불렀어요`], test: ["시험 알림", "알림이 잘 와요!"] }[d.k] || ["이음", "새 소식이 있어요"];
+  e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png", tag: [d.k, d.u, d.id].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
+});
+// 누르면 열려 있는 이음으로, 없으면 새로 열어요. 게임을 하는 창은 건드리지 않아요
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const { k, id } = e.notification.data || {}, home = self.registration.scope;
+  e.waitUntil((async () => {
+    const w = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => [home, home + "index.html"].includes(c.url.split(/[?#]/)[0]));
+    if (w) { try { await w.focus(); w.postMessage({ go: k, id }); return; } catch (x) {} }
+    await self.clients.openWindow(home + (k === "note" || k === "call" ? "?go=" + k + (id ? "&id=" + encodeURIComponent(id) : "") : ""));
+  })());
 });
