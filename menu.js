@@ -1,4 +1,4 @@
-// 메뉴 고치기: 운영자가 관리자 화면에서 정한 메뉴의 순서, 이름, 숨기기를 모든 회원의 메뉴에 입혀요.
+// 메뉴 고치기: 운영자가 관리자 모드에서 정한 메뉴의 순서, 이름, 숨기기를 모든 회원의 메뉴에 입혀요.
 // 처음 메뉴는 index.html 의 .mnb 그대로예요. 줄마다 이름표가 있어요: data-k, 없으면 data-mn, 그것도 없으면 id
 // 저장: months/menu { menu: { o: 순서(묶음 안의 줄은 앞에 ">"), t: { 이름표: 바꾼 이름 }, h: [숨긴 줄] } }. months 는 운영자만 쓰고 회원은 읽는 자리라 여기에 둬요
 // 나중에 코드에 새 줄을 더하면, 저장해 둔 순서에 없어도 처음 메뉴에서 바로 앞이던 줄 다음에 저절로 나와요
@@ -55,8 +55,8 @@ export function drop(rows, k, to, after) {
   rest.splice(rest.indexOf(t) + (after ? 1 : 0), 0, { ...me, up: t.group ? (after ? t.k : null) : t.up }); return rest;
 }
 
-// nav 메뉴, box 관리자 화면의 칸, save(값 또는 null) 저장, esc
-export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
+// nav 메뉴, box 관리자 모드의 목록, save(값 또는 null) 저장, esc
+export function makeMenu({ nav, box, note, save, esc, tell, fail }) {
   const key = e => e.dataset.k || e.dataset.mn || e.id, label = e => [...e.childNodes].find(c => c.nodeType === 3 && c.data.trim());
   const el = {}, name0 = {}, def = [], head = {};
   const adm = nav.querySelector("#admBtn").closest(".mng"), plain = new Set();
@@ -85,7 +85,7 @@ export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
     }
   }
 
-  // ----- 관리자 화면 -----
+  // ----- 관리자 모드 -----
   let rows = [], t = {}, h = new Set(), open = null, dirty = false, busy = false;
   const value = () => { // 처음과 다른 것만 담아요. 모두 처음 그대로면 null
     const o = pack(rows), v = {}, ks = def.map(r => r.k), tt = ks.filter(k => t[k]).map(k => [k, t[k]]), hh = ks.filter(k => h.has(k));
@@ -97,9 +97,8 @@ export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
   const shown = k => t[k] || name0[k];
   function draw() {
     if (!dirty) take(now);
-    sum.textContent = dirty ? "저장 전" : value() ? "바꿈" : "처음 그대로";
     note.textContent = dirty ? "아직 저장하지 않았어요. 저장하면 모든 회원의 메뉴가 바뀌어요." : "";
-    const q = s => box.closest("details").querySelector(s); q("[data-me=save]").disabled = !dirty || busy; q("[data-me=reset]").disabled = !value() || busy;
+    const q = s => box.parentNode.querySelector(s); q("[data-me=save]").disabled = !dirty || busy; q("[data-me=reset]").disabled = !value() || busy;
     if (box.contains(document.activeElement) && document.activeElement.matches("input:not([type=checkbox])")) return;
     const html = rows.map((r, i) => { const n = esc(shown(r.k)), k = esc(r.k), off = h.has(r.k) || r.up && h.has(r.up), end = i === rows.length - 1 || r.group && last(rows, r.k) === rows.length - 1;
       return `<li data-k="${k}" class="${r.group ? "g" : ""}${r.up ? " ch" : ""}${off ? " off" : ""}"><span class="grip" aria-hidden="true">≡</span><button type="button" class="mrn" data-me="edit" aria-expanded="${open === r.k}"><span>${n}</span>${h.has(r.k) ? "<small>숨김</small>" : ""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19Z"/></svg></button><button type="button" class="ghost" data-me="up" aria-label="${n} 위로"${i ? "" : " disabled"}>▲</button><button type="button" class="ghost" data-me="down" aria-label="${n} 아래로"${end && !r.up ? " disabled" : ""}>▼</button>${open === r.k
@@ -108,8 +107,10 @@ export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
       if (fk) { const li = [...box.children].find(x => x.dataset.k === fk); const b = li?.querySelector(fm ? `[data-me=${fm}]` : "input[type=checkbox]"); (b?.disabled ? li.querySelector(".mrn") : b)?.focus({ preventScroll: true }); } }
   }
   const redo = () => { changed(); draw(); };
+  // 아이폰은 단추를 눌러도 이름 칸이 그대로 잡혀 있어서, 다시 그리기 전에 손을 떼게 해요
+  const letGo = () => { const a = document.activeElement; if (box.contains(a) && a.matches("input:not([type=checkbox])")) a.blur(); };
   box.addEventListener("click", e => {
-    const b = e.target.closest("[data-me]"); if (!b) return; const li = b.closest("li"), k = li.dataset.k, m = b.dataset.me;
+    const b = e.target.closest("[data-me]"); if (!b) return; letGo(); const li = b.closest("li"), k = li.dataset.k, m = b.dataset.me;
     if (m === "edit") { open = open === k ? null : k; draw(); return; }
     const y = li.getBoundingClientRect().top; rows = step(rows, k, m === "up" ? -1 : 1); redo();
     // 옮긴 줄이 손가락 아래에 그대로 있게 화면을 따라 움직여요
@@ -117,14 +118,13 @@ export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
   });
   box.addEventListener("input", e => {
     const li = e.target.closest("li"), k = li.dataset.k;
-    if (e.target.type === "checkbox") { e.target.checked ? h.add(k) : h.delete(k); redo(); return; }
+    if (e.target.type === "checkbox") { letGo(); e.target.checked ? h.add(k) : h.delete(k); redo(); return; }
     const v = e.target.value.replace(/\s+/g, " ").trim(); if (v && v !== name0[k]) t[k] = v; else delete t[k];
     li.querySelector(".mrn>span").textContent = shown(k); redo();
   });
   box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.matches("input:not([type=checkbox])")) { e.preventDefault(); e.target.blur(); } });
-  box.addEventListener("focusout", e => { if (e.target.matches("input:not([type=checkbox])")) setTimeout(draw, 0); });
-  box.closest("details").addEventListener("click", e => {
-    const m = e.target.closest("[data-me=save],[data-me=reset]")?.dataset.me; if (!m) return;
+  box.parentNode.addEventListener("click", e => {
+    const m = e.target.closest("[data-me=save],[data-me=reset]")?.dataset.me; if (!m) return; letGo();
     if (m === "reset") { rows = merge(def, null); t = {}; h = new Set(); open = null; redo(); return; }
     if (busy) return; const v = value(); busy = true; draw();
     save(v).then(() => { busy = false; now = v; was = ""; open = null; changed(); paint(now); draw(); tell(); }).catch(e => { busy = false; draw(); fail(e); });
@@ -162,6 +162,6 @@ export function makeMenu({ nav, box, note, sum, save, esc, tell, fail }) {
   return {
     // 저장된 것이 바뀌었을 때. on 이 거짓이면(로그아웃) 처음 메뉴로
     show(c, on) { now = c || null; was = ""; if (dirty) changed(); paint(on ? now : null); },
-    draw, names: name0,
+    draw, dirty: () => dirty,
   };
 }
