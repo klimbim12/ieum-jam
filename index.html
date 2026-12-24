@@ -185,11 +185,12 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lgu a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;border-radius:12px;color:inherit;text-decoration:none}
 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
-/* 사진갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
+/* 이음갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
 #al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
-.aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly b{min-width:96px;text-align:center;font-size:20px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly button:disabled{opacity:.3}
-.alm{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.alm button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}.alm small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}.alm [aria-pressed=true]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
-.alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:0;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv .pri{flex:none}.alv .pri:disabled{opacity:.4}
+.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly .alY{width:auto;min-width:120px;padding:0 14px;border:1.5px solid transparent;border-radius:12px;font-size:20px;font-weight:700}.aly button:disabled{opacity:.3}
+.alm{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(.ala,.alm) button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}:is(.ala,.alm) small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}:is(.ala,.alm,.aly) [aria-pressed=true]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
+.alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:90px;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv button{flex:none;min-height:48px}.alv button:disabled{opacity:.4}.alv :is([data-a=all],[data-a=kill]){flex:1 0 45%}
 #al .lgg button{position:relative}#al .lgg button:disabled{opacity:.35}#al .lgg [aria-pressed]::after{content:"";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font:700 16px/22px sans-serif;text-align:center}#al .lgg [aria-pressed=true]::after{content:"✓";background:var(--t-cacc,var(--acc))}#al .lgg [aria-pressed=true]{outline:3px solid var(--t-cacc,var(--acc));outline-offset:-3px}#al .lgg [aria-pressed=true] img{opacity:.75}
 /* 시락실 (sirak.js). 시는 바탕체로, 줄 바꾼 그대로 */
 #sr{max-width:760px;margin:18px auto 28px}.srt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}.srt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.srt h2 small,.srm h3 small{font:400 .6em/1 "Gowun Batang",serif;color:var(--mute)}.srt p{margin:4px 0 0;font-size:16px;word-break:keep-all}.srt .pri{flex:none;min-height:48px;font-size:16px}
@@ -439,7 +440,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section id="lg" aria-labelledby="lgT" hidden></section>
   <!-- 시락실: 시를 나누는 방. 속은 sirak.js 가 채워요 -->
   <section id="sr" aria-labelledby="srT" hidden></section>
-  <!-- 사진갤러리: 년도와 달마다 모은 사진. 속은 album.js 가 채워요 -->
+  <!-- 이음갤러리: 년도와 달마다 모은 사진. 속은 album.js 가 채워요 -->
   <section id="al" aria-labelledby="alT" hidden></section>
   <!-- 공지사항 게시판: 쓰기와 고치기는 관리자 화면의 공지 칸에서 해요 -->
   <section id="nb" aria-labelledby="nbT" hidden><div class="nbn"><button type="button" id="nbBack">‹ 뒤로</button></div><div class="nbt"><h2 id="nbT">공지사항</h2><button type="button" class="pri" id="nbNew" hidden>공지 쓰기</button></div><div id="nbL"></div></section>
@@ -480,7 +481,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
-  <section><h3>사진갤러리</h3><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
+  <section><h3>이음갤러리</h3><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -492,11 +493,10 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</button></h3><button type="button" id="libBtn">악보모음</button><button type="button" data-mn="a">사진갤러리</button></section>
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
   <section class="mng"><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 운영자에게만 보여요" hidden></span></p>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
@@ -734,7 +734,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 </form></dialog>
 
 <dialog id="libDlg"><div class="dl">
-  <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
+  <h2>이음악보실 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
   <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
   <div id="lib"><p class="hint">불러오는 중…</p></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
@@ -799,7 +799,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.196 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.197 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -838,8 +838,8 @@ async function start() {
     import("./cal.js?v=12").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./bye.js?v=3").catch(e => { console.error(e); return null; }),
-    import("./album.js?v=2").catch(e => { console.error(e); return null; })
+    import("./bye.js?v=5").catch(e => { console.error(e); return null; }),
+    import("./album.js?v=3").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -948,7 +948,7 @@ async function start() {
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = null; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs"].forEach(i => $(i).hidden = true); visitEnd();
-    meOpen(false); drawMenu(); $("usageT").textContent = "";
+    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
@@ -1032,12 +1032,12 @@ async function start() {
     $("ver").hidden = $("admBtn").hidden = !a; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
     if (a) { watchOps(); watchReports(); } else if ($("admDlg").open) $("admDlg").close();
-    drawReports(); render(); visit();
+    drawReports(); render(); visit(); showDrive();
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
     if (!me) return;
-    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, raw: v.at, rx: v.rx || {} }; };
+    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, by: v.by || "", raw: v.at, rx: v.rx || {} }; };
     unNotice = unNotice || onSnapshot(collection(db, "notices"), s => { notices = s.docs.map(row); drawNotice(); drawAdmin(); }, () => { unNotice = null; notices = null; drawNotice(); drawAdmin(); });
     // 공지를 하나만 두던 때(v2.138까지)의 자리. 남아 있으면 함께 보여 주고, 고치면 새 자리로 옮겨요
     unOldN = unOldN || onSnapshot(doc(db, "settings", "notice"), d => { oldNotice = d.exists() ? { ...row(d), id: "" } : null; drawNotice(); drawAdmin(); }, () => { unOldN = null; });
@@ -1924,7 +1924,8 @@ async function start() {
     document.querySelectorAll("[data-nb]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nb === noteBox));
     setHtml($("noteList"), list.map(n => {
       const u = inn ? n.from : n.to, id = esc(n.id), fresh = inn && noteFresh.has(n.id), b = (k, t, c) => `<button type="button" data-nt="${k}" data-id="${id}"${c ? ' style="color:var(--acc)"' : ""}>${t}</button>`;
-      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(n.x)}</p><div class="act">`
+      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(noteText(n.x))}</p><div class="act">`
+        + (notePic(n.x) && album?.ready() ? b("pic", "사진 보기") : "")
         + (blocks.includes(u) ? "" : b("re", inn ? "답장" : "또 쓰기"))
         + (inn || n.r ? b("del", arm("del", n.id, "지우기", "정말 지울까요?"), 1) : b("del", arm("del", n.id, "보내기 취소", "상대에게서도 지울까요?"), 1))
         + (inn && !blocks.includes(u) ? b("block", arm("block", n.id, "차단", "이 회원을 차단할까요?")) : "")
@@ -1944,33 +1945,55 @@ async function start() {
     $("noteTo").value = to || ""; $("noteQ").hidden = !q; $("noteQ").textContent = q || ""; $("noteX").value = ""; $("noteTo").onchange();
     $("noteWr").showModal(); $(to ? "noteX" : "noteTo").focus();
   }
+  // 사진 삭제 요청은 글 끝에 [사진 문서이름] 을 붙여 보내요. 화면에는 그 대신 "사진 보기" 단추가 나와요
+  const NOTE_PIC = /\n\[사진 ([A-Za-z0-9]{20})\]$/, noteText = x => x.replace(NOTE_PIC, ""), notePic = x => x.match(NOTE_PIC)?.[1];
+  const picAsked = id => !!notesOut?.some(n => notePic(n.x) === id);
+  async function askPic(id, to, when) {
+    if (picAsked(id)) return alertBox("이미 지워 달라고 한 사진이에요.");
+    const x = `"해당 사진을 지워 주세요"라는 요청이 들어왔어요. 이음갤러리의 ${when} 사진이에요.`, end = `\n[사진 ${id}]`, u = me.uid;
+    try { if (!names[to] || blocks.includes(to)) throw { code: "permission-denied" }; await postNote(to, x + end); if (me?.uid === u) alertBox(`✓ ${nm(to)} 님에게 삭제 요청 쪽지를 보냈어요`, true); }
+    catch (er) {
+      if (er.code !== "permission-denied") return noteFail(er);
+      // 올린 분이 탈퇴했거나 서로 차단했으면 운영자에게. 회원은 운영자 목록을 볼 수 없어서 가장 최근 공지를 올린 운영자에게 보내요
+      const op = [...(notices || [])].filter(n => n.by && n.by !== u && n.by !== to && names[n.by] && !blocks.includes(n.by)).sort((a, b) => (b.raw?.toMillis?.() ?? 0) - (a.raw?.toMillis?.() ?? 0))[0]?.by;
+      if (!op) return noteFail(er);
+      try { await postNote(op, `${x} 올린 ${nm(to)} 님에게는 쪽지를 보낼 수 없어서 운영자에게 보내요.${end}`); if (me?.uid === u) alertBox(`✓ 운영자 ${nm(op)} 님에게 삭제 요청 쪽지를 보냈어요`, true); } catch (e2) { noteFail(e2); }
+    }
+  }
+  async function noteFail(er) {
+    if (er.day) return alertBox("쪽지는 하루에 50개까지 보낼 수 있어요. 내일 다시 보내 주세요.");
+    if (er.code !== "permission-denied") return fail(er);
+    const st = await F.getDoc(doc(db, "noteStops", me.uid)).then(d => d.exists(), () => false);
+    alertBox(st ? "운영자가 쪽지 보내기를 멈춰 두었어요. 운영자에게 물어봐 주세요." : "이 회원에게는 지금 쪽지를 보낼 수 없어요.");
+  }
+  // 쪽지를 마구 보내지 못하게 보낸 수(noteSent)를 함께 적어요. 3초에 하나, 하루에 50개까지 (보안 규칙이 확인)
+  async function postNote(to, x) {
+    const u = me.uid; await new Promise(r => setTimeout(r, Math.max(0, noteAt + 3500 - Date.now())));
+    const sent = doc(db, "noteSent", u), was = (await F.getDoc(sent)).data(), ref = doc(collection(db, "notes")), now = serverTimestamp();
+    const over = was && was.n >= 50, again = !was || (over && Date.now() - was.day.toMillis() > 864e5);
+    if (over && !again) throw { day: true };
+    const b = F.writeBatch(db);
+    b.set(ref, { from: u, to, x, at: now, r: false, hid: [] });
+    b.set(sent, { at: now, last: ref.id, n: again ? 1 : was.n + 1, day: again ? now : was.day });
+    await commit(b); noteAt = Date.now();
+  }
   $("noteTo").onchange = () => { const u = $("noteTo").value; $("noteH").hidden = !u || !sameName(u); };
   $("noteNew").onclick = () => writeNote();
   $("noteForm").onsubmit = async e => {
     e.preventDefault(); const to = $("noteTo").value, x = $("noteX").value.trim(), u = me.uid; if (!to || !x || $("noteSend").disabled) return;
     $("noteSend").disabled = true;
     try {
-      // 쪽지를 마구 보내지 못하게 보낸 수(noteSent)를 함께 적어요. 3초에 하나, 하루에 50개까지 (보안 규칙이 확인)
-      await new Promise(r => setTimeout(r, Math.max(0, noteAt + 3500 - Date.now())));
-      const sent = doc(db, "noteSent", u), was = (await F.getDoc(sent)).data(), ref = doc(collection(db, "notes")), now = serverTimestamp();
-      const over = was && was.n >= 50, again = !was || (over && Date.now() - was.day.toMillis() > 864e5);
-      if (over && !again) return alertBox("쪽지는 하루에 50개까지 보낼 수 있어요. 내일 다시 보내 주세요.");
-      const b = F.writeBatch(db);
-      b.set(ref, { from: u, to, x, at: now, r: false, hid: [] });
-      b.set(sent, { at: now, last: ref.id, n: again ? 1 : was.n + 1, day: again ? now : was.day });
-      await commit(b); noteAt = Date.now();
+      await postNote(to, x);
       if (me?.uid !== u) return;
       $("noteWr").close(); alertBox(`✓ ${nm(to)} 님에게 쪽지를 보냈어요`, true);
-    } catch (er) {
-      if (er.code !== "permission-denied") return fail(er);
-      const st = await F.getDoc(doc(db, "noteStops", u)).then(d => d.exists(), () => false);
-      alertBox(st ? "운영자가 쪽지 보내기를 멈춰 두었어요. 운영자에게 물어봐 주세요." : "이 회원에게는 지금 쪽지를 보낼 수 없어요.");
+    } catch (er) { if (me?.uid === u) await noteFail(er);
     } finally { $("noteSend").disabled = false; }
   };
   $("noteList").addEventListener("click", e => {
     const b = e.target.closest("[data-nt]"), n = b && [...notesIn, ...notesOut].find(x => x.id === b.dataset.id); if (!n) return;
     const act = b.dataset.nt, ref = doc(db, "notes", n.id), inn = n.to === me.uid, u = inn ? n.from : n.to;
-    if (act === "re") return writeNote(u, inn ? n.x : "");
+    if (act === "re") return writeNote(u, inn ? noteText(n.x) : "");
+    if (act === "pic") { $("noteDlg").close(); land("a"); return album.show(notePic(n.x)).catch(e => { console.warn(e); alertBox("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }); }
     if (noteArm !== act + n.id) { noteArm = act + n.id; noteArmAt = Date.now(); return drawNotes(); }
     if (Date.now() - noteArmAt < 500) return;
     noteArm = null; drawNotes();
@@ -1998,7 +2021,7 @@ async function start() {
     $("nrS").textContent = reports?.length ? reports.length + "개" : "없음";
     const stop = u => `<button type="button" data-nr="${stops.includes(u) ? "go" : "stop"}" data-u="${esc(u)}">${stops.includes(u) ? "다시 보낼 수 있게 하기" : "쪽지 못 보내게 하기"}</button>`;
     const rest = (stops || []).filter(u => !reports.some(r => r.from === u));
-    setHtml($("nrList"), (reports || []).map(r => `<article class="nt"><div class="who"><b>${esc(noteName(r.from))}</b> 님이 보냄 · ${hm(r.sent)}<br>${esc(noteName(r.by))} 님이 신고함</div><p>${esc(r.x)}</p><div class="act">${stop(r.from)}<button type="button" data-nr="done" data-id="${esc(r.id)}">확인했어요 (목록에서 지우기)</button></div></article>`).join("")
+    setHtml($("nrList"), (reports || []).map(r => `<article class="nt"><div class="who"><b>${esc(noteName(r.from))}</b> 님이 보냄 · ${hm(r.sent)}<br>${esc(noteName(r.by))} 님이 신고함</div><p>${esc(noteText(r.x))}</p><div class="act">${stop(r.from)}<button type="button" data-nr="done" data-id="${esc(r.id)}">확인했어요 (목록에서 지우기)</button></div></article>`).join("")
       + rest.map(u => `<article class="nt"><div class="who"><b>${esc(noteName(u))}</b> · 쪽지를 못 보내요</div><div class="act" style="margin-top:6px">${stop(u)}</div></article>`).join("")
       || '<p class="hint">신고된 쪽지가 없어요.</p>');
   }
@@ -2024,6 +2047,22 @@ async function start() {
     usageSoon();
   }
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
+  // 이음갤러리를 저장하는 구글 드라이브에서 쓴 양: 운영자에게만 보여요. 드라이브 쪽 프로그램이 로그인 표시를 보고 운영자인지 한 번 더 확인해서, 이 주소만으로는 아무것도 알 수 없어요
+  const DRIVE = "https://script.google.com/macros/s/AKfycbyr5bsq5YvuDAubbtr5HWwIac2drOIHMTZEMKH8tKvWFphvDJfajujOs6g7TaVJ9rm38A/exec";
+  // 폴더는 공유하지 않아서, 주소를 알아도 사진용 계정(이나 그 계정이 초대한 분)만 열려요
+  const DRIVE_DIR = "https://drive.google.com/drive/folders/1nlMf22_R98G0S_DkzW7m8_bziZUJd1j5";
+  var driveAt = 0; // 마지막으로 물어본 때. 한 시간에 한 번만 물어봐요
+  const bytesText = b => b < 1073741824 ? Math.max(1, Math.round(b / 1048576)) + "MB" : b < 1099511627776 ? +(b / 1073741824).toFixed(1) + "GB" : +(b / 1099511627776).toFixed(2) + "TB";
+  async function showDrive() {
+    const u = me, el = $("driveT"); album?.foot(admin ? DRIVE_DIR : "", el.textContent); if (!u || !admin) { el.hidden = true; el.textContent = ""; driveAt = 0; return; }
+    if (Date.now() - driveAt < 36e5) return; driveAt = Date.now();
+    let t = "구글 드라이브 용량을 지금은 볼 수 없어요";
+    try {
+      const d = await (await fetch(DRIVE, { method: "POST", body: await u.getIdToken() })).json(); // 글자로만 보내야 브라우저가 미리 묻지 않아요
+      if (d.ok) t = `구글 드라이브 ${bytesText(d.used)}` + (d.max > 0 ? ` / ${bytesText(d.max)}` : " 사용");
+    } catch (e) { console.warn("drive usage", e); }
+    if (me === u && admin) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
+  }
   async function showUsage() {
     if (!me) return;
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
@@ -2364,8 +2403,9 @@ async function start() {
   var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
     changed: () => { if (!lounge.ready() && home === "l") lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
-  // ===== 사진갤러리 (album.js) =====
+  // ===== 이음갤러리 (album.js) =====
   var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: b => usedMB + b / 1048576 < 800, stored: () => usageSoon(),
+    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when),
     changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
@@ -2471,7 +2511,7 @@ async function start() {
         o.replaceWith(a);
       } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
   }
-  // 📁 악보 보기: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
+  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
   let libFiles = [];
   $("libBtn").onclick = async () => {
     $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();
