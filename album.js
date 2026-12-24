@@ -7,7 +7,9 @@ const FIRST = "2016-08", PAGE = 30, HANDS = 3; // 이음이 시작한 달, 한 �
 // 폴더째 고르면 텔레그램이 내보낸 폴더의 미리보기 사진과 그림 단추, 스티커는 빼요
 const JUNK = f => /_thumb\.\w+$/i.test(f.name) || /\/(css|js|images|stickers|video_files|round_video_messages|voice_messages)\//.test("/" + f.webkitRelativePath);
 const KST = 9 * 36e5, thisMonth = () => new Date(Date.now() + KST).toISOString().slice(0, 7);
-const name = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
+const name = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, monthOf = p => p.k.slice(0, 7);
+// MT 칸: 찍은 날이 from 부터 until 전날까지인 사진을 모아 보여 줘요. 사진은 원래 달에도 그대로 있어요. 새 MT 는 한 줄씩 더하면 돼요 (한 달 안의 날짜로)
+const TRIPS = [{ id: "mt2026", label: "MT", name: "2026년 8월 MT", from: "2026-08-29", until: "2026-08-31" }];
 
 // 찍은 때(밀리초). 사진 속 정보(EXIF)를 먼저 보고, 없으면 파일 이름의 날짜(photo_2024-05-12_18-30-11, IMG_20240512_183011, 텔레그램에서 내보낸 photo_12@12-05-2024_18-30-11)를 봐요. 둘 다 없거나 이음이 시작하기 전, 앞날이면 0
 const kst = (y, mo, d, h = 12, mi = 0, s = 0) => { const t = Date.UTC(y, mo - 1, d, h, mi, s), v = new Date(t); if (v.getUTCMonth() !== mo - 1 || v.getUTCDate() !== +d) return 0; const m = v.toISOString().slice(0, 7); return m >= FIRST && m <= thisMonth() ? t - KST : 0; };
@@ -37,77 +39,140 @@ async function idOf(f) {
   return Array.from(h.subarray(0, 20), b => C[b % 62]).join("");
 }
 
+// canAsk(): 쪽지를 보낼 수 있는지, asked(id): 이미 지워 달라고 했는지, ask(id, 올린 사람, 어느 달): 쪽지 보내기
 // root: 갤러리 화면, squeeze: 사진 줄이기(lounge.js), track: 저장이 늦으면 알려 주는 포장, room(b): 사진을 b 바이트 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
-export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed }) {
+export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed, canAsk, asked, ask }) {
   const { doc, collection, query, where, orderBy, limit } = F, PHOTOS = collection(db, "photos"), PICS = collection(db, "photoPics"), commit = track(b => b.commit());
-  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, view = null, armed = false, busy = "", picks = null, told = "";
+  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "";
+  // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달, TRIPS 의 id 는 MT
   const counts = new Map(), big = new Map(); // 달마다 사진 수, 크게 읽은 사진. picks: 옮기려고 고른 사진들(고르는 중이 아니면 null), told: 올린 결과
-  const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
-  const inMonth = m => [where("k", ">=", m + "|"), where("k", "<", m + "}")]; // "}" 는 "|" 바로 다음 글자
+  const $ = s => root.querySelector(s), set = (el, h) => { if (el._h === h) return; if (el._h && h.startsWith(el._h)) el.insertAdjacentHTML("beforeend", h.slice(el._h.length)); else el.innerHTML = h; el._h = h; }; // 이어 읽은 사진은 뒤에 붙이기만 해요
+  const trip = m => TRIPS.find(t => t.id === m), at0 = d => `${d.slice(0, 7)}|${Date.parse(d + "T00:00:00+09:00")}`;
+  const inMonth = m => { const t = trip(m); return !m ? [] : t ? [where("k", ">=", at0(t.from)), where("k", "<", at0(t.until))] : m.length === 4 ? [where("k", ">=", m + "-"), where("k", "<", m + ".")] : [where("k", ">=", m + "|"), where("k", "<", m + "}")]; }; // "." 는 "-", "}" 는 "|" 바로 다음 글자
+  const title = m => !m ? "전체" : trip(m)?.name || (m.length === 4 ? m + "년" : name(m)), whole = () => month[4] !== "-"; // whole: 달 하나가 아니라 전체나 한 해, MT 를 보는 중
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
   root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">사진갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
-    <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><b aria-live="polite"></b><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
+    <div class="ala" role="group" aria-label="모아 보기"></div>
+    <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
     <div class="alm" role="group" aria-label="달 고르기"></div>
     <p class="alr" role="status"></p><button type="button" class="ghost ald" data-a="dir">📁 폴더째 올리기</button><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
-    <div class="alv" hidden><span aria-live="polite"></span><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="pri" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button>
-    <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>`;
-  const [file, dir] = root.querySelectorAll("[type=file]"), zoom = $(".lgz"), z = s => zoom.querySelector(s);
+    <div class="alv" hidden><span aria-live="polite"></span><button type="button" class="ghost" data-a="all">모두 고르기</button><button type="button" class="pri" data-a="kill">지우기</button><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="ghost" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button>
+    <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="ghost" data-a="req"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>
+    <dialog class="alk" aria-labelledby="alkT"><div class="dl"><h2 id="alkT"></h2><p></p><div class="row"><button type="button" class="ghost" data-a="keep">그만두기</button><button type="button" class="pri" data-a="yes"></button></div></div></dialog>`;
+  const [file, dir] = root.querySelectorAll("[type=file]"), zoom = $(".lgz"), sure = $(".alk"), z = s => zoom.querySelector(s);
   swipe?.(zoom, z("[data-a=prev]"), z("[data-a=next]"), z("img"));
 
-  // ----- 읽기: 고른 달의 작은 사진만 30장씩 읽고, 큰 사진은 누를 때 읽어요 -----
+  // ----- 읽기: 작은 사진만 새것부터 30장씩, 화면을 내릴 때 이어서 읽고, 큰 사진은 누를 때 읽어요 -----
   const url = d => URL.createObjectURL(new Blob([d.toUint8Array()], { type: "image/jpeg" }));
-  const drop = () => { list?.forEach(p => URL.revokeObjectURL(p.s)); list = end = null; };
-  async function load(more) {
-    const n = more ? turn : ++turn, m = month; if (!more) drop(); draw();
+  const drop = () => { more = null; list?.forEach(p => URL.revokeObjectURL(p.s)); list = end = null; };
+  async function load(next, size = PAGE) {
+    const n = next ? turn : ++turn, m = month; if (!next) drop(); draw();
     try {
-      const s = await F.getDocs(query(PHOTOS, ...inMonth(m), orderBy("k", "desc"), ...(more && end ? [F.startAfter(end)] : []), limit(PAGE)));
+      const s = await F.getDocs(query(PHOTOS, ...inMonth(m), orderBy("k", "desc"), ...(next && end ? [F.startAfter(end)] : []), limit(size)));
       if (n !== turn) return;
-      const have = new Set(more ? list.map(p => p.id) : []);
-      list = [...(more ? list : []), ...s.docs.filter(d => !have.has(d.id)).map(d => { const { u, at, t } = d.data(); return { id: d.id, u, at, k: d.data().k, s: url(t) }; })];
-      end = s.size === PAGE ? s.docs[s.size - 1] : null;
-    } catch (e) { console.warn(e); if (n !== turn) return; list = list || []; say("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }
-    draw();
+      const have = new Set(next ? list.map(p => p.id) : []);
+      list = [...(next ? list : []), ...s.docs.filter(d => !have.has(d.id)).map(d => { const { u, at, t, k } = d.data(); return { id: d.id, u, at, k, s: url(t) }; })];
+      end = s.size === size ? s.docs[s.size - 1] : null; draw(); watch();
+    } catch (e) { console.warn(e); if (n !== turn) return; list = list || []; draw(); say("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
+  // 이어서 읽기. 화면을 내릴 때와 단추, 크게 보기가 겹쳐도 한 번만 읽어요
+  function loadMore(size) {
+    if (!more && end) { const p = more = load(true, size).finally(() => { if (more === p) more = null; }); }
+    return more || Promise.resolve();
+  }
+  // "사진 더 보기" 단추가 화면에 가까워지면 저절로 이어 읽어요. 읽지 못하면 다시 지켜보지 않아서 단추로 이어 가요
+  const eye = window.IntersectionObserver && new IntersectionObserver(l => { if (l.at(-1).isIntersecting) { eye.disconnect(); loadMore(); } }, { rootMargin: "300px" });
+  const watch = () => { eye?.disconnect(); if (end) eye?.observe($("[data-a=more]")); };
   function count(months) {
     const u = me;
-    months.filter(open).forEach(m => F.getCountFromServer(query(PHOTOS, ...inMonth(m))).then(s => { if (me === u) { counts.set(m, s.data().count); draw(); } }, e => console.warn(e)));
+    months.filter(m => !m || trip(m) || m.length === 4 || open(m)).forEach(m => F.getCountFromServer(query(PHOTOS, ...inMonth(m))).then(s => { if (me === u) { counts.set(m, s.data().count); draw(); } }, e => console.warn(e)));
   }
-  const countYear = () => count(Array.from({ length: 12 }, (_, i) => key(year, i + 1)));
-  function go(m) { month = m; picks = null; year = Number(m.slice(0, 4)); load(); }
+  const WIDE = ["", ...TRIPS.map(t => t.id)], countYear = () => count([...WIDE, String(year), ...Array.from({ length: 12 }, (_, i) => key(year, i + 1))]);
+  const recount = l => count([...new Set([...WIDE, String(year), ...l.map(m => m.slice(0, 4)), ...l])]); // 사진이 바뀐 달과 그 달이 들어 있는 칸
+  function go(m) { month = m; picks = null; const t = trip(m)?.from || m; if (t) year = Number(t.slice(0, 4)); first = load(); }
 
   // ----- 그리기 -----
   function draw() {
     if (!on) return;
-    const now = thisMonth(), n = counts.get(month);
+    const now = thisMonth(), n = counts.get(month), wide = (m, t) => `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}">${t}<small>${counts.get(m) ? counts.get(m) + "장" : "&nbsp;"}</small></button>`;
+    set($(".ala"), wide("", "전체 사진") + TRIPS.map(t => wide(t.id, t.label)).join(""));
     $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = $("[data-a=dir]").disabled = !!busy;
     $("[data-a=dir]").hidden = !matchMedia("(pointer:fine)").matches; // 폴더는 컴퓨터에서만 고를 수 있어요
-    $(".aly b").textContent = year + "년"; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
+    const yb = $(".alY"), yn = counts.get(String(year)); yb.textContent = `${year}년${yn ? ` ${yn}장` : ""}`; yb.setAttribute("aria-pressed", month === String(year)); $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
     set($(".alm"), Array.from({ length: 12 }, (_, i) => { const m = key(year, i + 1), c = counts.get(m); return `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}"${open(m) ? "" : " disabled"}>${i + 1}월<small>${c ? c + "장" : "&nbsp;"}</small></button>`; }).join(""));
-    $(".aln").textContent = name(month) + (n ? ` · 사진 ${n}장` : "");
+    $(".aln").textContent = title(month) + (n ? ` · 사진 ${n}장` : "");
     const mine = list?.some(can), pb = $("[data-a=pick]"), v = $(".alv"); $(".alr").textContent = told; $(".alr").hidden = !told;
-    pb.hidden = !mine; pb.textContent = picks ? "그만두기" : "골라서 옮기기"; v.hidden = !picks;
-    if (picks) { v.firstElementChild.textContent = picks.size ? `${picks.size}장을` : "옮길 사진을 누르세요"; $("[data-a=move]").disabled = !picks.size; }
-    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => `<button type="button" data-a="see" data-id="${esc(p.id)}"${picks ? ` aria-pressed="${picks.has(p.id)}"${can(p) ? "" : " disabled"}` : ""} aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}, ${picks ? "고르기" : "크게 보기"}"><img src="${p.s}" alt=""></button>`).join("") : `<p class="empty">${name(month)} 사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
+    pb.hidden = !mine; pb.textContent = picks ? "고르기 끝" : "골라서 지우기·옮기기"; pb.disabled = !!busy; v.hidden = !picks;
+    if (picks) { v.firstElementChild.textContent = picks.size ? `${picks.size}장 골랐어요` : "지우거나 옮길 사진을 누르세요"; $("[data-a=move]").disabled = $("[data-a=kill]").disabled = !picks.size || !!busy; $("[data-a=all]").disabled = !!busy; $("[data-a=all]").textContent = picks.size && !end && list.every(p => !can(p) || picks.has(p.id)) ? "고른 것 풀기" : "모두 고르기"; }
+    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => (!whole() || trip(month) || (i && monthOf(list[i - 1]) === monthOf(p)) ? "" : `<h4>${name(monthOf(p))}</h4>`) + `<button type="button" data-a="see" data-id="${esc(p.id)}" aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}"><img src="${p.s}" alt=""></button>`).join("") : `<p class="empty">${month ? title(month) + " " : ""}사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
+    // 고른 표시는 사진을 다시 그리지 않고 붙였다 떼요
+    root.querySelectorAll(".lgg [data-id]").forEach((b, i) => { b.disabled = !!picks && !can(list[i]); if (picks) b.setAttribute("aria-pressed", picks.has(b.dataset.id)); else b.removeAttribute("aria-pressed"); });
     $("[data-a=more]").hidden = !end;
   }
   const [selY, selM] = root.querySelectorAll(".alv select");
   function startPick() {
     picks = new Set(); told = ""; const opt = (n, t) => `<option value="${n}">${n}${t}</option>`, y0 = Number(FIRST.slice(0, 4)), y1 = Number(thisMonth().slice(0, 4));
     selY.innerHTML = Array.from({ length: y1 - y0 + 1 }, (_, i) => opt(y1 - i, "년")).join(""); selM.innerHTML = Array.from({ length: 12 }, (_, i) => opt(i + 1, "월")).join("");
-    selY.value = month.slice(0, 4); selM.value = Number(month.slice(5));
+    const m = monthOf(list[0]); selY.value = m.slice(0, 4); selM.value = Number(m.slice(5));
   }
   // 고른 사진을 다른 달로. 달 안의 차례(찍은 때)는 그대로 둬요
   async function move() {
-    const to = key(selY.value, selM.value), from = month, l = list.filter(p => picks.has(p.id)), btn = $("[data-a=move]");
-    if (to === from) return say("지금 보고 있는 달이에요. 옮길 년도와 달을 골라 주세요.");
+    const to = key(selY.value, selM.value), from = month, l = list.filter(p => picks.has(p.id) && monthOf(p) !== to), btn = $("[data-a=move]");
+    if (!l.length) return say("이미 그 달에 있는 사진이에요. 옮길 년도와 달을 골라 주세요.");
     if (!open(to)) return say(`${name(FIRST)}부터 이번 달까지만 옮길 수 있어요.`);
     btn.disabled = true; const u = me;
     try {
       for (let i = 0; i < l.length; i += 400) { const b = F.writeBatch(db); l.slice(i, i + 400).forEach(p => b.update(doc(PHOTOS, p.id), { k: to + p.k.slice(7) })); await commit(b); }
-      if (me !== u) return; count([from, to]); if (month === from) go(to); say(`✓ ${l.length}장을 ${name(to)}로 옮겼어요`, true);
+      if (me !== u) return; recount([to, ...l.map(monthOf)]); if (month === from) go(whole() ? from : to); say(`✓ ${l.length}장을 ${name(to)}로 옮겼어요`, true);
     } catch (e) { console.error(e); say("옮기지 못했어요. 잠시 뒤 다시 시도해 주세요."); draw(); }
+  }
+  // 지금 보는 칸에서 내가 지울 수 있는 사진을 모두 골라요. 아직 안 읽은 사진도 끝까지 읽은 다음에 골라요
+  async function pickAll() {
+    const p = picks, n = turn, btn = $("[data-a=all]");
+    if (btn.textContent === "고른 것 풀기") { p.clear(); return draw(); }
+    btn.disabled = true; btn.textContent = "모두 읽는 중…";
+    while (end) { const e = end; await loadMore(200); if (n !== turn || picks !== p) return; if (end === e) return draw(); } // 읽지 못하면 고르지 않아요
+    list.forEach(x => { if (can(x)) p.add(x.id); }); draw();
+  }
+  // 물어보는 창. yes 를 누르면 run 을 해요
+  let run = null;
+  function confirm(h, p, yes, f) {
+    run = f; sure.querySelector("h2").textContent = h; sure.querySelector("p").textContent = p;
+    $("[data-a=yes]").textContent = yes; sure.showModal(); $("[data-a=keep]").focus();
+  }
+  function askDel() {
+    const p = list?.find(p => p.id === view); if (!p) return;
+    confirm("이 사진을 지워 달라고 할까요?", `올린 ${nm(p.u)} 님에게 쪽지가 가요. 쪽지에는 내 이름이 보여요.`, "쪽지 보내기", async () => {
+      const b = z("[data-a=req]"); b.disabled = true; b.textContent = "보내는 중…";
+      await ask(p.id, p.u, name(monthOf(p))); if (view === p.id) { const did = asked(p.id); b.disabled = did; b.textContent = did ? "삭제 요청함" : "삭제 요청"; }
+    });
+  }
+  function askKill() {
+    const l = list.filter(p => picks.has(p.id)), other = l.filter(p => p.u !== me).length; if (!l.length) return;
+    confirm(`사진 ${l.length}장을 지울까요?`, `${other ? `다른 분이 올린 사진 ${other}장도 들어 있어요. ` : ""}지우면 이음에서는 되돌릴 수 없어요.`, `${l.length}장 지우기`, kill);
+  }
+  async function kill() {
+    const u = me, l = list.filter(p => picks.has(p.id)), gone = new Set(); let next = 0, stuck = false;
+    const show = () => { busy = `${gone.size}/${l.length}장 지우는 중…`; draw(); };
+    async function hand() {
+      while (next < l.length && !stuck && me === u) {
+        const part = l.slice(next, next += 8), b = F.writeBatch(db); // 보안 규칙이 한 묶음에서 확인할 수 있는 문서가 스무 개라서 여덟 장씩
+        part.forEach(p => { b.delete(doc(PHOTOS, p.id)); b.delete(doc(PICS, p.id)); });
+        try { await commit(b); part.forEach(p => gone.add(p.id)); } catch (e) {
+          // 그 사이에 다른 분이 지운 사진이 섞이면 묶음이 통째로 안 돼요. 남아 있는 것만 한 장씩 다시 해요
+          try { for (const p of part) { if ((await F.getDoc(doc(PHOTOS, p.id))).exists()) { const c = F.writeBatch(db); c.delete(doc(PHOTOS, p.id)); c.delete(doc(PICS, p.id)); await commit(c); } gone.add(p.id); } } catch (e2) { console.error(e2); stuck = true; }
+        }
+        if (me === u) show();
+      }
+    }
+    told = ""; show(); await Promise.all(Array.from({ length: HANDS }, hand));
+    if (me !== u) return; busy = ""; picks = null; // 나갔다가 다시 들어온 동안에는 화면을 건드리지 않아요
+    if (list) { list.forEach(p => { if (gone.has(p.id)) URL.revokeObjectURL(p.s); }); list = list.filter(p => !gone.has(p.id)); }
+    if (gone.size) { stored(); recount(l.filter(p => gone.has(p.id)).map(monthOf)); }
+    draw(); watch(); const left = l.length - gone.size;
+    if (left) { told = `${gone.size}장을 지웠고 ${left}장은 지우지 못했어요. 잠시 뒤 다시 해 주세요.`; draw(); say(told); } else say(`✓ 사진 ${gone.size}장을 지웠어요`, true);
   }
   function getBig(id) {
     if (!big.has(id)) { big.set(id, F.getDoc(doc(PICS, id)).then(d => { if (!d.exists()) throw new Error("no picture"); return url(d.data().d); })); big.get(id).catch(() => big.delete(id)); }
@@ -120,9 +185,10 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     z(".lgq").textContent = `${nm(p.u)} 님이 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일에 올림`;
     z("[data-a=prev]").disabled = !i; z("[data-a=next]").disabled = i === list.length - 1;
     z("[data-a=del]").hidden = !can(p); z("[data-a=del]").textContent = "지우기";
+    const q = z("[data-a=req]"); q.hidden = can(p) || !canAsk(); q.disabled = asked(id); q.textContent = asked(id) ? "삭제 요청함" : "삭제 요청";
     if (!zoom.open) zoom.showModal();
     getBig(id).then(s => { if (view === id) img.src = s; }, e => { console.warn(e); if (view === id) say("큰 사진을 불러오지 못했어요."); });
-    if (end && i >= list.length - 3) load(true).then(() => { if (view === id) z("[data-a=next]").disabled = list.at(-1)?.id === id; }); // 끝에 가까워지면 이어서 읽어요
+    if (end && i >= list.length - 3) loadMore().then(() => { if (view === id) z("[data-a=next]").disabled = list.at(-1)?.id === id; }); // 끝에 가까워지면 이어서 읽어요
   }
   const step = n => { const p = list?.[list.findIndex(p => p.id === view) + n]; if (p) see(p.id); };
   zoom.addEventListener("close", () => { view = null; });
@@ -158,10 +224,10 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (fs.length) { show(); await Promise.all(Array.from({ length: HANDS }, hand)); }
     busy = ""; if (me !== u) return;
     const l = [...into.keys()].sort().reverse(), left = fs.length - done - bad - twin;
-    if (done) { stored(); count(l); go(into.has(month) ? month : l[0]); }
+    if (done) { stored(); const stay = !month || trip(month) || l.some(m => m.startsWith(month)); if (!month) year = Number(l[0].slice(0, 4)); recount(l); countYear(); go(stay ? month : l[0]); }
     const lines = [
       done && (l.length > 6 ? `${name(l.at(-1))}부터 ${name(l[0])}까지 ${l.length}달에 ${done}장을 넣었어요.` : `${l.map(m => `${name(m)} ${into.get(m)}장`).join(", ")}을 넣었어요.`),
-      plain && `찍은 날짜가 없는 ${plain}장은 이번 달에 넣었으니, 다른 때 사진이면 "골라서 옮기기"로 옮겨 주세요.`,
+      plain && `찍은 날짜가 없는 ${plain}장은 이번 달에 넣었으니, 다른 때 사진이면 "골라서 지우기·옮기기"로 옮겨 주세요.`,
       twin && `이미 있는 사진 ${twin}장은 건너뛰었어요.`, movies && `동영상 ${movies}개는 올릴 수 없어요.`, bad && `${bad}장은 열 수 없는 사진이에요.`,
       why === "full" && `저장 공간이 얼마 남지 않아서 ${left}장은 올리지 않았어요.`,
       why === "net" && `${left}장은 저장하지 못했어요. 같은 사진을 다시 고르면 남은 것부터 이어서 올려요.`, !fs.length && !movies && "올릴 사진이 없어요."
@@ -172,11 +238,11 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   dir.onchange = () => { const l = [...dir.files].filter(f => !JUNK(f)); dir.value = ""; upload(l); };
   addEventListener("beforeunload", e => { if (busy) e.preventDefault(); }); // 올리는 동안 창을 닫으려고 하면 한 번 물어요
   async function remove() {
-    const id = view, m = month, b = F.writeBatch(db), btn = z("[data-a=del]");
+    const id = view, m = month, was = list?.find(p => p.id === id), b = F.writeBatch(db), btn = z("[data-a=del]");
     if (!armed) { armed = true; btn.textContent = "정말 지울까요?"; return; } // 한 번 더 눌러야 지워요
     btn.disabled = true; b.delete(doc(PHOTOS, id)); b.delete(doc(PICS, id));
     try {
-      await commit(b); if (view === id) zoom.close(); stored(); count([m]);
+      await commit(b); if (view === id) zoom.close(); stored(); recount(was ? [monthOf(was)] : []);
       if (month === m && list) { const p = list.find(p => p.id === id); if (p) URL.revokeObjectURL(p.s); list = list.filter(p => p.id !== id); }
       draw(); say("✓ 사진을 지웠어요", true);
     } catch (e) { console.error(e); say("지우지 못했어요. 잠시 뒤 다시 시도해 주세요."); } finally { btn.disabled = false; }
@@ -185,26 +251,40 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"), k = b?.dataset.a; if (!k) return;
     if (k === "add" || k === "dir") room(0) ? needName(() => (k === "add" ? file : dir).click()) : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요.");
-    if (k === "m") { told = ""; go(b.dataset.m); }
-    if (k === "py" || k === "ny") { year += k === "ny" ? 1 : -1; draw(); countYear(); }
-    if (k === "more") { b.disabled = true; load(true).finally(() => { b.disabled = false; }); }
-    if (k === "see") { const id = b.dataset.id; if (!picks) see(id); else { picks.has(id) ? picks.delete(id) : picks.add(id); draw(); root.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true }); } }
+    if (k === "m") { told = ""; const m = b.dataset.m; go(m && m === month ? m.slice(0, 4).replace(/\D.*/, "") : m); } // 고른 달을 다시 누르면 그 해 전체로, 고른 MT 를 다시 누르면 전체로
+    if (k === "y") { told = ""; go(String(year)); }
+    if (k === "py" || k === "ny") { told = ""; year += k === "ny" ? 1 : -1; go(String(year)); countYear(); }
+    if (k === "more") { b.disabled = true; loadMore().finally(() => { b.disabled = false; }); }
+    if (k === "see") { const id = b.dataset.id; if (!picks) see(id); else { picks.has(id) ? picks.delete(id) : picks.add(id); draw(); } }
     if (k === "pick") { if (picks) picks = null; else startPick(); draw(); }
     if (k === "move") move();
+    if (k === "all") pickAll();
+    if (k === "kill") askKill();
+    if (k === "keep") sure.close();
+    if (k === "yes") { const f = run; run = null; sure.close(); f?.(); }
+    if (k === "req") askDel();
     if (k === "prev" || k === "next") step(k === "next" ? 1 : -1);
     if (k === "del") remove();
     if (k === "shut") zoom.close();
   });
 
   return {
+    // 쪽지에서 온 사진 하나 크게 보기. 갤러리 화면이 열린 다음에 불러요
+    async show(id) {
+      const u = me, d = await F.getDoc(doc(PHOTOS, id)); if (me !== u || !on) return;
+      if (!d.exists()) return say("이미 지워진 사진이에요.");
+      go(monthOf(d.data())); const n = turn; countYear(); await first; // 그 달을 읽고, 없으면 끝까지 이어 읽어요
+      while (n === turn && end && !list.some(p => p.id === id)) { const e = end; await loadMore(200); if (end === e) return; }
+      if (n === turn && on) see(id);
+    },
     ready: () => ready, busy: () => !!busy,
-    // 사진이 있는 가장 새 달부터 보여 줘요
+    // 달 고르는 칸은 사진이 있는 가장 새 해부터 보여 줘요
     start(u) {
       me = u;
-      F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = s.empty ? thisMonth() : s.docs[0].data().k.slice(0, 7); year = Number(month.slice(0, 4)); changed(); }, e => console.warn(e));
+      F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
     },
-    stop() { turn++; drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
-    open(v) { const first = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (first) { go(month); countYear(); } else draw(); },
+    stop() { turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
+    open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(""); countYear(); } else draw(); },
     // 저장 공간(바이트). 작은 사진은 한 장에 20KB 로 어림해요
     bytes: async () => { if (!ready) return 0; const s = (await F.getAggregateFromServer(PHOTOS, { b: F.sum("b"), n: F.count() })).data(); return s.b + s.n * 20000; }
   };
