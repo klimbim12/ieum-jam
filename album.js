@@ -8,8 +8,6 @@ const FIRST = "2016-08", PAGE = 30, HANDS = 3; // 이음이 시작한 달, 한 �
 const JUNK = f => /_thumb\.\w+$/i.test(f.name) || /\/(css|js|images|stickers|video_files|round_video_messages|voice_messages)\//.test("/" + f.webkitRelativePath);
 const KST = 9 * 36e5, thisMonth = () => new Date(Date.now() + KST).toISOString().slice(0, 7);
 const name = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, monthOf = p => p.k.slice(0, 7);
-// MT 칸: 찍은 날이 from 부터 until 전날까지인 사진을 모아 보여 줘요. 사진은 원래 달에도 그대로 있어요. 새 MT 는 한 줄씩 더하면 돼요 (한 달 안의 날짜로)
-const TRIPS = [{ id: "mt2026", label: "MT", name: "2026년 8월 MT", from: "2026-08-29", until: "2026-08-31" }];
 
 // 찍은 때(밀리초). 사진 속 정보(EXIF)를 먼저 보고, 없으면 파일 이름의 날짜(photo_2024-05-12_18-30-11, IMG_20240512_183011, 텔레그램에서 내보낸 photo_12@12-05-2024_18-30-11)를 봐요. 둘 다 없거나 이음이 시작하기 전, 앞날이면 0
 const kst = (y, mo, d, h = 12, mi = 0, s = 0) => { const t = Date.UTC(y, mo - 1, d, h, mi, s), v = new Date(t); if (v.getUTCMonth() !== mo - 1 || v.getUTCDate() !== +d) return 0; const m = v.toISOString().slice(0, 7); return m >= FIRST && m <= thisMonth() ? t - KST : 0; };
@@ -44,12 +42,11 @@ async function idOf(f) {
 export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed, canAsk, asked, ask }) {
   const { doc, collection, query, where, orderBy, limit } = F, PHOTOS = collection(db, "photos"), PICS = collection(db, "photoPics"), commit = track(b => b.commit());
   let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "", openY = 0; // openY: 월별 카드를 펼친 연도
-  // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달, TRIPS 의 id 는 MT
+  // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달
   const counts = new Map(), big = new Map(); // 달마다 사진 수, 크게 읽은 사진. picks: 옮기려고 고른 사진들(고르는 중이 아니면 null), told: 올린 결과
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h === h) return; if (el._h && h.startsWith(el._h)) el.insertAdjacentHTML("beforeend", h.slice(el._h.length)); else el.innerHTML = h; el._h = h; }; // 이어 읽은 사진은 뒤에 붙이기만 해요
-  const trip = m => TRIPS.find(t => t.id === m), at0 = d => `${d.slice(0, 7)}|${Date.parse(d + "T00:00:00+09:00")}`;
-  const inMonth = m => { const t = trip(m); return !m ? [] : t ? [where("k", ">=", at0(t.from)), where("k", "<", at0(t.until))] : m.length === 4 ? [where("k", ">=", m + "-"), where("k", "<", m + ".")] : [where("k", ">=", m + "|"), where("k", "<", m + "}")]; }; // "." 는 "-", "}" 는 "|" 바로 다음 글자
-  const title = m => !m ? "전체" : trip(m)?.name || (m.length === 4 ? m + "년" : name(m)), whole = () => month[4] !== "-"; // whole: 달 하나가 아니라 전체나 한 해, MT 를 보는 중
+  const inMonth = m => !m ? [] : m.length === 4 ? [where("k", ">=", m + "-"), where("k", "<", m + ".")] : [where("k", ">=", m + "|"), where("k", "<", m + "}")]; // "." 는 "-", "}" 는 "|" 바로 다음 글자
+  const title = m => !m ? "전체" : m.length === 4 ? m + "년" : name(m), whole = () => month[4] !== "-"; // whole: 달 하나가 아니라 전체나 한 해를 보는 중
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
@@ -87,26 +84,26 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   const watch = () => { eye?.disconnect(); if (end) eye?.observe($("[data-a=more]")); };
   function count(months) {
     const u = me;
-    months.filter(m => !m || trip(m) || m.length === 4 || open(m)).forEach(m => F.getCountFromServer(query(PHOTOS, ...inMonth(m))).then(s => { if (me === u) { counts.set(m, s.data().count); draw(); } }, e => console.warn(e)));
+    months.filter(m => !m || m.length === 4 || open(m)).forEach(m => F.getCountFromServer(query(PHOTOS, ...inMonth(m))).then(s => { if (me === u) { counts.set(m, s.data().count); draw(); } }, e => console.warn(e)));
   }
-  const WIDE = ["", ...TRIPS.map(t => t.id)], countYear = () => count([...WIDE, String(year), ...Array.from({ length: 12 }, (_, i) => key(year, i + 1))]);
-  const recount = l => count([...new Set([...WIDE, String(year), ...l.map(m => m.slice(0, 4)), ...l])]); // 사진이 바뀐 달과 그 달이 들어 있는 칸
-  function go(m) { month = m; picks = null; const t = trip(m)?.from || m; if (t) year = Number(t.slice(0, 4)); first = load(); }
+  const countYear = () => count(["", String(year), ...Array.from({ length: 12 }, (_, i) => key(year, i + 1))]);
+  const recount = l => count([...new Set(["", String(year), ...l.map(m => m.slice(0, 4)), ...l])]); // 사진이 바뀐 달과 그 달이 들어 있는 칸
+  function go(m) { month = m; picks = null; if (m) year = Number(m.slice(0, 4)); first = load(); }
 
   // ----- 그리기 -----
   function draw() {
     if (!on) return;
-    const now = thisMonth(), n = counts.get(month), wide = (m, t) => `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}">${t}<small>${counts.get(m) ? counts.get(m) + "장" : "&nbsp;"}</small></button>`;
-    set($(".ala"), wide("", "전체 사진") + TRIPS.map(t => wide(t.id, t.label)).join(""));
+    const now = thisMonth(), n = counts.get(month), all = counts.get("");
+    set($(".ala"), `<button type="button" data-a="m" data-m="" aria-pressed="${!month}">전체 사진<small>${all ? all + "장" : "&nbsp;"}</small></button>`);
     $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = $("[data-a=dir]").disabled = !!busy;
     $("[data-a=dir]").hidden = !matchMedia("(pointer:fine)").matches; // 폴더는 컴퓨터에서만 고를 수 있어요
-    const yb = $(".alY"), yn = counts.get(String(year)); yb.textContent = `${year}년${yn ? ` ${yn}장` : ""}`; yb.toggleAttribute("aria-current", month === String(year)); yb.setAttribute("aria-expanded", openY === year); $(".alm").hidden = openY !== year; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
+    const yb = $(".alY"); yb.textContent = `${year}년`; yb.toggleAttribute("aria-current", month === String(year)); yb.setAttribute("aria-expanded", openY === year); $(".alm").hidden = openY !== year; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
     set($(".alm"), Array.from({ length: 12 }, (_, i) => { const m = key(year, i + 1), c = counts.get(m); return `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}"${open(m) ? "" : " disabled"}>${i + 1}월<small>${c ? c + "장" : "&nbsp;"}</small></button>`; }).join(""));
     $(".aln").textContent = title(month) + (n ? ` · 사진 ${n}장` : "");
     const mine = list?.some(can), pb = $("[data-a=pick]"), v = $(".alv"); $(".alr").textContent = told; $(".alr").hidden = !told;
     pb.hidden = !mine; pb.textContent = picks ? "고르기 끝" : "골라서 지우기·옮기기"; pb.disabled = !!busy; v.hidden = !picks;
     if (picks) { v.firstElementChild.textContent = picks.size ? `${picks.size}장 골랐어요` : "지우거나 옮길 사진을 누르세요"; $("[data-a=move]").disabled = $("[data-a=kill]").disabled = !picks.size || !!busy; $("[data-a=all]").disabled = !!busy; $("[data-a=all]").textContent = picks.size && !end && list.every(p => !can(p) || picks.has(p.id)) ? "고른 것 풀기" : "모두 고르기"; }
-    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => (!whole() || trip(month) || (i && monthOf(list[i - 1]) === monthOf(p)) ? "" : `<h4>${name(monthOf(p))}</h4>`) + `<button type="button" data-a="see" data-id="${esc(p.id)}" aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}"><img src="${p.s}" alt=""></button>`).join("") : `<p class="empty">${month ? title(month) + " " : ""}사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
+    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => (!whole() || (i && monthOf(list[i - 1]) === monthOf(p)) ? "" : `<h4>${name(monthOf(p))}</h4>`) + `<button type="button" data-a="see" data-id="${esc(p.id)}" aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}"><img src="${p.s}" alt=""></button>`).join("") : `<p class="empty">${month ? title(month) + " " : ""}사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
     // 고른 표시는 사진을 다시 그리지 않고 붙였다 떼요
     root.querySelectorAll(".lgg [data-id]").forEach((b, i) => { b.disabled = !!picks && !can(list[i]); if (picks) b.setAttribute("aria-pressed", picks.has(b.dataset.id)); else b.removeAttribute("aria-pressed"); });
     $("[data-a=more]").hidden = !end;
@@ -224,7 +221,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (fs.length) { show(); await Promise.all(Array.from({ length: HANDS }, hand)); }
     busy = ""; if (me !== u) return;
     const l = [...into.keys()].sort().reverse(), left = fs.length - done - bad - twin;
-    if (done) { stored(); const stay = !month || trip(month) || l.some(m => m.startsWith(month)); if (!month) year = Number(l[0].slice(0, 4)); recount(l); countYear(); go(stay ? month : l[0]); }
+    if (done) { stored(); const stay = !month || l.some(m => m.startsWith(month)); if (!month) year = Number(l[0].slice(0, 4)); recount(l); countYear(); go(stay ? month : l[0]); }
     const lines = [
       done && (l.length > 6 ? `${name(l.at(-1))}부터 ${name(l[0])}까지 ${l.length}달에 ${done}장을 넣었어요.` : `${l.map(m => `${name(m)} ${into.get(m)}장`).join(", ")}을 넣었어요.`),
       plain && `찍은 날짜가 없는 ${plain}장은 이번 달에 넣었으니, 다른 때 사진이면 "골라서 지우기·옮기기"로 옮겨 주세요.`,
@@ -251,7 +248,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"), k = b?.dataset.a; if (!k) return;
     if (k === "add" || k === "dir") room(0) ? needName(() => (k === "add" ? file : dir).click()) : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요.");
-    if (k === "m") { told = ""; const m = b.dataset.m; go(m && m === month ? m.slice(0, 4).replace(/\D.*/, "") : m); } // 고른 달을 다시 누르면 그 해 전체로, 고른 MT 를 다시 누르면 전체로
+    if (k === "m") { told = ""; const m = b.dataset.m; go(m && m === month ? m.slice(0, 4) : m); } // 고른 달을 다시 누르면 그 해 전체로
     if (k === "y") { openY = openY === year ? 0 : year; if (!openY || month.startsWith(String(year))) draw(); else { told = ""; go(String(year)); } } // 월별 카드를 펼치며 그 해 사진을 보여 줘요. 접을 때는 보던 사진 그대로
     if (k === "py" || k === "ny") { told = ""; openY = 0; year += k === "ny" ? 1 : -1; go(String(year)); countYear(); }
     if (k === "more") { b.disabled = true; loadMore().finally(() => { b.disabled = false; }); }
