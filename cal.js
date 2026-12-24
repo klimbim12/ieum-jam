@@ -70,7 +70,15 @@ const CSS = `
 @media(max-width:385px){.prg{gap:2px}.prg button{padding-inline:0}.prg .pt{font-size:10px;letter-spacing:-.9px}}
 #prW .pt{padding:1px 6px;font-size:13px}#prAt{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}#prAt div,#prAt div>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#prAt .pt{padding:1px 8px;font-size:14px}
 .prg button:disabled{opacity:.35}.prg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}.prg .red{color:light-dark(#c92a2a,#ff9b9b)}.prt{display:flex;align-items:center;gap:8px}.prt input{flex:1;min-width:0}#prForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
-@media(min-width:720px){.prd .pt,.prg .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}`;
+@media(min-width:720px){.prd .pt,.prg .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}
+/* 작은 화면: 창이 화면을 채우고, 달력과 단추 줄은 늘 보여요. 넘치는 일정 목록만 안에서 넘겨요 */
+.calb{display:contents}
+@media(max-width:719px),(max-height:560px){#calDlg[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;overscroll-behavior:contain}
+#calDlg .dl{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:10px 12px}#calDlg .swh{margin:-4px 0 0;font-size:13px}#calDlg .calh{min-height:32px}
+.calb{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#calDlg:not(.full) .cal td{height:46px;padding:2px 0}#calDlg:not(.full) .cal i{font-size:15px;line-height:1.2}
+.calb .cal{flex:none}.calb .call{flex:none}#calDlg .call li{padding:8px 0}
+#calDlg .calf{flex:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#calDlg .calf button{min-height:50px;padding:2px 4px;font-size:14px;line-height:1.25;word-break:keep-all}#calDlg .calf button:last-child:nth-child(odd){grid-column:auto}
+.full .cal td{height:max(58px,calc((100dvh - 165px) / var(--rows)))}}`;
 
 // 팀 색. 1부에 늘 있는 팀은 차례대로, 다른 팀은 이름으로 정해져서 언제나 같은 색이에요. 모두 흰 글씨가 잘 보이는 색
 const BASE = ["#1864ab", "#2b7a35", "#862e9c", "#b04a00", "#0b7285", "#c2255c"], MORE = ["#5f3dc4", "#6b5900", "#495057", "#7a3b1d"];
@@ -225,7 +233,8 @@ export function createCal(o) {
   // ----- 달력 창 -----
   const first = () => [today().slice(0, 7), o.start].sort()[0];
   let full = false;
-  function open(k = today().slice(0, 7)) { cur = [k, first()].sort()[1]; setFull(false); watch(); watchDays(); watchPr(); $("calDlg").showModal(); grid(); $("calDlg").scrollTop = 0; }
+  function open(k = today().slice(0, 7)) { cur = [k, first()].sort()[1]; setFull(false); watch(); watchDays(); watchPr(); $("calDlg").showModal(); grid(); toTop(); }
+  const toTop = () => { $("calDlg").scrollTop = $("calG").parentNode.scrollTop = 0; };
   function grid() {
     const [y, m] = cur.split("-").map(Number), now = today(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), names = o.names(), list = births(cur), by = {};
     list.forEach(([d, u]) => (by[d] = by[d] || []).push(u));
@@ -247,11 +256,11 @@ export function createCal(o) {
       + (all && !list.length ? '<li style="display:block"><small>이 달에는 아직 적어 둔 생일이 없어요.</small></li>' : "");
     $("calSv").hidden = !om; drawPr();
   }
-  $("calP").onclick = () => { cur = shift(cur, -1); grid(); };
-  $("calN").onclick = () => { cur = shift(cur, 1); grid(); };
+  $("calP").onclick = () => { cur = shift(cur, -1); grid(); toTop(); };
+  $("calN").onclick = () => { cur = shift(cur, 1); grid(); toTop(); };
   // 전체화면: 칸이 화면에 꽉 차고, 생일인 분 이름이 칸 안에 보여요
   function setFull(on) { full = on; $("calDlg").classList.toggle("full", on); $("calFull").textContent = on ? "작게 보기" : "⛶ 전체화면 보기"; }
-  $("calFull").onclick = () => { setFull(!full); grid(); $("calDlg").scrollTop = 0; };
+  $("calFull").onclick = () => { setFull(!full); grid(); toTop(); };
   $("calDlg").addEventListener("click", e => {
     const p = e.target.closest("[data-pd]"); if (p) return openPd(p.dataset.pd);
     const b = e.target.closest("[data-w]"); if (!b) return;
