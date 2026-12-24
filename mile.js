@@ -3,7 +3,7 @@
 //   avatars/{uid} 캐릭터 모양. 모두에게 보여요
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
-import { CAT, COLOR, FIRST, DEFS, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack } from "./avatar.js?v=1";
+import { CAT, COLOR, FIRST, DEFS, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=3";
 
 export const BASE = { song: 100, review: 100, game: 10, comment: 20, react: 5, gift: 200, songMax: 3, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2 };
 const REVIEW_MIN = 20, PLAYED = "ieum-played";
@@ -29,11 +29,11 @@ const CSS = `
 .av-earn{display:grid;gap:10px;margin-top:4px}.av-earn>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.av-earn strong{font-size:18px}.av-earn em{font:400 30px/1 "Black Han Sans",sans-serif;color:var(--acc)}.av-earn p{margin:0;color:var(--mute);font-size:15px;grid-column:1/-1}.av-earn button{grid-column:1/-1;margin-top:8px}
 .av-bar{height:8px;border-radius:9px;background:var(--line);grid-column:1/-1;margin-top:8px;overflow:hidden}.av-bar u{display:block;height:100%;background:var(--teal)}
 .av-list{list-style:none;margin:0;padding:0}.av-list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between}.av-list li span{overflow-wrap:anywhere}.av-list li strong{flex:none}.av-rule li{display:block}.av-rule b{display:block}
-.chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{display:block}
+.chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{position:absolute;inset:0;width:100%!important;height:100%!important}
 @media(min-width:860px){.av-dress{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}.av-left{position:sticky;top:76px}.av-room{margin:0;border-radius:22px;height:440px}.av-tabs{flex-wrap:wrap}.av-earn{grid-template-columns:repeat(3,1fr)}.av-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}`;
 
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
-export function createMile({ F, db, dlg, esc, track, say, myName, changed, go }) {
+export function createMile({ F, db, dlg, esc, track, say, myName, nm, changed, go }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "hair", tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
@@ -271,11 +271,12 @@ export function createMile({ F, db, dlg, esc, track, say, myName, changed, go })
   addEventListener("storage", e => { if (e.key === PLAYED && e.newValue) sync(); });
   addEventListener("pageshow", () => sync()); document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 
+  watchFaces(u => looks[u], nm); // 얼굴을 누르면 크게 보기
   return {
     start, stop, open, drop, reacted, unreact,
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
     paid: (c, id) => !!find(F1(c), F1(c) === "s" ? c + ":" + id : id), paidReact: id => !!M?.e[id],
-    face: (u, size) => looks[u] ? faceImg(looks[u], size) : "",
+    face: (u, size, plain) => looks[u] ? whoFace(faceImg(looks[u], size), u, nm(u), plain || u === uid) : "", // plain: 단추 안에 넣는 얼굴
     // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), names {id: 제목}
     posts(p) {
       posts = p; const has = new Set([...p.songs.map(s => s.c + ":" + s.id), ...p.reviews.map(r => r.id), ...p.comments.map(x => x.id)]);

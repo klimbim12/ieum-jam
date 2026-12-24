@@ -1,10 +1,13 @@
 // 한 판 끝내면 적어 둬요. 이음이 보고 이음마일리지를 하루에 한 번 쌓아 줘요 (mile.js)
 window.ieumPlayed = () => { try { localStorage.setItem("ieum-played", Date.now()); } catch (e) {} };
 // 랭킹 이름 옆에 붙일 회원 캐릭터 얼굴: { 회원: 그림 }. 아직 못 읽으면 빈 채로 랭킹만 보여요
+let faceOn = false; const faceDocs = {};
 window.ieumFaces = async (F, db) => {
   try {
-    const [av, s] = await Promise.all([import("./avatar.js?v=1"), F.getDocs(F.collection(db, "avatars"))]), m = {};
-    s.forEach(d => { m[d.id] = av.faceImg(d.data(), 28); }); return m;
+    const [av, s] = await Promise.all([import("./avatar.js?v=3"), F.getDocs(F.collection(db, "avatars"))]), m = {};
+    s.forEach(d => { m[d.id] = av.whoFace(av.faceImg(d.data(), 28), d.id); faceDocs[d.id] = d.data(); });
+    if (!faceOn) { faceOn = true; av.watchFaces(u => faceDocs[u], (u, img) => img.parentElement.textContent.trim()); } // 얼굴을 누르면 크게 보기
+    return m;
   } catch (e) { return {}; }
 };
 // 게임 페이지를 따로 열었을 때(휴대폰) "이음으로 돌아가기" 위에 전체화면 버튼을 붙여요.

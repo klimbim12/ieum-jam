@@ -257,7 +257,7 @@ STAGE.inter={n:"클럽 인터플레이",p:350,f:()=>R(0,0,600,400,0,"#2a1713")+m
   +R(160,8,280,58,10,"#120c0b")+R(165,13,270,48,7,"none",'stroke="#ffb347" stroke-width="3"')+`<g text-anchor="middle" font-family="'Black Han Sans',sans-serif"><text x="300" y="52" font-size="41" fill="#fff4dc">인터플레이</text><g font-size="25" fill="#ffb347"><text x="164" y="112">LIVE</text><text x="438" y="112">CLUB</text></g></g>`
   +[50,130,470,550].map(x=>R(x-16,-4,32,20,5,"#0d0807")+EL(x,17,13,5,"#ffe9b0")).join("")
   +R(0,322,600,80,0,"#5a3423")+many(9,i=>R(i*70,322,2,80,0,"#3f2317"))+R(0,322,600,6,0,"#8a5538")+P("M180 330Q300 318 420 330L470 372Q300 392 130 372Z","#8f2a26")+L("M186 335Q300 324 414 335L456 367Q300 384 144 367Z","#e2a34c",3)};
-const BOX={full:"14 -22 312 380",head:"54 -6 192 208",body:"46 178 208 176",legs:"80 262 140 98",wide:"30 -8 300 366"};
+const BOX={full:"-20 -22 340 380",head:"54 -6 192 208",body:"46 178 208 176",legs:"80 262 140 98",wide:"30 -8 300 366"};
 export function avatar(o,{box="full",label="",cls=""}={}){
   const sk=SKIN[o.skin],hc=HAIRC[o.hc],tc=TOPC[o.tc],T=TOP[o.top],H=HAIR[o.hair],I=INST[o.inst],nm=(o.name??"이음").trim(),F=SHAPE[o.shape],w=5;
   const pants=T.pants==="tc"?dark(tc,.9):T.pants||(o.tc===6?"#5f7fb8":"#3d4157"),sl=T.s?T.s(tc):dark(tc,.93);
@@ -269,7 +269,7 @@ export function avatar(o,{box="full",label="",cls=""}={}){
   const shoes=EL(124,344,21,10,sc)+EL(176,344,21,10,sc);
   const ink=`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const pw=Math.max(70,Math.min(190,units(nm)*24+34)),plate=box==="full"&&nm&&o.sign?R(150-pw/2,360,pw,34,8,"#16171c",'stroke="#f6f4ef" stroke-width="2.5"')+word(nm,150,385,pw-24,24,"#ffd24d"):"";
-  return `<svg class="av ${cls}" viewBox="${box==="full"&&o.spk!=="no"&&!plate?"-10 -22 336 380":plate?"-14 -24 352 424":BOX[box]||box}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'} style="--sk:${sk}"><ellipse cx="150" cy="350" rx="92" ry="9" fill="#0003"/><g ${ink}>`
+  return `<svg class="av ${cls}" viewBox="${box==="full"&&o.spk!=="no"&&!plate?"-36 -22 372 380":plate?"-38 -24 376 424":BOX[box]||box}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'} style="--sk:${sk}"><ellipse cx="150" cy="350" rx="92" ry="9" fill="#0003"/><g ${ink}>`
    +SPK[o.spk].f()+(H.b?H.b(hc):"")+shoes+legs+R(136,180,28,28,8,dark(sk,.88),N)+T.f(tc,nm,["keys","cajon"].includes(o.inst))+arms+(I.front?"":I.b(nm))
    +EAR[o.ear].f(sk,dark(sk,.8))+P("M84 126C84 82 114 64 150 64S216 82 216 126"+F.d,sk)
    +EL(105+F.q,158,11,7,"#ff6b5a",N+' opacity=".38"')+EL(195-F.q,158,11,7,"#ff6b5a",N+' opacity=".38"')
@@ -301,9 +301,39 @@ export function unpack(d){
 }
 export const backdrop=(k,x="")=>`<svg class="av-bg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" ${x}>${STAGE[k].f()}</svg>`;
 // 이름 옆에 붙이는 동그란 얼굴. 화면에 수십 개가 나와도 가볍게 그림 파일(blob)로 만들어 두고 다시 써요
+// 얼굴이 동그라미 한가운데에 오게 잘라요. 모자를 쓰면 모자까지 들어가게 조금 넓게
+const ROUND={no:"46 18 208 208",hat:"40 -14 220 220"};
 const made=new Map();
 export function faceImg(d,size=26){
   const o={...unpack(d),name:"",pal:"no",spk:"no"},key=JSON.stringify(o);
-  if(!made.has(key))made.set(key,URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${DEFSIN}${backdrop(o.stage,'width="96" height="96"')}${avatar(o,{box:"head"}).replace("<svg",'<svg width="96" height="96"')}</svg>`],{type:"image/svg+xml"})));
+  if(!made.has(key))made.set(key,URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${DEFSIN}${backdrop(o.stage,'width="96" height="96"')}${avatar(o,{box:o.hat==="no"?ROUND.no:ROUND.hat}).replace("<svg",'<svg width="96" height="96"')}</svg>`],{type:"image/svg+xml"})));
   return `<img class="fc" src="${made.get(key)}" width="${size}" height="${size}" alt="" decoding="sync" style="width:${size}px;height:${size}px;border-radius:50%;vertical-align:middle;flex:none">`;
+}
+
+// ----- 다른 회원의 캐릭터를 누르면 크게 보기 (이음 화면과 게임 랭킹이 함께 써요) -----
+// 동그란 얼굴 그림에 누구 것인지(data-who) 적어 둬요. plain 이면 단추 안에 들어가는 얼굴이라 따로 누르지 않아요
+const attr=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+export const whoFace=(html,id,name,plain)=>html.replace("<img ",`<img data-who="${attr(id)}" ${plain?"":`role="button" tabindex="0" aria-label="${attr(name?name+" 님 ":"")}캐릭터 크게 보기" `}`);
+const SEECSS=`<style>[data-who][role=button]{cursor:pointer}[data-who][role=button]:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+#avSee{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(360px,100vw - 32px);max-height:calc(100dvh - 32px);background:#16171c;color:#fff}#avSee::backdrop{background:#000a}
+#avSee .sceneBox{position:relative;height:min(420px,100dvh - 120px);overflow:hidden}#avSee .av-bg{position:absolute;inset:0;width:100%;height:100%}#avSee .av{position:absolute;inset:12px 14px 8px;width:calc(100% - 28px);height:calc(100% - 20px);overflow:visible}
+#avSee .nameBar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px}#avSee h2{margin:0;flex:1;min-width:0;font:700 20px/1.3 "Noto Sans KR",system-ui,sans-serif;overflow-wrap:anywhere;color:#fff}
+#avSee button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#16171c;font:700 16px/1 "Noto Sans KR",system-ui,sans-serif;cursor:pointer}</style>`;
+// look(회원) 은 저장된 캐릭터를, name(회원, 그림) 은 이름을 돌려줘요. 이름과 캐릭터만 보여요
+export function watchFaces(look,name){
+  const dlg=document.createElement("dialog"); dlg.id="avSee"; dlg.setAttribute("aria-labelledby","avSeeT");
+  document.head.insertAdjacentHTML("beforeend",SEECSS); document.body.prepend(dlg);
+  const near=e=>[...(e.target.parentElement||e.target).querySelectorAll("[data-who]")].find(i=>{const r=i.getBoundingClientRect();return e.clientX>r.left-9&&e.clientX<r.right+9&&e.clientY>r.top-9&&e.clientY<r.bottom+9}); // 얼굴이 작아서 조금 빗나가도 받아요
+  const open=img=>{
+    const d=look(img.dataset.who); if(!d)return; const o=unpack(d),n=name(img.dataset.who,img)||"알 수 없음";
+    dlg.innerHTML=`${DEFS}<div class="sceneBox">${backdrop(o.stage)}${avatar(o,{label:attr(n)+" 님의 캐릭터"})}</div><div class="nameBar"><h2 id="avSeeT">${attr(n)}</h2><button type="button">닫기</button></div>`;
+    dlg.showModal();
+  };
+  dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("button"))dlg.close()});
+  dlg.addEventListener("close",()=>{dlg.innerHTML=""});
+  document.addEventListener("click",e=>{
+    if(!(e.target instanceof Element)||dlg.open||e.target.closest("button,a,label,summary,input,textarea,select,[role=option]"))return; // 단추 안의 얼굴은 그 단추의 일을 해요
+    const img=e.target.closest("[data-who]")||near(e); if(img){e.stopPropagation();open(img)}
+  },true);
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.("[data-who][role=button]")){e.preventDefault();e.stopPropagation();open(e.target)}},true);
 }

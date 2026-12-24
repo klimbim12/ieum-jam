@@ -17,13 +17,14 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
   async function gather(u) {
     // 이름까지 지운 뒤에 끊겼으면 이제 회원이 아니라서 다른 자리는 읽을 수 없어요. 그 글들은 이름보다 먼저 지웠으니 비었다고 보고, 쪽지와 내 정보만 마저 지워요
     const member = (await F.getDocFromServer(doc(db, "users", u))).exists(), rows2 = member ? rows : maybe;
-    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, ...wish] = await Promise.all([Promise.all([
+    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, photos, ...wish] = await Promise.all([Promise.all([
       collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
       query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
     ].map(rows2)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()).catch(e => { if (!member && e.code === "permission-denied") return false; throw e; }),
       maybe(collection(db, "lounge")), maybe(collection(db, "loungeComments")), // 무대 뒤 수다
       maybe(collection(db, "poems")), maybe(collection(db, "poemComments")), // 이음시락실
-      maybe(collection(db, "notices")), ...["noticeComments", "readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지에 단 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
+      maybe(collection(db, "notices")), maybe(collection(db, "noticeComments")), ...["readings", "dayComments", "dayReacts"].map(c => maybe(query(collection(db, c), where("u", "==", u)))), // 공지와 거기 달린 댓글, 시 낭송 신청, 오늘의 시 댓글과 반응
+      maybe(query(collection(db, "photos"), where("u", "==", u))), // 이음갤러리
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
     // 후기, 수다, 시: 내 글(달린 댓글과 함께)과, 남의 글에 단 내 댓글
@@ -32,10 +33,10 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     return {
       songs: songs.filter(s => mine.has(s.id)), stage: stage.filter(s => s.by === u),
       joined: songs.filter(s => !mine.has(s.id) && parts(s).length).map(s => ({ ...s, mine: parts(s) })),
-      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge),
-      poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC, noticeReacts: notices.filter(n => n.rx?.[u]),
+      revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
+      poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, wishes: wish.flat()
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, photos, wishes: wish.flat()
     };
   }
 
@@ -57,15 +58,18 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
     await each(x.coms, del, noMile);
     await each(x.wishes, del);
-    await each([...x.likes, ...x.poemLikes], (b, p) => b.update(p.ref, { h: F.arrayRemove(u) }));
+    await each([...x.likes, ...x.talkComLikes, ...x.poemLikes], (b, p) => b.update(p.ref, { h: F.arrayRemove(u) }));
     await each(x.noticeReacts, (b, p) => b.update(p.ref, new F.FieldPath("rx", u), F.deleteField()));
     await each([...x.talkComs, ...x.poemComs, ...x.noticeComs, ...x.reads, ...x.dayComs, ...x.dayReacts], del);
     for (const r of [...x.revs, ...x.talk, ...x.poems]) { // 글과 거기 달린 댓글, 라운지 사진과 악보는 함께 지워야 규칙이 받아 줘요
       const b = F.writeBatch(db); noMile(b); del(b, r); if (r.ref.parent.id === "lounge") ["loungePics/" + r.id, "loungeThumbs/" + r.id, ...Array.from({ length: r.f?.n || 0 }, (_, i) => `loungeFiles/${r.id}-${i}`)].forEach(k => b.delete(doc(db, k)));
       r.coms.slice(0, 400).forEach(c => del(b, c)); await send(b);
       await each(r.coms.slice(400), del);
+      if (r.coms.some(c => c.p)) await each(await maybe(query(collection(db, "loungeComPics"), where("r", "==", r.id))), del); // 수다 댓글에 붙은 사진
     }
+    await each(await maybe(query(collection(db, "loungeComPics"), where("u", "==", u))), del); // 내가 댓글에 올린 사진
     await each(await maybe(query(collection(db, "loungeFiles"), where("u", "==", u))), del); // 글을 올리다 끊겨서 남은 악보 조각
+    await each(x.photos, (b, p) => { del(b, p); b.delete(doc(db, "photoPics", p.id)); }, null, 8); // 작은 사진과 큰 사진은 함께 지워야 규칙이 받아 줘요. 규칙이 한 묶음에서 확인할 수 있는 문서가 스무 개라서 여덟 장씩
     step("올린 곡을 지우는 중");
     await each([...x.songs, ...x.stage], del, noMile);
     for (const s of x.songs) await purgeSong(s.id);
@@ -90,10 +94,11 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     const li = [
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
-      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n(x.likes, "공감한 글 #개")), ""],
+      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n([...x.likes, ...x.talkComLikes], "공감한 글과 댓글 #개")), ""],
       [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
-      [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지 #개")), ""],
+      [n(x.photos, "이음갤러리에 올린 사진 #장"), ""],
+      [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`이름, ${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);

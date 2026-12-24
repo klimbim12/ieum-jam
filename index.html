@@ -29,9 +29,7 @@ header{background:var(--stage);color:#f6f4ef;padding:22px 16px 18px}
 header .wrap{padding:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* 황금비율(1.618): 제목 50.5 : 달 제목 31.2 : 작은 줄 19.3, 넓은 화면 버튼 글씨 44 : 27 : 17, 버튼 너비 1부·2부 1.618 : 후기 1. 휴대폰은 읽기 쉬운 크기가 먼저 */
-.top{container-type:inline-size}h1{font:400 min(50.5px,12.8cqi)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
-h1 b{color:var(--acc);font-weight:400}
-.since{font-size:clamp(16px,4.9cqi,19.3px);color:#a3a5ad;margin-top:-3px;letter-spacing:.3px;text-align:right}
+.top{container-type:inline-size}h1{font:400 72px/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 .sub{margin:8px 0 0;color:#c9c7c0;font-size:15px}
 .me{background:#2a2c34;color:#fff;padding:0 14px;font-weight:500}
 .me span{color:var(--acc)}
@@ -78,7 +76,7 @@ main{padding:18px 0 60px}
 .chip.mine{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.mine::after{content:" ✕";font-size:12px;opacity:.7}.chip.mine.lock::after{content:none}
 .join{border:1.5px dashed var(--acc);color:var(--acc);padding:0 12px;min-height:36px;border-radius:99px;font-size:15px;font-weight:500}
-.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.foot,.fend{display:flex;gap:8px;flex-wrap:wrap}.foot{margin-top:12px}.fend{margin-left:auto;justify-content:flex-end}
 .ghost{border:1.5px solid var(--line);padding:0 14px;font-size:15px}
 .chat{background:var(--teal);color:#fff;font-weight:700;padding:0 14px;font-size:15px}
 .kakao{display:inline-flex;align-items:center;background:#fee500;color:#191919;font-weight:700;padding:0 14px;border-radius:12px;min-height:44px;text-decoration:none;font-size:15px}
@@ -138,8 +136,9 @@ dialog::backdrop{background:#0008}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .nums b{font:400 32px/1.1 "Black Han Sans";color:var(--ink)}.nums small{display:block;font-size:13px;color:var(--mute)}
 .creed{margin:28px 0 8px;padding:24px 16px;text-align:center;border-top:1px solid var(--line)}
-.creed{display:grid;justify-items:center;gap:11px}.creed h2{font:400 26px/1.2 "Black Han Sans";margin:0 0 -3px}.creed h2 b{color:var(--acc);font-weight:400}
+.creed{display:grid;justify-items:center;gap:11px}
 .creed .yt{margin:6px 0 5px;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#e62117;color:#fff;font-weight:700;text-decoration:none;min-height:44px}
+footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mute)}.bye{margin:18px 0 0;font-size:16px;line-height:1.5}.bye b{display:block;font:400 26px/1.3 "Black Han Sans",sans-serif;color:var(--ink)}
 .creed{word-break:keep-all}.mb{display:none}@media(max-width:600px){.mb{display:inline}}
 .creed p{margin:0;line-height:1.6;color:var(--mute)}.creed b{color:var(--acc)}
 .ref{display:inline-block;font-size:13px;color:var(--teal);text-decoration:none;margin-top:2px;overflow-wrap:anywhere}.ref:hover{text-decoration:underline}
@@ -151,8 +150,7 @@ dialog::backdrop{background:#0008}
 .seg b i{font-style:normal}@media(max-width:719px){.seg b i{display:block;font-size:28px;line-height:1.2}}
 .seg button[aria-pressed=true]{background:#f6f4ef;color:#16171c;border-color:var(--acc)}.seg button[aria-pressed=true] b{color:var(--acc)}
 /* 후기: 휴대폰에서는 1부·2부 아래에 한 줄로, 넓은 화면에서는 세 번째 카드로. 글씨 크기는 1부·2부와 똑같이 */
-@media(max-width:719px){.seg .rvb{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px}.seg .rvb b,.seg .rvb span{flex:none}.seg .rvb em{margin-left:auto;text-align:right}}
-@media(min-width:720px){.seg:not(:has(.rvb[hidden])){grid-template-columns:1.618fr 1.618fr 1fr}.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
+@media(min-width:720px){.seg button{padding:20px 24px;gap:4px}.seg em{font-size:17px}.seg b{font-size:44px}.seg span{font-size:27px}}
 @media(min-width:720px) and (max-width:1059px){.seg button{padding:18px 16px}.seg em{font-size:14px}.seg b{font-size:36px}.seg span{font-size:20px}}
 #rv{max-width:760px;margin:18px auto 0}
 .rvf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
@@ -168,23 +166,35 @@ dialog::backdrop{background:#0008}
 .rvk button{min-height:44px;padding:0;font-size:26px;line-height:1;border-radius:10px}.rvk button[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
 .rcs{list-style:none;margin:10px 0 0;padding:4px 0 0;border-top:1px solid var(--line)}.rcs li{padding:8px 0 0 12px}.rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rcs .who b{font-size:14px}
 .rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .who button{margin-left:auto}
+.rcr{display:flex;flex-wrap:wrap;margin-left:-10px}.rcr button{min-height:40px}.rcr [aria-pressed=true]{color:var(--acc);font-weight:700}.rcs .rvk{margin:2px 0 6px}.rcs .rvk button{min-height:44px;padding:0;font-size:26px}
 #rcEdit textarea{min-height:90px;resize:vertical;line-height:1.6}#rcQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 /* 라운지: 입구(#lgBar)는 달마다 바뀌는 그림 위 하늘 자리, 화면(#lg)은 lounge.js 가 그려요 */
 #lgBar{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;min-height:60px;margin:18px auto 0;padding:8px 18px;border-radius:99px;border:2px solid #3a3d47;background:#2a2c34;color:#d9d7d0;text-align:left;box-shadow:0 4px 14px #0002}
 #lgBar b{flex:none;font:400 26px/1.1 "Black Han Sans",sans-serif}#lgBar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}#lgBar i{font-style:normal;font-weight:700}#lgBar em{flex:none;font-style:normal;font-weight:700;font-size:15px}
 @media(max-width:600px){#lgBar{gap:8px;padding:8px 16px}#lgBar b{font-size:24px}#lgBar span{font-size:15px}}@media(max-width:380px){#lgBar b{font-size:22px}#lgBar span{font-size:14px;letter-spacing:-.02em}}
 #lgBar.new em{background:var(--acc);color:var(--t-haccink,#fff);border-radius:99px;padding:3px 10px}#lgBar[aria-pressed=true]{border-color:var(--acc)}
-#lg{max-width:760px;margin:18px auto 0;scroll-margin-top:var(--nt,0px)}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgt{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 8px;background:var(--bg)}.lgt:focus{outline:none}.lgt button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0;text-align:left;font:400 30px/1.2 "Black Han Sans",sans-serif}.lgt span{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card);font:700 15px/1.4 "Noto Sans KR",sans-serif}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
+#lg{max-width:760px;margin:18px auto 0;scroll-margin-top:var(--nt,0px)}.lgh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.lgt{margin:0 0 8px;font:400 30px/1.4 "Black Han Sans",sans-serif}.lgt:focus{outline:none}.lgh>div{display:flex;gap:6px}.lgh .tab2{min-height:44px;font-size:15px}
 .lgs{margin:12px 0;min-height:48px;-webkit-appearance:none;appearance:none}.lgw{display:flex;gap:12px;align-items:flex-start}.lgw textarea{border:0;padding:8px 0;resize:vertical;min-height:84px;line-height:1.6;background:none}.lgw textarea:focus-visible{outline:none}.lgf:focus-within{border-color:var(--acc)}
 .lgme{flex:none;display:inline-flex}.lgi{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--acc);color:var(--t-caccink,#fff);font-style:normal;font-weight:700;line-height:1}
 .lgf .row .pri{margin-left:auto}#lg .who span{display:grid;line-height:1.35}#lg .who small{font-size:13px}.lgv{display:flex;align-items:flex-end;gap:10px}.lgv img{max-width:min(240px,60%);max-height:200px;border-radius:12px}
-#lg .rvc{scroll-margin-top:calc(var(--nt,0px) + 60px)}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+#lg .rvc{scroll-margin-top:calc(var(--nt,0px) + 12px)}#lg .rvc>.who,#lg .rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgp{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;margin:8px 0;border-radius:12px;background:var(--bg)}#lg p a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .lge,.lga{margin:8px 0 0}.lge:not([hidden]){display:grid;gap:8px}.lge textarea{line-height:1.6;resize:vertical}.lga{display:flex;gap:8px}.lga .pri{flex:none}.lgn:not(:empty){margin:0 0 14px;font-size:15px;text-align:center}.lgm{display:block;margin:0 auto;padding:0 24px}
 .lgd{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}.lgd span{flex:1;overflow-wrap:anywhere}.lgd small{color:var(--mute)}.lgd :is(button,a){flex:none}.lgo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}
 .lgp{cursor:zoom-in}.lgy:not(:empty){position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;margin:8px 0}.lgy :is(button,iframe){position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0}.lgy img{width:100%;height:100%;object-fit:cover}.lgy i{position:absolute;inset:0;margin:auto;width:68px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e62117;color:#fff;font-style:normal;font-size:20px}
+.lgat{color:var(--acc)}.lgat.meat{padding:1px 5px;border-radius:6px;background:var(--acc);color:#fff}#lg p .lgtag{display:inline;min-height:0;padding:3px 0;border:0;background:none;font:inherit;font-weight:700;color:var(--acc)}.lgn{scroll-margin-top:calc(var(--nt,0px) + 14px)}
+.lga{position:relative}.lgk{max-height:216px;overflow:auto;overscroll-behavior:contain;margin:4px 0 8px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 20px #0003}.lga .lgk{position:absolute;left:0;right:0;bottom:100%;z-index:3}.lgk button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 10px;border:0;border-radius:8px;background:none;font-size:16px;text-align:left}.lgk [aria-selected=true]{background:var(--bg)}
+.lgnc{display:block;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}.lgnc img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover;background:var(--bg)}.lgnc span{display:block;padding:12px 14px}.lgnc b{display:block;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.lgnc small{color:var(--mute)}
+.lga{flex-wrap:wrap}.lga [type=text]{flex:1;min-width:0;width:auto}.lga>[data-l=cpic]{padding:0 12px;flex:none}.lga>:is(.lgto,.lgv){flex:0 0 100%}.lgto:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}.lgcp{display:block;max-width:min(100%,260px);width:auto;height:auto;max-height:320px;margin:6px 0 2px;border-radius:10px;background:var(--bg);cursor:zoom-in}.rcs li.rep{margin-left:22px;border-left:2px solid var(--line)}.lgr{display:flex;gap:4px;margin-left:-10px}.lgr [aria-pressed=true]{color:var(--acc)}
 .lgu a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;border-radius:12px;color:inherit;text-decoration:none}
 .lgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:12px 0}.lgg button{aspect-ratio:1;overflow:hidden;border-radius:10px;padding:0;background:var(--line)}.lgg img{display:block;width:100%;height:100%;object-fit:cover}.lgg .empty{grid-column:1/-1}@media(min-width:720px){.lgg{grid-template-columns:repeat(4,1fr)}}
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
+/* 이음갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
+#al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
+.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly .alY{display:flex;align-items:center;justify-content:center;gap:12px;width:auto;min-width:150px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:20px;font-weight:700}.alY::after{content:"";flex:none;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.alY[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.aly button:disabled{opacity:.3}
+.alm:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(.ala,.alm) button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}:is(.ala,.alm) small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}:is(.ala,.alm) [aria-pressed=true],.aly .alY[aria-current]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
+.alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:90px;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv button{flex:none;min-height:48px}.alv button:disabled{opacity:.4}.alv :is([data-a=all],[data-a=kill]){flex:1 0 45%}
+#al .lgg button{position:relative}#al .lgg button:disabled{opacity:.35}#al .lgg [aria-pressed]::after{content:"";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font:700 16px/22px sans-serif;text-align:center}#al .lgg [aria-pressed=true]::after{content:"✓";background:var(--t-cacc,var(--acc))}#al .lgg [aria-pressed=true]{outline:3px solid var(--t-cacc,var(--acc));outline-offset:-3px}#al .lgg [aria-pressed=true] img{opacity:.75}
 /* 시락실 (sirak.js). 시는 바탕체로, 줄 바꾼 그대로 */
 #sr{max-width:760px;margin:18px auto 28px}.srt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}.srt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.srt h2 small,.srm h3 small{font:400 .6em/1 "Gowun Batang",serif;color:var(--mute)}.srt p{margin:4px 0 0;font-size:16px;word-break:keep-all}.srt .pri{flex:none;min-height:48px;font-size:16px}
 .srm{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:22px}.srm h3{margin:0;font-size:20px}.srm .hint{margin:4px 0 8px;font-size:15px;word-break:keep-all}
@@ -200,7 +210,7 @@ dialog::backdrop{background:#0008}
 .team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .team h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:4px}.team h3 small{margin-left:4px}.team ol{margin:0;padding-left:22px;display:grid;gap:4px}.team li{font-size:16px}
 .team li{display:flex;align-items:center;gap:6px}.team ol{list-style:none;padding:0}.team li .mv{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex:none}.team li .mv button{min-height:28px;padding:0 8px;font-size:12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
-#p1{display:flex;flex-direction:column;gap:14px}main{min-height:100vh}:is(#p1Main,#tabs,#rv,#games,#nb,#sr){scroll-margin-top:calc(var(--nt,0px) + 14px)}#games:not([hidden]){display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px auto 28px;max-width:1000px;}@media(min-width:720px){#games:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+#p1{display:flex;flex-direction:column;gap:14px}main{min-height:100vh}:is(#p1Main,#tabs,#rv,#games,#nb,#sr,#al){scroll-margin-top:calc(var(--nt,0px) + 14px)}#games:not([hidden]){display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px auto 28px;max-width:1000px;}@media(min-width:720px){#games:not([hidden]){grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
 /* 1부: 휴대폰은 팀 목록 → 로그아웃 → 후기·소개. 이음오락실은 v2.145부터 따로 한 화면(메뉴에서 열어요) */
 main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}main.p1 #creed{border-top:0;border-bottom:1px solid var(--line)}
 @media(max-width:1059px){main.p1{display:flex;flex-direction:column}main.p1 #outRow{order:1;margin:14px 0}main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}main.p1 #creed{order:3;margin:0 0 20px}}
@@ -231,16 +241,17 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .dock:is(.noL,.noR) :is(.wrap,.acct){max-width:none}.dock:is(.noL,.noR) main.wrap #p1Main{max-width:1240px;margin:0 auto}.dock:is(.noL,.noR) #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
-#info h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}#info section:first-child h2{margin-top:0}#info h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
+.ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
 .nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
-.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
+.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{margin-bottom:12px;display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
-#info .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}#info [data-ntw]{margin:4px 6px;font-size:15px}
+:is(#info,#bellL) .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}:is(#info,#bellL) [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
@@ -252,7 +263,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .pn .ic{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
-#p1Main{width:100%;max-width:760px}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+#p1Main{width:100%;max-width:760px}@media(max-width:1059px){#p1Main{margin-inline:auto}}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
 .p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
@@ -267,14 +278,34 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 /* 운영자가 띄운 한 줄 공지 (맨 위) 와 관리자 화면 */
 .notice{margin:0;padding:0;list-style:none;background:#ffe3d9;color:#16171c;text-align:center;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.notice li{padding:8px 16px;text-wrap:balance}
 /* 공지 배너. 여러 개면 한 자리에 겹쳐 두고 5초마다 오른쪽으로 넘겨요. 높이는 가장 긴 것에 맞춰서 화면이 들썩이지 않아요 */
-#ban{max-width:1272px;margin:0 auto;padding:12px 16px}.ban{list-style:none;margin:0;padding:0;display:grid;overflow:hidden;border-radius:14px}
-.ban li{display:grid;--bc:#1552b8;--bb:#eef3fb}.ban [data-c=red]{--bc:#c2361a;--bb:#fdf1ec}.ban [data-c=green]{--bc:#1b6843;--bb:#edf6f0}.ban [data-c=purple]{--bc:#5b3a9e;--bb:#f4f0fb}.ban [data-c=night]{--bc:#ffdf57;--bb:#172a61;--bi:#fffbe9;--bt:#14264f}
-.bn{display:flex;align-items:stretch;width:100%;min-height:84px;padding:0;border-radius:0;background:var(--bb);color:var(--bi,#16171c);text-align:left;font-weight:400}.bn:focus-visible{outline-offset:-4px}
-.bn img{flex:none;width:60px;height:76px;object-fit:contain;align-self:center;margin:8px 0 8px 14px}.bnt{flex:1;min-width:0;align-self:center;display:grid;gap:4px;padding:12px 14px 12px 18px;word-break:keep-all;overflow-wrap:anywhere}
-.bnt small{font-size:14px;font-weight:700;color:var(--bc);line-height:1.35}.bnt b{font-size:25px;font-weight:700;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}.ban mark{background:linear-gradient(transparent 60%,#ffe04a 60%);color:inherit}
-.bng{flex:none;width:150px;display:grid;align-content:center;gap:4px;padding:8px 10px 8px 24px;background:var(--bc);color:var(--bt,#fff);-webkit-mask:radial-gradient(circle at 0 50%,#0000 4.5px,#000 5px) 0 50%/100% 14px;mask:radial-gradient(circle at 0 50%,#0000 4.5px,#000 5px) 0 50%/100% 14px}.bng small{font-size:13px}.bng b{font-size:19px;white-space:nowrap}
-.ban [data-c=night] mark{background:none;color:#ffdf57}
-@media(max-width:719px){#ban{padding:10px 12px}.bn img{width:46px;height:64px;margin-left:10px}.bnt{padding:10px 8px 10px 12px}.bnt small{font-size:13px}.bnt b{font-size:18px}.bng{width:78px;padding:8px 6px 8px 15px}.bng small{font-size:12px}.bng b{font-size:15px;line-height:1.3;white-space:normal}}
+#ban{max-width:1272px;margin:0 auto;padding:12px 16px}.dock:is(.noL,.noR) #ban{max-width:none}.dock.noL #ban{padding-left:36px}.dock.noR #ban{padding-right:36px}@media(max-width:1399px){.dock #ban{padding-right:36px}}
+/* 글씨, 사진, 그림, 단추는 배너 너비(cqi)에 맞춰 함께 커져요. 좁으면(719px까지) 단추는 화살표만 남겨 글에 자리를 줘요 */
+.ban{container-type:inline-size;list-style:none;margin:0;padding:0;display:grid;overflow:hidden;border-radius:14px}
+.ban li{display:grid}:is(.ban li,.ntc label){--bc:#1552b8;--bb:#eef3fb}:is(.ban,.ntc) [data-c=sky]{--bc:#0b6a94;--bb:#e2f4fd}:is(.ban,.ntc) [data-c=teal]{--bc:#0b6b68;--bb:#dff5f2}:is(.ban,.ntc) [data-c=green]{--bc:#1b6843;--bb:#edf6f0}:is(.ban,.ntc) [data-c=yellow]{--bc:#7d5800;--bb:#fff6cf}:is(.ban,.ntc) [data-c=orange]{--bc:#ad4600;--bb:#ffeedd}:is(.ban,.ntc) [data-c=red]{--bc:#c2361a;--bb:#fdf1ec}:is(.ban,.ntc) [data-c=pink]{--bc:#b3266b;--bb:#ffe9f2}:is(.ban,.ntc) [data-c=purple]{--bc:#5b3a9e;--bb:#f4f0fb}
+/* 어두운 바탕: 노란 줄 대신 글씨를 단추 색으로 */
+:is(.ban,.ntc) [data-c=night]{--bc:#ffdf57;--bb:#172a61;--bi:#fffbe9;--bt:#14264f}:is(.ban,.ntc) [data-c=forest]{--bc:#f2cf7a;--bb:#123f2f;--bi:#fdf9ec;--bt:#0f3326}:is(.ban,.ntc) [data-c=wine]{--bc:#ffc4ae;--bb:#5d1730;--bi:#fff4ee;--bt:#4a1226}:is(.ban,.ntc) [data-c=choco]{--bc:#f3cfa0;--bb:#432a1e;--bi:#fff7ec;--bt:#38231a}:is(.ban,.ntc) [data-c=stage]{--bc:#ffb648;--bb:#1d1e24;--bi:#fbf8f2;--bt:#1d1e24}
+.bn{--gw:clamp(150px,13cqi,210px);--aw:clamp(108px,9.5cqi,150px);display:flex;align-items:stretch;width:100%;min-height:clamp(92px,8.4cqi,132px);padding:0;border-radius:0;background:var(--bb);color:var(--bi,#16171c);text-align:left;font-weight:400}.bn:focus-visible{outline-offset:-4px}
+.bn img{flex:none;width:auto;height:clamp(72px,6.6cqi,106px);max-width:clamp(110px,11cqi,180px);object-fit:contain;align-self:center;margin:10px 0 10px clamp(14px,1.6cqi,26px);border-radius:3px}.bnt{flex:1;min-width:0;align-self:center;display:grid;gap:4px;padding:12px 14px 12px clamp(18px,1.7cqi,28px);word-break:keep-all;overflow-wrap:anywhere}
+.bnt small{font-size:clamp(14px,1.2cqi,19px);font-weight:700;color:var(--bs,var(--bc));line-height:1.35}.bnt b{font-size:clamp(25px,2.2cqi,36px);font-weight:700;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}.ban mark{background:linear-gradient(transparent 60%,#ffe04a 60%);color:inherit}
+.bng{flex:none;width:var(--gw);display:grid;align-content:center;gap:4px;padding:8px 10px 8px clamp(24px,2cqi,32px);background:var(--bc);color:var(--bt,#fff);-webkit-mask:radial-gradient(circle at 0 50%,#0000 4.5px,#000 5px) 0 50%/100% 14px;mask:radial-gradient(circle at 0 50%,#0000 4.5px,#000 5px) 0 50%/100% 14px}.bng small{font-size:clamp(13px,1cqi,16px)}.bng b{font-size:clamp(19px,1.5cqi,24px);white-space:nowrap}
+.ban :is([data-c=night],[data-c=forest],[data-c=wine],[data-c=choco],[data-c=stage]) mark{background:none;color:var(--bc)}.ban [data-c=yellow] mark{background:linear-gradient(transparent 60%,#ffc928 60%)}
+/* 배너 색 고르기: 배너처럼 왼쪽은 바탕, 오른쪽은 단추 색 */
+.ntc .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.adm .ntc .pick label{position:relative;min-height:44px;padding:6px 10px;border-radius:12px;font-size:16px;cursor:pointer}.ntc .pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.ntc .pick label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.ntc .pick i{flex:none;width:30px;height:24px;border-radius:6px;border:1px solid color-mix(in oklab,var(--ink) 30%,transparent);background:linear-gradient(90deg,var(--bb) 55%,var(--bc) 55%)}
+/* 계절 템플릿: 글 오른쪽에 작은 그림(--ba)이 있어요. 휴대폰에서 사진을 붙인 공지는 글 자리가 좁아서 그림을 빼요 */
+:is(.ban,.ntc) [data-c=xmas]{--bs:#ffe08a;--bb:#9c1f2b;--bi:#fff8ec;--bc:#14472f;--bt:#fff8ec;--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Cpath d='M66 74h8v10h-8z' fill='%236b3d22'/%3E%3Cpath d='M70 12 88 38H80L95 58H85L100 76H40L55 58H45L60 38H52z' fill='%231f7a4c'/%3E%3Cpath d='M55 58q14 8 30 0M60 38q10 6 20 0M47 70q22 10 46 0' fill='none' stroke='%23ffe08a' stroke-width='2'/%3E%3Cpath d='M70 2l3 6.500 7 .8-5.200 4.800 1.400 7L70 17.600 63.800 21l1.400-7L60 9.300l7-.8z' fill='%23ffd34d'/%3E%3Cg fill='%23ff8a7a'%3E%3Ccircle cx='64' cy='52' r='3'/%3E%3Ccircle cx='84' cy='69' r='3.200'/%3E%3C/g%3E%3Cg fill='%23ffd34d'%3E%3Ccircle cx='77' cy='50' r='3'/%3E%3Ccircle cx='58' cy='68' r='3.200'/%3E%3C/g%3E%3Ccircle cx='71' cy='66' r='3' fill='%23bfe3ff'/%3E%3Cg fill='%23fff' opacity='.85'%3E%3Ccircle cx='28' cy='30' r='2.200'/%3E%3Ccircle cx='38' cy='52' r='1.800'/%3E%3Ccircle cx='22' cy='66' r='2'/%3E%3Ccircle cx='100' cy='34' r='2'/%3E%3Ccircle cx='42' cy='22' r='1.600'/%3E%3Ccircle cx='106' cy='58' r='1.800'/%3E%3C/g%3E%3C/svg%3E")}
+:is(.ban,.ntc) [data-c=spring]{--bs:#a81f55;--bb:#ffeef4;--bi:#16171c;--bc:#3d6b24;--bt:#fff;--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Cpath d='M112 6C92 14 80 30 56 34M88 17c-4 14-2 26-12 38' fill='none' stroke='%238a5a44' stroke-width='3' stroke-linecap='round'/%3E%3Cg transform='translate(56 34)' fill='%23f59ab8'%3E%3Cellipse cx='0' cy='-8.7' rx='5.4' ry='7.2' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-8.7' rx='5.4' ry='7.2' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-8.7' rx='5.4' ry='7.2' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-8.7' rx='5.4' ry='7.2' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-8.7' rx='5.4' ry='7.2' transform='rotate(288)'/%3E%3Ccircle r='3.0' fill='%23d8447a'/%3E%3C/g%3E%3Cg transform='translate(84 24)' fill='%23f7a8c2'%3E%3Cellipse cx='0' cy='-9.9' rx='6.1' ry='8.2' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-9.9' rx='6.1' ry='8.2' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-9.9' rx='6.1' ry='8.2' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-9.9' rx='6.1' ry='8.2' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-9.9' rx='6.1' ry='8.2' transform='rotate(288)'/%3E%3Ccircle r='3.4' fill='%23d8447a'/%3E%3C/g%3E%3Cg transform='translate(75 56)' fill='%23f7a8c2'%3E%3Cellipse cx='0' cy='-8.1' rx='5.0' ry='6.7' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-8.1' rx='5.0' ry='6.7' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-8.1' rx='5.0' ry='6.7' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-8.1' rx='5.0' ry='6.7' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-8.1' rx='5.0' ry='6.7' transform='rotate(288)'/%3E%3Ccircle r='2.8' fill='%23d8447a'/%3E%3C/g%3E%3Cg transform='translate(100 44)' fill='%23f59ab8'%3E%3Cellipse cx='0' cy='-6.4' rx='4.0' ry='5.3' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-6.4' rx='4.0' ry='5.3' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-6.4' rx='4.0' ry='5.3' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-6.4' rx='4.0' ry='5.3' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-6.4' rx='4.0' ry='5.3' transform='rotate(288)'/%3E%3Ccircle r='2.2' fill='%23d8447a'/%3E%3C/g%3E%3Cg fill='%23f59ab8'%3E%3Cellipse cx='28' cy='56' rx='5' ry='3' transform='rotate(-30 28 56)'/%3E%3Cellipse cx='44' cy='70' rx='5' ry='3' transform='rotate(25 44 70)'/%3E%3C/g%3E%3Cg fill='%237fb35a'%3E%3Cellipse cx='68' cy='20' rx='7' ry='3.4' transform='rotate(-35 68 20)'/%3E%3Cellipse cx='98' cy='26' rx='7' ry='3.4' transform='rotate(40 98 26)'/%3E%3C/g%3E%3C/svg%3E")}
+:is(.ban,.ntc) [data-c=summer]{--bs:#0a5c8c;--bb:#def3fd;--bi:#16171c;--bc:#0a5c8c;--bt:#fff;--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Ccircle cx='72' cy='34' r='17' fill='%23ffc629'/%3E%3Cg stroke='%23ffc629' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M95.0 34.0L101.0 34.0'/%3E%3Cpath d='M88.3 50.3L92.5 54.5'/%3E%3Cpath d='M72.0 57.0L72.0 63.0'/%3E%3Cpath d='M55.7 50.3L51.5 54.5'/%3E%3Cpath d='M49.0 34.0L43.0 34.0'/%3E%3Cpath d='M55.7 17.7L51.5 13.5'/%3E%3Cpath d='M72.0 11.0L72.0 5.0'/%3E%3Cpath d='M88.3 17.7L92.5 13.5'/%3E%3C/g%3E%3Cpath d='M0 84Q6 66 22 64q9 7 18 0t18 0 18 0 18 0 18 0V84z' fill='%235bbfe8'/%3E%3Cpath d='M10 84Q14 74 22 73q9 6 18 0t18 0 18 0 18 0 18 0V84z' fill='%232590c8'/%3E%3C/svg%3E")}
+:is(.ban,.ntc) [data-c=autumn]{--bs:#963407;--bb:#fdedd2;--bi:#16171c;--bc:#963407;--bt:#fff;--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Cg transform='translate(80 30) rotate(15) scale(1.25)'%3E%3Cpath d='M0-20 4-11 10-14 9-5 19-7 15-1 19 3 8 8 9 13 1 11V20H-1V11L-9 13-8 8-19 3-15-1-19-7-9-5-10-14-4-11z' fill='%23d9481f'/%3E%3C/g%3E%3Cg transform='translate(44 42) rotate(-20) scale(1)'%3E%3Cpath d='M0 8C-8 4-18-2-17-10-10-16-4-15-1-12L0-6 1-12C4-15 10-16 17-10 18-2 8 4 0 8z' fill='%23eda81c'/%3E%3Cpath d='M0 7Q1 14-2 20' fill='none' stroke='%23eda81c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(66 68) rotate(-30) scale(0.7)'%3E%3Cpath d='M0-20 4-11 10-14 9-5 19-7 15-1 19 3 8 8 9 13 1 11V20H-1V11L-9 13-8 8-19 3-15-1-19-7-9-5-10-14-4-11z' fill='%23ee8a2b'/%3E%3C/g%3E%3Cg transform='translate(94 62) rotate(25) scale(0.8)'%3E%3Cpath d='M0 8C-8 4-18-2-17-10-10-16-4-15-1-12L0-6 1-12C4-15 10-16 17-10 18-2 8 4 0 8z' fill='%23f0b32e'/%3E%3Cpath d='M0 7Q1 14-2 20' fill='none' stroke='%23f0b32e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(28 68) rotate(40) scale(0.45)'%3E%3Cpath d='M0-20 4-11 10-14 9-5 19-7 15-1 19 3 8 8 9 13 1 11V20H-1V11L-9 13-8 8-19 3-15-1-19-7-9-5-10-14-4-11z' fill='%23d9481f'/%3E%3C/g%3E%3C/svg%3E")}
+:is(.ban,.ntc) [data-c=winter]{--bs:#bfe0ff;--bb:#234a78;--bi:#fff;--bc:#dcecfb;--bt:#14304f;--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Cg transform='translate(30 24) scale(0.8)' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' fill='none' opacity='0.9'%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(0)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(60)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(120)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(180)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(240)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(300)'/%3E%3C/g%3E%3Cg transform='translate(98 20) scale(0.55)' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' fill='none' opacity='0.7'%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(0)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(60)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(120)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(180)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(240)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(300)'/%3E%3C/g%3E%3Cg transform='translate(16 56) scale(0.45)' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' fill='none' opacity='0.6'%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(0)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(60)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(120)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(180)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(240)'/%3E%3Cpath d='M0 0V-16M-4-14 0-10 4-14' transform='rotate(300)'/%3E%3C/g%3E%3Cpath d='M0 84Q50 66 112 78V84z' fill='%23cfe2f7'/%3E%3Ccircle cx='70' cy='60' r='17' fill='%23fff'/%3E%3Ccircle cx='70' cy='34' r='12' fill='%23fff'/%3E%3Cpath d='M59 43q11 7 22 0l1 5q-12 7-24 0z' fill='%23ef5a5a'/%3E%3Cpath d='M76 46l5 13-6 1-3-12z' fill='%23d94444'/%3E%3Cg fill='%231d2b45'%3E%3Ccircle cx='66' cy='32' r='1.7'/%3E%3Ccircle cx='74' cy='32' r='1.7'/%3E%3Ccircle cx='70' cy='58' r='1.8'/%3E%3Ccircle cx='70' cy='66' r='1.8'/%3E%3Cpath d='M59 24h22v3H59zM63 12h14v12H63z'/%3E%3C/g%3E%3Cpath d='M70 35l9 2.500-9 1z' fill='%23ff9a3c'/%3E%3C/svg%3E")}
+.ban :is([data-c=xmas],[data-c=spring],[data-c=summer],[data-c=autumn],[data-c=winter]) .bnt{padding-right:calc(var(--aw) + 12px)}.ban :is([data-c=xmas],[data-c=spring],[data-c=summer],[data-c=autumn],[data-c=winter]) .bn{background:var(--ba) right calc(var(--gw) - 5px) bottom/var(--aw) auto no-repeat var(--bb)}.ban :is([data-c=xmas],[data-c=winter]) mark{background:none;color:var(--bs)}.ban [data-c=winter] mark{color:#ffe58a}
+:is(.ban,.ntc) [data-c=xmas]{--bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 11'%3E%3Cpath d='M0 1Q30 9 60 1Q90 9 120 1' fill='none' stroke='%230d3a25' stroke-width='1.600'/%3E%3Ccircle cx='15' cy='7' r='3' fill='%23ffd34d'/%3E%3Ccircle cx='45' cy='7' r='3' fill='%238fe0a8'/%3E%3Ccircle cx='75' cy='7' r='3' fill='%23bfe3ff'/%3E%3Ccircle cx='105' cy='7' r='3' fill='%23ffb199'/%3E%3C/svg%3E")}.ban [data-c=xmas] .bnt{padding-top:18px}.ban [data-c=xmas] .bn img{margin-top:16px}.ban [data-c=xmas] .bn{background:var(--bl) 0 0/120px 11px repeat-x,var(--ba) right calc(var(--gw) - 5px) bottom/var(--aw) auto no-repeat var(--bb)}
+@container(max-width:719px){.bn{--gw:44px;--aw:58px;min-height:76px}.bn img{height:60px;max-width:84px;margin:8px 0 8px 12px}.bnt{padding:10px 8px 10px 12px;gap:2px}.bnt small{font-size:13px}.bnt b{font-size:18px;line-height:1.3}.bng{padding:0 0 0 6px;justify-items:center}.bng :is(small,span){display:none}.bng b{font-size:20px}}@container(max-width:719px){.ban :is([data-c=xmas],[data-c=spring],[data-c=summer],[data-c=autumn],[data-c=winter]) .bnt{padding-right:calc(var(--aw) + 6px)}.ban [data-c=xmas] .bnt{padding-top:14px}.ban [data-c=xmas] .bn{background-size:98px 9px,var(--aw) auto}}
+/* 넓은 배너는 사진과 글을 가운데에 모아서, 한쪽만 길게 비지 않아요 */
+@container(min-width:1000px){.bn{position:relative;padding-left:26px}.bn>:first-child{margin-left:auto}.bnt{flex:0 1 auto}.bng{margin-left:auto}}
+@container(min-width:1000px){.ban :is([data-c=xmas],[data-c=spring],[data-c=summer],[data-c=autumn],[data-c=winter]) .bn{padding-left:calc(var(--aw) + 24px)}.ban :is([data-c=xmas],[data-c=spring],[data-c=summer],[data-c=autumn],[data-c=winter]) .bn::before{content:"";position:absolute;left:0;bottom:0;width:var(--aw);aspect-ratio:4/3;background:var(--ba) center/100% auto no-repeat;transform:scaleX(-1)}}
+.ntc .pick:has(.art){grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.ntc .pick .art{width:40px;height:30px;background:var(--ba) center/auto 100% no-repeat var(--bb)}
+@media(max-width:719px){#ban{padding:10px 16px}}
 /* 배너가 화면 밖으로 나가면 중요한 공지만 맨 위에 가는 줄로 떠 있어요. 높이가 0 이라 아래 화면을 밀지 않아요 */
 #notice{position:sticky;top:0;z-index:8;height:0;background:none;visibility:hidden}#notice.show{visibility:visible}#notice li{padding:0;background:#ffe3d9;box-shadow:0 1px 4px #0003}
 #notice button{display:block;width:100%;min-height:40px;padding:0 16px;border-radius:0;font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -282,9 +313,9 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #roll{display:grid;overflow:hidden;background:#fff0b8}:is(#roll,#banL) li{grid-area:1/1;transform:translateX(-100%);visibility:hidden}#roll li{align-self:center}
 #roll button{display:block;width:100%;min-height:32px;padding:0;border-radius:6px;font:inherit;color:inherit}:is(#roll,#banL) .on{transform:none;visibility:visible}:is(#roll,#banL) .out{transform:translateX(100%)}
 @media(prefers-reduced-motion:no-preference){:is(#roll,#banL) .on{transition:transform .6s ease}:is(#roll,#banL) .out{transition:transform .6s ease,visibility 0s .6s}}
-#admDlg[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--bg);overscroll-behavior:contain}
+:is(#admDlg,#meDlg)[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--bg);overscroll-behavior:contain}
 .admbar{position:sticky;top:0;z-index:1;background:var(--stage);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}.admbar>div{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.admbar h2{margin:0;font:400 24px/1.2 "Black Han Sans",sans-serif}.admbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 16px}
-#admDlg>.dl{max-width:672px;margin:0 auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}#admDlg .hint{font-size:15px}
+:is(#admDlg,#meDlg)>.dl{max-width:672px;margin:0 auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}:is(#admDlg,#meDlg) .hint{font-size:15px}#meDlg>.dl{padding-bottom:0}
 .adm{background:var(--card);border:1px solid var(--line);border-radius:14px}.adm summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:12px 14px;min-height:52px}.adm summary::-webkit-details-marker{display:none}
 .adm summary b{font-size:17px}.adm summary span{margin-left:auto;font-size:14px;color:var(--mute);overflow-wrap:anywhere}.adm summary::after{content:"▾";color:var(--mute)}.adm[open] summary::after{content:"▴"}
 .adm>div,.adm>form{display:grid;gap:10px;padding:2px 14px 14px}.adm .my{margin:0}.adm .my li{align-items:center}.adm label{font-size:14px;font-weight:700;display:grid;gap:4px}
@@ -292,18 +323,44 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .adm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}.adm input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
 .adm .ntop{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}.ntop input{flex:none;width:22px;height:22px;accent-color:var(--acc)}#ntList li>span:first-child{flex:1 1 12em;overflow-wrap:anywhere}#ntList small{display:block;color:var(--mute)}#ntList button{min-height:40px}
 .adm button:disabled{opacity:.4;cursor:default}
+/* 관리자 모드의 메뉴 고치기 (menu.js)와, 메뉴 맨 아래의 작은 단추 */
+#meBtn2{display:block;min-height:44px;margin-top:6px;padding:0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}#meBtn2[hidden]{display:none}
+.mebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 0;display:grid;gap:10px}.mebox label{font-size:14px;font-weight:700;display:grid;gap:4px}.mebox .ntop{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}.mebox button:disabled{opacity:.4;cursor:default}
+#meL{list-style:none;margin:0;padding:0;display:grid}#meL li{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;gap:0 6px;align-items:center;border-top:1px solid var(--line);padding:4px 0;background:var(--card);transition:none}#meL .grip{margin:0;min-width:40px;min-height:44px;display:grid;place-items:center;padding:0;font-size:20px}
+#meL li>.ghost{min-height:44px;padding:0;font-size:14px}#meL .mrn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0;text-align:left;font:inherit;font-size:16px;color:inherit;overflow-wrap:anywhere}#meL .g .mrn{font-weight:700}#meL .mrn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}#meL .mrn small{flex:none;font-size:12px;font-weight:400;border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.mef{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.mef .row{margin:0}.mef .hint{margin:0 0 8px}.mef .hint:empty{display:none}#meL .ch{margin-left:26px}#meL .off .mrn>span{color:var(--mute);text-decoration:line-through}#meL .mre{grid-column:1/-1;display:grid;gap:4px;padding:4px 0 10px}#meL li.dragging{background:var(--bg);opacity:.92}
 /* 오른쪽 위 내 메뉴. 머리(header)는 테마 그림 때문에 넘친 것을 잘라서, 머리 바로 앞에 높이 0 으로 두고 겹쳐 놓아요. --top 은 머리 위쪽 여백에 맞춘 자리 */
-.acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(+header #art){--top:30px}.acct:has(+header #lights){--top:56px}
+.acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(~header #art){--top:30px}.acct:has(~header #lights){--top:56px}
 .acts{position:absolute;right:16px;top:var(--top);display:flex;gap:6px}
 .act1{position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--t-hbtn,#2a2c34);color:var(--t-hbtnink,#fff)}.act1 svg,.mnh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pln{width:1.3em;height:1.3em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}#menuBtn.new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}
-.top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(+header #art){--top:44px}.acct:has(+header #lights){--top:70px}}
+.act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}#bellBtn.new::after{background:#e03131}
+.top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(~header #art){--top:44px}.acct:has(~header #lights){--top:70px}}
+@media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
+/* 휴대폰: 자주 가는 곳(#quick)은 내려도 맨 위에 붙어 있고, 붙으면(slim) 얇아져요. 자리는 72px 그대로라 아래 화면이 움직이지 않아요. --qs 는 붙은 줄의 높이 */
+html:has(body.ph){--qs:40px}.ph #quick{position:sticky;top:0;z-index:5;height:72px;box-sizing:border-box;background:var(--bg)}.ph #notice{top:var(--qs)}.ph #notice button{min-height:32px;font-size:14px}
+.ph #quick.slim{z-index:9;height:40px;margin-bottom:32px;padding:0 4px;box-shadow:0 1px 4px #0003}#quick.slim button{display:flex;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:0;font-size:15px;white-space:nowrap}#quick.slim svg{width:19px;height:19px;flex:none;stroke-width:1.9}
+/* 휴대폰에서 맨 위를 아래로 당겨 새로고침. 브라우저의 것과 겹치지 않게 html 에서 막고 pull 이 대신해요 */
+@media(pointer:coarse){html{overscroll-behavior-y:contain}}
+#pull{position:fixed;z-index:20;top:0;left:50%;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:9px 16px 9px 12px;border-radius:99px;background:var(--card);color:var(--ink);box-shadow:0 2px 12px #0004;font-size:15px;font-weight:700;line-height:1.4;word-break:keep-all;pointer-events:none;transform:translate(-50%,-70px)}#pull svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#pull.back{transition:transform .2s ease}#pull.go svg{animation:pullgo .8s linear infinite}@keyframes pullgo{to{rotate:360deg}}
+.logo,#quick{display:none}#bellL{max-height:65vh;overflow:auto;overscroll-behavior:contain}
+/* 휴대폰(body.ph): 맨 윗줄은 이름과 선 아이콘, 그 아래 자주 가는 곳 네 개. 1부·2부·캘린더 큰 단추는 거기로, 무대 뒤 수다는 세 줄 메뉴로 옮겨서 감춰요 */
+.ph .acct{height:auto;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}.ph .logo{display:block;margin-right:auto;min-height:44px;padding:0 10px 0 0;border-radius:8px;font:400 38px/1.1 "Black Han Sans",sans-serif;white-space:nowrap;color:var(--ink)}
+.ph .acts{position:static;flex:none;gap:0;align-items:center}.ph .act1{width:38px;background:none;color:var(--ink)}.ph .act1 svg{stroke-width:1.7}.ph .act1 b{right:-1px;top:0}.ph #meBtn{order:-1;width:40px;height:40px;min-height:0;margin-right:2px}.ph #meMenu{top:100%;right:12px}@media(max-width:345px){.ph .act1{width:34px}}
+.ph #quick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px 8px 8px}#quick button{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:16px;font-weight:500;line-height:1.4;color:var(--ink)}#quick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#quick [aria-current]{color:var(--acc);font-weight:700}
+.ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg,#lgBar){display:none}
+/* 휴대폰에서는 달 그림을 낮춰서 목록이 빨리 보이게. theme.css 보다 앞서도록 body 를 붙여요 */
+body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph header:has(#lights){padding-top:56px}body.ph #art{height:max(80px,12vw)}.ph .mon{margin-top:0}
+/* 휴대폰에서는 공지를 한 칸에: 윗줄은 늘 보이는 중요한 공지, 아랫줄은 나머지 공지와 생일이 넘어가요 */
+.ph #ban{padding:4px 16px 8px}
+.ph #ban:not([hidden]):has(+#roll:not([hidden])){padding-bottom:0}.ph #ban:not([hidden]):has(+#roll:not([hidden])) .ban{border-radius:14px 14px 0 0}.ph #roll{margin:4px 16px 8px;border-radius:14px}.ph #ban:not([hidden])+#roll{margin-top:0;border-radius:0 0 14px 14px}
 #menuDlg[open]{position:fixed;inset:0 0 0 auto;width:min(420px,100%);height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain;display:flex;flex-direction:column}@media(max-width:719px){#menuDlg[open]{width:100%}}
 .mnh{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 22px;background:var(--card);border-bottom:1px solid var(--line)}.mnh h2{margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}.mnh button{width:48px;height:48px;display:grid;place-items:center}
-.mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden]))){display:none}
-.mng h3{margin:0;display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.4}
-.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}#side .mng>[aria-current]::before{left:16px}
+.mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden],.mnoff))),.mng.gone,.mng>.mnoff{display:none}.mng>:is(button,a):not(.mnt) svg{display:none}
+.mng h3{margin:0;font-size:18px;line-height:1.4}.mnf{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 8px 0 0;border-radius:10px;text-align:left;font:inherit;color:inherit}
+/* 묶음 제목을 누르면 접고 펼쳐요. 접힌 묶음에 새 글이 있으면 제목에 점을 찍어요 */
+.mnf::after{content:"";order:2;flex:none;width:8px;height:8px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mnf[aria-expanded=false]::after{transform:translateX(-2px) rotate(-45deg)}.mng.shut>:is(button,a){display:none}.mng.shut:has(>[aria-current]) .mnf{color:var(--acc)}.mng.shut:has(>button:not([hidden],.mnoff) em:not(:empty)) .mnf::before{content:"";order:1;width:8px;height:8px;border-radius:50%;background:#e03131}
+.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mnf{min-height:36px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}.mng>.mnt:not(:has(svg)),#side .mng>.mnt:not(:has(svg)){padding-left:34px}#side .mng>[aria-current]::before{left:16px}
 .mng>:is(button,a){display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 8px 0 42px;border-radius:10px;text-align:left;font-size:17px;color:var(--ink);text-decoration:none;position:relative}.mng>[aria-current]{font-weight:700}.mng>[aria-current]::before{content:"";position:absolute;left:20px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .mng em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc)}@media(hover:hover){.mng>:is(button,a):hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 #fiL{max-height:60vh;overflow:auto;overscroll-behavior:contain}#fiL h3{font-size:15px;margin:14px 0 4px}#fiL h3 small{color:var(--mute);font-weight:400}#fiL mark{background:var(--accbg);color:inherit;border-radius:3px}
@@ -323,17 +380,19 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="theme.css?v=9">
 </head>
 <body>
 <div class="warn" id="inapp" hidden>카카오톡·인스타그램 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(Safari, Chrome)를 눌러 주세요.</div>
 <div class="net" id="net" popover="manual" role="status" hidden></div>
+<div id="pull" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.500H15"/></svg><span></span></div>
 <ul class="notice" id="notice" aria-label="중요한 공지" hidden></ul>
 <section id="ban" aria-label="공지 배너" hidden><ul class="ban" id="banL"></ul></section>
 <ul class="notice" id="roll" aria-label="공지와 생일 축하" hidden></ul>
-<div class="acct"><div class="acts">
+<div class="acct"><button type="button" class="logo" aria-label="이음, 첫 화면으로">이음</button><div class="acts">
     <button type="button" class="act1" id="findBtn" aria-label="찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.300 15.300 20.500 20.500"/></svg></button>
     <button type="button" class="act1" id="noteTop" aria-label="쪽지" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg><b id="noteTopN" hidden></b></button>
+    <button type="button" class="act1" id="bellBtn" aria-label="알림" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15ZM12 5V3.200M10 20.800h4"/></svg></button>
     <button type="button" id="meBtn" aria-label="내 메뉴" aria-expanded="false" aria-controls="meMenu" hidden></button>
     <button type="button" class="act1" id="menuBtn" aria-label="전체 메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button></div>
   <!-- 내 메뉴: 줄을 더할 때는 data-me 단추를 붙이고 meGo 에 할 일을 적어요. -->
@@ -348,14 +407,16 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
   </div></div>
+<!-- 휴대폰에서만: 자주 가는 곳. 휴대폰이면 drawMenu 가 윗줄(.acct)과 이 줄을 공지보다 위로 옮겨요. 바꿀 때는 data-q 에 mnGo 이름을 적어요 -->
+<nav id="quick" aria-label="자주 가는 곳" hidden><button type="button" data-q="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>1부</button><button type="button" data-q="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z"/></svg>2부</button><button type="button" data-q="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button><button type="button" data-q="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>캘린더</button></nav>
 <header><div class="wrap">
   <div class="top">
-    <div style="display:inline-block"><h1>이음-<b>음악으로 잇다</b></h1><div class="since">2016년 8월부터 이어지다</div></div>
+    <div style="display:inline-block"><h1>이음</h1></div>
   </div>
   <div id="appBar" hidden>
     <div class="mon"><button id="prevM" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="monT"></strong><span id="monD"></span></div><button id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <button type="button" id="calBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".700" y="2.200" width="22.600" height="21.100" rx="4.800" fill="#fff"/><rect x="2" y="3.500" width="20" height="18.500" rx="3.500" fill="#fff" stroke="#8d1220"/><path d="M2 9.500V7a3.500 3.500 0 0 1 3.500-3.500h13A3.500 3.500 0 0 1 22 7v2.500Z" fill="#e0242f" stroke="#8d1220"/><path d="M7.500 1.800v4M16.500 1.800v4" stroke="#39404f" stroke-width="2" stroke-linecap="round"/><path d="M6 12.500h3v2.500H6ZM10.500 12.500h3v2.500h-3ZM15 12.500h3v2.500h-3ZM6 16.700h3v2.500H6Z" fill="#9aa3b2"/><path d="M10.500 16.700h3v2.500h-3Z" fill="#e0242f"/></svg>캘린더 보기</button>
-    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button><button class="rvb" data-p="r" aria-pressed="false"><b>후기</b><span>💬 자유 소감</span><em id="rvn"></em></button></div>
+    <div class="seg" id="seg"><button data-p="1" aria-pressed="true"><b>1부 <i>여는무대</i></b><span>🎤 팀 공연</span><em id="p1n"></em></button><button data-p="2" aria-pressed="false"><b>2부 <i>자유무대</i></b><span>🎸 즉흥 공연</span><em id="p2n"></em></button></div>
     <div id="p2intro" hidden><p class="sub">한 사람이 띄운 곡에 또 한 사람의 소리가 더해져 우리의 음악이 완성된다. 하고 싶은 곡을 올리고, 도전해보고 싶은 파트에 이름을 남겨주세요.<br><b style="color:var(--acc)">모든 빈칸이 채워지면 오픈마이크 합주곡 확정!</b></p><p class="sub" style="font-size:13px;opacity:.8">따로 저장 버튼 없이 누르는 순간 바로 저장돼요.</p></div>
     <div id="rvintro" hidden><p class="sub">1부도 2부도, 무대도 객석도 좋아요.<br><b style="color:var(--acc)">오픈마이크에서 느낀 마음을 자유롭게 남겨 주세요.</b></p></div>
     <div id="p1intro"><p class="sub">이음 공간의 팀들이 함께 여는 무대.<br><b style="color:var(--acc)">이음의 팀들이 음악으로 이음을 채워요.</b></p></div>
@@ -386,12 +447,11 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
-  <section class="stats" id="stats" hidden></section>
-  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 공연 순서 전체화면 보기</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
       <div id="p1List"></div>
     </div>
   </section>
@@ -406,6 +466,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section id="lg" aria-labelledby="lgT" hidden></section>
   <!-- 시락실: 시를 나누는 방. 속은 sirak.js 가 채워요 -->
   <section id="sr" aria-labelledby="srT" hidden></section>
+  <!-- 이음갤러리: 년도와 달마다 모은 사진. 속은 album.js 가 채워요 -->
+  <section id="al" aria-labelledby="alT" hidden></section>
   <!-- 공지사항 게시판: 쓰기와 고치기는 관리자 화면의 공지 칸에서 해요 -->
   <section id="nb" aria-labelledby="nbT" hidden><div class="nbn"><button type="button" id="nbBack">‹ 뒤로</button></div><div class="nbt"><h2 id="nbT">공지사항</h2><button type="button" class="pri" id="nbNew" hidden>공지 쓰기</button></div><div id="nbL"></div></section>
   <!-- 이음오락실: 게임을 더 넣을 때는 .game 카드를 하나 더 붙이면 돼요. 준비 중인 게임은 div.gcard.soon, 열 때는 a.gcard href 로 바꿔요 -->
@@ -421,12 +483,14 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <div class="game"><a class="gcard" href="game.html"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 32C10 14 30 6 48 8c5-6 14-7 19-4l-3 8c6 3 10 7 13 11 5-7 12-12 20-13-4 7-5 13-5 20s2 14 6 21c-9-1-16-6-21-13-5 6-11 10-18 12l3 6c-7 2-14 0-18-5C27 53 10 48 4 32Z" fill="#e39a3b" stroke="#a35a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 30C17 17 33 11 50 13c8 1 15 5 21 11C54 18 28 18 10 30Z" fill="#f8c871"/><g fill="none" stroke="#a35a1a" stroke-width="2.5" stroke-linecap="round"><path d="M29 17c6 8 6 20 0 29M38 24c4 0 6 3 6 6M38 36c4 0 6 3 6 6M49 19c4 0 6 3 6 6M49 30c4 0 6 3 6 6M61 25c4 0 6 3 6 6M84 24l8-6M83 31h8M84 38l8 6M5 34c4 1 7 0 9-2"/></g><circle cx="19" cy="27" r="3.2" fill="#a35a1a"/></svg><span><b>이음 붕어빵집</b><small>붕어빵을 구워 팔아요</small></span><em>게임 하기</em></a></div>
   </section>
   <section id="rvPeek" aria-label="최근 후기" hidden></section>
-  <section class="creed" id="creed" hidden><h2><b>음악으로 잇다,</b> 이음</h2><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
+  <section class="creed" id="creed" hidden><p>서로의 소리를 함께 잇는 곳</p><p><b>당신의 소리가 누군가에게<br class="mb"> 이어지길 기다리고 있어요.</b></p><a class="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#e62117"/></svg>이음 유튜브 채널</a><p style="font-size:14px">구독, 좋아요, 응원 댓글은<br class="mb"> 영상 제작자와 연주자들에게 큰 힘이 됩니다.</p></section>
+  <!-- 2부: 나의 합주와 이번 달 합주 현황. 화면 맨 아래에 둬요 -->
+  <section class="stats" id="stats" hidden></section>
   <p class="note" id="outRow" hidden><button class="ghost" id="logout" style="min-height:36px;font-size:13px">로그아웃</button> <span id="adminTag"></span></p>
   <aside id="info" aria-label="새 소식" hidden></aside>
 </main>
 
-<footer class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--mute)">이음-음악으로 잇다 <span id="ver" hidden></span> · <button type="button" id="aboutBtn">이용 안내</button><span id="visits" style="display:block;margin-top:6px" hidden></span></footer>
+<footer class="wrap"><button type="button" id="aboutBtn">이용 안내</button> <span id="ver" hidden></span><span id="visits" style="display:block;margin-top:6px" hidden></span><p class="bye"><b>음악으로 잇다. 이음</b>Since 2016.8</p></footer>
 
 <section class="show" id="show" aria-labelledby="showT" hidden>
   <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
@@ -442,22 +506,26 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
+  <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
+  <section><h3>이음갤러리</h3><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
 
-<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요 -->
+<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 묶음 제목은 h3 안의 .mnf 단추예요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요. 순서와 이름은 운영자가 관리자 모드에서 바꿀 수 있어요(menu.js). 새 묶음이나 링크에는 겹치지 않는 data-k 이름표를 달아요 -->
 <div id="side"></div>
 <button type="button" class="edge" id="edgeL" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="edge" id="edgeR" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button><button type="button" data-mn="r">후기</button><button type="button" data-mn="cal">캘린더</button></section>
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</h3><button type="button" data-mn="n">공지사항<em id="mnNt"></em></button><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="note">쪽지<em id="mnN"></em></button></section>
-  <section class="mng" data-in><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500V5.500h6l2 2.500h9v10.500ZM3.500 11h17"/></svg>자료</h3><button type="button" id="libBtn">악보 보기</button></section>
-  <section class="mng" data-in><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button></section>
-  <section class="mng"><button type="button" class="mnt" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="om" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="st" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
+  <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span></p>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
+<!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
+<dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
 <!-- 찾기: 1부·2부 곡, 후기, 무대 뒤 수다 -->
 <dialog id="findDlg" aria-labelledby="fiT"><div class="dl">
   <h2 id="fiT">찾기</h2>
@@ -469,7 +537,8 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2 id="nameT">이음에서 쓸 이름</h2>
   <p class="hint" id="nameH">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
-  <input id="nameIn" maxlength="12" required autocomplete="nickname">
+  <input id="nameIn" maxlength="12" required autocomplete="nickname" aria-describedby="nameErr">
+  <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 이름이에요. 다른 이름을 적어 주세요.</p>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -481,10 +550,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 
 <!-- 캘린더: 오픈마이크 날짜와 생일. 속은 cal.js 가 채워요 -->
 <dialog id="calDlg" aria-labelledby="calT"><div class="dl">
-  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div>
-  <table class="cal" id="calG" aria-labelledby="calT"></table>
+  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">날짜를 밀면 다른 달, 왼쪽 끝에서 밀면 뒤로</p>
+  <div class="calb"><table class="cal" id="calG" aria-labelledby="calT"></table>
   <ul class="call" id="calL"></ul>
-  <details class="fold" id="calR" hidden><summary>🥁 팀 연습 모아 보기 <small id="calRN"></small></summary><ul id="calRL"></ul></details>
+  <details class="fold" id="calR" hidden><summary>🥁 팀 연습 모아 보기 <small id="calRN"></small></summary><ul id="calRL"></ul></details></div>
   <div class="calf"><button type="button" class="ghost" id="calFull"></button><button type="button" class="ghost" id="calSv" hidden>📥 내 캘린더에 저장</button><button type="button" class="ghost" id="calPr" hidden>🥁 연습 일정 넣기</button><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
 <!-- 팀 연습: 요일마다 되풀이되는 일정(prDlg)과 그날의 연습(pdDlg). 속은 cal.js 가 채워요 -->
@@ -494,11 +563,11 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <label id="prNewL" hidden>팀 이름<input id="prNew" maxlength="30" autocomplete="off"></label>
   <fieldset id="prK"><legend>언제 연습하나요?</legend><div class="pick"><label><input type="radio" name="prK" id="prKd">날짜 고르기</label><label><input type="radio" name="prK" id="prKw">매주 같은 요일</label></div></fieldset>
   <fieldset id="prDs"><legend>연습하는 날짜 <small id="prDn"></small></legend>
-    <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div>
-    <div class="prg" id="prG"></div></fieldset>
+    <div class="prm"><button type="button" class="ghost" id="prMp" aria-label="이전 달">‹</button><b id="prMt" aria-live="polite"></b><button type="button" class="ghost" id="prMn" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">옆으로 밀면 달이 넘어가요</p>
+    <div class="prg" id="prG"></div><p class="hint" id="prOm" hidden></p><div id="prAt" aria-live="polite" hidden></div></fieldset>
   <fieldset id="prWs"><legend>연습하는 요일 <small id="prMany">여러 날을 골라도 돼요</small></legend><div class="pick" id="prW"></div></fieldset>
   <fieldset><legend>시간 <small>적고 싶을 때만 적어요</small></legend><div class="prt"><input type="time" id="prS" aria-label="시작 시간"><span>~</span><input type="time" id="prE" aria-label="끝나는 시간"></div></fieldset>
-  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날은 빠져요. 쉬는 날은 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
+  <p class="hint" id="prH">매주 되풀이되고 오픈마이크 하는 날과 명절, 공휴일은 빠져요. 공휴일에 연습할 때는 "날짜 고르기"로 그날만 넣어 주세요. 다른 날 쉴 때는 달력에서 그날의 팀 이름을 눌러 "이날은 쉬어요"를 골라 주세요.</p>
   <p class="over" id="prErr" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="prDel" style="margin-right:auto;color:var(--acc)" hidden></button><button type="button" class="ghost" data-close>닫기</button><button class="pri">저장</button></div>
 </form></dialog>
@@ -572,7 +641,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 </form></dialog>
 
 <dialog id="rcDlg"><form class="dl" id="rcEdit">
-  <h2>댓글 달기</h2>
+  <h2 id="rcH">댓글 달기</h2>
   <p id="rcQ"></p>
   <textarea id="rcX" maxlength="300" required aria-label="댓글" placeholder="따뜻한 한마디를 남겨 주세요."></textarea>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="rcSend">남기기</button></div>
@@ -600,6 +669,14 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <!-- 계정 탈퇴. 내용은 bye.js 가 그려요 -->
 <dialog id="byeDlg" aria-labelledby="byeT"></dialog>
 
+<!-- 관리자 모드: 운영자가 메뉴 맨 아래의 작은 단추로 켜요. 켠 동안에만 메뉴를 고칠 수 있어요 (menu.js) -->
+<dialog id="meDlg" aria-labelledby="meT"><div class="admbar"><div><h2 id="meT">관리자 모드</h2><button type="button" data-close>관리자 모드 끄기</button></div></div><div class="dl">
+  <div class="mebox"><p class="hint">▲▼를 누르거나 ≡를 끌어서 메뉴를 옮겨요. 이름을 누르면 이름을 바꾸거나 메뉴에서 숨길 수 있어요. 휴대폰 맨 위의 1부, 2부, 시락실, 캘린더 단추는 그대로예요.</p>
+    <ul id="meL"></ul>
+    <div class="mef"><p class="hint" id="meN" role="status"></p><div class="row"><button type="button" class="ghost" data-me="reset">처음대로</button><button type="button" class="pri" data-me="save">저장하기</button></div></div>
+  </div>
+</div></dialog>
+
 <!-- 관리자 화면: 운영자에게만 보여요. 관리할 것을 더할 때는 details.adm 을 하나 더 붙이고 drawAdmin() 에서 채워요 -->
 <dialog id="admDlg" aria-labelledby="admT"><div class="admbar"><div><h2 id="admT">관리자 화면</h2><button type="button" data-close>‹ 이음으로 돌아가기</button></div></div><div class="dl">
   <p class="hint">운영자에게만 보여요. 여기서 바꾸면 회원 모두의 화면에 바로 나타나요.</p>
@@ -615,9 +692,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <div class="ntpv"><button type="button" class="ghost" id="ntPicB">🖼 사진 넣기</button><img id="ntPicV" alt="고른 사진" hidden><button type="button" class="ghost" id="ntPicX" hidden>사진 빼기</button><input type="file" id="ntPic" accept="image/*" hidden></div>
     <label>배너 윗줄 작은 글씨 (안 적어도 돼요)<input id="ntK" maxlength="30" placeholder="이음 공지" autocomplete="off"></label>
     <label>노란 줄을 칠 말 (제목에 있는 말 그대로)<input id="ntH" maxlength="40" autocomplete="off"></label>
-    <fieldset class="ntc"><legend>배너 색</legend><div class="pick"><label><input type="radio" name="ntC" value="blue" checked>파랑</label><label><input type="radio" name="ntC" value="red">빨강</label><label><input type="radio" name="ntC" value="green">초록</label><label><input type="radio" name="ntC" value="purple">보라</label><label><input type="radio" name="ntC" value="night">밤하늘</label></div></fieldset>
-    <label class="ntop"><input type="checkbox" id="ntTop">📌 중요한 공지 (화면을 내려도 제목이 맨 위에 떠 있어요)</label>
     <p class="hint">배너 미리보기</p><ul class="ban" id="ntPre"></ul>
+    <fieldset class="ntc"><legend>배너 모양: 계절 템플릿</legend><div class="pick"><label data-c="xmas"><input type="radio" name="ntC" value="xmas"><i class="art"></i>크리스마스</label><label data-c="spring"><input type="radio" name="ntC" value="spring"><i class="art"></i>봄</label><label data-c="summer"><input type="radio" name="ntC" value="summer"><i class="art"></i>여름</label><label data-c="autumn"><input type="radio" name="ntC" value="autumn"><i class="art"></i>가을</label><label data-c="winter"><input type="radio" name="ntC" value="winter"><i class="art"></i>겨울</label></div></fieldset>
+    <fieldset class="ntc"><legend>배너 모양: 색만</legend><div class="pick"><label data-c="blue"><input type="radio" name="ntC" value="blue" checked><i></i>파랑</label><label data-c="sky"><input type="radio" name="ntC" value="sky"><i></i>하늘</label><label data-c="teal"><input type="radio" name="ntC" value="teal"><i></i>청록</label><label data-c="green"><input type="radio" name="ntC" value="green"><i></i>초록</label><label data-c="yellow"><input type="radio" name="ntC" value="yellow"><i></i>노랑</label><label data-c="orange"><input type="radio" name="ntC" value="orange"><i></i>주황</label><label data-c="red"><input type="radio" name="ntC" value="red"><i></i>빨강</label><label data-c="pink"><input type="radio" name="ntC" value="pink"><i></i>분홍</label><label data-c="purple"><input type="radio" name="ntC" value="purple"><i></i>보라</label><label data-c="night"><input type="radio" name="ntC" value="night"><i></i>밤하늘</label><label data-c="forest"><input type="radio" name="ntC" value="forest"><i></i>숲</label><label data-c="wine"><input type="radio" name="ntC" value="wine"><i></i>와인</label><label data-c="choco"><input type="radio" name="ntC" value="choco"><i></i>초콜릿</label><label data-c="stage"><input type="radio" name="ntC" value="stage"><i></i>무대</label></div></fieldset>
+    <label class="ntop"><input type="checkbox" id="ntTop">📌 중요한 공지 (화면을 내려도 제목이 맨 위에 떠 있어요)</label>
     </fieldset>
     <fieldset id="ntWhen"><legend>배너를 언제까지 보일까요?</legend><div class="pick">
       <label><input type="radio" name="ntW" value="day">오늘만</label><label><input type="radio" name="ntW" value="week">1주일</label><label><input type="radio" name="ntW" value="open" checked>오픈마이크 날까지</label><label><input type="radio" name="ntW" value="pick">날짜 고르기</label><label><input type="radio" name="ntW" value="keep">직접 내릴 때까지</label><label><input type="radio" name="ntW" value="none">배너 없이 게시판에만</label>
@@ -638,7 +716,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
     <h3 style="margin:8px 0 0;font-size:16px">회원 <span id="jnN"></span></h3>
     <p class="hint" id="jnWho"></p>
     <ul class="my" id="jnList"></ul>
-    <div id="jnOutW" hidden><h3 style="margin:8px 0 6px;font-size:16px">내보낸 사람</h3><ul class="my" id="jnOut"></ul></div>
+    <div id="jnOutW" hidden><h3 style="margin:8px 0 6px;font-size:16px">강제탈퇴한 사람</h3><ul class="my" id="jnOut"></ul></div>
   </div></details>
   <details class="adm"><summary><b>📅 오픈마이크 날짜</b><span id="dayS"></span></summary><form id="dayForm">
     <label>어느 달<select id="dayM"></select></label>
@@ -705,7 +783,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 </form></dialog>
 
 <dialog id="libDlg"><div class="dl">
-  <h2>악보 보기 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
+  <h2>이음악보실 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
   <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
   <div id="lib"><p class="hint">불러오는 중…</p></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
@@ -723,9 +801,9 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
   <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <div id="guideG">
-    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=3" width="1080" height="3614" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 1부 여는무대를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 공연 순서 전체화면 보기"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=3" width="1080" height="5285" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 2부 자유무대를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 악보 보기, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 전체화면 보기, 10 내 기록과 내가 쓴 글"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=1" width="1080" height="3302" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더 보기와 내 생일 적기, 5 편지 봉투에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=4" width="1080" height="3661" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 1부 공연순서 전체화면"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=4" width="1080" height="5385" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=2" width="1080" height="3449" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더와 내 프로필 수정에서 생일 적기, 5 종이비행기에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
   </div>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
@@ -755,7 +833,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=4"></script>
+<script src="theme.js?v=5"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -770,7 +848,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.173 (2026-12-23)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.211 (2026-12-25)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -801,15 +879,17 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=4").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=6").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=7").catch(e => { console.error(e); return null; }),
+    import("./mile.js?v=6").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
+    import("./cal.js?v=12").catch(e => { console.error(e); return null; }),
+    import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
-    import("./bye.js?v=2").catch(e => { console.error(e); return null; })
+    import("./bye.js?v=7").catch(e => { console.error(e); return null; }),
+    import("./album.js?v=5").catch(e => { console.error(e); return null; }),
+    import("./menu.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -843,6 +923,7 @@ async function start() {
   const BASE = { "2027-12": 17 }, lastDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
   const okDay = (k, d) => Number.isInteger(d) && d >= 1 && d <= lastDay(k);
   let days = {}; try { days = JSON.parse(localStorage.getItem("om-days")) || {}; } catch (e) {}
+  let menuSet = null; try { menuSet = JSON.parse(localStorage.getItem("om-menu")); } catch (e) {} // 운영자가 고친 메뉴(months/menu). 다음에 열 때 바로 그 모습이게 적어 둬요
   const dateOf = (k, d) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const baseDay = k => BASE[k] || 22 + (12 - dateOf(k, 1).getUTCDay()) % 7;
   const openDay = k => dateOf(k, okDay(k, days[k]) ? days[k] : baseDay(k));
@@ -912,13 +993,13 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps].forEach(f => f && f());
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
-    unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = null; $("rcX").value = "";
+    unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
-    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
-    meOpen(false); drawMenu(); $("usageT").textContent = "";
+    ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
+    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false;
   }
@@ -943,7 +1024,10 @@ async function start() {
     if (!me || $("aboutDlg").open || $("byeDlg").open) return;
     if (aboutDue() && !aboutShown) { if (aboutAcc && !document.querySelector("dialog[open]")) { aboutShown = true; openAbout(); } return; }
     if (gotNames && !names[me.uid] && !$("nameDlg").open) askName();
-    else if (gotNames && joinedNow && !$("abBdGet").hidden && !$("nameDlg").open && !document.querySelector("dialog[open]")) { joinedNow = false; askName(); } // 방금 가입한 분은 생일도 적을 수 있게 이름 창을 한 번 보여 줘요
+    else if (gotNames && joinedNow && (sameName(me.uid) || !$("abBdGet").hidden) && !$("nameDlg").open && !document.querySelector("dialog[open]")) { // 방금 가입한 분은 생일도 적을 수 있게 이름 창을 한 번 보여 줘요
+      joinedNow = false; askName(); // 가입하기 전에는 다른 분들 이름을 볼 수 없어서, 이름이 겹치면 여기서 바꾸게 해요
+      if (sameName(me.uid)) { dupName = me.uid; $("nameErr").hidden = false; $("nameIn").select(); }
+    }
   }
   var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
   const openAbout = () => { $("aboutDlg").showModal(); $("aboutDlg").scrollTop = 0; $("aboutT").focus({ preventScroll: true }); };
@@ -958,7 +1042,7 @@ async function start() {
   const OKKEY = "om-member", TRIES = 5, ALL = 20;
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
-  var gateT, joinedNow = false;
+  var gateT, joinedNow = false, dupName = null;
   function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; jnQ = jnA = undefined; jnArmed = null; jnEdit = false; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
@@ -984,7 +1068,7 @@ async function start() {
     }
   }
   // 들어와 있는데 회원이 아니게 됐을 때(내보냈거나, 이름을 정하기 전에 규칙이 게시됐을 때) 처음 화면으로 돌아가요
-  function shut(u) { if (me !== u) return; setOkd(""); leave(); checkMember(u); }
+  function gateBack(u) { if (me !== u) return; setOkd(""); leave(); checkMember(u); }
   $("joinOut").onclick = () => A.signOut(auth);
   $("joinQ").oninput = () => { $("joinE").textContent = ""; };
   $("joinForm").onsubmit = async e => {
@@ -1015,15 +1099,23 @@ async function start() {
     $("adminTag").textContent = ""; checkAdmin();
     let sure = false; // 서버에서 확인한 내 이름을 본 적이 있는지
     unUsers = onSnapshot(collection(db, "users"), { includeMetadataChanges: true }, snap => { // 서버에서 확인됐다는 소식까지 받아야 이름이 없는지 알 수 있어요
-      names = {}; snap.forEach(d => names[d.id] = d.data().name);
+      const had = names[u.uid]; names = {}; snap.forEach(d => names[d.id] = d.data().name);
       const real = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
       if (real && names[u.uid]) { sure = true; if (!okd(u)) setOkd(u.uid); }
-      // 있던 이름이 없어졌으면 내보내졌거나(joins 의 x) 다른 기기에서 탈퇴한 것
-      if (real && sure && !names[u.uid] && !bye?.working()) { sure = false; F.getDocFromServer(doc(db, "joins", u.uid)).then(j => !!j.data()?.x, () => false).then(x => { if (me === u) x ? shut(u) : A.signOut(auth); }); return; }
+      // 있던 이름이 없어졌으면 내보내졌거나(joins 의 x) 다른 기기에서 탈퇴한 것. 방금 적은 이름도 다른 분의 이름과 함께 저장되면 빠져 보일 때가 있어서, 서버에 정말 없는지 보고 내보내요
+      if (!snap.metadata.fromCache && had && !names[u.uid] && !bye?.working()) {
+        names[u.uid] = had; const look = c => F.getDocFromServer(doc(db, c, u.uid));
+        look("users").then(async d => {
+          if (d.exists()) return;
+          if (!sure) { if (me === u && names[u.uid] === had) delete names[u.uid]; return; } // 저장되지 못한 이름. 이름 창이 까닭을 알려 줘요
+          const x = await look("joins").then(j => !!j.data()?.x, () => false);
+          if (me === u && !bye?.working()) x ? gateBack(u) : A.signOut(auth);
+        }).catch(e => console.warn(e));
+      }
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
-    }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) shut(u); });
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); lgWait();
+    }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); lgWait();
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -1059,50 +1151,56 @@ async function start() {
     const [a, o] = await Promise.all([can("adminCheck", admin), can("ownerCheck", owner)]);
     if (me !== u) return;
     const first = a && !admin; admin = a; owner = o;
-    $("ver").hidden = $("admBtn").hidden = !a; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
+    $("ver").hidden = $("admBtn").hidden = !a; $("meBtn2").hidden = !a || !menu; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
-    if (a) { watchOps(); watchReports(); watchJoins(); } else if ($("admDlg").open) $("admDlg").close();
-    drawReports(); render(); visit();
+    if (a) { watchOps(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
+    drawReports(); render(); visit(); showDrive();
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
     if (!me) return;
-    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, raw: v.at, rx: v.rx || {} }; };
+    const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, by: v.by || "", raw: v.at, rx: v.rx || {} }; };
     unNotice = unNotice || onSnapshot(collection(db, "notices"), s => { notices = s.docs.map(row); drawNotice(); drawAdmin(); }, () => { unNotice = null; notices = null; drawNotice(); drawAdmin(); });
     // 공지를 하나만 두던 때(v2.138까지)의 자리. 남아 있으면 함께 보여 주고, 고치면 새 자리로 옮겨요
     unOldN = unOldN || onSnapshot(doc(db, "settings", "notice"), d => { oldNotice = d.exists() ? { ...row(d), id: "" } : null; drawNotice(); drawAdmin(); }, () => { unOldN = null; });
     unNCom = unNCom || onSnapshot(query(collection(db, "noticeComments"), orderBy("at")), s => { nComs = s.docs.map(d => ({ id: d.id, ...d.data() })); drawBoard(); }, () => { unNCom = nComs = null; drawBoard(); });
+    // 새 규칙에서만 읽히는 빈 자리예요. 읽히면 댓글의 반응과 답글도 보여요
+    if (nMore === undefined) { nMore = false; F.getDocs(query(collection(db, "noticeComments", "v2", "on"), F.limit(1))).then(() => { nMore = true; drawBoard(); }).catch(() => {}); }
     let was = null; // 운영자가 되거나 빠지면 새로고침하지 않아도 바로 바뀌어요
     unMine = unMine || onSnapshot(doc(db, "admins", me.uid), d => { if (was !== null && was !== d.exists()) checkAdmin(); was = d.exists(); }, () => { unMine = null; });
   }
   // 공지는 모두 게시판에 남고, 시작(s)과 끝(e) 사이에는 배너로도 보여요. 둘 다 없으면 내릴 때까지, off 면 게시판에만 있어요
   // x 제목, b 내용, l 링크, n 링크 단추 글, k 배너 윗줄, h 노란 줄을 칠 말, c 배너 색, t 작은 사진. 큰 사진은 noticePics/{같은 id}
-  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
-  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick; // ntEdit: 고치는 중인 공지의 id
+  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at, rx 댓글에 한 반응, o 답글이면 어느 댓글(한 단계만) }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
+  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick, nMore; // ntEdit: 고치는 중인 공지의 id, nbPick: 반응을 고르는 중인 공지나 댓글의 id
   const allNotices = () => [...(notices || []), ...(oldNotice ? [oldNotice] : [])].sort((a, b) => b.top - a.top || b.at - a.at);
   const noticeRef = id => id ? doc(db, "notices", id) : doc(db, "settings", "notice");
   const noticeAt = (n, now = Date.now()) => n.off ? "over" : n.e && now >= n.e ? "over" : now < n.s ? "soon" : "on";
   const picUrl = new Map(), blobOf = b => { const k = b.toBase64(); if (!picUrl.has(k)) picUrl.set(k, URL.createObjectURL(new Blob([b.toUint8Array()], { type: "image/jpeg" }))); return picUrl.get(k); };
   function banner(n, pic, side = "공지사항") {
     const i = n.h ? n.x.indexOf(n.h) : -1, x = i < 0 ? esc(n.x) : `${esc(n.x.slice(0, i))}<mark>${esc(n.h)}</mark>${esc(n.x.slice(i + n.h.length))}`;
-    return `<button type="button" class="bn" data-nb="${esc(n.id)}">${pic ? `<img src="${pic}" alt="">` : ""}<span class="bnt"><small>${esc(n.k || "이음 공지")}</small><b>${x}</b></span><span class="bng"><small>${side}</small><b>바로가기 →</b></span></button>`;
+    return `<button type="button" class="bn" data-nb="${esc(n.id)}">${pic ? `<img src="${pic}" alt="">` : ""}<span class="bnt"><small>${esc(n.k || "이음 공지")}</small><b>${x}</b></span><span class="bng"><small>${side}</small><b><span>바로가기 </span>→</b></span></button>`;
   }
-  const setNt = () => document.documentElement.style.setProperty("--nt", ($("notice").hidden ? 0 : $("notice").scrollHeight) + "px");
+  const setNt = () => document.documentElement.style.setProperty("--nt", `calc(${$("notice").hidden ? 0 : $("notice").scrollHeight}px + var(--qs,0px))`);
   function fillRoll(el, h) { if (el._h !== h) { setHtml(el, h); el._at = 0; el.firstElementChild?.classList.add("on"); rollGo(el); } }
   function drawNotice() {
     clearTimeout(noticeT); if (!me) return;
     const list = allNotices(), on = list.filter(n => noticeAt(n) === "on"), top = on.filter(n => n.top);
     // 배너는 중요한 공지가 먼저 써요. 그동안 나머지 공지는 가는 줄에서 넘어가서, 같은 공지가 두 번 보이지 않아요
     const big = top.length ? top : on, small = top.length ? on.filter(n => !n.top) : [];
-    fillRoll($("banL"), big.map((n, i) => `<li data-c="${esc(n.c)}">${banner(n, n.t && blobOf(n.t), big.length > 1 ? `공지 ${i + 1}/${big.length}` : undefined)}</li>`).join("")); $("ban").hidden = !big.length;
+    // 휴대폰에서는 줄을 아껴요. 중요한 공지가 없으면 생일 축하도 배너에서 함께 넘어가요
+    const join = document.body.classList.contains("ph") && !top.length && big.length ? bdays : [];
+    fillRoll($("banL"), big.map((n, i) => `<li data-c="${esc(n.c)}">${banner(n, n.t && blobOf(n.t), big.length > 1 ? `공지 ${i + 1}/${big.length}` : undefined)}</li>`).join("")
+      + join.map(([t, w]) => `<li><button type="button" class="bn" data-w="${esc(w.join(" "))}"><span class="bnt"><b>${esc(t)}</b></span></button></li>`).join("")); $("ban").hidden = !big.length;
     setHtml($("notice"), top.slice(0, 2).map(n => `<li><button type="button" data-nb="${esc(n.id)}">📌 ${esc(n.x)}</button></li>`).join("")); $("notice").hidden = !top.length; setNt();
-    const roll = bdays.map(([t, w]) => `<li><button type="button" data-w="${esc(w.join(" "))}">${esc(t)}</button></li>`).join("") + small.map(n => `<li><button type="button" data-nb="${esc(n.id)}">📢 ${esc(n.x)}</button></li>`).join("");
+    const roll = (join.length ? [] : bdays).map(([t, w]) => `<li><button type="button" data-w="${esc(w.join(" "))}">${esc(t)}</button></li>`).join("") + small.map(n => `<li><button type="button" data-nb="${esc(n.id)}">📢 ${esc(n.x)}</button></li>`).join("");
     fillRoll($("roll"), roll); $("roll").hidden = !roll;
     drawInfo(); drawBoard(); drawNew();
     const next = Math.min(...list.flatMap(n => noticeAt(n) === "soon" ? [n.s] : noticeAt(n) === "on" && n.e ? [n.e] : []));
     if (next < Infinity) noticeT = setTimeout(() => { drawNotice(); drawAdmin(); }, Math.min(next - Date.now() + 500, 6 * 36e5));
   }
   new IntersectionObserver(l => $("notice").classList.toggle("show", !l.at(-1).isIntersecting)).observe($("ban"));
+  new IntersectionObserver(l => $("quick").classList.toggle("slim", !l.at(-1).isIntersecting)).observe(document.querySelector(".acct"));
   // 5초마다 다음 것으로. 마우스를 올려 두거나 키보드로 고르는 동안은 멈춰요
   const rollGo = el => { clearInterval(el._t); if (el.children.length > 1) el._t = setInterval(() => { if (!document.hidden && !el.matches(":hover") && !el.querySelector(":focus-visible")) rollNext(el); }, 5000); };
   function rollNext(el) {
@@ -1111,7 +1209,7 @@ async function start() {
     b.classList.remove("out"); void b.offsetWidth; // 막 나간 것도 왼쪽에서 다시 들어오게
     a.className = "out"; b.className = "on"; setTimeout(() => a.classList.remove("out"), 700);
   }
-  $("roll").onclick = e => {
+  $("roll").onclick = $("ban").onclick = e => {
     const w = e.target.closest("[data-w]")?.dataset.w.split(" "); // 생일 축하를 누르면 축하 창으로. 여러 명이면 캘린더에서 골라요
     if (w) return w.length === 1 ? cal.wish(w[0], cal.today()) : cal.open(); };
   ["ban", "notice", "roll"].forEach(i => $(i).addEventListener("click", e => { const b = e.target.closest("[data-nb]"); if (b) openNb(b.dataset.nb); }));
@@ -1121,11 +1219,11 @@ async function start() {
   const board = () => allNotices().filter(n => admin || noticeAt(n) !== "soon").sort((a, b) => pinned(b) - pinned(a) || b.at - a.at);
   const linked = x => x.split(/(https?:\/\/[^\s<>"']+)/).map((s, i) => i % 2 ? `<a href="${esc(s)}" target="_blank" rel="noopener nofollow">${esc(s)}</a>` : esc(s)).join("");
   const nComsOf = id => (nComs || []).filter(c => c.r === id);
-  const nReacts = n => ["♥", ...Object.keys(REACTS)].map(k => [k, Object.keys(n.rx).filter(u => n.rx[u].includes?.(k))]).filter(x => x[0] === "♥" || x[1].length).sort((a, b) => (b[0] === "♥") - (a[0] === "♥") || b[1].length - a[1].length);
+  const nReacts = ({ rx = {} }) => ["♥", ...Object.keys(REACTS)].map(k => [k, Object.keys(rx).filter(u => rx[u].includes?.(k))]).filter(x => x[0] === "♥" || x[1].length).sort((a, b) => (b[0] === "♥") - (a[0] === "♥") || b[1].length - a[1].length);
   const nbInfo = n => nComs && n.id ? [...nReacts(n).filter(x => x[1].length).slice(0, 4).map(([k, us]) => `${k} ${us.length}`), nComsOf(n.id).length ? `💬 ${nComsOf(n.id).length}` : ""].filter(Boolean).join("  ") : "";
-  function nbReact(n, k) {
-    const now = n.rx[me.uid] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
-    updateDoc(noticeRef(n.id), { ["rx." + me.uid]: next.length ? next : deleteField() }).catch(ntFail);
+  function nbReact(ref, rx, k) {
+    const now = rx?.[me.uid] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
+    updateDoc(ref, { ["rx." + me.uid]: next.length ? next : deleteField() }).catch(ntFail);
   }
   function drawBoard() {
     if (part !== "n" || $("nb").hidden) return;
@@ -1134,7 +1232,7 @@ async function start() {
       const o = nbOpen.has(n.id), st = noticeAt(n), id = esc(n.id);
       const info = [kText(n.at || Date.now()), admin && (st === "soon" ? `예약: ${kText(n.s)}부터 배너` : st === "on" ? `배너 ${n.e ? kText(n.e - 1) + "까지" : "내릴 때까지"}` : "게시판에만"), !o && nbInfo(n)].filter(Boolean).join(" · ");
       return `<article class="rvc" data-id="${id}"><button type="button" class="nbh" data-o="${id}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`
-        + (o ? `<div class="nbb">${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${id}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.b || n.l || n.t ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id))}` : ""}</div>` : "")
+        + (o ? `<div class="nbb">${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${id}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.b || n.l || n.t ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id), nMore)}` : ""}</div>` : "")
         + (admin ? `<div class="act"><button type="button" data-a="edit" data-id="${id}">고치기</button>${st === "over" ? "" : `<button type="button" data-a="off" data-id="${id}">배너 내리기</button>`}<button type="button" data-a="del" data-id="${id}" class="gap">${nbArmed === n.id ? "정말 지울까요?" : "지우기"}</button></div>` : "") + "</article>";
     }).join("") || '<p class="empty">아직 공지가 없어요.</p>');
     $("nbL").querySelectorAll("img[data-p]").forEach(bigPic);
@@ -1169,10 +1267,11 @@ async function start() {
     const v = e.target.closest("[data-rv]");
     if (v) {
       const act = v.dataset.rv, n = allNotices().find(x => x.id === v.dataset.id), c = nComs?.find(x => x.id === v.dataset.c), was = rcArmed; if (!n) return;
-      rcArmed = nbArmed = null; nbPick = act === "pick" && nbPick !== n.id ? n.id : null;
-      if (act === "react") nbReact(n, v.dataset.k);
+      rcArmed = nbArmed = null; const at = v.dataset.c || n.id; nbPick = act === "pick" && nbPick !== at ? at : null;
+      if (act === "react" && (c || !v.dataset.c)) c ? nbReact(doc(db, "noticeComments", c.id), c.rx, v.dataset.k) : nbReact(noticeRef(n.id), n.rx, v.dataset.k);
       if (act === "more") rcAll.add(n.id);
-      if (act === "com") needName(() => { if (rcFor !== n.id) $("rcX").value = ""; rcFor = n.id; $("rcQ").textContent = n.x; $("rcDlg").showModal(); $("rcX").focus(); });
+      if (act === "com") needName(() => askCom(n.id, n.x));
+      if (act === "reply" && c) needName(() => askCom(n.id, `${nm(c.u)}: ${c.x}`, c));
       if (act === "cdel" && c) { if (was !== c.id) rcArmed = c.id; else deleteDoc(doc(db, "noticeComments", c.id)).then(() => ok("댓글을 지웠어요")).catch(ntFail); }
       return drawBoard();
     }
@@ -1242,7 +1341,7 @@ async function start() {
   }
   function drawJoins() {
     const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
-    $("jnS").textContent = jnQ ? "" : "질문을 정해 주세요"; drawReports();
+    $("jnS").textContent = jnQ ? `회원 ${Object.keys(names).length}명` : "질문을 정해 주세요"; drawReports();
     if (!$("admDlg").open) return;
     $("jnNow").hidden = !!jnQ;
     if (!jnEdit) {
@@ -1253,8 +1352,8 @@ async function start() {
     const at = u => joins[u]?.n && !joins[u].x && joins[u].at?.toMillis?.() || 0, day = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, "");
     const l = Object.keys(names).sort((a, b) => at(b) - at(a) || nm(a).localeCompare(nm(b), "ko")), out = Object.keys(joins).filter(u => joins[u].x);
     $("jnN").textContent = l.length + "명";
-    $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 내보내기는 이음을 처음 만든 운영자만 할 수 있어요.";
-    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 내보낼까요?" : "내보내기"}</button>` : ""}</li>`).join(""));
+    $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 강제탈퇴로 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 강제탈퇴는 이음을 처음 만든 운영자만 할 수 있어요.";
+    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
@@ -1271,22 +1370,24 @@ async function start() {
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
     const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
-    commit(b).then(() => alertBox(`✓ ${n} 님을 내보냈어요. 가입 질문의 답도 바꾸는 게 좋아요`, true)).catch(fail);
+    commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요. 가입 질문의 답도 바꾸는 게 좋아요`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 가입 질문에 답하면 다시 들어올 수 있어요", true)).catch(fail); };
   function watchDays() {
     unDays = onSnapshot(collection(db, "months"), snap => {
       if (snap.metadata.fromCache) return;
-      const home = month === defMonth(); days = {};
+      const home = month === defMonth(); days = {}; menuSet = snap.docs.find(d => d.id === "menu")?.data().menu || null;
+      try { menuSet ? localStorage.setItem("om-menu", JSON.stringify(menuSet)) : localStorage.removeItem("om-menu"); } catch (e) {}
       snap.forEach(d => { if (okDay(d.id, d.data().day)) days[d.id] = d.data().day; });
       try { localStorage.setItem("om-days", JSON.stringify(days)); } catch (e) {}
       // 첫 화면을 보고 있었다면 새 날짜에 맞는 달로 옮겨요. 무언가 쓰던 중이면 그대로 둬요
-      const busy = dragging || $("rvX").value.trim() || document.querySelector("dialog[open]:not(#admDlg,#guideDlg,#nameDlg)");
+      const busy = dragging || $("rvX").value.trim() || document.querySelector("dialog[open]:not(#admDlg,#meDlg,#guideDlg,#nameDlg)");
       if (home && !busy && month !== defMonth()) goMonth(defMonth()); else render();
     }, e => console.error(e));
   }
   const setHtml = (el, h) => { if (el._h !== h) { const v = el.value; el._h = h; el.innerHTML = h; if (v !== undefined) { el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; } } }; // 고르던 것은 그대로 둬요
   function drawAdmin() {
+    if (admin && $("meDlg").open) menu?.draw();
     if (!admin || !$("admDlg").open) return;
     drawJoins(); const wait = notices === null;
     $("admOld").hidden = !wait;
@@ -1512,16 +1613,25 @@ async function start() {
   // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
   let part = "1"; // 앱을 열면 무대 뒤 수다부터(lgFirst). 휴대폰에서 게임을 하고 돌아왔을 때만 이음오락실부터
   try { if (sessionStorage.getItem("om-game")) part = "g"; sessionStorage.removeItem("om-game"); } catch (e) {}
+  // 당겨서 새로고침했을 때는 보던 화면(home)과 달로 돌아와요. 그 밖에는 무대 뒤 수다부터
+  let home = "l";
+  try {
+    const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
+    if (k && ["1", "2", "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
+    if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
+  } catch (e) {}
+  const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "a" ? album?.ready() : home === "r" ? rvOpen() : true;
   if (part !== "g") try { history.scrollRestoration = "manual"; } catch (e) {} // 새로 고쳐도 맨 위부터
   let stage = [], unStage = null, p1Edit = null, p1Armed = null;
   function watchStage() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = untrash("stage1", snap); render(); }, e => console.error(e));
   }
-  // 로그인하면 무대 뒤 수다가 읽힐 때까지 잠깐 기다렸다가 펼쳐요. 못 읽거나, 곡이 다 읽히고도 2.5초가 넘거나, 다른 화면을 누르면 기다리지 않고 1부나 누른 화면을 보여요
+  // 로그인하면 무대 뒤 수다가 읽힐 때까지 잠깐 기다렸다가 펼쳐요. 못 읽거나, 곡이 다 읽히고도 6초가 넘거나, 다른 화면을 누르면 기다리지 않고 1부나 누른 화면을 보여요
+  // 지나온 화면들 [{ p 화면, m 달, y 자리 }]. 화면을 오른쪽으로 밀면(goBack) 바로 전 것으로 돌아가요
+  let trail = [];
   let lgFirst = false, lgFirstT;
-  const lgWait = () => { clearTimeout(lgFirstT); lgFirst = !!lounge && part !== "g"; lgFirstT = 0; };
-  let lgFrom = "1"; // 무대 뒤 수다를 열기 전에 보던 화면
+  const lgWait = () => { trail = []; clearTimeout(lgFirstT); lgFirst = part !== "g" && (!!lounge || home !== "l"); lgFirstT = 0; };
   // 공지사항에 들어가면 브라우저 기록을 한 칸 쌓아서, 휴대폰의 뒤로 가기도 이음을 닫지 않고 보던 화면으로 와요
   let nbFrom = "1", nbY = 0; const inNb = () => !!history.state?.nb;
   if (inNb()) history.replaceState(null, ""); // 공지사항에서 새로 고친 경우
@@ -1529,7 +1639,7 @@ async function start() {
     if (v === "n" && part !== "n") { nbFrom = lgFirst ? "l" : part; nbY = scrollY; try { history.scrollRestoration = "manual"; } catch (e) {} if (!inNb()) history.pushState({ nb: 1 }, ""); }
     else if (v !== "n" && part === "n" && inNb()) history.back(); // 다른 단추로 나가면 쌓아 둔 칸도 치워요
   }
-  function nbLeave() { const y = nbY, f = lgFrom; goPart(nbFrom); lgFrom = f; scrollTo(0, y); }
+  function nbLeave() { const y = nbY; if (trail.at(-1)?.p === nbFrom) trail.pop(); goPart(nbFrom, true); scrollTo(0, y); }
   addEventListener("popstate", () => {
     if (inNb()) { if (part !== "n" && me) land("n"); return; } // 앞으로 가기
     if (part !== "n") return;
@@ -1537,11 +1647,19 @@ async function start() {
     if (d) { history.pushState({ nb: 1 }, ""); d.close(); } else nbLeave();
   });
   $("nbBack").onclick = () => inNb() ? history.back() : nbLeave();
-  const goPart = v => { nbStep(v); lgFirst = false; if (v === "l" && part !== "l" && part !== "n") lgFrom = part; part = v; if (v === "r") watchReviews(); render(); };
+  const goPart = (v, back) => { if (!back && v !== part && !lgFirst) trail = [...trail.slice(-29), { p: part, m: month, y: scrollY }]; nbStep(v); lgFirst = false; part = v; if (v === "r") watchReviews(); render(); };
+  // 바로 전 화면과 자리로. 지나온 화면이 없으면(새로 고친 뒤처럼) 첫 화면인 무대 뒤 수다로
+  function goBack() {
+    if (part === "n") return $("nbBack").click();
+    const t = trail.pop() || (part !== "l" && lounge?.ready() ? { p: "l", m: month, y: 0 } : null); if (!t) return;
+    if (t.m !== month) goMonth(t.m);
+    goPart(t.p, true); scrollTo(0, t.y);
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.querySelector("main").animate?.([{ transform: "translateX(-40px)", opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+  }
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
   const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   // 화면을 바꾸고 그 화면이 시작하는 자리(머리 그림 바로 아래)로 가요. 떠 있는 중요한 공지(--nt)에 가리지 않게 멈춰요
-  const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb" };
+  const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb", a: "al" };
   const land = (v, soft) => { goPart(v); $(START_AT[part] || "p1Main").scrollIntoView({ block: "start", behavior: soft ? "smooth" : "auto" }); };
   $("seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) land(b.dataset.p, true); });
   // 넓은 화면에서는 1부 오른쪽 자리에서 바로 게임을 열고, 좁은 화면(휴대폰)에서는 게임 페이지로 넘어가요
@@ -1567,11 +1685,77 @@ async function start() {
     a.insertAdjacentHTML("afterend", `<div class="gplay"><iframe src="${a.getAttribute("href")}" title="${a.querySelector("b").textContent}"></iframe><div class="gbar"><button type="button" data-g="full">⛶ 전체화면</button><button type="button" data-g="close">게임 닫기</button></div></div>`);
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-  // 화면을 옆으로 넘기면(스와이프) 1부 ↔ 2부 ↔ 후기 ↔ 라운지
+  // 화살표로 넘기는 곳을 손가락으로도: el 을 옆으로 밀면 앞 단추(back)나 다음 단추(next)를 누른 것과 같아요. 끝이라 단추가 꺼져 있으면 그대로예요
+  const EDGE = 24; // 화면 왼쪽 끝. 여기서 밀기 시작하면 달 그림이나 달력 위라도 뒤로 가요
+  function swipe(el, back, next, move = el) {
+    let p = null; el.addEventListener("touchstart", e => { p = e.touches.length === 1 && !(el.matches(".mon, #calG") && e.touches[0].clientX < EDGE) && !e.target.closest("input, select, textarea") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    el.addEventListener("touchcancel", () => { p = null; });
+    el.addEventListener("touchend", e => {
+      if (!p) return; const t = e.changedTouches[0], dx = t.clientX - p.x, dy = t.clientY - p.y, b = dx < 0 ? next : back; p = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || b.disabled) return; b.click();
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) move.animate?.([{ transform: `translateX(${dx < 0 ? 40 : -40}px)`, opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+    }, { passive: true });
+  }
+  const monEl = document.querySelector(".mon"); swipe(monEl, $("prevM"), $("nextM"), monEl.querySelector("div"));
+  swipe($("calG"), $("calP"), $("calN")); swipe($("prDs"), $("prMp"), $("prMn"), $("prG"));
+  // 캘린더: 날짜 칸을 밀면 달이 넘어가고, 왼쪽 끝이나 날짜 칸 밖(제목, 일정 목록)에서 오른쪽으로 밀면 닫혀서 보던 화면으로
+  let cs = null;
+  $("calDlg").addEventListener("touchstart", e => { const t = e.touches[0]; cs = e.touches.length === 1 && (t.clientX < EDGE || !e.target.closest("#calG")) && !(visualViewport?.scale > 1.01) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  $("calDlg").addEventListener("touchcancel", () => { cs = null; });
+  $("calDlg").addEventListener("touchend", e => { if (!cs) return; const t = e.changedTouches[0], dx = t.clientX - cs.x, dy = t.clientY - cs.y; cs = null; if (dx >= 80 && Math.abs(dy) <= dx * .6) $("calDlg").close(); }, { passive: true });
+  // 화면을 오른쪽으로 밀면 뒤로, 왼쪽으로 밀면 1부 → 2부 → 후기 → 무대 뒤 수다. 달 그림과 사진 위에서는 달과 사진이 넘어가요
   let sw = null;
-  addEventListener("touchstart", e => { sw = e.target.closest(".grip, .gplay, .show, dialog, input, textarea, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
-  addEventListener("touchend", e => { if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
-    if (Math.abs(dx) > 90 && Math.abs(dy) < 60) { const to = sidePart(dx < 0 ? 1 : -1); if (to) goPart(to); } }, { passive: true });
+  addEventListener("touchstart", e => {
+    const t = e.touches[0], g = e.target; sw = null;
+    if (e.touches.length !== 1 || g.closest(".grip, .gplay, .show, dialog, input, textarea, select") || t.clientX >= EDGE && g.closest(".mon") || visualViewport?.scale > 1.01) return;
+    sw = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  addEventListener("touchcancel", () => { sw = null; });
+  addEventListener("touchend", e => {
+    if (!sw || !me) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
+    if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * .6 || document.querySelector("dialog[open]") || !getSelection().isCollapsed) return;
+    if (dx > 0) return goBack();
+    const to = sidePart(1); if (to) goPart(to);
+  }, { passive: true });
+  // ===== 휴대폰: 화면 맨 위에서 아래로 당기면 새로고침 =====
+  // 홈 화면에 설치한 앱에는 새로고침 단추가 없어서 직접 만들었어요. 글칸에 커서가 있거나, 창·게임·전체화면이 열려 있거나, 순서를 끌어 옮길 때는 당겨지지 않아요
+  const PULL = 64, typed = new Set(); let pullBusy = false, pullOk = 0; // pullOk: 쓰던 글이 있다고 알려 준 때
+  document.addEventListener("input", e => typed.add(e.target));
+  const unsent = () => [...typed].some(e => e.isConnected && e.closest("main") && e.matches("textarea, input:not([type]), input[type=text]") && e.value.trim() && e.value !== e.defaultValue) || !!document.querySelector("main :is(.lgv,.lgd):not([hidden])");
+  function pullShow(t, y, turn = 0) { const p = $("pull"); p.hidden = false; p.lastElementChild.textContent = t; p.style.transform = `translate(-50%,calc(${y}px + env(safe-area-inset-top)))`; p.firstElementChild.style.transform = `rotate(${turn}deg)`; }
+  function pullHide() { const p = $("pull"); p.classList.add("back"); p.classList.remove("go"); p.style.transform = ""; setTimeout(() => { if (p.classList.contains("back")) p.hidden = true; }, 220); }
+  async function pullGo() {
+    pullBusy = true; $("pull").classList.add("go"); pullShow("새로고침하는 중", 14);
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
+    try {
+      // 새 버전을 먼저 받아 둬요. 인터넷이 안 되면 보던 화면을 그대로 두고요
+      const r = await fetch(location.pathname, { cache: "reload", signal: stop.signal }); if (!r.ok) throw r.status; await r.text();
+      try { sessionStorage.setItem("om-pull", JSON.stringify({ p: part, m: month })); } catch (e) {}
+      location.reload();
+    } catch (e) { pullBusy = false; pullHide(); alertBox("새로고침하지 못했어요. 인터넷 연결을 확인해 주세요."); } finally { clearTimeout(t); }
+  }
+  document.addEventListener("touchstart", e => {
+    const a = document.activeElement, g = e.target;
+    if (pullBusy || scrollY > 0 || e.touches.length !== 1 || visualViewport?.scale > 1.01 || g.closest(".grip, .gplay, .show, dialog, input, textarea, select") || a?.matches("textarea, select, input:not([type=radio], [type=checkbox])") || document.querySelector("dialog[open], .fix")) return;
+    for (let n = g; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return; // 안에서 따로 내려가는 칸
+    const x = e.touches[0].clientX, y = e.touches[0].clientY; let on = false, d = 0;
+    const move = ev => {
+      const t = ev.touches[0], dx = t.clientX - x, dy = t.clientY - y;
+      if (!on) { if (!dx && !dy) return; if (ev.touches.length > 1 || dy <= 0 || Math.abs(dx) > dy || dragging) return end(); on = true; $("pull").classList.remove("back"); }
+      if (ev.cancelable) ev.preventDefault(); // 아이폰이 이미 화면을 움직이기 시작했으면 못 막지만, 당기는 것은 그대로 세요
+      d = Math.min(PULL + 16, Math.max(0, dy - 8) * .5);
+      pullShow(d < PULL ? "아래로 당기면 새로고침" : "놓으면 새로고침", d - 50, d * 4);
+    };
+    const end = ev => {
+      document.removeEventListener("touchmove", move); document.removeEventListener("touchend", end); document.removeEventListener("touchcancel", end);
+      if (!on) return;
+      if (ev?.type !== "touchend" || d < PULL) return pullHide();
+      if (waiting.size || album?.busy()) { pullHide(); return alertBox("아직 저장하는 중이에요. 잠시 뒤에 다시 당겨 주세요."); }
+      if (unsent() && Date.now() - pullOk > 8000) { pullOk = Date.now(); pullHide(); return alertBox("쓰던 글이 있어요. 그래도 새로고침하려면 한 번 더 당겨 주세요."); }
+      pullGo();
+    };
+    document.addEventListener("touchmove", move, { passive: false }); document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  }, { passive: true });
   const TEAMS = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"];
   let orders = {}, unOrd = null, dragging = false;
   function watchOrders() { if (unOrd) return; unOrd = onSnapshot(collection(db, "stageOrder"), snap => { orders = {}; snap.forEach(d => orders[d.id] = d.data()); pickMonth(); if (!dragging) render(); }, e => console.error(e)); }
@@ -1761,7 +1945,7 @@ async function start() {
   // ===== 후기: 1부·2부 구분 없이 자유롭게 쓰는 소감 게시판 =====
   // reviews/{id} = { m: 어느 달 오픈마이크, x: 글, u: 쓴 사람, h: 하트 누른 사람들, at: 쓴 때, ed: 고쳤는지, rx: { 회원: [하트 말고 다른 반응들] } }
   // reviewComments/{id} = { r: 어느 후기, u: 쓴 사람, x: 글, at }. 보안 규칙을 게시하기 전에는 읽히지 않아서(coms 없음) 댓글도 새 반응도 안 보여요
-  var coms, unCom, rvPick, rcFor, rcArmed, rcAll = new Set();
+  var coms, unCom, rvPick, rcFor, rcTo, rcArmed, rcAll = new Set(); // rcFor: 댓글을 달 글, rcTo: 답글이면 { id 누른 댓글, o 맨 위 댓글 }
   // 고를 수 있는 반응. 더하거나 빼도 보안 규칙은 그대로예요 (뺀 그림은 화면에서만 안 보여요)
   const REACTS = { "👍": "좋아요", "👏": "박수", "🔥": "불타요", "🎉": "축하해요", "😍": "반했어요", "🤩": "멋져요", "😆": "신나요", "😂": "웃겨요", "🥹": "감동이에요", "😭": "눈물 나요", "🤯": "놀라워요", "😱": "소름 돋아요", "💯": "백 점", "🏆": "최고예요", "🙏": "고마워요", "👌": "완벽해요", "🤔": "생각 중", "⚡": "짜릿해요", "🎤": "노래 좋아요", "🎸": "기타 좋아요", "🥁": "드럼 좋아요", "🎹": "건반 좋아요", "🐳": "고래", "🍓": "딸기" };
   const comsOf = id => (coms || []).filter(c => c.r === id);
@@ -1814,20 +1998,27 @@ async function start() {
       : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
   }
   // 반응 단추와 댓글. 후기와 공지사항이 같이 써요 (누른 단추는 data-rv 로 알아봐요)
-  function pillsHtml(id, list, more, pick) {
-    return list.map(([k, us]) => { const on = us.includes(me.uid), n = us.length, t = k === "♥" ? "공감" : REACTS[k];
-      return `<button type="button" class="hb" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${on}" aria-label="${t} ${n}개" title="${esc(n ? us.map(nm).join(", ") : t)}">${k === "♥" && !on ? "♡" : k} ${n || t}</button>`; }).join("")
-      + (more ? `<button type="button" class="hb" data-rv="pick" data-id="${id}" aria-expanded="${pick}" aria-label="다른 반응 고르기">🙂＋</button><button type="button" class="hb" data-rv="com" data-id="${id}">💬 댓글 달기</button>` : "");
+  function pillsHtml(id, list, more, pick, c) {
+    const d = `data-id="${id}"${c ? ` data-c="${c}"` : ""}`, cls = c ? "" : ' class="hb"';
+    return list.map(([k, us]) => { const on = us.includes(me.uid), n = us.length, t = k !== "♥" ? REACTS[k] : c ? "좋아요" : "공감";
+      return `<button type="button"${cls} data-rv="react" data-k="${k}" ${d} aria-pressed="${on}" aria-label="${t} ${n}개" title="${esc(n ? us.map(nm).join(", ") : t)}">${k === "♥" && !on ? "♡" : k} ${n || t}</button>`; }).join("")
+      + (more ? `<button type="button"${cls} data-rv="pick" ${d} aria-expanded="${pick}" aria-label="다른 반응 고르기">🙂＋</button>${c ? "" : `<button type="button" class="hb" data-rv="com" ${d}>💬 댓글 달기</button>`}` : "");
   }
-  const pickHtml = (id, my) => `<div class="rvk" role="group" aria-label="반응 고르기">${Object.keys(REACTS).map(k => `<button type="button" data-rv="react" data-k="${k}" data-id="${id}" aria-pressed="${!!my?.includes?.(k)}" aria-label="${REACTS[k]}" title="${REACTS[k]}">${k}</button>`).join("")}</div>`;
-  // 댓글은 다섯 개가 넘으면 마지막 세 개만 보여요
-  function comHtml(r, l = comsOf(r.id)) {
-    const cut = l.length > 5 && !rcAll.has(r.id) ? l.length - 3 : 0; if (!l.length) return "";
-    return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${esc(r.id)}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${esc(c.id)}" data-id="${esc(r.id)}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p></li>`).join("")}</ul>`;
+  const pickHtml = (id, my, c) => `<div class="rvk" role="group" aria-label="반응 고르기">${Object.keys(REACTS).map(k => `<button type="button" data-rv="react" data-k="${k}" data-id="${id}"${c ? ` data-c="${c}"` : ""} aria-pressed="${!!my?.includes?.(k)}" aria-label="${REACTS[k]}" title="${REACTS[k]}">${k}</button>`).join("")}</div>`;
+  // 댓글은 다섯 개가 넘으면 끝쪽 세 개쯤만 보여요. 답글은 그 댓글 밑에 모으고, 댓글을 지워도 답글은 남아요. deep: 댓글마다 반응과 답글 (공지사항)
+  function comHtml(r, l = comsOf(r.id), deep = false) {
+    if (!l.length) return "";
+    const m = new Map(); l.forEach(c => { const k = c.o || c.id, t = m.get(k) || { reps: [] }; m.set(k, t); if (c.o) t.reps.push(c); else t.top = c; });
+    const all = [...m.values()], id = esc(r.id); let i = 0, cut = 0;
+    if (l.length > 5 && !rcAll.has(r.id)) { let n = 0; i = all.length; while (i && n < 3) { const t = all[--i]; n += t.reps.length + (t.top ? 1 : 0); } cut = l.length - n; }
+    const one = (c, rep, top) => { const cid = esc(c.id), pick = deep && nbPick === c.id;
+      return `<li${rep ? ' class="rep"' : ""}><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${cid}" data-id="${id}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p>`
+        + (deep ? `<div class="rcr">${pillsHtml(id, nReacts(c), true, pick, cid)}${top ? `<button type="button" data-rv="reply" data-c="${cid}" data-id="${id}">답글 달기</button>` : ""}</div>${pick ? pickHtml(id, c.rx?.[me.uid], cid) : ""}` : "") + "</li>"; };
+    return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${id}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${all.slice(i).map(t => (t.top ? one(t.top, false, true) : '<li class="hint">지워진 댓글이에요</li>') + t.reps.map(c => one(c, true, t.top)).join("")).join("")}</ul>`;
   }
   // 이음 소개 글 위의 최근 후기 (세 개까지, 휴대폰 1부에서는 하나만)
   function renderPeek() {
-    $("rvPeek").hidden = part === "r" || part === "l" || part === "g" || part === "s" || !revs; if (!revs) return;
+    $("rvPeek").hidden = part === "r" || part === "l" || part === "g" || part === "s" || part === "a" || !revs; if (!revs) return;
     $("rvPeek").innerHTML = `<div class="pkh"><h2>💬 최근 후기</h2><button type="button">${revs.length ? "모두 보기" : "첫 후기 쓰기"} ›</button></div>`
       + revs.slice(0, 3).map(r => `<button type="button" class="pk" data-m="${esc(r.m)}"><span>${esc(r.x)}</span><small>${esc(nm(r.u))} · ${Number(r.m.slice(5))}월 오픈마이크${rvInfo(r) ? " · " + rvInfo(r) : ""}</small></button>`).join("");
   }
@@ -1853,17 +2044,25 @@ async function start() {
     rvPick = act === "pick" && rvPick !== r.id ? r.id : null;
     if (act === "more") rcAll.add(r.id);
     if (act === "cdel" && c) dropComment(c).then(n => ok("댓글을 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
-    if (act === "com") needName(() => { if (rcFor !== r.id) $("rcX").value = ""; rcFor = r.id; $("rcQ").textContent = `${nm(r.u)}: ${r.x}`; $("rcDlg").showModal(); $("rcX").focus(); });
+    if (act === "com") needName(() => askCom(r.id, `${nm(r.u)}: ${r.x}`));
     if (act === "del") dropReview(r)
       .then(n => ok("후기를 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
     if (act === "edit") { rvEditId = r.id; $("rvEX").value = r.x; $("rvDlg").showModal(); $("rvEX").focus(); }
     render();
   });
+  // 댓글 쓰는 창. 다른 글이나 다른 댓글을 고르면 쓰던 글을 비워요. 답글에 답할 때는 누구에게 하는 말인지 이름을 적어 줘요
+  function askCom(id, q, to) {
+    if (rcFor !== id || rcTo?.id !== to?.id) $("rcX").value = to?.o ? `@${nm(to.u)} ` : "";
+    rcFor = id; rcTo = to ? { id: to.id, o: to.o || to.id } : null;
+    $("rcH").textContent = to ? "답글 달기" : "댓글 달기"; $("rcX").setAttribute("aria-label", to ? "답글" : "댓글");
+    $("rcQ").textContent = q; $("rcDlg").showModal(); $("rcX").focus();
+  }
   $("rcEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rcX").value.trim(), n = allNotices().find(v => v.id && v.id === rcFor), r = n || (revs || []).find(v => v.id === rcFor); if (!x) return;
     if (!r) { $("rcDlg").close(); return alertBox("그 사이에 글이 지워졌어요."); }
+    const to = n && rcTo; if (to && !nComs?.some(c => c.id === to.o)) { $("rcDlg").close(); return alertBox("그 사이에 댓글이 지워졌어요."); }
     $("rcSend").disabled = true;
-    (n ? addDoc(collection(db, "noticeComments"), { r: n.id, u: me.uid, x, at: serverTimestamp() }) : addComment(r, x)).then(() => { $("rcX").value = ""; $("rcDlg").close(); rcAll.add(r.id); ok("댓글을 남겼어요"); }).catch(fail).finally(() => { $("rcSend").disabled = false; });
+    (n ? addDoc(collection(db, "noticeComments"), { r: n.id, u: me.uid, x, at: serverTimestamp(), ...(to && { o: to.o }) }) : addComment(r, x)).then(() => { rcFor = rcTo = null; $("rcX").value = ""; $("rcDlg").close(); rcAll.add(r.id); ok(to ? "답글을 남겼어요" : "댓글을 남겼어요"); }).catch(fail).finally(() => { $("rcSend").disabled = false; });
   };
   $("rvEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rvEX").value.trim(); if (!x || !rvEditId) return;
@@ -1896,10 +2095,12 @@ async function start() {
   function drawNoteBtn() {
     const n = noteOn ? notesIn.filter(x => !x.r).length : 0;
     $("noteBtn").hidden = $("abNote").hidden = !noteOn; $("noteN").hidden = !n; $("noteN").textContent = `새 쪽지 ${n}개`;
-    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); $("mnN").textContent = n ? `새 쪽지 ${n}개` : "";
+    $("noteTop").hidden = !noteOn; $("noteTopN").hidden = !n; $("noteTopN").textContent = n > 99 ? "99+" : n; $("noteTop").setAttribute("aria-label", n ? `쪽지, 새 쪽지 ${n}개` : "쪽지"); drawInfo();
   }
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
-  const sameName = u => Object.keys(names).some(x => x !== u && names[x].trim().toLowerCase() === nm(u).trim().toLowerCase());
+  // 띄어쓰기와 대소문자만 다른 이름, 눈에 안 보이는 글자를 끼운 이름도 같은 이름으로 봐요
+  const nameKey = x => x.normalize("NFKC").replace(/[\s\p{Cf}\u115f\u1160]/gu, "").toLowerCase();
+  const sameName = u => Object.keys(names).some(x => x !== u && nameKey(names[x]) === nameKey(nm(u)));
   const noteName = u => nm(u) + (sameName(u) ? ` (참여 ${allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length}곡)` : "");
   function drawNotes() {
     drawNoteBtn();
@@ -1911,7 +2112,8 @@ async function start() {
     document.querySelectorAll("[data-nb]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nb === noteBox));
     setHtml($("noteList"), list.map(n => {
       const u = inn ? n.from : n.to, id = esc(n.id), fresh = inn && noteFresh.has(n.id), b = (k, t, c) => `<button type="button" data-nt="${k}" data-id="${id}"${c ? ' style="color:var(--acc)"' : ""}>${t}</button>`;
-      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(n.x)}</p><div class="act">`
+      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(noteText(n.x))}</p><div class="act">`
+        + (notePic(n.x) && album?.ready() ? b("pic", "사진 보기") : "")
         + (blocks.includes(u) ? "" : b("re", inn ? "답장" : "또 쓰기"))
         + (inn || n.r ? b("del", arm("del", n.id, "지우기", "정말 지울까요?"), 1) : b("del", arm("del", n.id, "보내기 취소", "상대에게서도 지울까요?"), 1))
         + (inn && !blocks.includes(u) ? b("block", arm("block", n.id, "차단", "이 회원을 차단할까요?")) : "")
@@ -1931,33 +2133,55 @@ async function start() {
     $("noteTo").value = to || ""; $("noteQ").hidden = !q; $("noteQ").textContent = q || ""; $("noteX").value = ""; $("noteTo").onchange();
     $("noteWr").showModal(); $(to ? "noteX" : "noteTo").focus();
   }
+  // 사진 삭제 요청은 글 끝에 [사진 문서이름] 을 붙여 보내요. 화면에는 그 대신 "사진 보기" 단추가 나와요
+  const NOTE_PIC = /\n\[사진 ([A-Za-z0-9]{20})\]$/, noteText = x => x.replace(NOTE_PIC, ""), notePic = x => x.match(NOTE_PIC)?.[1];
+  const picAsked = id => !!notesOut?.some(n => notePic(n.x) === id);
+  async function askPic(id, to, when) {
+    if (picAsked(id)) return alertBox("이미 지워 달라고 한 사진이에요.");
+    const x = `"해당 사진을 지워 주세요"라는 요청이 들어왔어요. 이음갤러리의 ${when} 사진이에요.`, end = `\n[사진 ${id}]`, u = me.uid;
+    try { if (!names[to] || blocks.includes(to)) throw { code: "permission-denied" }; await postNote(to, x + end); if (me?.uid === u) alertBox(`✓ ${nm(to)} 님에게 삭제 요청 쪽지를 보냈어요`, true); }
+    catch (er) {
+      if (er.code !== "permission-denied") return noteFail(er);
+      // 올린 분이 탈퇴했거나 서로 차단했으면 운영자에게. 회원은 운영자 목록을 볼 수 없어서 가장 최근 공지를 올린 운영자에게 보내요
+      const op = [...(notices || [])].filter(n => n.by && n.by !== u && n.by !== to && names[n.by] && !blocks.includes(n.by)).sort((a, b) => (b.raw?.toMillis?.() ?? 0) - (a.raw?.toMillis?.() ?? 0))[0]?.by;
+      if (!op) return noteFail(er);
+      try { await postNote(op, `${x} 올린 ${nm(to)} 님에게는 쪽지를 보낼 수 없어서 운영자에게 보내요.${end}`); if (me?.uid === u) alertBox(`✓ 운영자 ${nm(op)} 님에게 삭제 요청 쪽지를 보냈어요`, true); } catch (e2) { noteFail(e2); }
+    }
+  }
+  async function noteFail(er) {
+    if (er.day) return alertBox("쪽지는 하루에 50개까지 보낼 수 있어요. 내일 다시 보내 주세요.");
+    if (er.code !== "permission-denied") return fail(er);
+    const st = await F.getDoc(doc(db, "noteStops", me.uid)).then(d => d.exists(), () => false);
+    alertBox(st ? "운영자가 쪽지 보내기를 멈춰 두었어요. 운영자에게 물어봐 주세요." : "이 회원에게는 지금 쪽지를 보낼 수 없어요.");
+  }
+  // 쪽지를 마구 보내지 못하게 보낸 수(noteSent)를 함께 적어요. 3초에 하나, 하루에 50개까지 (보안 규칙이 확인)
+  async function postNote(to, x) {
+    const u = me.uid; await new Promise(r => setTimeout(r, Math.max(0, noteAt + 3500 - Date.now())));
+    const sent = doc(db, "noteSent", u), was = (await F.getDoc(sent)).data(), ref = doc(collection(db, "notes")), now = serverTimestamp();
+    const over = was && was.n >= 50, again = !was || (over && Date.now() - was.day.toMillis() > 864e5);
+    if (over && !again) throw { day: true };
+    const b = F.writeBatch(db);
+    b.set(ref, { from: u, to, x, at: now, r: false, hid: [] });
+    b.set(sent, { at: now, last: ref.id, n: again ? 1 : was.n + 1, day: again ? now : was.day });
+    await commit(b); noteAt = Date.now();
+  }
   $("noteTo").onchange = () => { const u = $("noteTo").value; $("noteH").hidden = !u || !sameName(u); };
   $("noteNew").onclick = () => writeNote();
   $("noteForm").onsubmit = async e => {
     e.preventDefault(); const to = $("noteTo").value, x = $("noteX").value.trim(), u = me.uid; if (!to || !x || $("noteSend").disabled) return;
     $("noteSend").disabled = true;
     try {
-      // 쪽지를 마구 보내지 못하게 보낸 수(noteSent)를 함께 적어요. 3초에 하나, 하루에 50개까지 (보안 규칙이 확인)
-      await new Promise(r => setTimeout(r, Math.max(0, noteAt + 3500 - Date.now())));
-      const sent = doc(db, "noteSent", u), was = (await F.getDoc(sent)).data(), ref = doc(collection(db, "notes")), now = serverTimestamp();
-      const over = was && was.n >= 50, again = !was || (over && Date.now() - was.day.toMillis() > 864e5);
-      if (over && !again) return alertBox("쪽지는 하루에 50개까지 보낼 수 있어요. 내일 다시 보내 주세요.");
-      const b = F.writeBatch(db);
-      b.set(ref, { from: u, to, x, at: now, r: false, hid: [] });
-      b.set(sent, { at: now, last: ref.id, n: again ? 1 : was.n + 1, day: again ? now : was.day });
-      await commit(b); noteAt = Date.now();
+      await postNote(to, x);
       if (me?.uid !== u) return;
       $("noteWr").close(); alertBox(`✓ ${nm(to)} 님에게 쪽지를 보냈어요`, true);
-    } catch (er) {
-      if (er.code !== "permission-denied") return fail(er);
-      const st = await F.getDoc(doc(db, "noteStops", u)).then(d => d.exists(), () => false);
-      alertBox(st ? "운영자가 쪽지 보내기를 멈춰 두었어요. 운영자에게 물어봐 주세요." : "이 회원에게는 지금 쪽지를 보낼 수 없어요.");
+    } catch (er) { if (me?.uid === u) await noteFail(er);
     } finally { $("noteSend").disabled = false; }
   };
   $("noteList").addEventListener("click", e => {
     const b = e.target.closest("[data-nt]"), n = b && [...notesIn, ...notesOut].find(x => x.id === b.dataset.id); if (!n) return;
     const act = b.dataset.nt, ref = doc(db, "notes", n.id), inn = n.to === me.uid, u = inn ? n.from : n.to;
-    if (act === "re") return writeNote(u, inn ? n.x : "");
+    if (act === "re") return writeNote(u, inn ? noteText(n.x) : "");
+    if (act === "pic") { $("noteDlg").close(); land("a"); return album.show(notePic(n.x)).catch(e => { console.warn(e); alertBox("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }); }
     if (noteArm !== act + n.id) { noteArm = act + n.id; noteArmAt = Date.now(); return drawNotes(); }
     if (Date.now() - noteArmAt < 500) return;
     noteArm = null; drawNotes();
@@ -1985,7 +2209,7 @@ async function start() {
     $("nrS").textContent = reports?.length ? reports.length + "개" : "없음";
     const stop = u => `<button type="button" data-nr="${stops.includes(u) ? "go" : "stop"}" data-u="${esc(u)}">${stops.includes(u) ? "다시 보낼 수 있게 하기" : "쪽지 못 보내게 하기"}</button>`;
     const rest = (stops || []).filter(u => !reports.some(r => r.from === u));
-    setHtml($("nrList"), (reports || []).map(r => `<article class="nt"><div class="who"><b>${esc(noteName(r.from))}</b> 님이 보냄 · ${hm(r.sent)}<br>${esc(noteName(r.by))} 님이 신고함</div><p>${esc(r.x)}</p><div class="act">${stop(r.from)}<button type="button" data-nr="done" data-id="${esc(r.id)}">확인했어요 (목록에서 지우기)</button></div></article>`).join("")
+    setHtml($("nrList"), (reports || []).map(r => `<article class="nt"><div class="who"><b>${esc(noteName(r.from))}</b> 님이 보냄 · ${hm(r.sent)}<br>${esc(noteName(r.by))} 님이 신고함</div><p>${esc(noteText(r.x))}</p><div class="act">${stop(r.from)}<button type="button" data-nr="done" data-id="${esc(r.id)}">확인했어요 (목록에서 지우기)</button></div></article>`).join("")
       + rest.map(u => `<article class="nt"><div class="who"><b>${esc(noteName(u))}</b> · 쪽지를 못 보내요</div><div class="act" style="margin-top:6px">${stop(u)}</div></article>`).join("")
       || '<p class="hint">신고된 쪽지가 없어요.</p>');
   }
@@ -2011,10 +2235,26 @@ async function start() {
     usageSoon();
   }
   const usageSoon = () => { clearTimeout(usageT); usageT = setTimeout(showUsage, 1500); };
+  // 이음갤러리를 저장하는 구글 드라이브에서 쓴 양: 주인에게만 보여요(다른 운영자에게도 안 보여요). 드라이브 쪽 프로그램이 로그인 표시를 보고 한 번 더 확인해서, 이 주소만으로는 아무것도 알 수 없어요
+  const DRIVE = "https://script.google.com/macros/s/AKfycbyr5bsq5YvuDAubbtr5HWwIac2drOIHMTZEMKH8tKvWFphvDJfajujOs6g7TaVJ9rm38A/exec";
+  // 폴더는 공유하지 않아서, 주소를 알아도 사진용 계정(이나 그 계정이 초대한 분)만 열려요
+  const DRIVE_DIR = "https://drive.google.com/drive/folders/1nlMf22_R98G0S_DkzW7m8_bziZUJd1j5";
+  var driveAt = 0; // 마지막으로 물어본 때. 한 시간에 한 번만 물어봐요
+  const bytesText = b => b < 1073741824 ? Math.max(1, Math.round(b / 1048576)) + "MB" : b < 1099511627776 ? +(b / 1073741824).toFixed(1) + "GB" : +(b / 1099511627776).toFixed(2) + "TB";
+  async function showDrive() {
+    const u = me, el = $("driveT"); album?.foot(owner ? DRIVE_DIR : "", el.textContent); if (!u || !owner) { el.hidden = true; el.textContent = ""; driveAt = 0; return; }
+    if (Date.now() - driveAt < 36e5) return; driveAt = Date.now();
+    let t = "구글 드라이브 용량을 지금은 볼 수 없어요";
+    try {
+      const d = await (await fetch(DRIVE, { method: "POST", body: await u.getIdToken() })).json(); // 글자로만 보내야 브라우저가 미리 묻지 않아요
+      if (d.ok) t = `구글 드라이브 ${bytesText(d.used)}` + (d.max > 0 ? ` / ${bytesText(d.max)}` : " 사용");
+    } catch (e) { console.warn("drive usage", e); }
+    if (me === u && owner) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
+  }
   async function showUsage() {
     if (!me) return;
     $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
-    const [fr, cr, lr] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes()]);
+    const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
     const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
     let b = kept.length * 700, full = true;
@@ -2024,6 +2264,7 @@ async function start() {
     else { full = false; console.warn("usage files", fr.reason); Object.values(fileList).forEach(l => (l || []).forEach(f => b += (f.size || 0) * 1.37 + 300)); }
     if (cr.status === "fulfilled") cr.value.forEach(d => { if (orphan(d)) F.deleteDoc(d.ref).catch(() => {}); else b += 250; }); else { full = false; console.warn("usage chat", cr.reason); }
     if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
+    if (ar.status === "fulfilled") b += ar.value || 0; else { full = false; console.warn("usage album", ar.reason); }
     const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
     $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
   }
@@ -2059,7 +2300,7 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2077,22 +2318,20 @@ async function start() {
     $("monD").textContent = dayText(month);
     $("prevM").disabled = month <= START; $("prevM").style.opacity = month <= START ? .3 : 1;
     document.querySelectorAll("#tabs .tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
-    if (loaded && lgFirst && lounge.ready()) { lgFirst = false; lgFrom = "1"; part = "l"; }
-    if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 2500);
+    if (loaded && lgFirst && homeOn()) { nbStep(home); lgFirst = false; part = home; home = "l"; }
+    if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 6000);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready())) part = "1";
-    document.querySelector("#seg .rvb").hidden = !rvOpen();
-    const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", nt = part === "n";
+    if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
+    const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); setNt();
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
     $("p2n").textContent = `확정 ${md}곡 · 모집 중 ${ms.length - md}곡`;
-    $("rvn").textContent = revs ? (revs.length ? `모두 ${revs.length}개` : "첫 소감을 기다려요") : "";
     renderPeek(); $("p2top").hidden = true;
     if (rv) return renderReviews();
-    if (lg || gm || sr || nt) return;
+    if (lg || gm || sr || al || nt) return;
     if (p1) return renderP1();
     if (dragging) return;
     renderStats();
@@ -2114,7 +2353,7 @@ async function start() {
         <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
         ${canDel ? `<button class="ghost" data-act="close" data-id="${esc(s.id)}" style="${s.closed ? "" : "border-color:var(--teal);color:var(--teal);font-weight:700"}">${s.closed ? "모집 다시 열기" : armed === "close:" + s.id ? "모두에게 마감돼요. 한 번 더 눌러요" : "모집 완료"}</button>` : ""}
-        ${canDel ? `<button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정" style="margin-left:auto">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button>` : ""}
+        ${canDel ? `<span class="fend"><button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button></span>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : over ? `${mm}월에 올라온 곡이 없어요.` : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`);
   }
@@ -2245,17 +2484,37 @@ async function start() {
   $("fiX").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("fiX").blur(); } }; // 휴대폰 자판을 내려 결과가 보이게
   $("noteTop").onclick = () => { meOpen(false); openNotes(); };
   // ===== 전체 메뉴 (세 줄 단추) =====
-  const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, note: () => openNotes(), n: () => land("n"), about: () => $("aboutBtn").click(),
-    g: () => land("g"), s: () => land("s") };
+  const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, n: () => land("n"), about: () => $("aboutBtn").click(),
+    g: () => land("g"), s: () => land("s"), a: () => land("a") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
+  var menu = MN && MN.makeMenu({ nav, box: $("meL"), note: $("meN"), esc, fail, tell: () => ok("메뉴를 바꿨어요"), save: v => v ? setDoc(doc(db, "months", "menu"), { menu: v }) : deleteDoc(doc(db, "months", "menu")) });
+  $("meBtn2").onclick = () => { if (!admin) return; $("meDlg").showModal(); menu.draw(); $("meDlg").scrollTop = 0; };
+  $("meDlg").addEventListener("close", () => { if (me && menu.dirty()) alertBox("메뉴에 저장하지 않은 것이 있어요. 관리자 모드를 다시 켜면 이어서 고칠 수 있어요."); });
+  // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
+  let shut = []; try { shut = JSON.parse(localStorage.getItem("om-shut")) || []; } catch (e) {}
+  const foldName = b => b.dataset.k, fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
+  nav.querySelectorAll(".mnf").forEach(b => {
+    fold(b, Array.isArray(shut) && (shut.includes(foldName(b)) || shut.includes(b.textContent.trim())));
+    b.onclick = () => { fold(b, b.getAttribute("aria-expanded") === "true"); try { localStorage.setItem("om-shut", JSON.stringify([...nav.querySelectorAll(".mnf[aria-expanded=false]")].map(foldName))); } catch (e) {} };
+  });
+  // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
+  function setPhone() {
+    const ph = !!me && innerWidth < 720, b = document.body; $("quick").hidden = !ph;
+    if (ph !== b.classList.contains("ph")) { b.classList.toggle("ph", ph); const a = document.querySelector(".acct"); (ph ? $("notice") : document.querySelector("body>header")).before(...(ph ? [a, $("quick")] : [$("quick"), a])); drawNotice(); }
+    document.querySelectorAll("[data-q]").forEach(x => { const k = x.dataset.q; if (k === "s") x.hidden = !sirak?.ready(); if (k === "cal") x.hidden = !cal; if (k === part) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+  }
+  // 맨 위 "이음"을 누르면 첫 화면(무대 뒤 수다) 맨 위로
+  document.querySelector(".logo").onclick = () => { meOpen(false); if (lounge?.ready()) goPart("l"); scrollTo(0, 0); };
+  $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) mnGo[b.dataset.q](); });
   function drawMenu() {
+    setPhone(); menu?.show(menuSet, !!me);
     const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
-    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), note: !!noteOn };
+    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
-    $("menuBtn").classList.toggle("new", !!me && ($("lgBar").classList.contains("new") || !!reports?.length));
+    $("menuBtn").classList.toggle("new", !!me && (dock && $("lgBar").classList.contains("new") || !!reports?.length)); // 새 글은 종에 표시해요
     drawInfo();
   }
   // 양쪽 가리기. 이 기기에 적어 두어 다음에 열 때도 그대로예요
@@ -2271,33 +2530,57 @@ async function start() {
   $("menuDlg").addEventListener("click", e => { if (e.target === $("menuDlg")) $("menuDlg").close(); });
   // 고르면 메뉴부터 닫고 그 일을 해요
   nav.addEventListener("click", e => {
-    const b = e.target.closest("button, a"); if (!b) return;
+    const b = e.target.closest("button, a"); if (!b || b.matches(".mnf")) return;
     if ($("menuDlg").open) $("menuDlg").close(); mnGo[b.dataset.mn]?.();
   }, true);
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
   // 이미 읽어 둔 것만 써요. 따로 더 읽지 않아요
-  const INFO = { say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  const INFO = { mail: "M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700", join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  // 종을 마지막으로 열었을 때 본 가장 새 소식의 때. 이 기기에만 적어요
+  let bellSeen = 0; try { bellSeen = Number(localStorage.getItem("om-bell")) || 0; } catch (e) {}
+  const bellAt = t => { if (t > bellSeen) { bellSeen = t; try { localStorage.setItem("om-bell", t); } catch (e) {} } return bellSeen; };
+  $("bellBtn").onclick = () => { meOpen(false); $("bellDlg").showModal(); drawInfo(); $("bellL").scrollTop = 0; };
   function drawInfo() {
-    if (!me || !document.body.classList.contains("dock")) return void ($("info").hidden = true);
+    const dock = document.body.classList.contains("dock"), bell = $("bellDlg").open; $("bellBtn").hidden = !me || dock;
+    if (!me || !dock) $("info").hidden = true;
+    if (!me) return; if (dock && bell) $("bellDlg").close();
     const ms = t => typeof t === "number" ? t : t?.toMillis?.() ?? Date.now(), one = x => (x || "").replace(/\s+/g, " ").trim();
     const ago = t => { const m = Math.floor((Date.now() - ms(t)) / 6e4), d = new Date(ms(t)); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${d.getMonth() + 1}/${d.getDate()}`; };
     const sec = (i, t, rows) => rows.length ? `<section><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO[i]}"/></svg>${t}</h2>${rows.join("")}</section>` : "";
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
+    // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
+    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [];
+    if (!dock) {
+      // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls].map(x => ms(x.at)));
+      // 종은 빨간 점만. 안 읽은 쪽지 수는 옆의 종이비행기에 나와요
+      if (bell) bellAt(last); const on = last > bellSeen;
+      $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
+      if (!bell) return;
+    }
     const t = cal?.today() || "", md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`, left = d => { const n = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return n ? `${n}일 뒤` : "오늘"; };
     const days = t ? [...[0, 1].map(n => openDay(shift(defMonth(), n)).toISOString().slice(0, 10)).map(d => [d, "🎤 오픈마이크", ""]), ...cal.births(t.slice(0, 7)).concat(cal.births(shift(t.slice(0, 7), 1))).filter(b => left(b[0]) === "오늘" || Date.parse(b[0]) - Date.parse(t) <= 30 * 864e5).map(([d, u]) => [d, `🎂 ${nm(u)} 님 생일`, u])].filter(d => d[0] >= t).sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6) : [];
     const posts = lounge?.ready() ? lounge.all() : [], hot = lounge?.ready() ? lounge.hot() : [];
     const say = board().filter(n => noticeAt(n) !== "soon").slice(0, 5).map(n => row(go("n", "", n.id), n.x, n.at ? ago(n.at) : "", pinned(n) ? "📌" : ""));
-    const h = sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
+    // 2부에서 아직 모집 중인 곡과 빈 파트. 지금 준비하는 달부터 차례대로, 2부 화면과 같은 순서로
+    const at2 = x => { const i = (orders[x.m + "-2"]?.songs || []).indexOf(x.id); return i < 0 ? 1e4 : i; };
+    const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
+    const joins = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
+    if (need.length > 6) joins.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
+    const h = sec("mail", "나에게 온 소식", [...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
+      + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
+      + sec("join", "2부 모집 중인 곡", joins)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
       + sec("talk", "무대 뒤 수다", posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
       + sec("hot", "오늘의 인기글", hot.slice(0, 5).map((x, i) => row(go("l", "", x.id), talk(x), `♡ ${x.h.length}`, i + 1)))
       + sec("heart", "최근 후기", rvOpen() ? (revs || []).slice(0, 5).map(x => row(go("r", x.m, x.id), one(x.x), ago(x.at))) : []);
-    if ($("info")._h !== h) setHtml($("info"), h); $("info").hidden = !h;
+    const to = $(dock ? "info" : "bellL"); if (to._h !== h) setHtml(to, h); if (dock) to.hidden = !h;
   }
-  $("info").addEventListener("click", e => {
-    if (e.target.closest("[data-ntw]")) return writeNt();
-    const b = e.target.closest(".ir"); if (!b) return;
+  for (const i of ["info", "bellL"]) $(i).addEventListener("click", e => {
+    const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
+    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes();
+    if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
   });
@@ -2308,20 +2591,21 @@ async function start() {
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), close: () => lgClose(),
-    changed: () => { if (!lounge.ready()) lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
-  // 입구를 한 번 더 누르거나 라운지 제목을 누르면 닫고 보던 화면으로 돌아가요. 쓰던 글은 그대로 남아요
-  // 열면 화면이 아래로 내려가 입구가 안 보이니, 제목은 맨 위(중요한 공지 아래)에 계속 떠 있어요
-  function lgClose() { goPart(lgFrom); $("lgBar").scrollIntoView({ block: "center" }); $("lgBar").focus({ preventScroll: true }); }
-  $("lgBar").onclick = () => { if (part === "l") return lgClose(); land("l", true); $("lgT").focus({ preventScroll: true }); };
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(),
+    changed: () => { if (!lounge.ready() && home === "l") lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
+  $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
+  // ===== 이음갤러리 (album.js) =====
+  var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: b => usedMB + b / 1048576 < 800, stored: () => usageSoon(),
+    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when),
+    changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
-  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
+  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
     go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : "1"); } }), mileT;
-  function face(u, size) { return mile?.face(u, size) || ""; }
+  function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
   // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요
   function tellMile() {
     if (!mile) return;
@@ -2363,10 +2647,14 @@ async function start() {
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { filter = b.dataset.f; render(); } });
   $("prevM").onclick = () => { if (month <= START) return; goMonth(shift(month, -1)); };
   $("nextM").onclick = () => { goMonth(shift(month, 1)); };
+  $("nameIn").addEventListener("input", () => { $("nameErr").hidden = true; });
   $("nameForm").onsubmit = async e => {
-    e.preventDefault(); const v = $("nameIn").value.trim(); if (!v || cal?.check() === false) return;
-    try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return shut(me); return fail(er); }
-    names[me.uid] = v; $("nameDlg").close(); render();
+    e.preventDefault(); const v = $("nameIn").value.trim(), k = nameKey(v); if (!k) return $("nameIn").focus();
+    // 이름을 새로 정하거나 바꿀 때만 봐요. 전부터 이름이 같던 분은 생일만 고칠 수도 있게 그대로 둬요
+    if ((v !== names[me.uid] || dupName === me.uid) && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
+    if (cal?.check() === false) return;
+    try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return gateBack(me); return fail(er); }
+    names[me.uid] = v; dupName = null; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };
   $("addBtn").onclick = () => needName(() => songMonth(() => {
@@ -2418,7 +2706,7 @@ async function start() {
         o.replaceWith(a);
       } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
   }
-  // 📁 악보 보기: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
+  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
   let libFiles = [];
   $("libBtn").onclick = async () => {
     $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();

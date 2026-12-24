@@ -153,14 +153,21 @@
       stage: "#8f1424", hink: "#fff6ea", hsub: "#f7d0cc", hacc: "#ffd873", haccink: "#2e1b00", hbtn: "#ab2536", hbtnink: "#fff6ea", hon: "#fff6ea", honink: "#6b0f1b",
       bg: "#fdeeea", ink: "#451318", mute: "#7c4c4c", pacc: "#a5182a",
       card: "#fff", cink: "#3c1c1e", cmute: "#755657", cline: "#f1dcd6", cacc: "#1b6b47", caccink: "#fff", cbg: "#fff7f3", teal: "#1b6b47" },
-      art: () => hills("#a62334","#bb3546")+many(8,i=>tree(60+i*158,166-(i%2)*8,.7,"#7a0f1e","#650b18","#ffe3df"))+snowBase+tree(600,188,1.6,"#1f8259","#14613f","",balls(["#ffd873","#ff5a5a","#fff6ea"])+star(0,-114,13,"#ffd873"))+gift(505,192,1,"#ffd873","#a5182a")+gift(692,192,1.1,"#fff6ea","#1b6b47")+gift(740,194,.7,"#1b6b47","#ffd873")+snowman(400,190,.85,"#1b6b47")+gift(830,192,.8,"#d43a4a","#fff6ea")+base }
+      art: () => hills("#a62334","#bb3546")+many(8,i=>tree(60+i*158,166-(i%2)*8,.7,"#7a0f1e","#650b18","#ffe3df"))+snowBase+tree(600,188,1.42,"#1f8259","#14613f","",balls(["#ffd873","#ff5a5a","#fff6ea"])+star(0,-114,13,"#ffd873"))+gift(505,192,1,"#ffd873","#a5182a")+gift(692,192,1.1,"#fff6ea","#1b6b47")+gift(740,194,.7,"#1b6b47","#ffd873")+snowman(400,190,.85,"#1b6b47")+gift(830,192,.8,"#d43a4a","#fff6ea")+base }
   };
 
+  // 며칠만 쓰는 테마: 한국 날짜 → THEMES 의 이름. 그날은 어느 달을 봐도 이 테마이고, 다음 날 0시에 저절로 돌아와요
+  const DAYS = { "2026-12-24": 12, "2026-12-25": 12 };
+  const today = () => DAYS[new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)];
+
   const bar = document.querySelector("meta[name=theme-color]"), barColor = bar.content;
-  let now = "";
+  let now = "", last;
   // month: "2027-01" 같은 글자, open: 그 달이 시작됐는지 (아니면 색만). 달이나 예약 상태가 바뀔 때만 다시 그려요
   window.setTheme = (month, open) => {
-    const m = Number(month.slice(5)), t = THEMES[month] || THEMES[m], b = document.body, key = t ? (THEMES[month] ? month : m) + (open ? "" : " 색만") : "none";
+    last = [month, open];
+    const day = today(), id = day || (THEMES[month] ? month : Number(month.slice(5))), t = THEMES[id], b = document.body;
+    if (day) open = true;
+    const key = t ? id + (open ? "" : " 색만") : "none";
     if (key === now) return;
     now = key;
     document.querySelectorAll("#sky, #art, #fall, #lights").forEach(e => e.remove());
@@ -177,4 +184,8 @@
     document.querySelector("header").insertAdjacentHTML("afterbegin",
       `${t.sky ? `<div id="sky" aria-hidden="true">${t.sky()}</div>` : ""}${fall}${lights}<div id="art" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">${t.art()}</svg></div>`);
   };
+  // 이음을 켜 둔 채 자정이 지나거나, 뒤에 두었다가 다시 열어도 그날 테마로
+  const again = () => { if (last) window.setTheme(...last); };
+  setInterval(again, 30000);
+  document.addEventListener("visibilitychange", again);
 }

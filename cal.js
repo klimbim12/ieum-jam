@@ -55,6 +55,9 @@ const CSS = `
 #bdIn{border:0;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}#bdIn legend{float:left;padding:0;font-weight:700;font-size:16px}#bdIn legend small{font-weight:400;color:var(--mute);font-size:14px}
 #bdIn .pick{clear:both}#bdIn .sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bdIn select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#bdIn label{--pc:var(--acc)}#bdIn .hint{font-size:14px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh h2{font:400 26px/1.2 "Black Han Sans",sans-serif;text-align:center}.calh button{flex:none;width:48px;height:48px;border:1.5px solid var(--line);font-size:22px;line-height:1}.calh button:disabled{opacity:.3;cursor:default}
+.swh{display:none;margin:0;text-align:center;font-size:14px;color:var(--mute)}
+#calDlg,#prDs,.mon{touch-action:pan-y pinch-zoom}#calDlg{overflow-x:hidden}
+@media(pointer:coarse){.calh,#prDs .prm{position:relative;justify-content:center}.calh button,.prm button{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}.swh{display:block}.calh+.swh{margin-top:-8px}.prm+.swh{margin:-4px 0 6px}}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal th{font-size:14px;font-weight:500;color:var(--mute);padding:4px 0}.cal td{height:56px;padding:4px 0;border-top:1px solid var(--line);text-align:center;vertical-align:top;font-size:16px;line-height:1.3}
 .cal td>span{display:inline-block;min-width:26px;border-radius:13px}.cal .red{color:light-dark(#c92a2a,#ff9b9b)}.cal td>em{display:block;font-style:normal;font-size:11px;line-height:1.25;letter-spacing:-.4px;word-break:keep-all}.cal .now>span{background:var(--ink);color:var(--bg);font-weight:700}.cal i{display:block;font-style:normal;font-size:17px;line-height:1.3;white-space:nowrap}.cal i small{font-size:12px;font-weight:700}
 .cal td.om{background:var(--accbg);font-weight:700;color:var(--acc)}.cal td.om.now>span{background:var(--acc);color:var(--card)}
@@ -63,8 +66,19 @@ const CSS = `
 .pt{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1.5px solid var(--tc);border-radius:5px;background:var(--tc);color:#fff;font-weight:700}#calRL .pt,#pdL .pt{flex:none;max-width:9em;padding:3px 9px;font-size:15px;border-radius:8px}.pt.no{background:none;color:var(--mute);border-style:dashed;text-decoration:line-through}
 .cal td .prd{padding:0 1px;background:none!important}.prd .pt{margin-top:2px;padding:1px 0;font-size:10.500px;line-height:1.35;letter-spacing:-.6px;text-overflow:clip;white-space:normal;word-break:keep-all}.full .cal td .prd .pt{font-size:11.500px;margin-top:3px}
 #pdL li{display:grid;gap:8px;padding:12px 0;border-top:1px dashed var(--line)}#pdL li:first-child{border-top:0}#pdL .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#pdL .row{justify-content:flex-start;margin:0}
-#prForm fieldset{border:0;margin:0;padding:0}#prForm legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px}#prForm legend small{font-weight:400;color:var(--mute)}#prForm .pick label{--pc:var(--acc);padding:6px 12px;min-height:44px}.prm{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.prm button{width:44px;min-height:44px;padding:0;font-size:20px}.prm button:disabled{opacity:.3}.prg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.prg i{font-style:normal;font-size:13px;color:var(--mute)}.prg button{min-height:42px;padding:0;border-radius:10px;font-size:16px;background:var(--bg)}.prg button:disabled{opacity:.35}.prg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}.prg .red{color:light-dark(#c92a2a,#ff9b9b)}.prt{display:flex;align-items:center;gap:8px}.prt input{flex:1;min-width:0}#prForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
-@media(min-width:720px){.prd .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}`;
+#prForm fieldset{border:0;margin:0;padding:0}#prForm legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px}#prForm legend small{font-weight:400;color:var(--mute)}#prForm .pick label{--pc:var(--acc);padding:6px 12px;min-height:44px}.prm{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.prm button{width:44px;min-height:44px;padding:0;font-size:20px}.prm button:disabled{opacity:.3}.prg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.prg i{font-style:normal;font-size:13px;color:var(--mute)}.prg button{min-height:42px;padding:0;border-radius:10px;font-size:16px;background:var(--bg)}.prg button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:7px 1px 3px;line-height:1.3;font-weight:400}.prg .pt{border-width:0;padding:1px 0;font-size:10.500px;line-height:1.35;letter-spacing:-.6px;text-overflow:clip;white-space:normal;word-break:keep-all}.prg button[aria-pressed=true] .pt{box-shadow:0 0 0 1px var(--card)}
+@media(max-width:385px){.prg{gap:2px}.prg button{padding-inline:0}.prg .pt{font-size:10px;letter-spacing:-.9px}}
+#prW .pt{padding:1px 6px;font-size:13px}#prAt{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}#prAt div,#prAt div>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}#prAt .pt{padding:1px 8px;font-size:14px}
+.prg button:disabled{opacity:.35}.prg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:700}.prg .red{color:light-dark(#c92a2a,#ff9b9b)}.prt{display:flex;align-items:center;gap:8px}.prt input{flex:1;min-width:0}#prForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+@media(min-width:720px){.prd .pt,.prg .pt{font-size:13px;padding:1px 3px}.full .cal td .prd .pt{font-size:15px;padding:3px 6px}}
+/* 작은 화면: 창이 화면을 채우고, 달력과 단추 줄은 늘 보여요. 넘치는 일정 목록만 안에서 넘겨요 */
+.calb{display:contents}
+@media(max-width:719px),(max-height:560px){#calDlg[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;overscroll-behavior:contain}
+#calDlg .dl{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:10px 12px}#calDlg .swh{margin:-4px 0 0;font-size:13px}#calDlg .calh{min-height:32px}
+.calb{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#calDlg:not(.full) .cal td{height:46px;padding:2px 0}#calDlg:not(.full) .cal i{font-size:15px;line-height:1.2}
+.calb .cal{flex:none}.calb .call{flex:none}#calDlg .call li{padding:8px 0}
+#calDlg .calf{flex:none;display:flex;flex-wrap:wrap;gap:6px}#calDlg .calf button{flex:1 1 calc(50% - 3px);min-height:44px;padding:2px 4px;font-size:15px;line-height:1.25;white-space:nowrap}@media(min-width:560px){#calDlg .calf button{flex:1 1 0}}
+.full .cal td{height:max(58px,calc((100dvh - 215px) / var(--rows)))}}@media(max-width:719px) and (max-height:600px){#calDlg .swh{display:none}}`;
 
 // 팀 색. 1부에 늘 있는 팀은 차례대로, 다른 팀은 이름으로 정해져서 언제나 같은 색이에요. 모두 흰 글씨가 잘 보이는 색
 const BASE = ["#1864ab", "#2b7a35", "#862e9c", "#b04a00", "#0b7285", "#c2255c"], MORE = ["#5f3dc4", "#6b5900", "#495057", "#7a3b1d"];
@@ -90,33 +104,41 @@ export function createCal(o) {
     }, () => { un = null; all = null; o.ready(false); draw(); });
   }
   function watchDays() {
-    unH = unH || onSnapshot(collection(o.db, "holidays"), s => { extra = {}; s.forEach(d => { extra[d.id] = d.data().n; }); draw(); o.changed(); }, () => { unH = null; extra = null; draw(); o.changed(); });
+    unH = unH || onSnapshot(collection(o.db, "holidays"), s => { extra = {}; s.forEach(d => { extra[d.id] = d.data().n; }); draw(); drawDay(); o.changed(); }, () => { unH = null; extra = null; draw(); o.changed(); });
   }
   // ----- 팀 연습 -----
   let unP = null, prs = FIRST, prOk = false, pid = null, pday = null, pArm = null; // prs: 연습 일정들. prOk 가 false 면 아직 못 읽어서(규칙 게시 전이거나 불러오는 중) 기본 일정만 보이고 고칠 수 없어요
   function watchPr() {
-    unP = unP || onSnapshot(collection(o.db, "practice"), s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })); prs = [...FIRST.filter(b => !l.some(p => p.id === b.id)), ...l].filter(p => !p.off?.includes("gone")); prOk = true; draw(); drawDay(); }, () => { unP = null; prs = FIRST; prOk = false; draw(); drawDay(); });
+    unP = unP || onSnapshot(collection(o.db, "practice"), s => { const l = s.docs.map(d => ({ id: d.id, ...d.data() })); prs = [...FIRST.filter(b => !l.some(p => p.id === b.id)), ...l].filter(p => !p.off?.includes("gone")); prOk = true; draw(); drawDay(); if ($("prDlg").open) drawPick(); }, () => { unP = null; prs = FIRST; prOk = false; draw(); drawDay(); });
   }
   const dow = d => new Date(d + "T00:00:00Z").getUTCDay(), dayT = d => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${DAYS[dow(d)]}요일`;
   const color = t => { const i = o.base.indexOf(t); return i < 0 ? MORE[[...t].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % MORE.length] : BASE[i % BASE.length]; };
   const order = (a, b) => (a.s || "99").localeCompare(b.s || "99") || (o.base.indexOf(a.team) + 99) % 99 - (o.base.indexOf(b.team) + 99) % 99 || a.team.localeCompare(b.team, "ko");
-  // 오픈마이크 하는 날(운영자가 바꾼 날짜도)에는 매주 연습이 안 보여요. 날짜를 골라 넣은 연습은 보여요
+  // 오픈마이크 하는 날(운영자가 바꾼 날짜도)에는 연습을 넣을 수 없어요. 이미 넣은 연습도 그날은 안 보이고, 날짜가 바뀌면 다시 보여요 (보안 규칙의 practice 도 같은 날을 막아요)
+  // 명절과 공휴일(대체공휴일, 운영자가 더한 날도)에는 매주 연습이 빠지고, 날짜를 골라 직접 넣은 연습만 보여요
   const omDay = d => d.slice(0, 7) >= o.start && iso(o.openDay(d.slice(0, 7))) === d;
-  const on = d => prs.filter(p => p.d ? p.d === d : p.w === dow(d) && !omDay(d)).sort(order), rests = (p, d) => (p.off || []).includes(d);
+  // 한 팀은 하루에 한 번만 보여요. 날짜를 골라 넣은 연습이 매주 연습보다 먼저예요
+  const once = l => [...l].sort((a, b) => !a.d - !b.d || order(a, b) || a.id.localeCompare(b.id)).filter((p, i, a) => a.findIndex(x => x.team === p.team) === i);
+  const on = d => omDay(d) ? [] : once(prs.filter(p => p.d ? p.d === d : p.w === dow(d) && !offs(d).length)).sort(order), rests = (p, d) => (p.off || []).includes(d);
   const tag = (p, no) => `<span class="pt${no ? " no" : ""}" style="--tc:${color(p.team)}">${o.esc(p.team)}</span>`;
   // 매주 연습과 앞으로 할 하루 연습을 한 줄씩 모아 봐요
   function drawPr() {
     $("calPr").hidden = !prOk; $("calR").hidden = true; const t = today(), l = prs.filter(p => !p.d || p.d >= t); if (!l.length) return;
     $("calR").hidden = false; $("calRN").textContent = `${l.length}개`;
-    $("calRL").innerHTML = l.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.w + 6) % 7 - (b.w + 6) % 7 || order(a, b)).map(p => `<li><button type="button" data-pe="${o.esc(p.id)}"${prOk ? "" : " disabled"}>${tag(p)}<span>${p.d ? dayT(p.d) : `매주 ${DAYS[p.w]}요일`}${p.s ? " " + span(p) : ""}</span>${prOk ? "<u>고치기</u>" : ""}</button></li>`).join("");
+    $("calRL").innerHTML = l.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.w + 6) % 7 - (b.w + 6) % 7 || order(a, b)).map(p => `<li><button type="button" data-pe="${o.esc(p.id)}"${prOk ? "" : " disabled"}>${tag(p)}<span>${p.d ? dayT(p.d) : `매주 ${DAYS[p.w]}요일`}${p.s ? " " + span(p) : ""}${p.d && omDay(p.d) ? "<br>오픈마이크 날이라 연습에서 빠졌어요" : ""}</span>${prOk ? "<u>고치기</u>" : ""}</button></li>`).join("");
   }
   // 날짜 고르기: 달력에서 여러 날을 눌러 골라요. 고칠 때는 하루만 골라 옮겨요
   let pkM = "", pk = new Set(), kindSet = false;
+  // 그날 이미 있는 연습. 지금 고치고 있는 일정과 그날 쉬는 팀은 빼요
+  const there = d => on(d).filter(p => p.id !== pid && !rests(p, d));
   function drawPick() {
     const t = today(), n = new Date(Date.UTC(Number(pkM.slice(0, 4)), Number(pkM.slice(5)), 0)).getUTCDate(), l = [...pk].sort();
     $("prMt").textContent = `${pkM.slice(0, 4)}년 ${Number(pkM.slice(5))}월`; $("prMp").disabled = pkM <= t.slice(0, 7); $("prMn").disabled = pkM >= LAST + "-12";
     $("prDn").textContent = l.length ? l.map(d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`).join(", ") : pid ? "" : "여러 날을 골라도 돼요";
-    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}" aria-pressed="${pk.has(d)}"${d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}>${i + 1}</button>`; }).join("");
+    const om = o.openDay(pkM), omIn = omDay(iso(om)); $("prOm").hidden = !omIn; $("prOm").textContent = omIn ? `🎤 ${dayT(iso(om))}은 오픈마이크 하는 날이라 연습을 넣을 수 없어요.` : "";
+    const has = l.filter(d => there(d).length); $("prAt").hidden = !has.length;
+    $("prAt").innerHTML = has.length ? "<b>고른 날에 이미 있는 연습</b>" + has.map(d => `<div><span>${dayT(d)}</span>${there(d).map(p => `<span>${tag(p)}${span(p)}</span>`).join("")}</div>`).join("") : "";
+    $("prG").innerHTML = [...DAYS].map(x => `<i>${x}</i>`).join("") + "<span></span>".repeat(dow(pkM + "-01")) + Array.from({ length: n }, (_, i) => { const d = `${pkM}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" data-d="${d}" aria-label="${dayT(d)}${omDay(d) ? " 오픈마이크" : ""}${there(d).map(p => `, ${o.esc(p.team)} ${span(p)}`).join("")}" aria-pressed="${pk.has(d)}"${omDay(d) || d < t && !pk.has(d) ? " disabled" : ""}${!pk.has(d) && (offs(d).length || !dow(d)) ? ' class="red"' : ""}><span>${i + 1}</span>${omDay(d) ? "<span>🎤</span>" : there(d).map(p => tag(p)).join("")}</button>`; }).join("");
   }
   const err = t => { $("prErr").textContent = t; $("prErr").hidden = !t; if (t) $("prErr").scrollIntoView({ block: "nearest" }); };
   $("prG").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; const d = b.dataset.d; if (pid) pk = new Set([d]); else if (!pk.delete(d)) pk.add(d); err(""); drawPick(); $("prG").querySelector(`[data-d="${d}"]`).focus(); };
@@ -126,13 +148,13 @@ export function createCal(o) {
   const guess = () => { const t = $("prTeam").value; setKind(!t || FREE.includes(t) || prs.some(p => !p.d && p.team === t)); };
   $("prKd").onchange = $("prKw").onchange = () => { kindSet = true; setKind($("prKd").checked); };
   function editPr(id) {
-    const p = prs.find(x => x.id === id); pid = p ? id : null; pArm = null; kindSet = !!p; pk = new Set(p?.d ? [p.d] : []); pkM = p?.d ? p.d.slice(0, 7) : [cur || "", today().slice(0, 7)].sort()[1];
+    const p = prs.find(x => x.id === id); pid = p ? id : null; pArm = null; kindSet = !!p; pk = new Set(p?.d && !omDay(p.d) ? [p.d] : []); pkM = p?.d ? p.d.slice(0, 7) : [cur || "", today().slice(0, 7)].sort()[1];
     const l = [...new Set([...o.teams(), ...prs.map(x => x.team)])];
     $("prT").textContent = p ? "연습 일정 고치기" : "연습 일정 넣기";
     $("prTeam").innerHTML = l.map(t => `<option value="${o.esc(t)}">${o.esc(t)}</option>`).join("") + '<option value="">다른 팀 (이름 적기)</option>';
     $("prTeam").value = p ? p.team : l[0]; $("prNew").value = ""; newTeam();
-    $("prW").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="${p ? "radio" : "checkbox"}" name="prW" value="${w}"${p?.w === w ? " checked" : ""}>${DAYS[w]}</label>`).join("");
-    $("prMany").hidden = !!p; $("prS").value = p?.s || ""; $("prE").value = p?.e || ""; $("prDel").hidden = !p; $("prDel").textContent = "일정 지우기"; $("prK").hidden = !!p; if (p) setKind(!!p.d); else guess(); drawPick();
+    $("prW").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(w => `<label><input type="${p ? "radio" : "checkbox"}" name="prW" value="${w}"${p?.w === w ? " checked" : ""}>${DAYS[w]}${prs.filter(x => !x.d && x.w === w && x.id !== id).sort(order).map(x => tag(x)).join("")}</label>`).join("");
+    $("prMany").hidden = !!p; $("prS").value = p?.s || ""; $("prE").value = p?.e || ""; $("prDel").hidden = !p; $("prDel").textContent = p && !p.d ? "매주 일정 지우기" : "일정 지우기"; $("prK").hidden = !!p; if (p) setKind(!!p.d); else guess(); drawPick();
     $("prDlg").showModal(); $("prDlg").scrollTop = 0;
   }
   const newTeam = () => { const v = !$("prTeam").value; $("prNewL").hidden = !v; $("prNew").required = v; };
@@ -142,20 +164,22 @@ export function createCal(o) {
     ev.preventDefault(); if (!prOk) return;
     const team = $("prTeam").value || $("prNew").value.trim(), ws = [...$("prW").querySelectorAll(":checked")].map(x => Number(x.value)), s = $("prS").value, e = $("prE").value, byDay = $("prKd").checked, ds = [...pk].sort(); if (!team) return;
     if (byDay ? !ds.length : !ws.length) return err(byDay ? "연습하는 날짜를 골라 주세요." : "연습하는 요일을 골라 주세요.");
+    const mic = byDay && ds.find(omDay); if (mic) { pk.delete(mic); drawPick(); return err(`${dayT(mic)}은 오픈마이크 하는 날이라 연습을 넣을 수 없어요. 다른 날을 골라 주세요.`); }
     if (e && !s) return err("시작 시간도 적어 주세요.");
     if (e && e <= s) return err("끝나는 시간이 시작 시간보다 늦어야 해요.");
-    const same = p => p.id !== pid && p.team === team && (p.s || "") === s, dup = byDay && ds.find(d => on(d).some(p => same(p) && !rests(p, d)));
-    if (dup) return err(`${team} 팀은 ${dayT(dup)}에 이미 같은 일정이 있어요.`);
-    if (!byDay && prs.some(p => same(p) && !p.d && ws.includes(p.w))) return err("이 팀은 그 요일에 이미 같은 일정이 있어요.");
+    const same = p => p.id !== pid && p.team === team && (p.s || "") === s, dup = byDay && ds.find(d => on(d).some(p => p.id !== pid && p.team === team && (p.d || same(p) && !rests(p, d))));
+    if (dup) return err(`${team} 팀은 ${dayT(dup)}에 이미 연습 일정이 있어요. 그 일정을 눌러 고쳐 주세요.`);
+    if (!byDay && prs.some(p => p.id !== pid && p.team === team && !p.d && ws.includes(p.w))) return err("이 팀은 그 요일에 이미 매주 일정이 있어요. 그 일정을 눌러 고쳐 주세요.");
     const was = prs.find(p => p.id === pid), v = k => ({ team, ...(byDay ? { d: k } : { w: k }), ...(s ? { s } : {}), ...(e ? { e } : {}), off: !byDay && was?.w === k ? was.off || [] : [] });
     $("prDlg").close();
     try {
-      const b = o.F.writeBatch(o.db); (byDay ? ds : ws).forEach(k => b.set(pid ? doc(o.db, "practice", pid) : doc(collection(o.db, "practice")), v(k)));
-      await o.track(() => b.commit())(); o.say("✓ 연습 일정을 저장했어요 · 모두에게 보여요", true);
+      // 보안 규칙이 날짜마다 그 달의 오픈마이크 날을 읽어서(한 번에 20번까지) 8개씩 나눠 저장해요
+      const ks = byDay ? ds : ws, bs = []; ks.forEach((k, i) => { if (i % 8 === 0) bs.push(o.F.writeBatch(o.db)); bs.at(-1).set(pid ? doc(o.db, "practice", pid) : doc(collection(o.db, "practice")), v(k)); });
+      await o.track(() => Promise.all(bs.map(b => b.commit())))(); o.say("✓ 연습 일정을 저장했어요 · 모두에게 보여요", true);
     } catch (er) { o.fail(er); }
   };
   $("prDel").onclick = () => {
-    if (!pArm) { pArm = true; $("prDel").textContent = "정말 지울까요? 한 번 더 눌러요"; return; }
+    if (!pArm) { pArm = true; const p = prs.find(x => x.id === pid); $("prDel").textContent = p && !p.d ? `모든 ${DAYS[p.w]}요일에서 지워져요. 한 번 더 눌러요` : "정말 지울까요? 한 번 더 눌러요"; return; }
     $("prDlg").close(); const b = FIRST.find(x => x.id === pid), ref = doc(o.db, "practice", pid);
     (b ? setDoc(ref, { team: b.team, w: b.w, off: ["gone"] }) : deleteDoc(ref)).then(() => o.say("✓ 연습 일정을 지웠어요", true)).catch(o.fail);
   };
@@ -209,7 +233,8 @@ export function createCal(o) {
   // ----- 달력 창 -----
   const first = () => [today().slice(0, 7), o.start].sort()[0];
   let full = false;
-  function open(k = today().slice(0, 7)) { cur = [k, first()].sort()[1]; setFull(false); watch(); watchDays(); watchPr(); $("calDlg").showModal(); grid(); $("calDlg").scrollTop = 0; }
+  function open(k = today().slice(0, 7)) { cur = [k, first()].sort()[1]; setFull(false); watch(); watchDays(); watchPr(); $("calDlg").showModal(); grid(); toTop(); }
+  const toTop = () => { $("calDlg").scrollTop = $("calG").parentNode.scrollTop = 0; };
   function grid() {
     const [y, m] = cur.split("-").map(Number), now = today(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), names = o.names(), list = births(cur), by = {};
     list.forEach(([d, u]) => (by[d] = by[d] || []).push(u));
@@ -223,7 +248,7 @@ export function createCal(o) {
     while (cells.length % 7) cells.push("<td></td>");
     $("calG").style.setProperty("--rows", cells.length / 7);
     $("calG").innerHTML = `<thead><tr>${[..."일월화수목금토"].map(w => `<th scope="col"${w === "일" ? ' class="red"' : ""}>${w}</th>`).join("")}</tr></thead><tbody>${cells.map((c, i) => (i % 7 ? "" : "<tr>") + c + (i % 7 === 6 ? "</tr>" : "")).join("")}</tbody>`;
-    const rows = list.map(([d, u]) => [d, 1, `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.face(u, 24)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""} <u>${u === uid ? "축하 보기" : "축하하기"}</u></button>`]);
+    const rows = list.map(([d, u]) => [d, 1, `<button type="button" data-w="${o.esc(u)}" data-d="${d}">🎂 ${o.face(u, 24, true)}<b>${o.esc(names[u])}</b> 님 생일${all[u].l ? ` <small>음력 ${all[u].m}월 ${all[u].d}일</small>` : ""} <u>${u === uid ? "축하 보기" : "축하하기"}</u></button>`]);
     for (let i = 1; i <= n; i++) { const d = `${cur}-${String(i).padStart(2, "0")}`; offs(d).forEach(x => rows.push([d, -1, `<b class="red">${o.esc(x)}</b>`])); }
     if (om) rows.push([om, 0, `🎤 <b>${m}월 오픈마이크</b> <small>${o.rnd(cur)}회</small>`]);
     rows.sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
@@ -231,11 +256,11 @@ export function createCal(o) {
       + (all && !list.length ? '<li style="display:block"><small>이 달에는 아직 적어 둔 생일이 없어요.</small></li>' : "");
     $("calSv").hidden = !om; drawPr();
   }
-  $("calP").onclick = () => { cur = shift(cur, -1); grid(); };
-  $("calN").onclick = () => { cur = shift(cur, 1); grid(); };
+  $("calP").onclick = () => { cur = shift(cur, -1); grid(); toTop(); };
+  $("calN").onclick = () => { cur = shift(cur, 1); grid(); toTop(); };
   // 전체화면: 칸이 화면에 꽉 차고, 생일인 분 이름이 칸 안에 보여요
   function setFull(on) { full = on; $("calDlg").classList.toggle("full", on); $("calFull").textContent = on ? "작게 보기" : "⛶ 전체화면 보기"; }
-  $("calFull").onclick = () => { setFull(!full); grid(); $("calDlg").scrollTop = 0; };
+  $("calFull").onclick = () => { setFull(!full); grid(); toTop(); };
   $("calDlg").addEventListener("click", e => {
     const p = e.target.closest("[data-pd]"); if (p) return openPd(p.dataset.pd);
     const b = e.target.closest("[data-w]"); if (!b) return;
