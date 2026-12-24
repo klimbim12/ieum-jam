@@ -799,7 +799,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.194 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.195 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -835,7 +835,7 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import("./mile.js?v=6").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=11").catch(e => { console.error(e); return null; }),
+    import("./cal.js?v=12").catch(e => { console.error(e); return null; }),
     import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=3").catch(e => { console.error(e); return null; }),

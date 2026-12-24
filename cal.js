@@ -77,8 +77,8 @@ const CSS = `
 #calDlg .dl{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:10px 12px}#calDlg .swh{margin:-4px 0 0;font-size:13px}#calDlg .calh{min-height:32px}
 .calb{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#calDlg:not(.full) .cal td{height:46px;padding:2px 0}#calDlg:not(.full) .cal i{font-size:15px;line-height:1.2}
 .calb .cal{flex:none}.calb .call{flex:none}#calDlg .call li{padding:8px 0}
-#calDlg .calf{flex:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#calDlg .calf button{min-height:50px;padding:2px 4px;font-size:14px;line-height:1.25;word-break:keep-all}#calDlg .calf button:last-child:nth-child(odd){grid-column:auto}
-.full .cal td{height:max(58px,calc((100dvh - 165px) / var(--rows)))}}`;
+#calDlg .calf{flex:none;display:flex;flex-wrap:wrap;gap:6px}#calDlg .calf button{flex:1 1 calc(50% - 3px);min-height:44px;padding:2px 4px;font-size:15px;line-height:1.25;white-space:nowrap}@media(min-width:560px){#calDlg .calf button{flex:1 1 0}}
+.full .cal td{height:max(58px,calc((100dvh - 215px) / var(--rows)))}}@media(max-width:719px) and (max-height:600px){#calDlg .swh{display:none}}`;
 
 // 팀 색. 1부에 늘 있는 팀은 차례대로, 다른 팀은 이름으로 정해져서 언제나 같은 색이에요. 모두 흰 글씨가 잘 보이는 색
 const BASE = ["#1864ab", "#2b7a35", "#862e9c", "#b04a00", "#0b7285", "#c2255c"], MORE = ["#5f3dc4", "#6b5900", "#495057", "#7a3b1d"];
