@@ -522,7 +522,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 
 <!-- 캘린더: 오픈마이크 날짜와 생일. 속은 cal.js 가 채워요 -->
 <dialog id="calDlg" aria-labelledby="calT"><div class="dl">
-  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">옆으로 밀면 달이 넘어가요</p>
+  <div class="calh"><button type="button" id="calP" aria-label="이전 달">‹</button><h2 id="calT" aria-live="polite"></h2><button type="button" id="calN" aria-label="다음 달">›</button></div><p class="swh" aria-hidden="true">날짜를 밀면 다른 달, 왼쪽 끝에서 밀면 뒤로</p>
   <div class="calb"><table class="cal" id="calG" aria-labelledby="calT"></table>
   <ul class="call" id="calL"></ul>
   <details class="fold" id="calR" hidden><summary>🥁 팀 연습 모아 보기 <small id="calRN"></small></summary><ul id="calRL"></ul></details></div>
@@ -1514,9 +1514,9 @@ async function start() {
     a.nextElementSibling.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   // 화살표로 넘기는 곳을 손가락으로도: el 을 옆으로 밀면 앞 단추(back)나 다음 단추(next)를 누른 것과 같아요. 끝이라 단추가 꺼져 있으면 그대로예요
-  const EDGE = 24; // 화면 왼쪽 끝. 여기서 밀기 시작하면 달 그림 위라도 뒤로 가요
+  const EDGE = 24; // 화면 왼쪽 끝. 여기서 밀기 시작하면 달 그림이나 달력 위라도 뒤로 가요
   function swipe(el, back, next, move = el) {
-    let p = null; el.addEventListener("touchstart", e => { p = e.touches.length === 1 && !(el === monEl && e.touches[0].clientX < EDGE) && !e.target.closest("input, select, textarea") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    let p = null; el.addEventListener("touchstart", e => { p = e.touches.length === 1 && !(el.matches(".mon, #calG") && e.touches[0].clientX < EDGE) && !e.target.closest("input, select, textarea") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
     el.addEventListener("touchcancel", () => { p = null; });
     el.addEventListener("touchend", e => {
       if (!p) return; const t = e.changedTouches[0], dx = t.clientX - p.x, dy = t.clientY - p.y, b = dx < 0 ? next : back; p = null;
@@ -1525,8 +1525,13 @@ async function start() {
     }, { passive: true });
   }
   const monEl = document.querySelector(".mon"); swipe(monEl, $("prevM"), $("nextM"), monEl.querySelector("div"));
-  swipe($("calDlg"), $("calP"), $("calN"), $("calG")); swipe($("prDs"), $("prMp"), $("prMn"), $("prG"));
-  // 화면을 오른쪽으로 밀면 뒤로, 왼쪽으로 밀면 1부 → 2부 → 후기 → 무대 뒤 수다. 달 그림과 창(캘린더, 사진) 위에서는 달과 사진이 넘어가요
+  swipe($("calG"), $("calP"), $("calN")); swipe($("prDs"), $("prMp"), $("prMn"), $("prG"));
+  // 캘린더: 날짜 칸을 밀면 달이 넘어가고, 왼쪽 끝이나 날짜 칸 밖(제목, 일정 목록)에서 오른쪽으로 밀면 닫혀서 보던 화면으로
+  let cs = null;
+  $("calDlg").addEventListener("touchstart", e => { const t = e.touches[0]; cs = e.touches.length === 1 && (t.clientX < EDGE || !e.target.closest("#calG")) && !(visualViewport?.scale > 1.01) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  $("calDlg").addEventListener("touchcancel", () => { cs = null; });
+  $("calDlg").addEventListener("touchend", e => { if (!cs) return; const t = e.changedTouches[0], dx = t.clientX - cs.x, dy = t.clientY - cs.y; cs = null; if (dx >= 80 && Math.abs(dy) <= dx * .6) $("calDlg").close(); }, { passive: true });
+  // 화면을 오른쪽으로 밀면 뒤로, 왼쪽으로 밀면 1부 → 2부 → 후기 → 무대 뒤 수다. 달 그림과 사진 위에서는 달과 사진이 넘어가요
   let sw = null;
   addEventListener("touchstart", e => {
     const t = e.touches[0], g = e.target; sw = null;
