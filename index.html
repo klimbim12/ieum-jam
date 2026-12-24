@@ -315,6 +315,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .adm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}.adm input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
 .adm .ntop{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}.ntop input{flex:none;width:22px;height:22px;accent-color:var(--acc)}#ntList li>span:first-child{flex:1 1 12em;overflow-wrap:anywhere}#ntList small{display:block;color:var(--mute)}#ntList button{min-height:40px}
 .adm button:disabled{opacity:.4;cursor:default}
+/* 관리자 화면의 메뉴 고치기 (menu.js) */
+#meL{list-style:none;margin:0;padding:0;display:grid}#meL li{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;gap:0 6px;align-items:center;border-top:1px solid var(--line);padding:4px 0;background:var(--card);transition:none}#meL .grip{margin:0;min-width:40px;min-height:44px;display:grid;place-items:center;padding:0;font-size:20px}
+#meL li>.ghost{min-height:44px;padding:0;font-size:14px}#meL .mrn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0;text-align:left;font:inherit;font-size:16px;color:inherit;overflow-wrap:anywhere}#meL .g .mrn{font-weight:700}#meL .mrn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}#meL .mrn small{flex:none;font-size:12px;font-weight:400;border:1px solid var(--line);border-radius:6px;padding:0 5px}
+#admMenu .row{position:sticky;bottom:0;z-index:2;background:var(--card);margin:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}#meL .ch{margin-left:26px}#meL .off .mrn>span{color:var(--mute);text-decoration:line-through}#meL .mre{grid-column:1/-1;display:grid;gap:4px;padding:4px 0 10px}#meL li.dragging{background:var(--bg);opacity:.92}
 /* 오른쪽 위 내 메뉴. 머리(header)는 테마 그림 때문에 넘친 것을 잘라서, 머리 바로 앞에 높이 0 으로 두고 겹쳐 놓아요. --top 은 머리 위쪽 여백에 맞춘 자리 */
 .acct{--top:8px;position:relative;z-index:6;height:0;max-width:1272px;margin:0 auto}.acct:has(~header #art){--top:30px}.acct:has(~header #lights){--top:56px}
 .acts{position:absolute;right:16px;top:var(--top);display:flex;gap:6px}
@@ -342,11 +346,11 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .ph #ban:not([hidden]):has(+#roll:not([hidden])){padding-bottom:0}.ph #ban:not([hidden]):has(+#roll:not([hidden])) .ban{border-radius:14px 14px 0 0}.ph #roll{margin:4px 12px 8px;border-radius:14px}.ph #ban:not([hidden])+#roll{margin-top:0;border-radius:0 0 14px 14px}
 #menuDlg[open]{position:fixed;inset:0 0 0 auto;width:min(420px,100%);height:100%;max-width:none;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain;display:flex;flex-direction:column}@media(max-width:719px){#menuDlg[open]{width:100%}}
 .mnh{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px 22px;background:var(--card);border-bottom:1px solid var(--line)}.mnh h2{margin:0;font:400 26px/1.2 "Black Han Sans",sans-serif}.mnh button{width:48px;height:48px;display:grid;place-items:center}
-.mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden]))){display:none}
+.mnb{padding:6px 22px calc(28px + env(safe-area-inset-bottom))}.mng{padding:12px 0;border-bottom:1px solid var(--line)}.mng:not(:has(>:is(button,a):not([hidden],.mnoff))),.mng.gone,.mng>.mnoff{display:none}.mng>:is(button,a):not(.mnt) svg{display:none}
 .mng h3{margin:0;font-size:18px;line-height:1.4}.mnf{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 8px 0 0;border-radius:10px;text-align:left;font:inherit;color:inherit}
 /* 묶음 제목을 누르면 접고 펼쳐요. 접힌 묶음에 새 글이 있으면 제목에 점을 찍어요 */
-.mnf::after{content:"";order:2;flex:none;width:8px;height:8px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mnf[aria-expanded=false]::after{transform:translateX(-2px) rotate(-45deg)}.mng.shut>:is(button,a){display:none}.mng.shut:has(>[aria-current]) .mnf{color:var(--acc)}.mng.shut:has(>button:not([hidden]) em:not(:empty)) .mnf::before{content:"";order:1;width:8px;height:8px;border-radius:50%;background:#e03131}
-.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mnf{min-height:36px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}#side .mng>[aria-current]::before{left:16px}
+.mnf::after{content:"";order:2;flex:none;width:8px;height:8px;margin:0 6px 0 auto;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mnf[aria-expanded=false]::after{transform:translateX(-2px) rotate(-45deg)}.mng.shut>:is(button,a){display:none}.mng.shut:has(>[aria-current]) .mnf{color:var(--acc)}.mng.shut:has(>button:not([hidden],.mnoff) em:not(:empty)) .mnf::before{content:"";order:1;width:8px;height:8px;border-radius:50%;background:#e03131}
+.mng>.mnt{padding-left:0;gap:12px;font-size:18px;font-weight:700}.mng>.mnt[aria-current]{color:var(--acc)}.mng>.mnt::before{display:none}.mnt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#side .mnb{padding:20px 14px 24px 18px}#side .mng{padding:8px 0;border:0}#side .mng h3,#side .mng>.mnt{font-size:16px}#side .mnf{min-height:36px}#side .mng>:is(button,a){min-height:38px;font-size:15px;padding-left:34px}#side .mng>.mnt{padding-left:0}.mng>.mnt:not(:has(svg)),#side .mng>.mnt:not(:has(svg)){padding-left:34px}#side .mng>[aria-current]::before{left:16px}
 .mng>:is(button,a){display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 8px 0 42px;border-radius:10px;text-align:left;font-size:17px;color:var(--ink);text-decoration:none;position:relative}.mng>[aria-current]{font-weight:700}.mng>[aria-current]::before{content:"";position:absolute;left:20px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .mng em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc)}@media(hover:hover){.mng>:is(button,a):hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 #fiL{max-height:60vh;overflow:auto;overscroll-behavior:contain}#fiL h3{font-size:15px;margin:14px 0 4px}#fiL h3 small{color:var(--mute);font-weight:400}#fiL mark{background:var(--accbg);color:inherit;border-radius:3px}
@@ -486,15 +490,15 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
 
-<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 묶음 제목은 h3 안의 .mnf 단추예요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요 -->
+<!-- 전체 메뉴. 휴대폰은 세 줄 단추로 열고(#menuDlg), 넓은 화면에서는 같은 메뉴를 왼쪽(#side)으로 옮겨 늘 보여 줘요. 묶음 제목은 h3 안의 .mnf 단추예요. 줄을 더할 때는 .mng 안에 단추를 넣고 data-mn 이름을 mnGo 에 적어요. 보이는 줄이 없는 묶음은 저절로 숨어요. 순서와 이름은 운영자가 관리자 화면에서 바꿀 수 있어요(menu.js). 새 묶음이나 링크에는 겹치지 않는 data-k 이름표를 달아요 -->
 <div id="side"></div>
 <button type="button" class="edge" id="edgeL" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="edge" id="edgeR" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
   <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
-  <section class="mng"><h3><button type="button" class="mnf" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="om" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="st" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
+  <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 운영자에게만 보여요" hidden></span></p>
 </nav></dialog>
@@ -675,6 +679,12 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
     <p class="hint" id="dayInfo" role="status"></p>
     <div class="row"><button type="button" class="ghost" id="dayBase">원래 날짜로</button><button class="pri" id="dayOk">날짜 바꾸기</button></div>
   </form></details>
+  <details class="adm" id="admMenu" hidden><summary><b>☰ 메뉴 고치기</b><span id="meS"></span></summary><div>
+    <p class="hint">▲▼를 누르거나 ≡를 끌어서 옮겨요. 이름을 누르면 이름을 바꾸거나 메뉴에서 숨길 수 있어요. 휴대폰 맨 위의 1부, 2부, 시락실, 캘린더 단추는 그대로예요.</p>
+    <ul id="meL"></ul>
+    <p class="hint" id="meN" role="status"></p>
+    <div class="row"><button type="button" class="ghost" data-me="reset">처음대로</button><button type="button" class="pri" data-me="save">저장하기</button></div>
+  </div></details>
   <details class="adm" id="admHol" hidden><summary><b>🎌 캘린더 공휴일</b><span id="hoS"></span></summary><form id="hoForm">
     <p class="hint">공휴일과 대체공휴일은 저절로 나와요. 정부가 새로 정한 임시공휴일이나 선거일만 여기서 더해 주세요.</p>
     <ul class="my" id="hoList"></ul>
@@ -799,7 +809,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.199 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.200 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -830,7 +840,7 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
@@ -839,7 +849,8 @@ async function start() {
     import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=5").catch(e => { console.error(e); return null; }),
-    import("./album.js?v=5").catch(e => { console.error(e); return null; })
+    import("./album.js?v=5").catch(e => { console.error(e); return null; }),
+    import("./menu.js?v=1").catch(e => { console.error(e); return null; })
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -873,6 +884,7 @@ async function start() {
   const BASE = { "2027-12": 17 }, lastDay = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
   const okDay = (k, d) => Number.isInteger(d) && d >= 1 && d <= lastDay(k);
   let days = {}; try { days = JSON.parse(localStorage.getItem("om-days")) || {}; } catch (e) {}
+  let menuSet = null; try { menuSet = JSON.parse(localStorage.getItem("om-menu")); } catch (e) {} // 운영자가 고친 메뉴(months/menu). 다음에 열 때 바로 그 모습이게 적어 둬요
   const dateOf = (k, d) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const baseDay = k => BASE[k] || 22 + (12 - dateOf(k, 1).getUTCDay()) % 7;
   const openDay = k => dateOf(k, okDay(k, days[k]) ? days[k] : baseDay(k));
@@ -1207,7 +1219,8 @@ async function start() {
   function watchDays() {
     unDays = onSnapshot(collection(db, "months"), snap => {
       if (snap.metadata.fromCache) return;
-      const home = month === defMonth(); days = {};
+      const home = month === defMonth(); days = {}; menuSet = snap.docs.find(d => d.id === "menu")?.data().menu || null;
+      try { menuSet ? localStorage.setItem("om-menu", JSON.stringify(menuSet)) : localStorage.removeItem("om-menu"); } catch (e) {}
       snap.forEach(d => { if (okDay(d.id, d.data().day)) days[d.id] = d.data().day; });
       try { localStorage.setItem("om-days", JSON.stringify(days)); } catch (e) {}
       // 첫 화면을 보고 있었다면 새 날짜에 맞는 달로 옮겨요. 무언가 쓰던 중이면 그대로 둬요
@@ -1218,6 +1231,7 @@ async function start() {
   const setHtml = (el, h) => { if (el._h !== h) { const v = el.value; el._h = h; el.innerHTML = h; if (v !== undefined) { el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; } } }; // 고르던 것은 그대로 둬요
   function drawAdmin() {
     if (!admin || !$("admDlg").open) return;
+    $("admMenu").hidden = !menu; menu?.draw();
     const wait = notices === null;
     $("admOld").hidden = !wait;
     const md = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, ""), nl = wait ? [] : allNotices().filter(n => noticeAt(n) !== "over"); // 배너로 떠 있거나 뜰 것만. 나머지는 게시판에서 고쳐요
@@ -2299,11 +2313,12 @@ async function start() {
   const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, n: () => land("n"), about: () => $("aboutBtn").click(),
     g: () => land("g"), s: () => land("s"), a: () => land("a") };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
+  var menu = MN && MN.makeMenu({ nav, box: $("meL"), note: $("meN"), sum: $("meS"), esc, fail, tell: () => ok("메뉴를 바꿨어요"), save: v => v ? setDoc(doc(db, "months", "menu"), { menu: v }) : deleteDoc(doc(db, "months", "menu")) });
   // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
   let shut = []; try { shut = JSON.parse(localStorage.getItem("om-shut")) || []; } catch (e) {}
-  const foldName = b => b.textContent.trim(), fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
+  const foldName = b => b.dataset.k, fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
   nav.querySelectorAll(".mnf").forEach(b => {
-    fold(b, Array.isArray(shut) && shut.includes(foldName(b)));
+    fold(b, Array.isArray(shut) && (shut.includes(foldName(b)) || shut.includes(b.textContent.trim())));
     b.onclick = () => { fold(b, b.getAttribute("aria-expanded") === "true"); try { localStorage.setItem("om-shut", JSON.stringify([...nav.querySelectorAll(".mnf[aria-expanded=false]")].map(foldName))); } catch (e) {} };
   });
   // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
@@ -2316,7 +2331,7 @@ async function start() {
   document.querySelector(".logo").onclick = () => { meOpen(false); if (lounge?.ready()) goPart("l"); scrollTo(0, 0); };
   $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) mnGo[b.dataset.q](); });
   function drawMenu() {
-    setPhone();
+    setPhone(); menu?.show(menuSet, !!me);
     const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
     const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
