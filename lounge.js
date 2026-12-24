@@ -55,7 +55,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   const when = t => { const d = new Date(ms(t)), n = new Date(); return (d.getFullYear() === n.getFullYear() ? "" : d.getFullYear() + "/") + `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
   // 하루가 안 지난 글은 "13분 전", 그 뒤에는 날짜로. 1분마다 다시 그려요
   const ago = t => { const m = Math.floor((Date.now() - ms(t)) / 6e4), s = m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : when(t); return `<time title="${when(t)}">${s}</time>`; };
-  const who = (u, n) => face(u, n) || `<i class="lgi" style="width:${n}px;height:${n}px;font-size:${Math.round(n * .45)}px" aria-hidden="true">${esc([...nm(u)][0])}</i>`;
+  const who = (u, n, plain) => face(u, n, plain) || `<i class="lgi" style="width:${n}px;height:${n}px;font-size:${Math.round(n * .45)}px" aria-hidden="true">${esc([...nm(u)][0])}</i>`;
   // 글을 조각으로: 주소, @회원 이름, #해시태그, 나머지. 이름에는 띄어쓰기가 있을 수 있어서 회원 이름과 견주어 가장 긴 것을 골라요
   function bits(x) {
     const l = Object.entries(names()).filter(e => e[1]).sort((a, b) => b[1].length - a[1].length), out = [];
@@ -308,7 +308,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     const k = m[1].toLowerCase(), l = Object.entries(names()).filter(([u, n]) => n && u !== me && n.toLowerCase().includes(k)).sort((a, b) => b[1].toLowerCase().startsWith(k) - a[1].toLowerCase().startsWith(k) || a[1].localeCompare(b[1], "ko"));
     if (!l.length) return noPick();
     pickAt = { f, from: end - m[1].length, end };
-    picker.innerHTML = l.map(([u, n], i) => `<button type="button" role="option" tabindex="-1" aria-selected="${!i}" data-n="${esc(n)}">${who(u, 30)}<span>${esc(n)}</span></button>`).join("");
+    picker.innerHTML = l.map(([u, n], i) => `<button type="button" role="option" tabindex="-1" aria-selected="${!i}" data-n="${esc(n)}">${who(u, 30, true)}<span>${esc(n)}</span></button>`).join("");
     if (f.closest(".lga")) f.closest(".lga").append(picker); else (f.closest(".lgw") || f).after(picker);
     picker.scrollTop = 0;
   }

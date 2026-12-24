@@ -774,7 +774,7 @@ const START = "2027-01";           // 이 달부터 모집판 시작
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.187 (2026-12-24)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.188 (2026-12-24)"; // 고칠 때마다 올려요
 const V = "13.4.0";
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
@@ -809,9 +809,9 @@ async function start() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    import("./mile.js?v=5").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
-    import("./cal.js?v=10").catch(e => { console.error(e); return null; }),
-    import("./lounge.js?v=12").catch(e => { console.error(e); return null; }),
+    import("./mile.js?v=6").catch(e => { console.error(e); return null; }), // 못 불러와도 이음은 그대로 열려요
+    import("./cal.js?v=11").catch(e => { console.error(e); return null; }),
+    import("./lounge.js?v=13").catch(e => { console.error(e); return null; }),
     import("./sirak.js?v=2").catch(e => { console.error(e); return null; }),
     import("./bye.js?v=2").catch(e => { console.error(e); return null; })
   ]);
@@ -2337,9 +2337,9 @@ async function start() {
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
-  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
+  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
     go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : "1"); } }), mileT;
-  function face(u, size) { return mile?.face(u, size) || ""; }
+  function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
   // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요
   function tellMile() {
     if (!mile) return;
