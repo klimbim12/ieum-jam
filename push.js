@@ -4,7 +4,7 @@
 // 알림의 말과 눌렀을 때 가는 곳은 sw.js 에 있어요
 const KEY = "om-push", DAY = 864e5;
 
-// url: 보내는 프로그램 주소, sdk: Firebase 버전, changed(): 켜짐이 바뀌었을 때
+// url: 보내는 프로그램 주소, sdk: Firebase 알림 도구 주소, changed(): 켜짐이 바뀌었을 때
 export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed }) {
   let me = null, busy = false, blocks = null, msg = "";
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -21,7 +21,7 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     const r = await (await fetch(url, { method: "POST", keepalive: true, body: JSON.stringify({ a, t: await u.getIdToken(), ...more }) })).json();
     if (!r.ok) throw new Error("알림 프로그램이 받아 주지 않았어요"); return r;
   }
-  const kit = async () => { const M = await import(`https://www.gstatic.com/firebasejs/${sdk}/firebase-messaging.js`); return [M, M.getMessaging(app)]; };
+  const kit = async () => { const M = await import(sdk); return [M, M.getMessaging(app)]; };
   async function join() { // 기기 번호를 받아서 프로그램에 알려요. 번호는 가끔 바뀌어요
     const u = me, was = read(), [M, m] = await kit(), reg = await within(navigator.serviceWorker.ready, 10000);
     const d = await M.getToken(m, { serviceWorkerRegistration: reg }); if (!d) throw new Error("기기 번호를 받지 못했어요");
