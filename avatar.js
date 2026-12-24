@@ -316,7 +316,7 @@ const attr=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 export const whoFace=(html,id,name,plain)=>html.replace("<img ",`<img data-who="${attr(id)}" ${plain?"":`role="button" tabindex="0" aria-label="${attr(name?name+" 님 ":"")}캐릭터 크게 보기" `}`);
 const SEECSS=`<style>[data-who][role=button]{cursor:pointer}[data-who][role=button]:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
 #avSee{border:0;padding:0;border-radius:22px;overflow:hidden;width:min(360px,100vw - 32px);max-height:calc(100dvh - 32px);background:#16171c;color:#fff}#avSee::backdrop{background:#000a}
-#avSee .sceneBox{position:relative;height:min(420px,100dvh - 120px);overflow:hidden}#avSee .av-bg{position:absolute;inset:0;width:100%;height:100%}#avSee .av{position:absolute;inset:12px 0 8px;width:100%;height:calc(100% - 20px)}
+#avSee .sceneBox{position:relative;height:min(420px,100dvh - 120px);overflow:hidden}#avSee .av-bg{position:absolute;inset:0;width:100%;height:100%}#avSee .av{position:absolute;inset:12px 14px 8px;width:calc(100% - 28px);height:calc(100% - 20px);overflow:visible}
 #avSee .nameBar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px}#avSee h2{margin:0;flex:1;min-width:0;font:700 20px/1.3 "Noto Sans KR",system-ui,sans-serif;overflow-wrap:anywhere;color:#fff}
 #avSee button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:#16171c;font:700 16px/1 "Noto Sans KR",system-ui,sans-serif;cursor:pointer}</style>`;
 // look(회원) 은 저장된 캐릭터를, name(회원, 그림) 은 이름을 돌려줘요. 이름과 캐릭터만 보여요
