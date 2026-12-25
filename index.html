@@ -58,6 +58,7 @@ header .wrap{padding:0}
 .login{background:#fff;color:#16171c;font-weight:700;padding:0 20px;display:inline-flex;align-items:center;gap:10px}
 .gate{text-align:center;padding:48px 0}
 .gate p{color:var(--mute)}
+.gate .gadr{margin-top:14px;word-break:keep-all}.gadr b{color:var(--ink);white-space:nowrap}#loginBtn[hidden]+.gadr{display:none}
 .gjoin{max-width:400px;margin:0 auto;display:grid;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
 .gjoin h2{margin:0;font-size:21px}.gjoin p{margin:0}.gjoin label{font-weight:700;display:grid;gap:6px}.gjoin #joinQ{display:grid;gap:14px}.gjoin label{overflow-wrap:anywhere}.gjoin #joinQ input{font-size:22px;letter-spacing:.2em;text-align:center;font-weight:700}.gate .joinE{color:var(--acc);font-weight:700}.joinE:empty{display:none}
 /* 저장되지 않은 것이 있을 때 맨 위에 뜨는 안내 (popover 라서 열린 창보다도 위에 보여요) */
@@ -532,6 +533,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="gate" id="gate">
     <p id="gateMsg">불러오는 중…</p>
     <button class="login" id="loginBtn" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.7 28.2a13 13 0 0 1 0-8.4v-5.7H4.4a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.4 14.1l7.3 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>Google로 계속하기</button>
+    <p class="hint gadr">구글 화면에 나오는 <b>klimbim12.github.io</b>는 이음 주소예요.</p>
     <!-- 처음 온 분: 가입 질문. 질문과 답은 관리자 화면에서 정하고, 맞는지는 보안 규칙이 확인해요. 이 파일에는 질문도 답도 적지 마세요 (누구나 볼 수 있어요) -->
     <form id="joinForm" class="gjoin" hidden>
       <h2>이음에 처음 오셨네요</h2>
@@ -983,7 +985,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.227 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.228 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
