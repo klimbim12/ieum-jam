@@ -1,9 +1,12 @@
 // 월별 테마: 보고 있는 달에 따라 배경, 그림, 글씨 색이 바뀌어요 (모양은 theme.css)
 // 예약: 그림(art)과 내리는 것(fall), 전구(lights)는 앱의 첫 화면이 그 달로 넘어가는 날(앞 달 오픈마이크 4일 뒤 화요일 0시)부터 보여요. 그전에는 그 달의 배경색과 글씨 색만 입혀요
+// 규칙: "이음" 글자는 첫 화면, 휴대폰 맨 윗줄, 컴퓨터 제목에서 늘 같은 바탕과 색이에요. 달 테마든 며칠만 쓰는 이벤트 테마든 아래 look() 한곳에서 나와 저절로 맞으니, 테마마다 이음 색을 따로 적지 않아요
+// 이벤트 테마 더하기: THEMES 에 이름으로 한 덩어리(예: "스승의 날": { color: {…}, art: … }), DAYS 에 날짜와 그 이름(예: "05-15": "스승의 날")을 적어요
 // THEMES 에 달 번호로 하나씩 있어요. "2027-01" 처럼 해까지 적은 것은 그해 그 달에만 먼저 써요. 한 달만 바꾸려면 그 달 덩어리만 고치고, 지우면 그 달은 원래 모습이에요
 //   color: stage 머리 배경, h… 머리 글씨와 버튼, bg·ink·mute·pacc 바탕과 그 위 글씨, card·c… 카드, teal 확정 색
 //   fall: 머리에 내리는 것 (FALL), lights: 맨 위 전구 색, dark: 카드까지 어두운 달
 //   splash: 이음을 여는 첫 화면을 따로 꾸밀 때. color 는 글자와 바탕 색, art 는 화면 가득 까는 그림 (없으면 그 달 머리 색만). art 가 있는 달은 넘어가는 효과 없이 바로 메인 화면이 나와요
+//     bar 는 맨 위 이음 글자 뒤에 까는 첫 화면 그림 조각 (없으면 바탕 색만). color 를 따로 적으면 컴퓨터에서는 이음 글자가 그 색 액자에 담겨요
 //   sky: 머리 전체에 까는 그림 (글씨 뒤라서 바탕과 비슷한 색만)
 //   art: 머리 아래쪽 그림 (1200×200, 휴대폰에서는 가운데 700쯤만 보여요)
 {
@@ -77,7 +80,9 @@
       bg: "#fbf1dc", ink: "#2a2440", mute: "#625a70", pacc: "#8f2f08",
       card: "#fff", cink: "#1b2a50", cmute: "#5a6684", cline: "#ecdfc4", cacc: "#23479c", caccink: "#fff", cbg: "#fdf8ec", teal: "#14757a" },
       // 이음을 여는 첫 화면: 방의 창밖에 보이는 별밤을 화면 가득
-      splash: { color: { stage: "#172a61", hink: "#fffbe9", hacc: "#ffdf57", n1: "#ffb27a", n2: "#a5dcef" },
+      splash: { color: { stage: "#172a61", hink: "#fffbe9", hacc: "#ffdf57", n1: "#ffb27a", n2: "#a5dcef", haccink: "#14264f" },
+        // 맨 위 이음 글자 뒤에 까는 별밤 조각 (휴대폰 맨 윗줄, 컴퓨터는 벽에 건 액자)
+        bar: () => `<svg viewBox="0 0 400 64" preserveAspectRatio="xMidYMid slice">${brush(150,-10,-6,420,76,[[150,30,46,1.2],[330,40,40,-1]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],26,5)}${[[161,7,.26],[239,57,.24],[108,40,.36],[384,12,.34]].map(a=>nstar(...a)).join("")}</svg>`,
         art: () => `<svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice"><rect x="-800" width="2400" height="800" fill="#172a61"/>`+brush(620,-20,-20,840,640,[[270,190,90,1.6],[420,390,170,.8],[640,480,100,-1.4],[120,470,90,1.2]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],62,12)
           +brush(170,-20,500,840,130,[[590,585,54,-.5]],(x,y,r)=>{const d=Math.abs(y-572-24*Math.sin(x/95));return d<22?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:d<44?["#4a78bd","#3a64a8"][Math.floor(r*2)]:0},46,9)
           +glow(272,196,8,58,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8","#9cc3d8"],8)+moon(520,212,.92)
@@ -136,7 +141,7 @@
       art: () => C(840,50,34,"#ffd75e")+C(840,50,48,"#ffd75e",'opacity=".25"')+P("M0 96Q50 84 100 96T200 96T300 96T400 96T500 96T600 96T700 96T800 96T900 96T1000 96T1100 96T1200 96V201H0Z","#2a9cc4")+G(520,116,1.2,P("M-40-6H44L30 14H-26Z","#fff")+P("M20-6H44L30 14H16Z","#c9dce4")+P("M2-12V-74C-24-56-32-30-34-12Z","#ff6b4a")+P("M8-12V-64C26-46 30-28 32-12Z","#fff")+L("M5-8V-76","#6a4630",3))+lighthouse(370,126,.85)+gull(620,34,1)+gull(664,48,.7)+P("M0 134Q60 118 120 134T240 134T360 134T480 134T600 134T720 134T840 134T960 134T1080 134T1200 134V201H0Z","#5cc3dd")+P("M0 164Q75 146 150 164T300 164T450 164T600 164T750 164T900 164T1050 164T1200 164V201H0Z","#a6e3ee")+base },
     // 8월 한여름 밤 불꽃
     8: { fall: "반짝", dark: true, color: {
-      n1: "#ffd75e", n2: "#7fdcd0", b1: "#ffd75e", stage: "#1d1547", hink: "#fff3fa", hsub: "#d8cdf0", hacc: "#ff9fc0", haccink: "#3a0a20", hbtn: "#33286b", hbtnink: "#fff3fa", hon: "#fff3fa", honink: "#281d5a",
+      n1: "#ffd75e", n2: "#7fdcd0", stage: "#1d1547", hink: "#fff3fa", hsub: "#d8cdf0", hacc: "#ff9fc0", haccink: "#3a0a20", hbtn: "#33286b", hbtnink: "#fff3fa", hon: "#fff3fa", honink: "#281d5a",
       bg: "#281e58", ink: "#fff3fa", mute: "#cdc2ea", pacc: "#ff9fc0",
       card: "#372b73", cink: "#fff3fa", cmute: "#cdc2ea", cline: "#51459a", cacc: "#ff9fc0", caccink: "#3a0a20", cbg: "#2d2263", teal: "#7fdcd0" },
       art: () => stars("#fff",20)+burst(600,62,56,"#ff9fc0")+burst(380,72,42,"#ffd75e")+burst(810,70,46,"#8fe3ff")+burst(480,40,24,"#c9a6ff")+P("M0 150H70V128H130V144H210V118H260V140H330V126H380V146H470V132H520V150H640V130H690V144H770V120H820V142H900V128H960V148H1050V124H1110V146H1200V201H0Z","#120c30")+many(26,i=>`<rect x="${20+i*46}" y="${152+i%3*6}" width="5" height="6" fill="#ffd75e" opacity=".8"/>`)+P("M0 172H1200V201H0Z","#3b2f7a")+many(9,i=>L(`M${330+i*64} ${180+i%2*7}h34`,["#ff9fc0","#ffd75e","#8fe3ff"][i%3],2.5))+base },
@@ -168,29 +173,36 @@
 
   // 며칠만 쓰는 테마: 한국 날짜 → THEMES 의 이름. 그날은 어느 달을 봐도 이 테마이고, 다음 날 0시에 저절로 돌아와요
   const DAYS = { "2026-12-24": 12, "2026-12-25": 12 };
-  const today = () => DAYS[new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)];
+  const kday = at => new Date(at + 9 * 36e5).toISOString().slice(0, 10), event = day => DAYS[day] || DAYS[day.slice(5)];
+  // 그날 그 달에 쓸 테마 이름. 이벤트가 먼저, 그다음 해까지 적은 달, 그다음 달 번호
+  const pick = (day, month) => event(day) || (THEMES[month] ? month : Number(month.slice(5)));
+  // 이음 글자의 바탕과 색. 첫 화면과 맨 위가 모두 이것만 써요. 안 적은 색은 있는 색으로 채워요
+  const look = t => { const c = { ...t.color, ...t.splash?.color }; return { stage: c.stage, hink: c.hink, hacc: c.hacc, haccink: c.haccink || c.stage, n1: c.n1 || c.hacc, n2: c.n2 || c.hink }; };
 
-  // n1, n2: 이음 글자 그림의 음표 색(머리와 첫 화면 위). b1, b2 는 휴대폰 맨 윗줄(밝은 바탕) 위의 음표 색이고, 안 적으면 아래 색을 써요
-  for (const t of Object.values(THEMES)) t.color = { b1: "#b87400", b2: t.color.teal, ...t.color };
+  // color 의 n1, n2 는 이음 글자 그림의 음표 색이에요
 
   const bar = document.querySelector("meta[name=theme-color]"), barColor = bar.content;
   let now = "", last;
   // month: "2027-01" 같은 글자, open: 그 달이 시작됐는지 (아니면 색만). 달이나 예약 상태가 바뀔 때만 다시 그려요
   window.setTheme = (month, open) => {
     last = [month, open];
-    const day = today(), id = day || (THEMES[month] ? month : Number(month.slice(5))), t = THEMES[id], b = document.body;
-    if (day) open = true;
+    const day = kday(Date.now()), id = pick(day, month), t = THEMES[id], b = document.body;
+    if (event(day)) open = true;
     const key = t ? id + (open ? "" : " 색만") : "none";
     if (key === now) return;
     now = key;
-    document.querySelectorAll("#sky, #art, #fall, #lights").forEach(e => e.remove());
+    document.querySelectorAll("#sky, #art, #fall, #lights, .barS").forEach(e => e.remove());
     [...b.style].filter(k => k.startsWith("--t-")).forEach(k => b.style.removeProperty(k));
     b.toggleAttribute("data-theme-on", !!t);
     b.toggleAttribute("data-theme-dark", !!t?.dark);
-    bar.content = t ? t.color.stage : barColor;
+    const logo = t && look(t); // --t-l… 로 넣어요. 휴대폰 맨 윗줄은 이 바탕이라 상태 줄 색도 맞춰요
+    b.toggleAttribute("data-theme-frame", !!t?.splash?.color);
+    bar.content = t ? (innerWidth < 720 ? logo : t.color).stage : barColor;
     if (!t) return;
-    if (t.splash && open) window.splashSky?.(t.splash.color, t.splash.art);
+    window.splashSky?.(logo, open && t.splash?.art); // 첫 화면이 아직 떠 있으면, 적어 둔 것이 옛것이어도 지금 테마로
     for (const k in t.color) b.style.setProperty("--t-" + k, t.color[k]);
+    for (const [k, v] of Object.entries({ ls: "stage", li: "hink", la: "hacc", lk: "haccink", l1: "n1", l2: "n2" })) b.style.setProperty("--t-" + k, logo[v]);
+    if (open && t.splash?.bar) document.querySelectorAll(".acct, h1").forEach(e => e.insertAdjacentHTML("afterbegin", `<div class="barS" aria-hidden="true">${t.splash.bar()}</div>`));
     if (!open) return;
     const fall = t.fall ? `<div id="fall" aria-hidden="true">${many(innerWidth < 720 ? 16 : 30, i =>
       `<svg width="1" height="1" style="left:${(i * 61.8 + 7) % 100}%;top:${i * 37 % 92}%;opacity:${.35 + i % 4 * .12};--d:${15 + i * 7 % 12}s;--w:-${(i * 3.1).toFixed(1)}s;--x:${(i % 5 - 2) * 22}px"><g transform="scale(${.7 + i % 3 * .35})">${FALL[t.fall]}</g></svg>`)}</div>` : "";
@@ -202,9 +214,9 @@
   window.planSplash = home => {
     const plan = []; let was;
     for (let i = 0; i < 100; i++) {
-      const at = Date.now() + i * 864e5, day = new Date(at + 9 * 36e5).toISOString().slice(0, 10), m = home(Date.parse(day + "T00:00:00+09:00"));
-      const id = DAYS[day] || (THEMES[m] ? m : Number(m.slice(5))), t = THEMES[id], c = t?.splash?.color || t?.color;
-      if (id !== was) plan.push([day, c ? { stage: c.stage, hink: c.hink, hacc: c.hacc, n1: c.n1, n2: c.n2 } : {}, ...(t?.splash ? [t.splash.art()] : [])]);
+      const at = Date.now() + i * 864e5, day = kday(at), m = home(Date.parse(day + "T00:00:00+09:00"));
+      const id = pick(day, m), t = THEMES[id];
+      if (id !== was) plan.push([day, t ? look(t) : {}, ...(t?.splash?.art ? [t.splash.art()] : [])]);
       was = id;
     }
     try { localStorage.setItem("om-splash", JSON.stringify(plan)); } catch (e) {}
