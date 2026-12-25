@@ -392,10 +392,14 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .nt .act{display:flex;flex-wrap:wrap;gap:6px}.nt .act button{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-/* 이음 글자 그림의 색: 어두운 머리와 첫 화면 위에서는 머리 색(--t-h…), 휴대폰 맨 윗줄은 바탕 위 색. 달마다 theme.js 의 색을 따라요 */
-.ieum{--i1:var(--t-hink,#f6f4ef);--i2:var(--t-hacc,#ff5a36);--i3:var(--t-n1,#ffc94d);--i4:var(--t-n2,#1fa9a6)}.logo .ieum{--i1:var(--ink);--i2:var(--acc);--i3:var(--t-b1,#c98a00);--i4:var(--t-b2,#1fa9a6)}
+/* 이음 글자 그림의 색: 첫 화면, 휴대폰 맨 윗줄, 컴퓨터 제목이 늘 같아요. 달마다 theme.js 의 색(--t-l…)을 따르고, 테마가 읽히기 전에는 적어 둔 머리 색을 써요 */
+.ieum{--i1:var(--t-li,var(--t-hink,#f6f4ef));--i2:var(--t-la,var(--t-hacc,#ff5a36));--i3:var(--t-l1,var(--t-n1,#ffc94d));--i4:var(--t-l2,var(--t-n2,#1fa9a6))}
 .ieum .c1{fill:var(--i1);color:var(--i1)}.ieum .c2{fill:var(--i2);color:var(--i2)}.ieum .c3{color:var(--i3)}.ieum .c4{color:var(--i4)}
 h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display:block;height:50px}
+.ph .acct{background:var(--t-ls,#16171c)}.ph .acts>.act1{color:var(--t-li,#f6f4ef)}.ph #meBtn{background:var(--t-la,var(--acc));color:var(--t-lk,#fff)}
+/* 별밤 조각(theme.js 의 splash.bar): 휴대폰은 맨 윗줄 바탕, 컴퓨터는 벽에 건 액자 (splash.color 를 따로 적은 테마만) */
+.barS{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}.barS svg{display:block;width:100%;height:100%}.ph .acct>.barS,h1>.barS{display:block}
+[data-theme-frame]:not(.ph) h1{position:relative;isolation:isolate;padding:14px 24px 8px;background:var(--t-ls);border:8px solid #c98a2e;outline:4px solid #8a5a24;margin:4px 0 4px 4px;box-shadow:0 8px 14px #0003}[data-theme-frame]:not(.ph) h1 .ieum{height:92px;margin:0}
 /* 첫 화면(#splash): "이"와 "음"이 만나고 밑줄이 이어져요. 다 불러오면 그림이 통째로 맨 위 이음 자리로 날아가요(.out). 앱 아이콘과 같은 그림 */
 #splash{position:fixed;inset:0;z-index:1000;animation:spEnd .3s 12s forwards}/* 코드가 멈춰도 12초 뒤에는 걷혀요 */
 #splash::before{content:"";position:absolute;inset:0;background:var(--t-stage,#16171c);transition:background-color .5s}
@@ -434,11 +438,14 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   var sp = document.getElementById("splash"), ending = false, from = performance.now();
   window.splashOn = function () { return !!sp; };
   function gone() { if (!sp) return; sp.remove(); sp = null; document.dispatchEvent(new Event("splashend")); }
-  // 첫 화면 그림 깔기. 적어 둔 것(om-splash)이 있으면 처음부터, 없으면 theme.js 가 읽힌 다음에 불러요
+  // 첫 화면의 색과 그림. 적어 둔 것(om-splash)으로 처음부터 깔고, theme.js 가 읽히면 지금 테마로 한 번 더 맞춰요
   window.splashSky = function (c, art) {
-    if (!sp || ending || sp.querySelector("#spS")) return;
+    if (!sp || ending) return;
     for (var k in c) sp.style.setProperty("--t-" + k, c[k]);
-    sp.insertAdjacentHTML("afterbegin", '<div id="spS">' + art() + "</div>");
+    var was = sp.querySelector("#spS"), pic = art ? art() : "";
+    if (was && was.pic === pic) return;
+    if (was) was.remove();
+    if (pic) { sp.insertAdjacentHTML("afterbegin", '<div id="spS">' + pic + "</div>"); sp.firstChild.pic = pic; }
   };
   var plan = window.splashPlan; if (plan && plan[2]) window.splashSky(plan[1], function () { return plan[2]; });
   // 당겨서 새로고침하거나 게임에서 돌아온 때는 이미 쓰고 있던 중이라 보여 주지 않아요
@@ -946,7 +953,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=8"></script>
+<script src="theme.js?v=9"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -962,7 +969,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.222 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.224 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
