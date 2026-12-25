@@ -141,7 +141,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   }
   function askDel() {
     const p = list?.find(p => p.id === view); if (!p) return;
-    confirm("이 사진을 지워 달라고 할까요?", `올린 ${nm(p.u)} 님에게 쪽지가 가요. 쪽지에는 내 이름이 보여요.`, "쪽지 보내기", async () => {
+    confirm("이 사진을 지워 달라고 할까요?", `올린 ${nm(p.u)} 님에게 쪽지가 가요. 쪽지에는 내 닉네임이 보여요.`, "쪽지 보내기", async () => {
       const b = z("[data-a=req]"); b.disabled = true; b.textContent = "보내는 중…";
       await ask(p.id, p.u, name(monthOf(p))); if (view === p.id) { const did = asked(p.id); b.disabled = did; b.textContent = did ? "삭제 요청함" : "삭제 요청"; }
     });
