@@ -1,4 +1,4 @@
-// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v3)
+// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v4)
 // 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 그대로 인터넷에서 가져오고,
 // 인터넷이 끊겼을 때만 짧은 안내를 보여 줘요. (예전 안드로이드 Chrome은 fetch 처리기가 있어야 설치 가능)
 self.addEventListener("install", () => self.skipWaiting());
@@ -15,7 +15,12 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json().data || {}; } catch (x) {}
   const n = d.n || "이음 회원";
-  const [title, body] = { note: ["새 쪽지", `${n} 님이 쪽지를 보냈어요`], call: ["무대 뒤 수다", `${n} 님이 나를 불렀어요`], test: ["시험 알림", "알림이 잘 와요!"] }[d.k] || ["이음", "새 소식이 있어요"];
+  // 아이폰은 이 아래에 "from 이음"(manifest 의 name)을 붙이고, 아이콘은 홈 화면에 추가할 때 받은 것을 써요. 둘 다 여기서는 못 바꿔요
+  const [title, body] = {
+    note: [`💌 ${n} 님의 쪽지`, "새 쪽지가 도착했어요. 눌러서 읽어 보세요."],
+    call: [`🎵 ${n} 님이 불렀어요`, "무대 뒤 수다에서 나를 찾고 있어요."],
+    test: ["🎶 알림이 이어졌어요", "쪽지가 오거나 누가 부르면 이렇게 알려 드려요."]
+  }[d.k] || ["🎵 이음", "새 소식이 있어요. 눌러서 확인해 보세요."];
   e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png", tag: [d.k, d.u, d.id].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
 });
 // 누르면 열려 있는 이음으로, 없으면 새로 열어요. 게임을 하는 창은 건드리지 않아요

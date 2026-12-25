@@ -48,7 +48,7 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     else if (Notification.permission === "denied") body = p("이 기기에서 이음 알림이 막혀 있어요.") + p(ios
       ? "아이폰의 <b>설정 → 알림 → 이음</b>에서 <b>알림 허용</b>을 켜고 다시 와 주세요."
       : "주소창 왼쪽의 단추(앱이면 <b>휴대폰 설정 → 애플리케이션 → 이음 → 알림</b>)에서 알림을 <b>허용</b>으로 바꾸고 다시 와 주세요.");
-    else if (isOn()) { body = p("<b>✓ 이 기기에서 알림이 켜져 있어요.</b>"); btns = btn("off", "알림 끄기") + btn("test", "시험 알림 받기", "pri"); }
+    else if (isOn()) { body = p("<b>✓ 이 기기에서 알림이 켜져 있어요.</b>"); if (ios) body += p("알림에 이음 그림 대신 회색 글자가 나오면, 홈 화면의 이음을 지우고 Safari에서 다시 추가한 뒤 알림을 켜 주세요. 올린 글은 그대로 있어요.", "hint"); btns = btn("off", "알림 끄기") + btn("test", "시험 알림 받기", "pri"); }
     else { body = p("이음을 닫아 두어도 이 기기로 알려 드려요."); btns = btn("on", busy ? "켜는 중…" : "알림 켜기", "pri"); }
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
