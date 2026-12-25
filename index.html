@@ -16,7 +16,7 @@
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=7", album: "./album.js?v=5", menu: "./menu.js?v=1", push: "./push.js?v=1" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=8", album: "./album.js?v=5", menu: "./menu.js?v=1", push: "./push.js?v=1" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -504,7 +504,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <form id="joinForm" class="gjoin" hidden>
       <h2>이음에 처음 오셨네요</h2>
       <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
-      <label>이음에서 쓸 이름<input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="닉네임 또는 이름"></label>
+      <label id="joinRL" hidden>이름 <small>운영자만 볼 수 있어요</small><input id="joinR" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></label>
+      <label><span id="joinNT">이음에서 쓸 이름</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="닉네임 또는 이름"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
       <p class="joinE" id="joinE" role="alert"></p>
@@ -574,9 +575,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름<span id="abRnGet" hidden>, 가입할 때 적은 실제 이름</span>, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
-  <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
@@ -615,6 +616,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="hint" id="nameH">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
   <input id="nameIn" maxlength="12" required autocomplete="nickname" aria-describedby="nameErr">
   <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 이름이에요. 다른 이름을 적어 주세요.</p>
+  <!-- 실제 이름. 본인과 운영자만 읽어요 (realNames). 보안 규칙을 게시하기 전에는 안 보여요 -->
+  <label id="rnL" class="hint" hidden>실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="rnIn" maxlength="20" autocomplete="name" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -925,7 +928,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.218 (2026-12-25)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.219 (2026-12-25)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1113,9 +1116,12 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; jnQ = jnA = undefined; jnArmed = null; jnEdit = false; }
+  function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
+  // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
+  var realOk = false, realMine = "", reals = null, unReals = null;
+  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinR").required = realOk; $("joinNT").textContent = realOk ? "별명 (모두에게 보여요)" : "이음에서 쓸 이름"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1129,9 +1135,10 @@ async function start() {
       if (free) return enter(u);
       $("joinOut").hidden = false;
       if (j.data()?.x) { $("gateMsg").textContent = "이 계정으로는 이음에 들어올 수 없어요. 궁금한 점은 운영자에게 물어봐 주세요."; return; }
-      const ask = (await look("settings", "joinAsk")).data(); if (!here()) return;
+      const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
+      realOn(real);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
-      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? "이음에서 쓸 이름을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
+      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? realOk ? "이름과 별명을 적으면 바로 들어올 수 있어요." : "이음에서 쓸 이름을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
       $("joinAny").hidden = ask.all || ask.q.length < 2;
       $("joinQ").innerHTML = free1 ? `<input type="hidden" value="${free1}">` : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
       $("gateMsg").hidden = true; $("joinE").textContent = ""; $("joinForm").hidden = false;
@@ -1145,7 +1152,8 @@ async function start() {
   $("joinOut").onclick = () => A.signOut(auth);
   $("joinQ").oninput = () => { $("joinE").textContent = ""; };
   $("joinForm").onsubmit = async e => {
-    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
+    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), rn = $("joinR").value.trim(), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
+    if (realOk && !rn) { $("joinR").value = ""; $("joinE").textContent = "이름을 적어 주세요."; return $("joinR").focus(); }
     const say = t => { $("joinE").textContent = t; }, LATER = "오늘은 다섯 번 틀려서 더 답할 수 없어요. 내일 이 시간 뒤에 다시 해 주세요.", NEVER = "여러 번 틀려서 이 계정으로는 더 답할 수 없어요. 운영자에게 물어봐 주세요.";
     if (!c.some(Boolean)) return say("아는 질문에 숫자로 답해 주세요.");
     $("joinOk").disabled = true; say("");
@@ -1156,9 +1164,9 @@ async function start() {
       if (t > ALL) return say(NEVER);
       if (k > TRIES) return say(LATER);
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
-      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() });
+      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, at: serverTimestamp() });
       if (await b.commit().then(() => false, e => denied(e) === null)) { if ($("joinQ").querySelector("[type=hidden]")) return shutGate(u); const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
-      setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; }
+      if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
   };
@@ -1189,6 +1197,7 @@ async function start() {
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
+    F.getDoc(doc(db, "realNames", u.uid)).then(d => { if (me === u) realOn(d); }, () => {});
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -1415,6 +1424,7 @@ async function start() {
     const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = openAsk(d.data()) ? false : d.data() || null; drawJoins(); }, off);
     const b = onSnapshot(collection(db, "joins"), s => { joins = {}; s.forEach(d => joins[d.id] = d.data()); drawJoins(); }, off);
     unJoins = () => { a(); q(); b(); };
+    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; s.forEach(d => reals[d.id] = d.data().n); drawJoins(); }, () => { unReals = reals = null; });
   }
   function drawJoins() {
     const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
@@ -1430,7 +1440,8 @@ async function start() {
     const l = Object.keys(names).sort((a, b) => at(b) - at(a) || nm(a).localeCompare(nm(b), "ko")), out = Object.keys(joins).filter(u => joins[u].x);
     $("jnN").textContent = l.length + "명";
     $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 강제탈퇴로 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 강제탈퇴는 이음을 처음 만든 운영자만 할 수 있어요.";
-    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
+    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${reals ? reals[u] ? ` · ${esc(reals[u])}` : ` <small style="color:var(--mute)">· 이름 없음</small>` : ""}${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
+    if (reals) $("jnWho").textContent = "굵은 글씨는 별명, 그 옆은 실제 이름이에요. 실제 이름은 운영자에게만 보여요. " + $("jnWho").textContent;
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
@@ -1459,7 +1470,7 @@ async function start() {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
-    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
+    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
     commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요. 가입 질문의 답도 바꾸는 게 좋아요`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 가입 질문에 답하면 다시 들어올 수 있어요", true)).catch(fail); };
@@ -2387,7 +2398,7 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; $("rnIn").value = realMine; $("rnIn").required = !!realMine; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2761,6 +2772,8 @@ async function start() {
     if ((v !== names[me.uid] || dupName === me.uid) && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
     if (cal?.check() === false) return;
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return gateBack(me); return fail(er); }
+    const rn = $("rnIn").value.trim();
+    if (realOk && rn && rn !== realMine) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, at: serverTimestamp() }); realMine = rn; } catch (er) { return fail(er); }
     names[me.uid] = v; dupName = null; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };
