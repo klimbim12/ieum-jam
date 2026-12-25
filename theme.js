@@ -3,7 +3,7 @@
 // THEMES 에 달 번호로 하나씩 있어요. "2027-01" 처럼 해까지 적은 것은 그해 그 달에만 먼저 써요. 한 달만 바꾸려면 그 달 덩어리만 고치고, 지우면 그 달은 원래 모습이에요
 //   color: stage 머리 배경, h… 머리 글씨와 버튼, bg·ink·mute·pacc 바탕과 그 위 글씨, card·c… 카드, teal 확정 색
 //   fall: 머리에 내리는 것 (FALL), lights: 맨 위 전구 색, dark: 카드까지 어두운 달
-//   splash: 이음을 여는 첫 화면을 따로 꾸밀 때. color 는 글자와 바탕 색, art 는 화면 가득 까는 그림 (없으면 그 달 머리 색만)
+//   splash: 이음을 여는 첫 화면을 따로 꾸밀 때. color 는 글자와 바탕 색, art 는 화면 가득 까는 그림 (없으면 그 달 머리 색만). art 가 있는 달은 넘어가는 효과 없이 바로 메인 화면이 나와요
 //   sky: 머리 전체에 까는 그림 (글씨 뒤라서 바탕과 비슷한 색만)
 //   art: 머리 아래쪽 그림 (1200×200, 휴대폰에서는 가운데 700쯤만 보여요)
 {
@@ -76,7 +76,7 @@
       n1: "#9a5b00", n2: "#17706e", stage: "#b7caec", hink: "#14264f", hsub: "#2f4270", hacc: "#8f2f08", haccink: "#fff", hbtn: "#d8e3f7", hbtnink: "#14264f", hon: "#fff", honink: "#14264f",
       bg: "#fbf1dc", ink: "#2a2440", mute: "#625a70", pacc: "#8f2f08",
       card: "#fff", cink: "#1b2a50", cmute: "#5a6684", cline: "#ecdfc4", cacc: "#23479c", caccink: "#fff", cbg: "#fdf8ec", teal: "#14757a" },
-      // 이음을 여는 첫 화면: 창밖의 별밤이 화면 가득 보이다가 방의 창문(#artWin) 속으로 들어가요
+      // 이음을 여는 첫 화면: 방의 창밖에 보이는 별밤을 화면 가득
       splash: { color: { stage: "#172a61", hink: "#fffbe9", hacc: "#ffdf57", n1: "#ffb27a", n2: "#a5dcef" },
         art: () => `<svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice"><rect x="-800" width="2400" height="800" fill="#172a61"/>`+brush(620,-20,-20,840,640,[[270,190,90,1.6],[420,390,170,.8],[640,480,100,-1.4],[120,470,90,1.2]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],62,12)
           +brush(170,-20,500,840,130,[[590,585,54,-.5]],(x,y,r)=>{const d=Math.abs(y-572-24*Math.sin(x/95));return d<22?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:d<44?["#4a78bd","#3a64a8"][Math.floor(r*2)]:0},46,9)
@@ -87,7 +87,7 @@
           +G(256,756,1.35,P("M-26 4C-40-30-18-52-22-84C-10-76-14-108-2-164C6-120 16-104 12-78C24-60 34-28 24 4Z","#0c2a2b")+L("M-14-4C-24-34-8-50-12-76M10-4C18-34 4-54 8-84","#2f6a4c",3.5))+P("M0 754Q300 742 800 752V800H0Z","#0f1c45")+"</svg>" },
       sky: () => `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">${brush(1300,-20,-20,1240,840,[],(x,y,r)=>["#bdcfef","#b1c5e9","#c1d2f0","#b4c7ea"][Math.floor(r*4)],40,9)}</svg>`,
       art: () => P("M0 150H1200V201H0Z","#c98f4e")+brush(260,0,154,1200,50,[],(x,y,r)=>["#d9a25f","#b87c3e","#e0b070","#a96f36"][Math.floor(r*4)],44,4)+`<rect y="144" width="1200" height="8" fill="#7f97c8"/>`
-        +G(600,138,.86,`<g transform="translate(-600 -138)"><rect x="478" y="-14" width="244" height="146" rx="3" fill="#8a5a24"/><rect x="484" y="-8" width="232" height="134" fill="#c98a2e"/><clipPath id="winC"><rect width="212" height="114"/></clipPath><g transform="translate(494 2)" clip-path="url(#winC)"><rect id="artWin" width="212" height="114" fill="#1c3474"/>${brush(420,-10,-10,232,134,[[70,52,34,2.4],[118,64,22,-2]],(x,y,r)=>{const d=Math.abs(y-58-12*Math.sin(x/34));return d<15?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:["#28498c","#3a64a8","#132453","#4a78bd"][Math.floor(r*4)]},15,3)}${glow(70,52,3,22,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8"],3)}${moon(172,28,.5)}${nstar(24,20,.5)}${nstar(62,14,.4)}${nstar(104,24,.55)}${nstar(134,12,.36)}${P("M0 96Q50 78 100 92T212 86V114H0Z","#13224f")}${many(6,i=>`<rect x="${40+i*27}" y="${92+i%2*4}" width="5" height="6" fill="#ffdf57"/>`)}${P("M14 114C8 90 18 74 20 44C28 70 34 92 28 114Z","#0c2a2b")}</g><rect x="597" y="-8" width="6" height="134" fill="#c98a2e"/><rect x="484" y="54" width="232" height="5" fill="#c98a2e"/><rect x="468" y="126" width="264" height="12" rx="2" fill="#a9702a"/>`
+        +G(600,138,.86,`<g transform="translate(-600 -138)"><rect x="478" y="-14" width="244" height="146" rx="3" fill="#8a5a24"/><rect x="484" y="-8" width="232" height="134" fill="#c98a2e"/><clipPath id="winC"><rect width="212" height="114"/></clipPath><g transform="translate(494 2)" clip-path="url(#winC)"><rect width="212" height="114" fill="#1c3474"/>${brush(420,-10,-10,232,134,[[70,52,34,2.4],[118,64,22,-2]],(x,y,r)=>{const d=Math.abs(y-58-12*Math.sin(x/34));return d<15?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:["#28498c","#3a64a8","#132453","#4a78bd"][Math.floor(r*4)]},15,3)}${glow(70,52,3,22,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8"],3)}${moon(172,28,.5)}${nstar(24,20,.5)}${nstar(62,14,.4)}${nstar(104,24,.55)}${nstar(134,12,.36)}${P("M0 96Q50 78 100 92T212 86V114H0Z","#13224f")}${many(6,i=>`<rect x="${40+i*27}" y="${92+i%2*4}" width="5" height="6" fill="#ffdf57"/>`)}${P("M14 114C8 90 18 74 20 44C28 70 34 92 28 114Z","#0c2a2b")}</g><rect x="597" y="-8" width="6" height="134" fill="#c98a2e"/><rect x="484" y="54" width="232" height="5" fill="#c98a2e"/><rect x="468" y="126" width="264" height="12" rx="2" fill="#a9702a"/>`
         +G(552,127,.46,book(0,-4,1))+"</g>")
         // 침대
         +G(860,192,1,`<rect x="-92" y="-86" width="12" height="88" rx="2" fill="#c77d1e"/><rect x="-80" y="-78" width="26" height="60" fill="#e0a030"/>`+P("M-80-50Q-60-64-34-52L-30-40H-80Z","#fffbe9")+P("M-80-42H-30Q40-50 96-40V-14H-80Z","#c8401f")+P("M-30-42Q-22-30-30-14H-46Q-36-28-44-42Z","#f4d77a")+`<rect x="-84" y="-16" width="184" height="12" fill="#d8932a"/><rect x="92" y="-62" width="12" height="64" rx="2" fill="#c77d1e"/>`)
