@@ -188,7 +188,7 @@
     last = [month, open];
     const day = kday(Date.now()), id = pick(day, month), t = THEMES[id], b = document.body;
     if (event(day)) open = true;
-    const key = t ? id + (open ? "" : " 색만") : "none";
+    const key = t ? id + (open ? "" : " 색만") + (window.PAD ? " 태블릿" : "") : "none";
     if (key === now) return;
     now = key;
     document.querySelectorAll("#sky, #art, #fall, #lights, .barS").forEach(e => e.remove());
@@ -197,7 +197,7 @@
     b.toggleAttribute("data-theme-dark", !!t?.dark);
     const logo = t && look(t); // --t-l… 로 넣어요. 휴대폰 맨 윗줄은 이 바탕이라 상태 줄 색도 맞춰요
     b.toggleAttribute("data-theme-frame", !!t?.splash?.color);
-    bar.content = t ? (innerWidth < 720 ? logo : t.color).stage : barColor;
+    bar.content = t ? (innerWidth < 720 || window.PAD ? logo : t.color).stage : barColor;
     if (!t) return;
     window.splashSky?.(logo, open && t.splash?.art); // 첫 화면이 아직 떠 있으면, 적어 둔 것이 옛것이어도 지금 테마로
     for (const k in t.color) b.style.setProperty("--t-" + k, t.color[k]);
