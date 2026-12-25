@@ -925,7 +925,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.215 (2026-12-25)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.216 (2026-12-25)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1192,29 +1192,33 @@ async function start() {
   // ===== 관리자 화면: 공지, 오픈마이크 날짜, 지운 곡, 운영자 =====
   // 누가 무엇을 바꿀 수 있는지는 보안 규칙이 정해요. adminCheck 를 읽을 수 있으면 운영자, ownerCheck 도 읽을 수 있으면 운영자를 추가하고 빼는 주인
   var owner, unDays, unNotice, unMine, unOps, ops, notices, oldNotice, unOldN, bdays = [], opArmed, opArmedAt; // notices: [{ id, x, s, e, top, at }]. null 이면 아직 못 읽음 (규칙 게시 전이거나 불러오는 중)
-  // ===== 방문자 수: 로그인한 회원을 기기마다 하루(한국 시각) 한 번 세요. 숫자만 저장하고 누가 왔는지는 적지 않아요 =====
+  // ===== 방문 수: 로그인한 회원이 이음에 들어올 때마다 세요. 숫자만 저장하고 누가 왔는지는 적지 않아요 =====
+  // 새로고침하거나, 게임을 하고 오거나, 잠깐(30분 안) 다른 앱에 다녀온 것은 이어서 보는 것이라 다시 세지 않아요. 닫았다가 다시 열면 바로 세요
   // 주인은 세지 않고(보안 규칙도 막아요), 숫자는 운영자만 읽을 수 있어요. visits/2027-1-5 는 그날, visits/all 은 지금까지의 합
-  var visitSubs = [], visitDay = "", visitN = {}, visiting = false;
+  var visitSubs = [], visitDay = "", visitN = {}, visitOn = ""; // visitOn: 지금 보고 있는 회원. 화면을 떠나면 비워요
   const visitKey = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10).replace(/-0/g, "-");
   function visitEnd() { visitSubs.forEach(f => f()); visitSubs = []; visitDay = ""; visitN = {}; $("visits").hidden = true; }
+  const VISIT_GAP = 30 * 6e4, visitSeen = u => "om-visit-" + u; // 마지막으로 보고 있던 때. 탭을 닫으면 지워지는 자리에 적어요
   function visitAdd() {
-    const day = visitKey(), key = "om-visit-" + me.uid;
-    try { if (visiting || localStorage.getItem(key) === day) return; localStorage.setItem(key, ""); } catch (e) { return; } // 적어 둘 수 없는 브라우저는 열 때마다 세게 되니 아예 세지 않아요
-    visiting = true; const b = F.writeBatch(db);
-    [day, "all"].forEach(k => b.set(doc(db, "visits", k), { n: F.increment(1) }, { merge: true }));
-    b.commit().then(() => { localStorage.setItem(key, day); }).catch(e => console.warn("방문자 수", e.code)).finally(() => { visiting = false; });
+    const u = me.uid; if (visitOn === u) return;
+    visitOn = u;
+    try { if (Date.now() - (Number(sessionStorage.getItem(visitSeen(u))) || 0) < VISIT_GAP) return; sessionStorage.setItem(visitSeen(u), Date.now()); } catch (e) {}
+    const b = F.writeBatch(db);
+    [visitKey(), "all"].forEach(k => b.set(doc(db, "visits", k), { n: F.increment(1) }, { merge: true }));
+    b.commit().catch(e => console.warn("방문 수", e.code));
   }
+  function visitAway() { if (visitOn) try { sessionStorage.setItem(visitSeen(visitOn), Date.now()); } catch (e) {} visitOn = ""; }
   function visitShow() {
     const day = visitKey(); if (visitDay === day) return;
     visitEnd(); visitDay = day;
     visitSubs = [day, "all"].map(k => onSnapshot(doc(db, "visits", k), d => {
       visitN[k] = d.data()?.n || 0;
       if (!(day in visitN && "all" in visitN)) return;
-      $("visits").textContent = `방문자 오늘 ${visitN[day].toLocaleString()}명 · 지금까지 ${visitN.all.toLocaleString()}명 (운영자에게만 보여요)`; $("visits").hidden = false;
+      $("visits").textContent = `방문 오늘 ${visitN[day].toLocaleString()}번 · 지금까지 ${visitN.all.toLocaleString()}번 (운영자에게만 보여요)`; $("visits").hidden = false;
     }, () => visitEnd())); // 규칙 게시 전이면 숨겨 둬요
   }
   function visit() { if (!me) return; if (owner === false && !document.hidden) visitAdd(); if (admin) visitShow(); else visitEnd(); }
-  document.addEventListener("visibilitychange", visit); // 켜 둔 채 날이 바뀌어도 다시 볼 때 세요
+  document.addEventListener("visibilitychange", () => document.hidden ? visitAway() : visit()); addEventListener("pagehide", visitAway);
 
   async function checkAdmin() {
     const u = me, can = (c, now) => F.getDoc(doc(db, c, u.uid)).then(() => true, e => e.code === "permission-denied" ? false : now); // 인터넷이 끊긴 것이면 그대로 둬요
