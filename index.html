@@ -576,14 +576,14 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 가입할 때 적은 실제 이름</span>, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
-  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
+  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
   <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
-  <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
+  <section><h3>무대 뒤 수다</h3><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
   <section><h3>이음갤러리</h3><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
-  <section id="abPush" hidden><h3>휴대폰 알림</h3><p>켠 분에게만 가요. 켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣어요. 알림을 끄거나 로그아웃하면 기기 번호를 지워요.</p></section>
+  <section id="abPush" hidden><h3>휴대폰 알림</h3><p>쪽지가 오거나 무대 뒤 수다에서 누가 @로 부르면 알려 줘요. 켠 분에게만 가요.<br>켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣어요. 알림을 끄거나 로그아웃하거나 탈퇴하면 기기 번호를 지워요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -881,9 +881,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
   <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <div id="guideG">
-    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=5" width="1080" height="3661" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 닉네임(별명) 정하기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 1부 공연순서 전체화면"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=5" width="1080" height="5385" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 닉네임(별명) 정하기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=2" width="1080" height="3449" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더와 내 프로필 수정에서 생일 적기, 5 종이비행기에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=6" width="1080" height="3892" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름(나와 운영자만 봄)과 닉네임(별명) 적기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 팀, 곡, 시락(시 낭송) 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 팀과 곡, 아티스트만 크게 보는 1부 공연순서 전체화면"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=6" width="1080" height="5559" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름(나와 운영자만 봄)과 닉네임(별명) 적기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 곡, 아티스트만 크게 보는 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=3" width="1080" height="4147" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, @닉네임으로 부르기와 #해시태그, 3 맨 위 배너와 공지사항, 4 캘린더와 내 프로필 수정에서 생일 적기, 5 종이비행기에서 쪽지 쓰기, 6 내 메뉴에서 휴대폰 알림 켜기(아이폰은 홈 화면에 추가한 이음에서만), 7 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
   </div>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
@@ -892,7 +892,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">안드로이드</b> Chrome 오른쪽 위 <b>⋮</b> → <b>설치 및 바로가기 만들기</b>(또는 홈 화면에 추가) → <b>설치</b></p>
     <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">삼성 인터넷</b> 아래 메뉴 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></p>
     <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">PC</b> Chrome·Edge 주소창 오른쪽 <b>설치 아이콘</b>(모니터에 ↓) → <b>설치</b></p>
-    <p style="margin:10px 0 0;font-size:13px;color:#5b6070">카톡 안에서 열었다면 먼저 ⋯ → 다른 브라우저로 열기. 아이폰 앱은 처음 한 번 구글 로그인을 다시 해 주세요.</p>
+    <p style="margin:10px 0 0;font-size:13px;color:#5b6070">카톡 안에서 열었다면 먼저 ⋯ → 다른 브라우저로 열기. 아이폰 앱은 처음 한 번 구글 로그인을 다시 해 주세요. 아이폰은 이렇게 추가한 이음에서만 휴대폰 알림을 켤 수 있어요.</p>
     <button type="button" class="pri" id="guideInstall" style="margin-top:12px">📲 지금 설치하기</button>
   </section>
   <div class="gf"><button type="button" class="pri" data-close>닫기</button></div>
@@ -929,7 +929,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.219 (2026-12-25)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.220 (2026-12-25)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1122,7 +1122,7 @@ async function start() {
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
   var realOk = false, realMine = "", reals = null, unReals = null;
-  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
+  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
