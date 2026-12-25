@@ -16,7 +16,7 @@
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=8", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=2" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=2" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -969,7 +969,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.224 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.225 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1114,7 +1114,7 @@ async function start() {
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
-    $("list").innerHTML = ""; $("gate").hidden = false;
+    $("list").innerHTML = ""; $("gate").hidden = false; scrollTo(0, 0); // 안내가 맨 위에 있어요
   }
   // 처음 들어온 분: 사용법 창을 닫으면 이용 안내를 한 번 보여 주고, 그다음 이름을 물어요
   // 본 것은 계정에 적어 둬서 기기를 바꿔도 다시 안 나와요. 나만 읽고 쓰는 noteBlocks/{나}/who 에 "about-칸 이름"으로 적어요
@@ -1207,7 +1207,7 @@ async function start() {
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
       const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, at: serverTimestamp() });
       if (await b.commit().then(() => false, e => denied(e) === null)) { if ($("joinQ").querySelector("[type=hidden]")) return shutGate(u); const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
-      if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; }
+      if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
   };
@@ -1512,7 +1512,7 @@ async function start() {
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
     const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
-    commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요. 가입 질문의 답도 바꾸는 게 좋아요`, true)).catch(fail);
+    commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 가입 질문에 답하면 다시 들어올 수 있어요", true)).catch(fail); };
   function watchDays() {
@@ -2964,8 +2964,8 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   $g("guideTabs").onclick = e => { const i = pages.findIndex(p => p.dataset.g === e.target.dataset.gt); if (i < 0) return; show(i); go(i, true); };
   gd.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
   addEventListener("resize", () => { if (gd.open) go(now, true); });
-  // 처음 온 분에게만 한 번 저절로 열어요. 이음을 써 본 기기에는 om- 으로 시작하는 기록이 남아 있어요
-  try { if (!Object.keys(localStorage).some(k => k.startsWith("om-"))) { localStorage.setItem("om-guide-seen", "1"); open(); } } catch (e) {}
+  // 처음 온 분에게만 한 번, 첫 화면이 걷힌 다음에 저절로 열어요. 이음을 써 본 기기에는 om- 으로 시작하는 기록이 남아 있어요
+  try { if (!Object.keys(localStorage).some(k => k.startsWith("om-"))) { localStorage.setItem("om-guide-seen", "1"); if (splashOn()) document.addEventListener("splashend", open, { once: true }); else open(); } } catch (e) {}
 }
 </script>
 <script>
