@@ -503,13 +503,13 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <!-- 처음 온 분: 가입 질문. 질문과 답은 관리자 화면에서 정하고, 맞는지는 보안 규칙이 확인해요. 이 파일에는 질문도 답도 적지 마세요 (누구나 볼 수 있어요) -->
     <form id="joinForm" class="gjoin" hidden>
       <h2>이음에 처음 오셨네요</h2>
-      <p>이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
+      <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
       <label>이음에서 쓸 이름<input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="닉네임 또는 이름"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
       <p class="joinE" id="joinE" role="alert"></p>
       <button class="pri" id="joinOk">가입하기</button>
-      <p class="hint">답을 모르면 이음 단체방이나 운영자에게 물어봐 주세요.</p>
+      <p class="hint" id="joinHint">답을 모르면 이음 단체방이나 운영자에게 물어봐 주세요.</p>
     </form>
     <button type="button" class="ghost" id="joinOut" style="margin-top:14px" hidden>다른 구글 계정으로 들어가기</button>
   </div>
@@ -783,11 +783,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <details class="adm" id="admJoin" hidden><summary><b>🔑 가입 질문과 회원</b><span id="jnS"></span></summary><div>
     <form id="jnForm" style="display:grid;gap:10px">
       <p class="hint">처음 온 분은 이 질문에 답해야 들어올 수 있어요. 이미 쓰고 있는 회원에게는 묻지 않아요. 비번이 바뀌면 여기서 숫자만 고치면 돼요.</p>
-      <p id="jnNow" style="margin:0" hidden><b>아직 질문이 없어서 새로 온 분이 들어올 수 없어요.</b></p>
+      <p id="jnNow" style="margin:0" hidden><b></b></p>
       <div id="jnRows" style="display:grid;gap:14px"></div>
       <fieldset class="ntc"><legend>몇 개를 맞혀야 하나요?</legend><div class="pick"><label><input type="radio" name="jnAll" value="" checked>하나만 맞혀도 돼요</label><label><input type="radio" name="jnAll" value="1">모두 맞혀야 해요</label></div></fieldset>
       <p class="hint">질문은 구글로 로그인한 사람이면 회원이 아니어도 볼 수 있어요. 주소처럼 알리고 싶지 않은 것은 빼 주세요. 답은 운영자만 볼 수 있어요.</p>
-      <div class="row"><button class="pri">질문 저장</button></div>
+      <div class="row"><button type="button" class="ghost" id="jnWipe" hidden>질문 모두 지우기</button><button class="pri">질문 저장</button></div>
     </form>
     <h3 style="margin:8px 0 0;font-size:16px">회원 <span id="jnN"></span></h3>
     <p class="hint" id="jnWho"></p>
@@ -925,7 +925,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.216 (2026-12-25)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.217 (2026-12-25)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1114,6 +1114,8 @@ async function start() {
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
   function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; jnQ = jnA = undefined; jnArmed = null; jnEdit = false; }
+  // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
+  const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1129,8 +1131,9 @@ async function start() {
       if (j.data()?.x) { $("gateMsg").textContent = "이 계정으로는 이음에 들어올 수 없어요. 궁금한 점은 운영자에게 물어봐 주세요."; return; }
       const ask = (await look("settings", "joinAsk")).data(); if (!here()) return;
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
+      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? "이음에서 쓸 이름을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
       $("joinAny").hidden = ask.all || ask.q.length < 2;
-      $("joinQ").innerHTML = ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
+      $("joinQ").innerHTML = free1 ? `<input type="hidden" value="${free1}">` : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
       $("gateMsg").hidden = true; $("joinE").textContent = ""; $("joinForm").hidden = false;
     } catch (e) {
       console.error(e); if (!here()) return;
@@ -1154,7 +1157,7 @@ async function start() {
       if (k > TRIES) return say(LATER);
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
       const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() });
-      if (await b.commit().then(() => false, e => denied(e) === null)) { const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
+      if (await b.commit().then(() => false, e => denied(e) === null)) { if ($("joinQ").querySelector("[type=hidden]")) return shutGate(u); const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
       setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
@@ -1404,23 +1407,23 @@ async function start() {
     unOps = unOps || onSnapshot(collection(db, "admins"), snap => { ops = snap.docs.map(d => d.id); drawAdmin(); }, () => { unOps = null; ops = []; drawAdmin(); });
   }
   // 가입 질문과 가입한 기록. 규칙을 게시하기 전에는 읽을 수 없어서 칸이 안 보여요
-  var unJoins, joins, jnQ, jnA, jnArmed, jnAt, jnEdit = false; // jnQ 질문 문서, jnA 답 문서: undefined 아직 못 읽음, null 안 정함. jnEdit: 고치는 중이면 칸을 다시 채우지 않아요
+  var unJoins, joins, jnQ, jnA, jnArmed, jnAt, jnEdit = false; // jnQ 질문 문서, jnA 답 문서: undefined 아직 못 읽음, null 안 정함, false 질문을 지움. jnEdit: 고치는 중이면 칸을 다시 채우지 않아요
   function watchJoins() {
     if (unJoins) return;
     const off = e => { if (e.code !== "permission-denied") console.error(e); unJoins = null; joins = null; drawAdmin(); };
     const a = onSnapshot(doc(db, "settings", "joinCode"), d => { jnA = d.data() || null; drawJoins(); }, off);
-    const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = d.data() || null; drawJoins(); }, off);
+    const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = openAsk(d.data()) ? false : d.data() || null; drawJoins(); }, off);
     const b = onSnapshot(collection(db, "joins"), s => { joins = {}; s.forEach(d => joins[d.id] = d.data()); drawJoins(); }, off);
     unJoins = () => { a(); q(); b(); };
   }
   function drawJoins() {
     const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
-    $("jnS").textContent = jnQ ? `회원 ${Object.keys(names).length}명` : "질문을 정해 주세요"; drawReports();
+    $("jnS").textContent = jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports();
     if (!$("admDlg").open) return;
-    $("jnNow").hidden = !!jnQ;
+    $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
     if (!jnEdit) {
       setHtml($("jnRows"), [0, 1, 2].map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
-      $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = jnQ?.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = jnA?.a[i] || "");
+      $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = jnQ && jnQ.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = jnQ && jnA?.a[i] || "");
       $("jnForm").elements.jnAll.value = jnQ?.all ? "1" : "";
     }
     const at = u => joins[u]?.n && !joins[u].x && joins[u].at?.toMillis?.() || 0, day = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, "");
@@ -1431,6 +1434,14 @@ async function start() {
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
+  var wipeArmed = 0;
+  $("jnWipe").onclick = () => { // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
+    if (!wipeArmed) { wipeArmed = Date.now(); return drawJoins(); }
+    if (Date.now() - wipeArmed < 500) return; wipeArmed = 0;
+    const b = F.writeBatch(db), w = { by: me.uid, at: serverTimestamp() }, k = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, "0");
+    b.set(doc(db, "settings", "joinAsk"), { q: ["-" + k], all: true, ...w }); b.set(doc(db, "settings", "joinCode"), { a: [k], ...w });
+    commit(b).then(() => { jnEdit = false; alertBox("✓ 저장된 질문과 답을 모두 지웠어요. 이제 질문 없이 가입할 수 있어요", true); drawJoins(); }).catch(er => { drawJoins(); fail(er); });
+  };
   $("jnForm").oninput = () => { jnEdit = true; };
   $("jnForm").onsubmit = e => {
     e.preventDefault(); const v = s => [...$("jnRows").querySelectorAll(s)].map(i => i.value.trim()), qs = v("[data-q]"), as = v("[data-a]"), rows = qs.map((q, i) => [q, as[i]]).filter(r => r[0] || r[1]);
@@ -1516,7 +1527,7 @@ async function start() {
       .then(() => { ok(`${Number(k.slice(5))}월 오픈마이크를 ${dText(dateOf(k, d))}로 바꿨어요`); if ($("dayM").value === k) fillDay(); }).catch(fail);
   }
   $("admBtn").onclick = () => {
-    opArmed = jnArmed = null; mlEdit = jnEdit = false; $("admDlg").showModal(); fillNotice(); watchJoins();
+    opArmed = jnArmed = null; wipeArmed = 0; mlEdit = jnEdit = false; $("admDlg").showModal(); fillNotice(); watchJoins();
     if (notices === null) { checkAdmin(); watchAdmin(); }
     drawAdmin(); $("dayM").selectedIndex = 0; fillDay(); trashArmed = null; drawTrash();
   };
