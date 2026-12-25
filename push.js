@@ -53,7 +53,7 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
       <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>무대 뒤 수다에서 누가 @로 나를 불렀을 때</li></ul>
-      ${p("알림에는 보낸 분의 이름만 나오고 내용은 나오지 않아요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
+      ${p("알림에는 보낸 분의 닉네임만 나오고 내용은 나오지 않아요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
       <p class="warn" role="status" style="margin:0"${msg ? "" : " hidden"}>${msg}</p>
       <div class="row"><button type="button" class="ghost" data-close>닫기</button>${btns}</div></div>`;
   }

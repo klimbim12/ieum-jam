@@ -16,7 +16,7 @@
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=8", album: "./album.js?v=5", menu: "./menu.js?v=1", push: "./push.js?v=1" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=8", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=2" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -505,7 +505,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <h2>이음에 처음 오셨네요</h2>
       <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
       <label id="joinRL" hidden>이름 <small>운영자만 볼 수 있어요</small><input id="joinR" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></label>
-      <label><span id="joinNT">이음에서 쓸 이름</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="닉네임 또는 이름"></label>
+      <p class="hint" id="joinRH" hidden>이름은 가입 절차에 필요해서 여쭤봐요. 다른 회원에게 실제로 보이는 것은 닉네임(별명)이에요.</p>
+      <label><span id="joinNT">닉네임(별명)</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="예: 고뱅"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
       <p class="joinE" id="joinE" role="alert"></p>
@@ -575,14 +576,14 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 이음에서 쓸 이름<span id="abRnGet" hidden>, 가입할 때 적은 실제 이름</span>, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 가입할 때 적은 실제 이름</span>, 이음에 올린 곡·글·사진·악보와 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span></p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span></p></section>
-  <section><h3>보는 사람</h3><p>이음에서 쓸 이름과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section id="abOut" hidden><h3>지우는 때</h3><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></section>
   <section><h3>무대 뒤 수다</h3><p>사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></section>
   <section><h3>이음갤러리</h3><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></section>
-  <section id="abPush" hidden><h3>휴대폰 알림</h3><p>켠 분에게만 가요. 켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 이름만 넣어요. 알림을 끄거나 로그아웃하면 기기 번호를 지워요.</p></section>
+  <section id="abPush" hidden><h3>휴대폰 알림</h3><p>켠 분에게만 가요. 켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣어요. 알림을 끄거나 로그아웃하면 기기 번호를 지워요.</p></section>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -606,16 +607,16 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <!-- 찾기: 1부·2부 곡, 후기, 무대 뒤 수다 -->
 <dialog id="findDlg" aria-labelledby="fiT"><div class="dl">
   <h2 id="fiT">찾기</h2>
-  <input type="search" id="fiX" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="찾을 말" placeholder="곡, 가수, 팀, 이름, 글">
+  <input type="search" id="fiX" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="찾을 말" placeholder="곡, 가수, 팀, 닉네임, 글">
   <div id="fiL" aria-live="polite"></div>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
 <dialog id="nameDlg"><form class="dl" id="nameForm">
-  <h2 id="nameT">이음에서 쓸 이름</h2>
-  <p class="hint" id="nameH">닉네임 또는 이름을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
+  <h2 id="nameT">닉네임(별명)</h2>
+  <p class="hint" id="nameH">닉네임(별명)을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
   <input id="nameIn" maxlength="12" required autocomplete="nickname" aria-describedby="nameErr">
-  <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 이름이에요. 다른 이름을 적어 주세요.</p>
+  <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 닉네임이에요. 다른 닉네임을 적어 주세요.</p>
   <!-- 실제 이름. 본인과 운영자만 읽어요 (realNames). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <label id="rnL" class="hint" hidden>실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="rnIn" maxlength="20" autocomplete="name" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
@@ -857,7 +858,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <select id="noteTo" required aria-label="받는 사람"></select>
   <p id="noteQ" hidden></p>
   <textarea id="noteX" maxlength="500" required aria-label="쪽지 내용" placeholder="500자까지 쓸 수 있어요"></textarea>
-  <p class="hint" id="noteH" hidden>이름이 같은 회원이 또 있어요. 받는 사람이 맞는지 확인해 주세요.</p>
+  <p class="hint" id="noteH" hidden>닉네임이 같은 회원이 또 있어요. 받는 사람이 맞는지 확인해 주세요.</p>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="noteSend">보내기</button></div>
 </form></dialog>
 
@@ -880,8 +881,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
   <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <div id="guideG">
-    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=4" width="1080" height="3661" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 1부 공연순서 전체화면"></div>
-    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=4" width="1080" height="5385" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 이름 정하기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="1부 사용법"><img data-src="guide1.webp?v=5" width="1080" height="3661" alt="1부 여는무대 사용법: 1 구글로 로그인, 2 닉네임(별명) 정하기, 3 맨 위 1부를 누르고 목록 맨 아래에서 팀 공연 곡 올리기(팀 이름, 곡 제목, 아티스트), 4 끌어서 공연 순서 정하기, 5 이번 달 팀 빼고 더하기, 6 다 올렸으면 완료, 7 1부 공연순서 전체화면"></div>
+    <div class="gs" tabindex="0" role="group" aria-label="2부 사용법"><img data-src="guide2.webp?v=5" width="1080" height="5385" alt="2부 자유무대 사용법: 1 구글로 로그인, 2 닉네임(별명) 정하기, 3 맨 위 2부를 누르고 곡 올리기, 4 파트에 이름 남기기, 5 다 채워지면 확정, 모집 완료, 6 대화방, 7 악보 PDF, 모아 보기는 메뉴의 이음악보실, 8 고칠 때는 두 번 눌러 확인, 잘못 지운 곡은 되돌리기, 9 끌어서 공연 순서 정하기와 2부 공연순서 전체화면, 10 내 기록과 내가 쓴 글"></div>
     <div class="gs" tabindex="0" role="group" aria-label="새 기능 사용법"><img data-src="guide3.webp?v=2" width="1080" height="3449" alt="새 기능 사용법: 1 메뉴는 오른쪽 위 세 줄(컴퓨터는 왼쪽), 2 무대 뒤 수다에 글 쓰고 도란도란 누르기, 3 맨 위 배너와 공지사항, 4 캘린더와 내 프로필 수정에서 생일 적기, 5 종이비행기에서 쪽지 쓰기, 6 이음마일리지 모으기와 내 캐릭터 꾸미기"></div>
   </div>
   <section id="guideApp" style="margin-top:12px;padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
@@ -1121,7 +1122,7 @@ async function start() {
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
   var realOk = false, realMine = "", reals = null, unReals = null;
-  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinR").required = realOk; $("joinNT").textContent = realOk ? "별명 (모두에게 보여요)" : "이음에서 쓸 이름"; }
+  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1138,7 +1139,7 @@ async function start() {
       const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
       realOn(real);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
-      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? realOk ? "이름과 별명을 적으면 바로 들어올 수 있어요." : "이음에서 쓸 이름을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
+      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
       $("joinAny").hidden = ask.all || ask.q.length < 2;
       $("joinQ").innerHTML = free1 ? `<input type="hidden" value="${free1}">` : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
       $("gateMsg").hidden = true; $("joinE").textContent = ""; $("joinForm").hidden = false;
@@ -1441,7 +1442,7 @@ async function start() {
     $("jnN").textContent = l.length + "명";
     $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 강제탈퇴로 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 강제탈퇴는 이음을 처음 만든 운영자만 할 수 있어요.";
     setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${reals ? reals[u] ? ` · ${esc(reals[u])}` : ` <small style="color:var(--mute)">· 이름 없음</small>` : ""}${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
-    if (reals) $("jnWho").textContent = "굵은 글씨는 별명, 그 옆은 실제 이름이에요. 실제 이름은 운영자에게만 보여요. " + $("jnWho").textContent;
+    if (reals) $("jnWho").textContent = "굵은 글씨는 닉네임(별명), 그 옆은 실제 이름이에요. 실제 이름은 운영자에게만 보여요. " + $("jnWho").textContent;
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
@@ -1519,7 +1520,7 @@ async function start() {
     const list = Object.keys(names).filter(u => u !== me.uid && !ops.includes(u)).sort(abc);
     setHtml($("opIn"), `<option value="">회원을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}">${esc(nm(u))}${same(u) ? ` (참여 ${songN(u)}곡)` : ""}</option>`).join(""));
     const v = $("opIn").value;
-    $("opHint").textContent = v && same(v) ? "이름이 같은 회원이 또 있어요. 그분께 이름을 잠깐 바꿔 달라고 한 뒤 고르면 확실해요." : "목록에 없는 분은 먼저 이음에 로그인해서 이름을 정해야 해요.";
+    $("opHint").textContent = v && same(v) ? "닉네임이 같은 회원이 또 있어요. 그분께 닉네임을 잠깐 바꿔 달라고 한 뒤 고르면 확실해요." : "목록에 없는 분은 먼저 이음에 로그인해서 닉네임을 정해야 해요.";
     $("opAdd").disabled = !v; $("opAdd").textContent = v && opArmed === "add:" + v ? `${nm(v)} 님이 맞나요? 한 번 더 눌러요` : "운영자로 추가";
   }
   // 고른 날짜로 바꾸면 무엇이 달라지는지 미리 알려 줘요
@@ -1599,7 +1600,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     leave();
-    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 정한 닉네임 또는 이름만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } splashEnd(); return; }
+    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 닉네임(별명)만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } splashEnd(); return; }
     if (okd(u)) enter(u); else checkMember(u);
   });
 
@@ -2407,7 +2408,7 @@ async function start() {
     paint();
     if (!me) return;
     drawAdmin(); drawNotes(); cal?.draw();
-    $("meName").textContent = myName() || "이름을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
+    $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
     drawMenu();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
