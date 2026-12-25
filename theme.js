@@ -132,13 +132,13 @@
       art: () => stars("#fff",20)+burst(600,62,56,"#ff9fc0")+burst(380,72,42,"#ffd75e")+burst(810,70,46,"#8fe3ff")+burst(480,40,24,"#c9a6ff")+P("M0 150H70V128H130V144H210V118H260V140H330V126H380V146H470V132H520V150H640V130H690V144H770V120H820V142H900V128H960V148H1050V124H1110V146H1200V201H0Z","#120c30")+many(26,i=>`<rect x="${20+i*46}" y="${152+i%3*6}" width="5" height="6" fill="#ffd75e" opacity=".8"/>`)+P("M0 172H1200V201H0Z","#3b2f7a")+many(9,i=>L(`M${330+i*64} ${180+i%2*7}h34`,["#ff9fc0","#ffd75e","#8fe3ff"][i%3],2.5))+base },
     // 9월 한가위 보름달
     9: { color: {
-      n1: "#ff9fc0", n2: "#8fe3d8", stage: "#34487c", hink: "#fbf7ff", hsub: "#d5dcf2", hacc: "#ffd98a", haccink: "#2a1c00", hbtn: "#475c94", hbtnink: "#fbf7ff", hon: "#fbf7ff", honink: "#293a67",
+      n1: "#ff9fc0", n2: "#8fe3d8", stage: "#66407f", hink: "#fdf7ff", hsub: "#e6d6f0", hacc: "#ffd98a", haccink: "#2a1c00", hbtn: "#7c5596", hbtnink: "#fdf7ff", hon: "#fdf7ff", honink: "#4c2c62",
       bg: "#f1eef9", ink: "#2a2c4c", mute: "#5a5c7c", pacc: "#a3246a",
       card: "#fff", cink: "#2c2d4a", cmute: "#62647f", cline: "#e0dcee", cacc: "#a8286f", caccink: "#fff", cbg: "#f7f5fc", teal: "#14757a" },
-      art: () => C(790,62,46,"#ffeec2")+C(790,62,62,"#ffeec2",'opacity=".18"')+hills("#465b92","#5d6fa3","#7a83ad")+hanok(520,176,.74,0)+many(13,i=>{const x=250+i*58,h=52+i%4*14;return L(`M${x} 192Q${x+6} ${192-h/2} ${x} ${192-h}`,"#4f8a5a",3)+G(x,192-h,.8,petal(8,20,6,["#ff8fc0","#fff","#e0569a"][i%3])+C(0,0,5.5,"#ffd15c"),i*13)})+base },
+      art: () => C(790,62,46,"#ffeec2")+C(790,62,62,"#ffeec2",'opacity=".18"')+hills("#7a5494","#916eaa","#ab8ebf")+hanok(520,176,.74,0)+many(13,i=>{const x=250+i*58,h=52+i%4*14;return L(`M${x} 192Q${x+6} ${192-h/2} ${x} ${192-h}`,"#4f8a5a",3)+G(x,192-h,.8,petal(8,20,6,["#ff8fc0","#fff","#e0569a"][i%3])+C(0,0,5.5,"#ffd15c"),i*13)})+base },
     // 10월 단풍 캠핑
     10: { fall: "단풍", color: {
-      n1: "#ffe9a8", n2: "#8fe0cf", stage: "#94280f", hink: "#fff5e8", hsub: "#f6d2bd", hacc: "#ffc861", haccink: "#331800", hbtn: "#74200b", hbtnink: "#fff5e8", hon: "#fff5e8", honink: "#6b1d0b",
+      n1: "#fff3d6", n2: "#0b4f4a", stage: "#f08c4a", hink: "#3d1706", hsub: "#54250f", hacc: "#84140a", haccink: "#fff", hbtn: "#f8b583", hbtnink: "#3d1706", hon: "#fff7ee", honink: "#3d1706",
       bg: "#fdefe2", ink: "#4a1d0e", mute: "#7d5342", pacc: "#a8330d",
       card: "#fff", cink: "#45231a", cmute: "#7a5c50", cline: "#f0dccd", cacc: "#b03a10", caccink: "#fff", cbg: "#fff7f0", teal: "#14757a" },
       art: () => hills("#b8451d","#d4642a","#e88a3a")+many(8,i=>leafy(220+i*108,184-(i%2)*9,.85+i%3*.15,["#ff7a3c","#ffb347","#e8452a"][i%3],["#e25f28","#ef9630","#c4331c"][i%3]))+[[330,186],[470,190],[640,188],[780,191],[890,186]].map(([x,y],i)=>G(x,y,.45,maple(i%2?"#e8452a":"#ffd15c"),i*50)).join("")+tent(560,186,1)+fire(660,186,.8)+guitar(484,186,.55,-14)+base },
