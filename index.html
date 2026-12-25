@@ -13,6 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="이음">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>
+// 태블릿은 처음에 휴대폰과 같은 모습(body.ph)으로 보이고, 세 줄 메뉴에서 PC 화면으로 바꿀 수 있어요. 고른 것은 이 기기에 적어 둬요(om-view)
+// 아이패드는 스스로를 맥이라고, 갤럭시탭은 리눅스 컴퓨터라고 알릴 때가 있어서 손가락 수와 화면 크기까지 봐요
+var IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var TABLET = Math.min(screen.width, screen.height) >= 600 && (IPAD || (/Android/.test(navigator.userAgent) ? !/Mobile/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 : navigator.maxTouchPoints > 1 && /Linux (arm|aarch)/.test(navigator.platform)));
+var PAD = TABLET; try { if (localStorage.getItem("om-view") === "pc") PAD = false; } catch (e) {}
+// iOS 26 부터 아이패드 홈 화면 앱은 상태 줄 바로 아래까지 흐리게 덮어요. 그 높이(--ed)만큼 맨 위에 붙은 줄의 글자를 내려요
+if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeline", "scroll()")) document.documentElement.classList.add("under");
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
@@ -239,7 +246,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 .gplay.full{border-radius:0;width:100%;height:100%;max-width:none}.gplay.full iframe{flex:1;height:auto;min-height:0}
 .gplay.fix{position:fixed;inset:0;z-index:99;height:auto}body:has(.fix){overflow:hidden}html:has(.fix){overscroll-behavior:none}.fix .gbar{touch-action:none}
 /* 컴퓨터 1부: 왼쪽은 팀 목록, 오른쪽은 위에서부터 후기·소개 */
-@media(min-width:1060px){body:not(.dock) main.p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:14px;align-items:start}body:not(.dock) main.p1>*{grid-column:1/-1}body:not(.dock) main.p1 #p1Main{grid-area:5/1/span 3}body:not(.dock) main.p1 #rvPeek{grid-area:5/2;width:100%;margin:0}body:not(.dock) main.p1 #creed{grid-area:6/2;margin:0 0 18px;padding-top:20px}body:not(.dock) main.p1 #creed .mb{display:inline}body:not(.dock) main.p1 #outRow{grid-row:8}}
+@media(min-width:1060px){body:not(.dock,.ph) main.p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:14px;align-items:start}body:not(.dock,.ph) main.p1>*{grid-column:1/-1}body:not(.dock,.ph) main.p1 #p1Main{grid-area:5/1/span 3}body:not(.dock,.ph) main.p1 #rvPeek{grid-area:5/2;width:100%;margin:0}body:not(.dock,.ph) main.p1 #creed{grid-area:6/2;margin:0 0 18px;padding-top:20px}body:not(.dock,.ph) main.p1 #creed .mb{display:inline}body:not(.dock,.ph) main.p1 #outRow{grid-row:8;margin-top:14px}}
 /* 넓은 컴퓨터 화면(body.dock): 왼쪽에 전체 메뉴가 늘 보이고, 오른쪽에 새 소식(#info)이 한 줄씩 보여요 */
 #side{display:none}.dock #side{display:block;position:fixed;z-index:5;left:0;top:0;bottom:0;width:232px;overflow:auto;overscroll-behavior:contain;border-right:1px solid color-mix(in oklab,var(--ink) 14%,transparent);background:var(--bg)}body.dock{padding-left:232px}.dock #menuBtn{display:none}.dock .top{padding-right:160px}.dock .seg span{font-size:22px;white-space:nowrap}
 body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:repeat(9,auto) 1fr;column-gap:26px;align-items:start}body.dock main.wrap>*,body.dock main.wrap #p1Main{grid-area:auto/1;min-width:0;width:100%}body.dock main.wrap #info{grid-area:1/2/-1/3}body.dock main.wrap #rvPeek{display:none}.dock #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}.dock :is(#p1Main,#p1List){max-width:none}
@@ -349,10 +356,10 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .pln{width:1.3em;height:1.3em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .act1 b{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e03131;color:#fff;font-size:12px;line-height:20px}:is(#menuBtn,#bellBtn).new::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:#2f7bff;border:2px solid #fff}#bellBtn.new::after{background:#e03131}
 .top{padding-top:44px}@media(min-width:720px){.top{padding:0 210px 0 0}.acct{--top:22px}.acct:has(~header #art){--top:44px}.acct:has(~header #lights){--top:70px}}
-@media(min-width:720px){body:not(.dock) .top{padding-right:260px}}
+@media(min-width:720px){body:not(.dock,.ph) .top{padding-right:260px}}
 /* 휴대폰: 자주 가는 곳(#quick)은 내려도 맨 위에 붙어 있고, 붙으면(slim) 얇아져요. 자리는 72px 그대로라 아래 화면이 움직이지 않아요. --qs 는 붙은 줄의 높이 */
-html:has(body.ph){--qs:40px}.ph #quick{position:sticky;top:0;z-index:5;height:72px;box-sizing:border-box;background:var(--bg)}.ph #notice{top:var(--qs)}.ph #notice button{min-height:32px;font-size:14px}
-.ph #quick.slim{z-index:9;height:40px;margin-bottom:32px;padding:0 4px;box-shadow:0 1px 4px #0003}#quick.slim button{display:flex;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:0;font-size:15px;white-space:nowrap}#quick.slim svg{width:19px;height:19px;flex:none;stroke-width:1.9}
+.under{--ed:22px}html:has(body.ph){--qs:calc(40px + var(--ed,0px))}.ph #quick{position:sticky;top:0;z-index:5;height:72px;box-sizing:border-box;background:var(--bg)}.ph #notice{top:var(--qs)}.ph #notice button{min-height:32px;font-size:14px}.under body:not(.ph) #notice li:first-child button{padding-top:var(--ed)}
+.ph #quick.slim{z-index:9;height:var(--qs);margin-bottom:calc(72px - var(--qs));padding:var(--ed,0px) 4px 0;box-shadow:0 1px 4px #0003}#quick.slim button{display:flex;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:0;font-size:15px;white-space:nowrap}#quick.slim svg{width:19px;height:19px;flex:none;stroke-width:1.9}
 /* 휴대폰에서 맨 위를 아래로 당겨 새로고침. 브라우저의 것과 겹치지 않게 html 에서 막고 pull 이 대신해요 */
 @media(pointer:coarse){html{overscroll-behavior-y:contain}}
 #pull{position:fixed;z-index:20;top:0;left:50%;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:9px 16px 9px 12px;border-radius:99px;background:var(--card);color:var(--ink);box-shadow:0 2px 12px #0004;font-size:15px;font-weight:700;line-height:1.4;word-break:keep-all;pointer-events:none;transform:translate(-50%,-70px)}#pull svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#pull.back{transition:transform .2s ease}#pull.go svg{animation:pullgo .8s linear infinite}@keyframes pullgo{to{rotate:360deg}}
@@ -362,8 +369,13 @@ html:has(body.ph){--qs:40px}.ph #quick{position:sticky;top:0;z-index:5;height:72
 .ph .acts{position:static;flex:none;gap:0;align-items:center}.ph .act1{width:38px;background:none;color:var(--ink)}.ph .act1 svg{stroke-width:1.7}.ph .act1 b{right:-1px;top:0}.ph #meBtn{order:-1;width:40px;height:40px;min-height:0;margin-right:2px}.ph #meMenu{top:100%;right:12px}@media(max-width:345px){.ph .act1{width:34px}}
 .ph #quick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px 8px 8px}#quick button{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:16px;font-weight:500;line-height:1.4;color:var(--ink)}#quick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#quick [aria-current]{color:var(--acc);font-weight:700}
 .ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg,#lgBar){display:none}
+#view:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 6px;padding:4px;border:1px solid var(--line);border-radius:14px}#view button{min-height:44px;padding:0 4px;border-radius:10px;background:none;color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}#view [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* 태블릿도 휴대폰과 같은 모습이에요. 글이 옆으로 너무 길어지지 않게 가운데로 모아요 */
+@media(min-width:720px){.ph main.wrap{max-width:792px}.ph #list{grid-template-columns:none}.ph main.p1{display:flex;flex-direction:column}.ph main.p1 #p1Main{margin-inline:auto}.ph main.p1 #outRow{order:1;margin:14px 0}.ph main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}.ph main.p1 #creed{order:3;margin:0 0 20px}
+.ph .acct{max-width:none;padding-inline:max(20px,50% - 376px)}.ph header .wrap{max-width:760px}.ph .act1,.ph #meBtn{width:48px;height:48px}.ph .acts{margin-right:-10px}.ph .act1 svg{width:27px;height:27px}.ph .acts{gap:6px}.ph .logo .ieum{height:58px}.ph #quick,.ph #quick.slim{padding-inline:max(8px,50% - 388px)}.ph #ban{max-width:792px}.ph #roll{max-width:760px;margin-inline:auto}}
 /* 휴대폰에서는 달 그림을 낮춰서 목록이 빨리 보이게. theme.css 보다 앞서도록 body 를 붙여요 */
 body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph header:has(#lights){padding-top:56px}body.ph #art{height:max(80px,12vw)}.ph .mon{margin-top:0}
+@media(min-width:720px){body.ph header:has(#art){padding-bottom:calc(16.7vw + 6px)}body.ph #art{height:16.7vw}}/* 넓으면 그림도 커져서, 달 이름과 겹치지 않게 자리를 더 줘요 */
 /* 휴대폰에서는 공지를 한 칸에: 윗줄은 늘 보이는 중요한 공지, 아랫줄은 나머지 공지와 생일이 넘어가요 */
 .ph #ban{padding:4px 16px 8px}
 .ph #ban:not([hidden]):has(+#roll:not([hidden])){padding-bottom:0}.ph #ban:not([hidden]):has(+#roll:not([hidden])) .ban{border-radius:14px 14px 0 0}.ph #roll{margin:4px 16px 8px;border-radius:14px}.ph #ban:not([hidden])+#roll{margin-top:0;border-radius:0 0 14px 14px}
@@ -398,7 +410,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display:block;height:50px}
 .ph .acct{background:var(--t-ls,#16171c)}.ph .acts>.act1{color:var(--t-li,#f6f4ef)}.ph #meBtn{background:var(--t-la,var(--acc));color:var(--t-lk,#fff)}
 /* 별밤 조각(theme.js 의 splash.bar): 휴대폰은 맨 윗줄 바탕, 컴퓨터는 벽에 건 액자 (splash.color 를 따로 적은 테마만) */
-.barS{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}.barS svg{display:block;width:100%;height:100%}.ph .acct>.barS,h1>.barS{display:block}
+.barS{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}.barS svg{display:block;width:100%;height:100%}.ph .acct>.barS,h1>.barS{display:block}@media(min-width:720px){.ph .acct>.barS svg{width:130%}}/* 별이 이음 글자 뒤로 오지 않게 */
 [data-theme-frame]:not(.ph) h1{position:relative;isolation:isolate;padding:14px 24px 8px;background:var(--t-ls);border:8px solid #c98a2e;outline:4px solid #8a5a24;margin:4px 0 4px 4px;box-shadow:0 8px 14px #0003}[data-theme-frame]:not(.ph) h1 .ieum{height:92px;margin:0}
 /* 첫 화면(#splash): "이"와 "음"이 만나고 밑줄이 이어져요. 다 불러오면 그림이 통째로 맨 위 이음 자리로 날아가요(.out). 앱 아이콘과 같은 그림 */
 #splash{position:fixed;inset:0;z-index:1000;animation:spEnd .3s 12s forwards}/* 코드가 멈춰도 12초 뒤에는 걷혀요 */
@@ -618,6 +630,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
   <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
+  <!-- 화면 모양 고르기. 태블릿에서만 보여요 -->
+  <div id="view" role="group" aria-label="화면 모양" hidden><button type="button" data-view="ph">모바일 화면</button><button type="button" data-view="pc">PC 화면</button></div>
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
@@ -953,7 +967,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=9"></script>
+<script src="theme.js?v=10"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -969,7 +983,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.226 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.227 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2637,18 +2651,25 @@ async function start() {
     fold(b, Array.isArray(shut) && (shut.includes(foldName(b)) || shut.includes(b.textContent.trim())));
     b.onclick = () => { fold(b, b.getAttribute("aria-expanded") === "true"); try { localStorage.setItem("om-shut", JSON.stringify([...nav.querySelectorAll(".mnf[aria-expanded=false]")].map(foldName))); } catch (e) {} };
   });
-  // 휴대폰이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
+  // 휴대폰과 태블릿이면 이름과 아이콘 줄, 자주 가는 곳을 맨 위로, 아니면 원래대로 머리 바로 앞에 둬요
   function setPhone() {
-    const ph = !!me && innerWidth < 720, b = document.body; $("quick").hidden = !ph;
+    const ph = !!me && (innerWidth < 720 || PAD), b = document.body; $("quick").hidden = !ph;
     if (ph !== b.classList.contains("ph")) { b.classList.toggle("ph", ph); const a = document.querySelector(".acct"); (ph ? $("notice") : document.querySelector("body>header")).before(...(ph ? [a, $("quick")] : [$("quick"), a])); drawNotice(); }
     document.querySelectorAll("[data-q]").forEach(x => { const k = x.dataset.q; if (k === "s") x.hidden = !sirak?.ready(); if (k === "cal") x.hidden = !cal; if (k === part) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
   }
   // 맨 위 "이음"을 누르면 첫 화면(무대 뒤 수다) 맨 위로
   document.querySelector(".logo").onclick = () => { meOpen(false); if (lounge?.ready()) goPart("l"); scrollTo(0, 0); };
   $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) mnGo[b.dataset.q](); });
+  // 태블릿에서 화면 모양 바꾸기. 쓰던 글이 지워지지 않게 새로 열지 않고 바로 바꿔요
+  $("view").onclick = e => {
+    const v = e.target.closest("[data-view]")?.dataset.view; if (!v || PAD === (v === "ph")) return;
+    PAD = v === "ph"; try { PAD ? localStorage.removeItem("om-view") : localStorage.setItem("om-view", "pc"); } catch (er) {}
+    if ($("menuDlg").open) $("menuDlg").close(); drawMenu(); paint(); scrollTo(0, 0);
+  };
   function drawMenu() {
+    $("view").hidden = !me || !TABLET; $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", PAD === (b.dataset.view === "ph")));
     setPhone(); menu?.show(menuSet, !!me);
-    const dock = !!me && wide(); // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
+    const dock = !!me && wide() && !PAD; // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
     const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
