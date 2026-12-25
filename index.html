@@ -405,6 +405,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 #spL{transform-origin:4% 50%;animation:spL .4s .4s ease-out both}
 .spN{animation:spN .35s .7s ease-out both,spBob 1.6s 1.1s ease-in-out infinite alternate}.spN+.spN{animation-delay:.8s,1.5s}
 #splash.out{pointer-events:none}#splash.out svg{transition:color .22s .26s,fill .22s .26s}/* 색은 윗줄에 다 와서 바꿔요 */#splash.out::before{opacity:0;transition:opacity .5s ease .08s}
+/* 그 달의 첫 화면 그림(theme.js 의 splash). 넘어갈 때 방의 창문(#artWin) 크기로 줄어들며 그 자리로 들어가요 */
+#spS{position:absolute;inset:0;transform-origin:0 0;clip-path:inset(0px 0px 0px);will-change:transform;animation:spS .35s ease-out}#splash #spS svg{transition:none;will-change:auto}@keyframes spS{from{opacity:0}}
+#splash.out #spS{opacity:0;transition:opacity .4s ease}#splash.out #spS.win{transition:transform .8s cubic-bezier(.6,0,.2,1),clip-path .8s cubic-bezier(.6,0,.2,1),opacity .2s .75s}#splash.out:has(#spS)::before{opacity:0;transition:none}
 #splash.out #spW{transition:transform .55s cubic-bezier(.6,0,.2,1),opacity .3s ease .1s}
 @keyframes spA{from{transform:translateX(-25%);opacity:0}}@keyframes spB{from{transform:translateX(25%);opacity:0}}@keyframes spL{from{transform:scaleX(0);opacity:0}}
 @keyframes spN{from{transform:translateY(6%);opacity:0}}@keyframes spBob{to{transform:translateY(-3%)}}@keyframes spEnd{to{opacity:0;visibility:hidden}}
@@ -418,6 +421,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   // 첫 화면부터 그 달의 색으로. theme.js 가 앞으로의 색을 날짜별로 적어 둔 것(om-splash)에서 오늘 것을 골라요. 없으면 앱 아이콘 색에서 시작해 테마가 읽히면 바뀌어요
   try {
     var day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), plan = JSON.parse(localStorage.getItem("om-splash") || "[]").filter(function (x) { return x[0] <= day; }).pop();
+    window.splashPlan = plan;
     if (plan) for (var k in plan[1]) document.body.style.setProperty("--t-" + k, plan[1][k]);
   } catch (e) {}
 })();
@@ -431,6 +435,13 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   var sp = document.getElementById("splash"), ending = false, from = performance.now();
   window.splashOn = function () { return !!sp; };
   function gone() { if (!sp) return; sp.remove(); sp = null; document.dispatchEvent(new Event("splashend")); }
+  // 첫 화면 그림 깔기. 적어 둔 것(om-splash)이 있으면 처음부터, 없으면 theme.js 가 읽힌 다음에 불러요
+  window.splashSky = function (c, art) {
+    if (!sp || ending || sp.querySelector("#spS")) return;
+    for (var k in c) sp.style.setProperty("--t-" + k, c[k]);
+    sp.insertAdjacentHTML("afterbegin", '<div id="spS">' + art() + "</div>");
+  };
+  var plan = window.splashPlan; if (plan && plan[2]) window.splashSky(plan[1], function () { return plan[2]; });
   // 당겨서 새로고침하거나 게임에서 돌아온 때는 이미 쓰고 있던 중이라 보여 주지 않아요
   try { if (sessionStorage.getItem("om-pull") || sessionStorage.getItem("om-game")) gone(); } catch (e) {}
   function fly() {
@@ -441,13 +452,23 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       var b = e.getBoundingClientRect();
       if (!to && b.width > 20 && b.top >= 0 && b.bottom <= innerHeight && e.checkVisibility?.() !== false) to = { e: e, b: b, c: getComputedStyle(e) };
     });
+    // 첫 화면 그림이 있으면 방의 창문 자리로. 창문이 화면 밖이거나 움직임 줄이기면 그냥 옅어져요
+    var sky = sp.querySelector("#spS"), win = document.getElementById("artWin"), r = sky && win && !calm && win.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    if (r && !(r.width > 20 && r.top < H && r.bottom > 0)) r = null;
+    if (r) sky.classList.add("win"); // out 보다 먼저 붙여야 옅어지지 않고 줄어들어요
     sp.classList.add("out");
     if (to && !calm) {
       svg.style.transform = "translate(" + (to.b.left - a.left) + "px," + (to.b.top - a.top) + "px) scale(" + to.b.width / a.width + ")";
       svg.style.opacity = 1; to.e.style.visibility = "hidden";
       ["--i1", "--i2", "--i3", "--i4"].forEach(function (k) { sp.style.setProperty(k, to.c.getPropertyValue(k)); }); // 색도 그 자리의 색으로
     } else { svg.style.opacity = 0; if (!calm) { svg.style.transformOrigin = "50% 50%"; svg.style.transform = "scale(1.6)"; } }
-    setTimeout(function () { if (to) to.e.style.visibility = ""; gone(); }, 640);
+    if (r) {
+      var s = Math.max(r.width / W, r.height / H), x = (W - r.width / s) / 2, y = (H - r.height / s) * .16; // 별과 달이 있는 위쪽이 창문에 남게
+      sky.style.clipPath = "inset(" + y + "px " + x + "px " + (H - r.height / s - y) + "px)";
+      sky.style.transform = "translate(" + (r.left - x * s) + "px," + (r.top - y * s) + "px) scale(" + s + ")";
+    }
+    setTimeout(function () { if (to) to.e.style.visibility = ""; }, 640);
+    setTimeout(gone, r ? 1000 : 640);
   }
   window.splashEnd = function () {
     if (!sp || ending) return; ending = true;
@@ -935,7 +956,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=6"></script>
+<script src="theme.js?v=7"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -951,7 +972,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.220 (2026-12-25)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.221 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
