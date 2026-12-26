@@ -1,4 +1,4 @@
-// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v4)
+// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v6)
 // 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 그대로 인터넷에서 가져오고,
 // 인터넷이 끊겼을 때만 짧은 안내를 보여 줘요. (예전 안드로이드 Chrome은 fetch 처리기가 있어야 설치 가능)
 self.addEventListener("install", () => self.skipWaiting());
@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
 });
 
 // ----- 휴대폰 알림 (push.js 에서 켜요) -----
-// 보내는 프로그램은 무엇(k), 보낸 분 이름(n), 글(id)만 보내요. 아이폰은 받을 때마다 꼭 보여 줘야 해서, 모르는 것이 와도 짧게 보여 줘요
+// 보내는 프로그램은 무엇(k), 보낸 분 이름(n), 글(id)만 보내요. 파트 신청이면 곡(s)과 "파트를"(p)도요. 아이폰은 받을 때마다 꼭 보여 줘야 해서, 모르는 것이 와도 짧게 보여 줘요
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json().data || {}; } catch (x) {}
   const n = d.n || "이음 회원";
@@ -19,9 +19,11 @@ self.addEventListener("push", e => {
   const [title, body] = {
     note: [`💌 ${n} 님의 쪽지`, "새 쪽지가 도착했어요. 눌러서 읽어 보세요."],
     call: [`🎵 ${n} 님이 불렀어요`, "무대 뒤 수다에서 나를 찾고 있어요."],
-    test: ["🎶 알림이 이어졌어요", "쪽지가 오거나 누가 부르면 이렇게 알려 드려요."]
+    join: [`🙋 ${n} 님이 가입을 신청했어요`, "눌러서 확인하고 승인해 주세요."],
+    part: ["🎸 희망곡에 새 신청이 왔어요", `${n}님이 ${d.s}에 ${d.p} 신청하셨습니다.`],
+    test: ["🎶 알림이 이어졌어요", "새 소식이 오면 이렇게 알려 드려요."]
   }[d.k] || ["🎵 이음", "새 소식이 있어요. 눌러서 확인해 보세요."];
-  e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png", tag: [d.k, d.u, d.id].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
+  e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png", tag: [d.k, d.u, d.id, d.p].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
 });
 // 누르면 열려 있는 이음으로, 없으면 새로 열어요. 게임을 하는 창은 건드리지 않아요
 self.addEventListener("notificationclick", e => {
@@ -30,6 +32,6 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil((async () => {
     const w = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => [home, home + "index.html"].includes(c.url.split(/[?#]/)[0]));
     if (w) { try { await w.focus(); w.postMessage({ go: k, id }); return; } catch (x) {} }
-    await self.clients.openWindow(home + (k === "note" || k === "call" ? "?go=" + k + (id ? "&id=" + encodeURIComponent(id) : "") : ""));
+    await self.clients.openWindow(home + (["note", "call", "join", "part"].includes(k) ? "?go=" + k + (id ? "&id=" + encodeURIComponent(id) : "") : ""));
   })());
 });
