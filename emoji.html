@@ -43,7 +43,7 @@ background:radial-gradient(circle at 0 0,#ff4b8699 0 44px,#0000 45px),radial-gra
 .top button{width:44px;height:44px;display:grid;place-items:center;margin-right:-8px}
 .dots{display:flex;gap:4px}
 .dots i{flex:1;height:8px;border-radius:9px;background:#17174a30}.dots i.o{background:var(--tv)}.dots i.x{background:var(--pink)}.dots i.now{background:var(--ink)}
-.dots i:nth-child(4n+5){margin-left:8px}
+.dots:not(.d3) i:nth-child(4n+5),.d3 i:nth-child(3n+4){margin-left:8px}
 .play .tv{flex:1 1 190px;min-height:170px;max-height:330px}
 .time{width:100%;display:flex;align-items:center;gap:10px}
 .bar{flex:1;height:14px;border-radius:9px;background:#0b125c;overflow:hidden}
@@ -91,6 +91,7 @@ ol{list-style:none;margin:0;padding:0;background:var(--paper);border:3px solid v
 .steps p{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:baseline}
 .steps b{font:400 20px/1.2 "Do Hyeon",sans-serif}
 .tiny{font-size:14px}
+#duel:empty{display:none}
 .back{color:var(--ink);text-align:center;font-weight:700;padding:10px}
 @media(max-height:660px){.tiles button{height:44px}.play{gap:9px}.play .tv{min-height:150px;gap:5px;padding-block:6px 9px}.play .emo{font-size:48px}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
@@ -99,6 +100,7 @@ ol{list-style:none;margin:0;padding:0;background:var(--paper);border:3px solid v
 <body>
 <main id="app"></main>
 <script src="song.js"></script>
+<script src="match.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -924,6 +926,7 @@ const SONGS = [
 ].map(t => t.split('\n').map(l => l.split('|')));
 // 뒤로 갈수록 문제는 어려워지지만 시간은 넉넉해져요. more: 글자판에 섞는 다른 글자 수(문제마다 조금씩 늘어요)
 const STAGE = [{ n: '몸풀기', sec: 30 }, { n: '합주', sec: 50, more: [2, 3, 3, 4] }, { n: '앙코르', sec: 75, more: [3, 4, 4, 5] }];
+const DUEL = { each: 3, sec: [20, 35, 50] }; // 온라인 대결: 단계마다 세 문제, 기다리는 분이 있으니 시간은 조금 짧게
 const EACH = 4, TOTAL = STAGE.length * EACH, FULL = 1000, LOW = 300, OPEN = [.2, .42, .64], MISS = .08;
 const cut = e => [...new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(e)].map(x => x.segment);
 const letters = t => [...t.replace(/ /g, '')];
@@ -968,30 +971,33 @@ async function loadRank() {
 
 /* ── 한 판 ── */
 let g = null, q = null, mode = 'menu', screen = '', last = null;
-function pick(k) { // 요즘 나온 노래는 뒤로 미뤄서 안 나온 노래부터
+function pick(k, EACH) { // 요즘 나온 노래는 뒤로 미뤄서 안 나온 노래부터
   let seen = store.get('seen', []); const all = SONGS[k], fresh = () => mix(all.filter(s => !seen.includes(s[1])));
   let got = fresh().slice(0, EACH);
   if (got.length < EACH) { const names = all.map(s => s[1]), keep = got.map(s => s[1]); seen = seen.filter(t => !names.includes(t)).concat(keep); got = got.concat(fresh().slice(0, EACH - got.length)); }
   store.set('seen', [...new Set([...seen, ...got.map(s => s[1])])]);
   return got.sort((a, b) => k ? letters(a[1]).length - letters(b[1]).length : 0); // 짧은 제목부터
 }
-function start() { g = { list: STAGE.flatMap((_, k) => pick(k).map(s => ({ s, k }))), i: 0, sum: 0, log: [] }; ask(); }
+function start() { g = { list: STAGE.flatMap((_, k) => pick(k, EACH).map(s => ({ s, k }))), i: 0, sum: 0, log: [] }; ask(); }
+// 고를 것: 몸풀기는 보기 넷, 글자판은 섞은 글자들
+function choices(s, k, nth) {
+  if (!k) return mix([s[1], ...mix(SONGS[0].filter(x => !alike(x, s))).slice(0, 3).map(x => x[1])]);
+  const chars = letters(s[1]), pool = mix([...new Set(SONGS[k].flatMap(x => letters(x[1])))].filter(c => !chars.includes(c)));
+  return mix([...chars, ...pool.slice(0, STAGE[k].more[nth])]);
+}
 function ask() {
-  const { s, k } = g.list[g.i], st = STAGE[k];
-  q = { emo: s[0], t: s[1], by: s[2], era: s[3], k, sec: st.sec, used: 0, open: 0, chars: letters(s[1]) };
-  if (k) {
-    const pool = mix([...new Set(SONGS[k].flatMap(x => letters(x[1])))].filter(c => !q.chars.includes(c)));
-    q.tiles = mix([...q.chars, ...pool.slice(0, st.more[g.i % EACH])]).map(c => ({ c, at: -1 })); q.slots = q.chars.map(() => -1); q.keep = new Set();
-  } else { q.opts = mix([s[1], ...mix(SONGS[0].filter(x => !alike(x, s))).slice(0, 3).map(x => x[1])]); q.out = new Set(); }
+  const { s, k, sec = STAGE[k].sec, pad = choices(s, k, g.i % EACH) } = g.list[g.i];
+  q = { emo: s[0], t: s[1], by: s[2], era: s[3], k, sec, used: 0, clock: 0, open: 0, chars: letters(s[1]) };
+  if (k) { q.tiles = pad.map(c => ({ c, at: -1 })); q.slots = q.chars.map(() => -1); q.keep = new Set(); } else { q.opts = pad; q.out = new Set(); }
   mode = 'play'; draw();
 }
 const worth = () => Math.round((FULL - (FULL - LOW) * Math.min(1, q.used / q.sec)) / 10) * 10;
 const emoji = e => { const n = cut(e).length; return `<div class="emo ${n > 3 ? 'l4' : ''}">${e}</div>`; };
-const dots = () => `<div class="dots" role="img" aria-label="${TOTAL}문제 중 ${g.i + 1}번째">${g.list.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'o' : 'x' : i === g.i ? 'now' : ''}"></i>`).join('')}</div>`;
+const dots = () => `<div class="dots${g.duel ? ' d3' : ''}" role="img" aria-label="${g.list.length}문제 중 ${g.i + 1}번째">${g.list.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'o' : 'x' : i === g.i ? 'now' : ''}"></i>`).join('')}</div>`;
 const hint = i => q.open <= i ? '아직 닫힘' : i === 0 ? `${q.era}년대` : i === 1 ? esc(q.by) : q.k ? '칸에 표시' : '하나 뺐어요';
 const hints = () => ['시대', '가수', q.k ? '초성' : '보기 빼기'].map((n, i) => `<span class="${q.open > i ? 'on' : ''}">${n}<b>${hint(i)}</b></span>`).join('');
 function draw() {
-  show('play', `<div class="top"><span class="do">${STAGE[q.k].n} ${g.i % EACH + 1}/${EACH}</span><span class="do">${num(g.sum)}점</span><button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#17174a"/></svg></button></div>
+  show('play', `<div class="top"><span class="do">${g.duel ? `${STAGE[q.k].n} ${g.i % DUEL.each + 1}/${DUEL.each}` : `${STAGE[q.k].n} ${g.i % EACH + 1}/${EACH}`}</span><span class="do">${num(g.sum)}점</span>${g.duel ? `</div>${duel.chips()}` : `<button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#17174a"/></svg></button></div>`}
   ${dots()}<div class="tv">${emoji(q.emo)}<div class="hints" id="hints" aria-live="polite">${hints()}</div>
   <div class="time"><div class="bar"><i id="bar"></i></div><span id="worth" class="do"></span></div></div>
   <div id="pad"></div>
@@ -1025,7 +1031,8 @@ function put(n) {
 }
 function take(n) { const t = q.slots[n]; if (t < 0 || q.keep.has(n)) return; q.tiles[t].at = -1; q.slots[n] = -1; pad(); }
 function done(ok) {
-  const p = ok ? worth() : 0; mode = 'answer'; g.sum += p; g.log.push({ t: q.t, by: q.by, p });
+  const p = ok ? worth() : 0; mode = 'answer'; g.sum += p; g.log[g.i] = { t: q.t, by: q.by, p };
+  if (g.duel) return duel.answer(p, { html: `${dots()}<div class="tv">${emoji(q.emo)}<h2>${esc(q.t)}</h2><p>${esc(q.by)}, ${q.era}년대</p><p class="do got">${ok ? `맞았어요! +${num(p)}점` : '다음엔 맞힐 수 있어요'}</p></div>` });
   const next = g.list[g.i + 1], up = next && next.k > q.k;
   show('answer', `${dots()}<div class="tv">${emoji(q.emo)}<h2>${esc(q.t)}</h2><p>${esc(q.by)}, ${q.era}년대</p><p class="do got">${ok ? `맞았어요! +${num(p)}점` : '다음엔 맞힐 수 있어요'}</p></div>
   ${up ? `<p>${next.k === 1 ? '이제 <b>합주</b>예요. 글자를 눌러 제목을 채워 보세요. 시간은 더 넉넉해요.' : '마지막 <b>앙코르</b>예요. 제목이 길어지는 만큼 시간도 더 드려요.'}</p>` : ''}
@@ -1036,7 +1043,7 @@ function next() { if (++g.i < TOTAL) ask(); else { window.ieumPlayed?.(); last =
 let before = 0;
 function frame(now) {
   const dt = Math.min(.25, (now - before) / 1000); before = now;
-  if (mode === 'play') { q.used += dt; if (q.used >= q.sec) done(false); else { openHints(); tick(); } }
+  if (mode === 'play') { if (g.duel) { const c = Math.max(0, duel.clock()); q.used += Math.max(0, c - q.clock); q.clock = Math.max(q.clock, c); } else q.used += dt; if (q.used >= q.sec) done(false); else { openHints(); tick(); } }
   requestAnimationFrame(frame);
 }
 
@@ -1055,9 +1062,11 @@ async function board(top, me) {
   try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
   catch (e) { console.error(e); if (el.isConnected) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
 }
-const refresh = () => ({ home, final })[screen]?.();
+const refresh = () => duel.refresh() || ({ home, final })[screen]?.();
 const canSend = () => net.on && net.st === 'in' && net.name;
 const TITLES = [[10000, '걸어 다니는 노래방이에요'], [8000, '전주만 들어도 알겠는데요'], [5500, '노래 좀 들어 보셨네요'], [3000, '아는 노래가 꽤 많아요'], [0, '한 판 더 하면 더 잘돼요']];
+const played = log => `<div><h3>이번 판에 나온 노래</h3><p class="tiny" style="margin:2px 0 8px">누르면 유튜브에서 찾아 들을 수 있어요. 다음 오픈마이크 곡으로 어때요?</p>
+  <ol class="songs">${log.map(l => `<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.by + ' ' + l.t)}" target="_blank" rel="noopener"><span><b>${esc(l.t)}</b><small>${esc(l.by)}</small></span><span>${l.p ? '+' + num(l.p) : '놓침'}</span></a></li>`).join('')}</ol></div>`;
 async function final(err) {
   const mine = last;
   if (canSend() && !mine.sent && !mine.busy && !err) return send(net.name);
@@ -1067,8 +1076,7 @@ async function final(err) {
   show('final', `<div><h2>${TITLES.find(t => mine.s >= t[0])[1]}</h2><p class="do pts">${num(mine.s)}</p><p>${TOTAL}문제 중 <b>${mine.c}문제</b>를 맞혔어요.</p></div>${act}${err ? `<p class="err" role="alert">${err}</p>` : ''}
   <div class="two"><button class="sub" data-a="home">처음으로</button><button class="go" data-a="start">다시 하기</button></div>
   <div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${mine.busy ? '점수를 올리는 중…' : '랭킹'}</h3><div id="board"><p>${WAIT}</p></div></div>
-  <div><h3>이번 판에 나온 노래</h3><p class="tiny" style="margin:2px 0 8px">누르면 유튜브에서 찾아 들을 수 있어요. 다음 오픈마이크 곡으로 어때요?</p>
-  <ol class="songs">${mine.log.map(l => `<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.by + ' ' + l.t)}" target="_blank" rel="noopener"><span><b>${esc(l.t)}</b><small>${esc(l.by)}</small></span><span>${l.p ? '+' + num(l.p) : '놓침'}</span></a></li>`).join('')}</ol></div>`);
+  ${played(mine.log)}`);
   if (mine.busy) return;
   const all = await board(10, mine.me); if (!all || !mine.sent || last !== mine || screen !== 'final') return;
   const pos = all.findIndex(r => r.id === mine.me);
@@ -1089,13 +1097,25 @@ async function home() {
   show('home', `<div class="hero"><div class="tv" aria-hidden="true"><div class="emo">🌸🔚</div><p class="do lyric">벚꽃 엔딩</p></div>${MIC}${MIC}</div>
   <h1>이모지 노래 맞히기</h1>
   <p>이모지를 보고 노래 제목을 맞히세요. 빨리 맞힐수록 점수가 높고, 기다리면 시대, 가수, 초성 힌트가 차례로 열려요.</p>
-  <button class="go" data-a="start">시작하기</button><div id="songSwitch"></div>
+  <button class="go" data-a="start">시작하기</button><div id="duel"></div><div id="songSwitch"></div>
   <div class="steps"><p><b>몸풀기</b><span>넷 중 하나 고르기</span></p><p><b>합주</b><span>글자를 눌러 짧은 제목 채우기</span></p><p><b>앙코르</b><span>조금 더 긴 제목 채우기</span></p></div>
   <div><h3 style="margin-bottom:8px">랭킹</h3><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
-  IeumSong.mountSwitch($('songSwitch'));
+  IeumSong.mountSwitch($('songSwitch')); duel.button($('duel'));
   await flush(); if (screen === 'home') board(5);
 }
-function pause() { if (mode !== 'play') return; mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid'); }
+function pause() { if (mode !== 'play' || g.duel) return; mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid'); }
+
+/* ── 온라인 대결: 방과 순위는 match.js 가 맡고, 여기서는 문제를 만들고 보여 줘요. 문제는 시작을 누른 기기가 한 번 만들어서 모두 똑같이 봐요 ── */
+const parse = r => { try { return JSON.parse(r.q); } catch { return []; } };
+const duel = IeumMatch({
+  net, game: 'emoji', title: '이모지 노래 맞히기', home, show: html => { if (mode === 'play') mode = 'duel'; show('duel', html); },
+  about: '아홉 문제를 모두 같은 순간에 풀어요. 빨리 맞힐수록 점수가 높아요.',
+  make() { const list = STAGE.flatMap((_, k) => pick(k, DUEL.each).map((s, n) => ({ s, k, sec: DUEL.sec[k], pad: choices(s, k, n) }))); return { q: JSON.stringify(list), n: list.length }; },
+  sec: (i, r) => parse(r)[i]?.sec || 30,
+  ask({ i, room, sum, got }) { const list = parse(room); g = { duel: 1, list, i, sum, log: list.map((x, n) => n in got ? { p: got[n] } : null) }; ask(); },
+  halt() { if (mode === 'play') mode = 'duel'; },
+  after: (room, got) => played(parse(room).map((x, i) => ({ t: x.s[1], by: x.s[2], p: got[i] || 0 })))
+});
 const ACT = { start, next, home, pause, send: () => send(net.name), skip: () => done(false), resume() { mode = 'play'; draw(); if (q.open > 2) { $('hintBtn').disabled = true; $('hintBtn').style.opacity = .4; } }, hint() { if (q.open < 3) { q.used = Math.max(q.used, OPEN[q.open] * q.sec); openHints(); tick(); } } };
 
 $('app').addEventListener('click', e => {
