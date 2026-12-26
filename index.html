@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=10", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=5" };
+  mile: "./mile.js?v=7", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=11", album: "./album.js?v=7", menu: "./menu.js?v=2", push: "./push.js?v=5" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -60,6 +60,8 @@ header .wrap{padding:0}
 .gate p{color:var(--mute)}
 .gate .gadr{margin-top:14px;word-break:keep-all}.gadr b{color:var(--ink);white-space:nowrap}#loginBtn[hidden]+.gadr{display:none}
 .gjoin{max-width:400px;margin:0 auto;display:grid;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+.my .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 2px;text-align:left;color:var(--ink)}.mrow small{color:var(--mute)}.mrow em{font-style:normal;color:var(--acc);font-weight:700}.mrow>small{flex:none}
+.tmp{border:0;margin:0;padding:0;min-width:0}.tmp legend{padding:0;margin-bottom:6px}.gjoin .tmp legend{font-weight:700}.tmp>div{display:flex;flex-wrap:wrap;gap:6px}.gjoin .tmp label,.tmp label{display:inline-flex;align-items:center;position:relative;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;font-size:15px;font-weight:500;cursor:pointer}.tmp input,.gjoin .tmp input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.tmp label:has(:checked){background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tmp label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .gjoin h2{margin:0;font-size:21px}.gjoin p{margin:0}.gjoin label{font-weight:700;display:grid;gap:6px}.gjoin #joinQ{display:grid;gap:14px}.gjoin label{overflow-wrap:anywhere}.gjoin #joinQ input{font-size:22px;letter-spacing:.2em;text-align:center;font-weight:700}.gate .joinE{color:var(--acc);font-weight:700}.joinE:empty{display:none}
 /* 저장되지 않은 것이 있을 때 맨 위에 뜨는 안내 (popover 라서 열린 창보다도 위에 보여요) */
 .net{position:fixed;inset:12px 12px auto;width:auto;margin:0;border:0;border-radius:12px;padding:12px 16px;background:#fee500;color:#191919;font-size:16px;font-weight:500;box-shadow:0 4px 14px #0004;z-index:100}
@@ -211,7 +213,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
 /* 이음갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
 #al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
-.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.lgf{display:flex;align-items:center;justify-content:space-between;gap:10px}.lgf .fav{flex:none}#al .lgg .fv::before{content:"♥";position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#0008;color:#fff;font:15px/26px sans-serif;text-align:center}.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
 .aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly .alY{display:flex;align-items:center;justify-content:center;gap:12px;width:auto;min-width:150px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:20px;font-weight:700}.alY::after{content:"";flex:none;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.alY[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.aly button:disabled{opacity:.3}
 .alm:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(.ala,.alm) button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}:is(.ala,.alm) small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}:is(.ala,.alm) [aria-pressed=true],.aly .alY[aria-current]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
 .alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:90px;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv button{flex:none;min-height:48px}.alv button:disabled{opacity:.4}.alv :is([data-a=all],[data-a=kill]){flex:1 0 45%}
@@ -222,7 +224,9 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .srm ol{list-style:none;margin:0 0 10px;padding:0}.srm li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}.srm li>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}.srm li small{color:var(--mute)}.srm .none{color:var(--mute);font-size:16px}.srm .mv button{min-height:40px;padding:0 10px;font-size:14px;color:var(--mute)}
 .srk{display:flex;gap:6px;margin-bottom:12px}.srk .tab2{min-height:44px;font-size:15px}#sr .rvc{padding:22px 20px 14px;scroll-margin-top:calc(var(--nt,0px) + 14px)}#sr .rvc h3{margin:0 0 14px;font:700 23px/1.4 "Gowun Batang",serif;overflow-wrap:anywhere}#sr .rvc h3 small{font-weight:400;font-size:16px;color:var(--mute);margin-left:4px}
 #sr .srx{margin:0 0 18px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all}#sr .love .srx{font:inherit;font-size:17px;line-height:1.7}.sro{margin:-8px 0 14px;padding:0;min-height:44px;font-weight:700;font-size:15px;color:var(--acc)}#sr .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}#sr .rcs .who{margin:0}.srd{width:min(640px,100vw - 24px);max-width:none}.srd textarea{font:400 17px/1.8 "Gowun Batang",serif;resize:vertical}
-.srdh{margin-bottom:12px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srdh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:-8px 0 8px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srnv{display:flex;gap:4px;margin-right:-8px}.srnv button{min-height:44px;padding:0 8px;font-weight:700;font-size:15px;color:var(--acc)}.srpast{display:block;width:100%;margin:-4px 0 22px;min-height:48px;font-size:16px}.srpast[hidden]{display:none}
+.srbl{max-height:60vh;overflow:auto;overscroll-behavior:contain}.srbl h3{font-size:16px;margin:16px 0 4px}.srbl h3 small{color:var(--mute);font-weight:400}.srbl .hint{margin:0 0 8px;word-break:keep-all}.srb h2{overflow-wrap:anywhere}.srbl .srx{margin:0 0 14px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}.srbl .feel{font:inherit;font-size:17px;line-height:1.7}.srb .wr span{font-size:17px}.srb .wr{padding:10px 2px}.srb .row{flex-wrap:wrap}
 .team .srn{flex:1;min-width:0;overflow-wrap:anywhere}.team .srn small{color:var(--mute);font-size:.88em}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
@@ -263,7 +267,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#wantI{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}#wantI dt{color:var(--mute);font-size:14px;line-height:1.7}#wantI dd{margin:0;font-weight:700;overflow-wrap:anywhere}#wantI small{display:block;font-weight:400;color:var(--acc)}
+.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}.kv dt{color:var(--mute);font-size:14px;line-height:1.7}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}.kv small{display:block;font-weight:400;color:var(--acc)}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir.iw span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
@@ -397,7 +401,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .mewho{padding:10px 18px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}.mewho b{display:block;font-size:18px}.mewho small{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
 #meMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border-radius:0;text-align:left;font-size:16px;font-weight:500}#meMenu button:focus-visible{outline-offset:-3px}#meMenu button i{font-style:normal;width:1.4em;text-align:center}
 @media(hover:hover){#meMenu button:hover{background:var(--bg)}}#meMenu #meOut{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;min-height:54px}
-.wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
+.wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}.fav{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}.fav[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}#upForm label{display:grid;gap:4px;font-size:15px}#upForm input{font-size:16px}#upForm fieldset{border:0;margin:0;padding:0}#upForm legend{padding:0;margin-bottom:6px;font-size:15px}#upForm .pick label{display:flex;min-height:44px;cursor:pointer}#upN{margin:0;padding:10px 12px;border-radius:12px;background:var(--bg);overflow-wrap:anywhere}#upN small{display:block;color:var(--mute);font-size:13px}#upN b{font-size:17px}.fvs{display:flex;flex:none;gap:6px;align-items:center;margin-left:auto}#files .my li,#lib .my li{align-items:center;flex-wrap:nowrap}#files .my li>span:first-child,#lib .my li>span:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere;container-type:inline-size}.fnm{display:block;line-height:1.45;font-size:16px;font-size:clamp(13px,calc(100cqi / var(--n)),16px)}.fnm+small,.fnm+.fnm{margin-top:2px}#files .my li small,#lib .my li small{display:block;font-size:13px}#files .fvs button,#lib .fvs :is(button,a){flex:none;min-height:44px!important}@media(max-width:480px){#files .my li,#lib .my li:has(.ldel){flex-wrap:wrap}#files .my li>span:first-child,#lib .my li:has(.ldel)>span:first-child{flex-basis:100%}}
+#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
 /* 회원끼리 주고받는 쪽지 */
 .nbar{display:flex;gap:8px;flex-wrap:wrap}.nbar .pri{margin-left:auto}.nbar .tab2{min-height:44px;font-size:15px}
 #noteList{max-height:52vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}
@@ -510,6 +515,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button type="button" data-me="note" id="noteBtn" hidden><i><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg></i>쪽지<span id="noteN" class="tag" hidden></span></button>
     <button type="button" data-me="push" id="pushBtn" hidden><i aria-hidden="true">🔔</i>휴대폰 알림<span id="pushN" class="tag"></span></button>
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
+    <button type="button" data-me="mark" id="markBtn" hidden><i aria-hidden="true">🔖</i>시 책갈피</button>
+    <button type="button" data-me="fav" id="favBtn" hidden><i aria-hidden="true">🎼</i>즐겨찾는 악보</button>
+    <button type="button" data-me="favPic" id="favPicBtn" hidden><i aria-hidden="true">🖼️</i>즐겨찾는 사진</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
@@ -541,6 +549,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
       <label id="joinRL" hidden>이름 <small>운영자만 볼 수 있어요</small><input id="joinR" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></label>
       <p class="hint" id="joinRH" hidden>이름은 가입 절차에 필요해서 여쭤봐요. 다른 회원에게 실제로 보이는 것은 닉네임(별명)이에요.</p>
+      <fieldset class="tmp" id="joinML" hidden><legend>팀 이름 <small>운영자만 볼 수 있어요. 여러 팀이면 모두 골라 주세요</small></legend><div id="joinM"></div></fieldset>
       <label><span id="joinNT">닉네임(별명)</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="예: 고뱅"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
@@ -611,9 +620,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></details>
   <details><summary><b>무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
@@ -629,25 +638,32 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
   <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" data-k="om" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="st" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>무대 뒤 수다<em id="mnL"></em></button><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음유튜브</a></section>
   <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <!-- 화면 모양 고르기. 태블릿에서만 보여요 -->
   <div id="view" role="group" aria-label="화면 모양" hidden><button type="button" data-view="ph">모바일 화면</button><button type="button" data-view="pc">PC 화면</button></div>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양. 나에게만 보여요"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
+<dialog id="memDlg" aria-labelledby="memT"><form class="dl" id="memF">
+  <h2 id="memT">회원 정보</h2>
+  <dl class="kv" id="memI"></dl>
+  <label id="memNL" class="hint" hidden>실제 이름 <small id="memNH"></small><input id="memN" maxlength="20" autocomplete="off" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
+  <fieldset class="tmp" id="memTL"><legend class="hint">팀 이름 <small>여러 팀이면 모두 골라 주세요</small></legend><div id="memM"></div></fieldset>
+  <p class="hint">닉네임과 생일, 본인이 적은 실제 이름은 본인만 고칠 수 있어요.</p>
+  <div class="row"><span id="memK" style="margin-right:auto"></span><button type="button" class="ghost" data-close>닫기</button><button class="pri" id="memS">저장</button></div>
+</form></dialog>
 <dialog id="wantDlg" aria-labelledby="wantT"><div class="dl">
   <h2 id="wantT">가입 신청</h2>
-  <dl id="wantI"></dl>
+  <dl class="kv" id="wantI"></dl>
   <p class="hint">승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button><span id="wantB" style="display:flex;gap:8px"></span></div>
 </div></dialog>
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="ghost" id="bellPush" hidden>휴대폰 알림 켜기</button><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
 <!-- 휴대폰 알림 켜고 끄기 (push.js) -->
 <dialog id="pushDlg" aria-labelledby="pushT"></dialog>
-<!-- 찾기: 1부·2부 곡, 후기, 무대 뒤 수다 -->
+<!-- 찾기: 1부·2부 곡, 무대 뒤 수다, 이음시락실, 공지사항 -->
 <dialog id="findDlg" aria-labelledby="fiT"><div class="dl">
   <h2 id="fiT">찾기</h2>
   <input type="search" id="fiX" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="찾을 말" placeholder="곡, 가수, 팀, 닉네임, 글">
@@ -662,6 +678,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 닉네임이에요. 다른 닉네임을 적어 주세요.</p>
   <!-- 실제 이름. 본인과 운영자만 읽어요 (realNames). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <label id="rnL" class="hint" hidden>실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="rnIn" maxlength="20" autocomplete="name" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
+  <fieldset class="tmp" id="tmL" hidden><legend class="hint">팀 이름 <small>나와 운영자만 볼 수 있어요</small></legend><div id="tmIn"></div></fieldset>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -827,8 +844,12 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p class="hint" id="ntInfo" role="status"></p>
     <div class="row"><button type="button" class="ghost" id="ntOff" hidden>고치기 그만</button><button class="pri" id="ntOn">공지 올리기</button></div>
   </form></details>
-  <details class="adm" id="admJoin" hidden><summary><b>🔑 가입과 회원</b><span id="jnS"></span></summary><div>
-    <div id="jnWaitW" style="display:grid;gap:8px" hidden><h3 style="margin:0;font-size:16px">🙋 가입 신청 <span id="jnWaitN"></span></h3><p class="hint">굵은 글씨는 닉네임(별명), 그 옆은 실제 이름이에요. 승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p><ul class="my" id="jnWait"></ul></div>
+  <details class="adm" id="admMem" hidden><summary><b>👥 가입 회원</b><span id="jnN"></span></summary><div>
+    <p class="hint" id="jnWho"></p>
+    <ul class="my" id="jnList"></ul>
+  </div></details>
+  <details class="adm" id="admJoin" hidden><summary><b>🔑 가입 신청과 초대 링크</b><span id="jnS"></span></summary><div>
+    <div id="jnWaitW" style="display:grid;gap:8px" hidden><h3 style="margin:0;font-size:16px">🙋 가입 신청 <span id="jnWaitN"></span></h3><p class="hint">굵은 글씨는 닉네임(별명), 그 옆은 실제 이름과 팀 이름이에요. 승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p><ul class="my" id="jnWait"></ul></div>
     <div id="jnInv" style="display:grid;gap:10px">
       <h3 style="margin:0;font-size:16px">🔗 초대 링크</h3>
       <p class="hint" id="jnInvS"></p>
@@ -847,9 +868,6 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <p class="hint">질문은 구글로 로그인한 사람이면 회원이 아니어도 볼 수 있어요. 주소처럼 알리고 싶지 않은 것은 빼 주세요. 답은 운영자만 볼 수 있어요.</p>
       <div class="row"><button type="button" class="ghost" id="jnWipe" hidden>질문 모두 지우기</button><button class="pri">질문 저장</button></div>
     </form>
-    <h3 style="margin:8px 0 0;font-size:16px">회원 <span id="jnN"></span></h3>
-    <p class="hint" id="jnWho"></p>
-    <ul class="my" id="jnList"></ul>
     <div id="jnOutW" hidden><h3 style="margin:8px 0 6px;font-size:16px">강제탈퇴하거나 거절한 사람</h3><ul class="my" id="jnOut"></ul></div>
   </div></details>
   <details class="adm"><summary><b>📅 오픈마이크 날짜</b><span id="dayS"></span></summary><form id="dayForm">
@@ -874,10 +892,10 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
       <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
-      <label>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
+      <label data-rvm>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label data-rvm>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
       <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
-      <label>댓글 하나<input type="number" data-r="comment" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="commentMax" min="0" max="31" required></label>
-      <label>반응 한 번<input type="number" data-r="react" min="0" max="1000" required></label><label>하루에 몇 번까지<input type="number" data-r="reactMax" min="0" max="31" required></label>
+      <label data-rvm>댓글 하나<input type="number" data-r="comment" min="0" max="1000" required></label><label data-rvm>하루에 몇 개까지<input type="number" data-r="commentMax" min="0" max="31" required></label>
+      <label data-rvm>반응 한 번<input type="number" data-r="react" min="0" max="1000" required></label><label data-rvm>하루에 몇 번까지<input type="number" data-r="reactMax" min="0" max="31" required></label>
       <label>첫 선물<input type="number" data-r="gift" min="0" max="1000" required></label>
     </div>
     <div class="row"><button class="pri">적립표 바꾸기</button></div>
@@ -887,7 +905,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div id="nrList" style="display:grid;gap:10px"></div>
   </div></details>
   <details class="adm"><summary><b>👤 운영자</b><span id="opS"></span></summary><div>
-    <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 후기와 악보도 지울 수 있어요.</p>
+    <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 글과 악보도 지울 수 있어요.</p>
     <ul class="my" id="opList"></ul>
     <form id="opForm" style="display:grid;gap:10px" hidden>
       <label>회원 목록에서 고르기<select id="opIn" required></select></label>
@@ -917,19 +935,33 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 </form></dialog>
 
 <dialog id="libDlg"><div class="dl">
-  <h2>이음악보실 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
-  <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
+  <h2 id="libT">이음악보실</h2>
+  <p class="hint" id="libH" hidden>악보 옆의 ♡를 누르면 여기에 모여요. 나에게만 보여요.</p>
+  <button type="button" class="pri" id="libUp" style="min-height:48px">＋ 악보 올리기</button>
+  <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순</button><button type="button" class="tab2" data-sort="artist" aria-pressed="false">아티스트별</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별</button></div>
   <div id="lib"><p class="hint">불러오는 중…</p></div>
-  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+  <div class="row"><button type="button" class="ghost" id="libSwap"></button><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
 <dialog id="fileDlg"><div class="dl">
   <h2 id="fileTitle">악보</h2>
   <div id="files"></div>
-  <label class="pri" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;cursor:pointer">PDF 올리기<input type="file" id="fileIn" accept="application/pdf,.pdf" hidden></label>
+  <button type="button" class="pri" id="fileUp" style="min-height:44px">＋ 악보 올리기</button>
   <p class="hint">PDF 한 개에 5MB까지 올릴 수 있어요. 로그인한 회원 누구나 올리고 열어 볼 수 있고, 올린 사람·곡 올린 사람·운영자가 지울 수 있어요.</p>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
+
+<!-- 악보 올리기: 이음악보실과 2부 곡 카드가 같이 써요. 곡 카드에서 열면 제목과 아티스트는 그 곡의 것으로 채우고 칸을 숨겨요 -->
+<dialog id="upDlg" aria-labelledby="upH"><form class="dl" id="upForm">
+  <h2 id="upH">악보 올리기</h2>
+  <div id="upTA" style="display:grid;gap:12px"><label>제목<input id="upT" placeholder="예: 야상곡" required maxlength="60"></label><label>아티스트<input id="upA" placeholder="예: 자우림" required maxlength="40"></label></div>
+  <fieldset><legend>어떤 파트 악보인가요?</legend><div class="pick" id="upP"></div></fieldset>
+  <input id="upX" placeholder="파트 이름 (예: 보컬, 코드 악보)" aria-label="파트 이름" maxlength="12" hidden>
+  <input type="file" id="upF" accept="application/pdf,.pdf" hidden><button type="button" class="ghost" id="upFB" style="min-height:48px;overflow-wrap:anywhere"></button>
+  <p id="upN" aria-live="polite"></p>
+  <p class="hint">PDF 한 개에 5MB까지 올릴 수 있어요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="upGo">올리기</button></div>
+</form></dialog>
 
 <!-- 사용법 갤러리: 그림을 더할 때는 .gs 를 하나 더 넣고 data-g 에 묶음(#guideTabs 의 data-gt)을 적어요. 그림은 guide/ 에 있어요 -->
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
@@ -961,13 +993,13 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c6.webp?v=1" width="1080" height="1350" alt="고칠 때는 한 번 더 물어봐요. 파트 빼기(×), 달 옮기기, 모집 완료, 곡 삭제는 두 번 눌러야 바뀌어요. 곡을 잘못 지웠으면 바로 나오는 되돌리기를 눌러요."></div>
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c7.webp?v=1" width="1080" height="1350" alt="순서를 정하고 크게 봐요. ≡를 끌면 공연 순서가 바뀌고, 모두에게 똑같이 보여요. 2부 공연순서 전체화면을 누르면 곡과 아티스트만 큰 글씨로 보여요."></div>
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c8.webp?v=1" width="1080" height="1350" alt="내 기록을 모아 봐요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내가 참여한 곡에서 내가 함께한 곡과 파트를 달마다 볼 수 있어요. 바로 옆 내가 쓴 글에서는 내가 올린 곡과 글을 볼 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d1.webp?v=1" width="1080" height="1350" alt="메뉴에서 다 찾아요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터는 왼쪽에 늘 보여요."></div>
+    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d1.webp?v=2" width="1080" height="1350" alt="메뉴에서 다 찾아요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터는 왼쪽에 늘 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d2.webp?v=1" width="1080" height="1350" alt="무대 뒤에서 수다 떨어요. 이음을 열면 무대 뒤 수다가 먼저 보여요. 아무 이야기나 적고 도란도란을 눌러요. 사진과 유튜브도 돼요. @닉네임으로 회원을 부르고, #해시태그로 글을 모아 봐요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d3.webp?v=1" width="1080" height="1350" alt="공지사항을 확인해요. 새 소식은 맨 위 배너로 보여요. 누르면 자세히 읽어요. 지난 소식은 메뉴의 공지사항에 모여 있어요. 반응과 댓글도 남길 수 있어요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d4.webp?v=1" width="1080" height="1350" alt="캘린더와 생일을 봐요. 맨 위 캘린더에서 오픈마이크, 팀 연습, 회원 생일을 봐요. 내 생일은 내 프로필 수정에서 적고 싶은 분만 적어요. 적으면 모두에게 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d5.webp?v=1" width="1080" height="1350" alt="쪽지를 주고받아요. 맨 위 종이비행기를 누르고 쪽지 쓰기에서 받는 사람을 골라요. 새 쪽지가 오면 종이비행기에 숫자가 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d6.webp?v=1" width="1080" height="1350" alt="휴대폰 알림을 받아요. 오른쪽 위 내 닉네임 첫 글자를 누르고 휴대폰 알림에서 켜요. 쪽지가 오거나 누가 @로 부르면 알려 줘요. 아이폰은 홈 화면에 추가한 이음에서만 켤 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d7.webp?v=1" width="1080" height="1350" alt="모으고 꾸며요. 곡, 후기, 후기에 단 댓글과 반응, 게임으로 이음마일리지가 쌓여요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내 캐릭터 꾸미기를 골라요."></div>
+    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d7.webp?v=2" width="1080" height="1350" alt="모으고 꾸며요. 곡을 올리거나 게임을 하면 이음마일리지가 쌓여요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내 캐릭터 꾸미기를 골라요."></div>
   </div>
   <div class="gf"><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
@@ -999,11 +1031,13 @@ const firebaseConfig = {
   appId: "1:55173062597:web:601aaab2467b50241235ac"
 };
 const START = "2027-01";           // 이 달부터 모집판 시작
+const REVIEWS = false;             // 후기 게시판. 무대 뒤 수다와 겹쳐서 화면에서만 뺐어요. 저장된 후기는 그대로라 true 로 바꾸고 메뉴에 data-mn="r" 줄을 넣으면 돌아와요
 const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gXobU4xZt_k4anLtSg8XkPQea7ViaDJgjCxonN5SkKvufzQ/exec"; // 휴대폰 알림을 보내는 프로그램(이음 주인 계정의 Apps Script) 주소. 비워 두면 알림 기능이 안 보여요
+const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나","카혼"]; // 악보를 올릴 때 고르는 파트. 다른 파트는 "직접 쓰기"
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.230 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.238 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1149,9 +1183,9 @@ async function start() {
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
-    revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
+    revs = null; revErr = false; songs = []; allSongs = []; libSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
-    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
+    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0; usageText = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false; scrollTo(0, 0); // 안내가 맨 위에 있어요
   }
@@ -1161,6 +1195,7 @@ async function start() {
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
+  const FAV_PIC = "fav-photo~", FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고). 갤러리 사진은 "fav-photo~사진" (favPics 참고)
   const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
   const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
   const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
@@ -1196,15 +1231,22 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); if ($("wantDlg").open) $("wantDlg").close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
+  function gateEnd() { clearTimeout(gateT); for (const i of ["wantDlg", "memDlg"]) if ($(i).open) $(i).close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 초대 링크: 질문 자리 하나에 INVQ 를 적고, 그 답(숫자 8자리)을 링크의 ?i= 에 넣어요. 링크 없이 온 분은 가입을 신청하고(joins 의 w), 운영자가 승인하면 들어와요
   const INVQ = "초대 링크", dice = n => String(crypto.getRandomValues(new Uint32Array(1))[0] % 10 ** n).padStart(n, "0");
   var invOld = false, asking = false, unWait = null, waited = false; // invOld 바뀌기 전의 초대 링크로 온 분, asking 신청하는 화면, waited 기다리다가 승인된 분
-  // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
-  var realOk = false, realMine = "", reals = null, unReals = null;
-  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
+  // 실제 이름: realNames/{회원} { n, m 팀 이름(없으면 "없음"), at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요. 팀 이름(teamOk)도 같아요
+  var realOk = false, realMine = "", teamOk = false, teamMine = "", teams = null, realBy = {}, reals = null, unReals = null;
+  // 팀 고르기: 여러 팀을 고를 수 있고, "없음"은 혼자만 골라져요. 목록은 캘린더, 1부와 같은 TEAMS
+  function pickSet(id, v) {
+    const now = v ? v.split(", ") : [], box = $(id);
+    box.innerHTML = [...new Set([...TEAMS, ...now.filter(x => x !== "없음"), "없음"])].map(x => `<label><input type="checkbox" value="${esc(x)}"${now.includes(x) ? " checked" : ""}>${esc(x)}</label>`).join("");
+    box.onchange = e => { if (e.target.checked) box.querySelectorAll("input").forEach(i => { if (i !== e.target && (i.value === "없음" || e.target.value === "없음")) i.checked = false; }); $("joinE").textContent = ""; };
+  }
+  const pickGet = id => [...$(id).querySelectorAll(":checked")].map(i => i.value).join(", ");
+  function realOn(d, t) { realOk = !!d; realMine = d?.data()?.n || ""; teamOk = !!(d && t); teamMine = d?.data()?.m || ""; ["joinML", "tmL", "abTmGet", "abTmSee"].forEach(i => $(i).hidden = !teamOk); ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1219,14 +1261,14 @@ async function start() {
       $("joinOut").hidden = false;
       if (j.data()?.x) { $("gateMsg").textContent = "이 계정으로는 이음에 들어올 수 없어요. 궁금한 점은 운영자에게 물어봐 주세요."; return; }
       const w0 = j.data()?.w ? j.data() : null; if (w0 && !invite) return waitOn(u); // 신청하고 기다리는 분. 그 뒤에 초대 링크를 받았으면 바로 가입할 수 있어요
-      const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
-      realOn(real);
+      const [askD, real, team] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied), look("settings", "joinTeam").catch(denied)]), ask = askD.data(); if (!here()) return;
+      realOn(real, team);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
       const open1 = openAsk(ask), invAt = ask.q.indexOf(INVQ), free1 = !!open1 || (invAt >= 0 && !!invite); asking = invAt >= 0 && !free1;
-      if (w0) { $("joinN").value = w0.n; $("joinR").value = w0.r; }
-      $("joinOk").textContent = asking ? "가입 신청하기" : "가입하기"; $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : asking ? "이름과 닉네임(별명)을 적고 신청하면, 운영자가 확인하고 승인해요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1 || asking; $("joinAny").hidden = free1 || asking || ask.all || ask.q.length < 2;
+      if (w0) { $("joinN").value = w0.n; $("joinR").value = w0.r; pickSet("joinM", w0.m || ""); }
+      $("joinOk").textContent = asking ? "가입 신청하기" : "가입하기"; $("joinWhy").textContent = free1 ? teamOk ? "이름, 팀 이름, 닉네임(별명)을 적으면 바로 들어올 수 있어요." : realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : asking ? (teamOk ? "이름, 팀 이름, 닉네임(별명)" : "이름과 닉네임(별명)") + "을 적고 신청하면, 운영자가 확인하고 승인해요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1 || asking; $("joinAny").hidden = free1 || asking || ask.all || ask.q.length < 2;
       $("joinQ").innerHTML = open1 ? `<input type="hidden" value="${open1}">` : asking ? "" : free1 ? ask.q.map((q, i) => `<input type="hidden" value="${i === invAt ? invite : ""}">`).join("") : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
-      $("gateMsg").hidden = true; $("joinE").textContent = invOld && asking ? "누르신 링크는 이제 쓸 수 없어요. 신청하면 운영자가 확인하고 승인해요." : ""; invOld = false; $("joinForm").hidden = false;
+      if (!$("joinM").childElementCount) pickSet("joinM", ""); $("gateMsg").hidden = true; $("joinE").textContent = invOld && asking ? "누르신 링크는 이제 쓸 수 없어요. 신청하면 운영자가 확인하고 승인해요." : ""; invOld = false; $("joinForm").hidden = false;
     } catch (e) {
       console.error(e); if (!here()) return;
       $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; gateT = setTimeout(() => here() && checkMember(u), 3000);
@@ -1242,14 +1284,15 @@ async function start() {
   $("joinOut").onclick = () => A.signOut(auth);
   $("joinQ").oninput = () => { $("joinE").textContent = ""; };
   $("joinForm").onsubmit = async e => {
-    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), rn = $("joinR").value.trim(), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
+    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), rn = $("joinR").value.trim(), tm = pickGet("joinM"), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
     if (realOk && !rn) { $("joinR").value = ""; $("joinE").textContent = "이름을 적어 주세요."; return $("joinR").focus(); }
+    if (teamOk && !tm) { $("joinE").textContent = "팀 이름을 골라 주세요. 팀이 없으면 \"없음\"을 골라 주세요."; return $("joinM").querySelector("input").focus(); }
     const say = t => { $("joinE").textContent = t; }, LATER = "오늘은 다섯 번 틀려서 더 답할 수 없어요. 내일 이 시간 뒤에 다시 해 주세요.", NEVER = "여러 번 틀려서 이 계정으로는 더 답할 수 없어요. 운영자에게 물어봐 주세요.";
     if (asking) {
       $("joinOk").disabled = true; say("");
       try {
         const was = (await F.getDocFromServer(ref)).data(); if (was?.x) return shutGate(u);
-        const d = { n, r: rn, w: true, at: serverTimestamp() }; if (was?.t) for (const f of ["k", "d", "t"]) d[f] = was[f]; // 틀린 횟수는 그대로 남겨요
+        const d = { n, r: rn, ...(teamOk && { m: tm }), w: true, at: serverTimestamp() }; if (was?.t) for (const f of ["k", "d", "t"]) d[f] = was[f]; // 틀린 횟수는 그대로 남겨요
         if (await F.setDoc(ref, d).then(() => true, e => denied(e) !== null)) push?.want();
         if (auth.currentUser === u && !me) shutGate(u);
       } catch (er) { console.error(er); say("신청하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
@@ -1265,9 +1308,9 @@ async function start() {
       if (t > ALL) return say(NEVER);
       if (k > TRIES) return say(LATER);
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
-      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, at: serverTimestamp() });
+      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, ...(teamOk && { m: tm }), at: serverTimestamp() });
       if (await b.commit().then(() => false, e => denied(e) === null)) { if (!$("joinQ").querySelector("input:not([type=hidden])")) { invOld = !!invite; setInvite(""); return shutGate(u); } const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
-      if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
+      if (realOk) realMine = rn; if (teamOk) teamMine = tm; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
   };
@@ -1275,8 +1318,8 @@ async function start() {
 
   function enter(u) {
     me = u; joinedNow = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
-    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
-    $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
+    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
+    $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
     let sure = false; // 서버에서 확인한 내 이름을 본 적이 있는지
@@ -1298,7 +1341,7 @@ async function start() {
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
-    F.getDoc(doc(db, "realNames", u.uid)).then(d => { if (me === u) realOn(d); }, () => {});
+    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); }, () => {});
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -1341,7 +1384,7 @@ async function start() {
     $("ver").hidden = $("admBtn").hidden = !a; $("meBtn2").hidden = !a || !menu; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
     if (a) { watchOps(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
-    drawReports(); render(); visit(); showDrive(); push?.admin(a);
+    drawReports(); render(); visit(); drawUsage(); showDrive(); push?.admin(a);
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
@@ -1526,11 +1569,12 @@ async function start() {
     const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = openAsk(d.data()) ? false : d.data() || null; drawJoins(); }, off);
     const b = onSnapshot(collection(db, "joins"), s => { joins = {}; s.forEach(d => joins[d.id] = d.data()); drawJoins(); }, off);
     unJoins = () => { a(); q(); b(); };
-    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; s.forEach(d => reals[d.id] = d.data().n); drawJoins(); }, () => { unReals = reals = null; });
+    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; teams = {}; realBy = {}; s.forEach(d => { reals[d.id] = d.data().n; teams[d.id] = d.data().m; realBy[d.id] = !!d.data().b; }); drawJoins(); }, () => { unReals = reals = null; });
   }
+  const teamT = m => m ? ` · ${m === "없음" ? "팀 없음" : esc(m)}` : "";
   function drawJoins() {
-    const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
-    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu(); drawWant();
+    const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = $("admMem").hidden = !on; if (!on) return;
+    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnInvAt() >= 0 ? "초대 링크 켜짐" : jnQ ? "가입 질문 켜짐" : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu(); drawWant();
     if (!$("admDlg").open) return;
     $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
     const iv = jnInvAt(), inv = iv >= 0;
@@ -1541,7 +1585,7 @@ async function start() {
     $("jnOpen").textContent = wipeArmed ? "정말 누구나 들어오게 할까요?" : "승인 없이 열기";
     if (inv) { $("jnUrl").value = jnA?.a[iv] ? HOME + "?i=" + jnA.a[iv] : ""; $("jnSend").hidden = !navigator.share; }
     const wl = waits(); $("jnWaitW").hidden = !wl.length && !inv; $("jnWaitN").textContent = wl.length ? wl.length + "명" : "";
-    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${taken(joins[u].n) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
+    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${teamT(joins[u].m)}${taken(joins[u].n) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none;margin-left:auto"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
     if (!jnEdit) {
       setHtml($("jnRows"), [0, 1, 2].map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
       $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = !inv && jnQ && jnQ.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = !inv && jnQ && jnA?.a[i] || "");
@@ -1549,10 +1593,9 @@ async function start() {
     }
     const at = u => joins[u]?.n && !joins[u].x && joins[u].at?.toMillis?.() || 0, day = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, "");
     const l = Object.keys(names).sort((a, b) => at(b) - at(a) || nm(a).localeCompare(nm(b), "ko")), out = Object.keys(joins).filter(u => joins[u].x);
-    $("jnN").textContent = l.length + "명";
-    $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 강제탈퇴로 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 강제탈퇴는 이음을 처음 만든 운영자만 할 수 있어요.";
-    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${reals ? reals[u] ? ` · ${esc(reals[u])}` : ` <small style="color:var(--mute)">· 이름 없음</small>` : ""}${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
-    if (reals) $("jnWho").textContent = "굵은 글씨는 닉네임(별명), 그 옆은 실제 이름이에요. 실제 이름은 운영자에게만 보여요. " + $("jnWho").textContent;
+    const empty = u => reals && (!reals[u] || teamOk && !teams[u]), el = l.filter(empty).length; $("jnN").textContent = l.length + "명" + (el ? ` · 빈칸 ${el}명` : ""); if ($("memDlg").open) drawMemK();
+    $("jnWho").textContent = "회원을 누르면 정보를 보고 빈칸을 채울 수 있어요. 실제 이름과 팀은 본인과 운영자에게만 보여요. 새로 가입한 분이 맨 위에 나와요.";
+    setHtml($("jnList"), l.map(u => `<li><button type="button" class="mrow" data-mem="${esc(u)}"><span><b>${esc(nm(u))}</b>${reals ? (reals[u] ? ` · ${esc(reals[u])}` : " · <em>이름 없음</em>") + (!teamOk ? "" : teams[u] ? teamT(teams[u]) : " · <em>팀 안 고름</em>") : ""}</span><small>${at(u) ? day(at(u)) + " 가입 " : ""}›</small></button></li>`).join(""));
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
@@ -1577,7 +1620,7 @@ async function start() {
     const y = e.target.closest("[data-jy]")?.dataset.jy, x = e.target.closest("[data-jx]")?.dataset.jx, u = y || x, d = joins?.[u]; if (!d?.w) return;
     if (x) { if (jnArmed !== "x" + u) { jnArmed = "x" + u; jnAt = Date.now(); return drawJoins(); } if (Date.now() - jnAt < 500) return; }
     jnArmed = null; const b = F.writeBatch(db), at = serverTimestamp();
-    if (y) { b.set(doc(db, "users", u), { name: d.n }); b.set(doc(db, "realNames", u), { n: d.r, at }); b.set(doc(db, "joins", u), { n: d.n, at }); } else b.set(doc(db, "joins", u), { n: d.n, at, x: true });
+    if (y) { b.set(doc(db, "users", u), { name: d.n }); b.set(doc(db, "realNames", u), { n: d.r, ...(d.m && { m: d.m }), at }); b.set(doc(db, "joins", u), { n: d.n, at }); } else b.set(doc(db, "joins", u), { n: d.n, at, x: true });
     e.target.disabled = true;
     commit(b).then(() => alertBox(y ? `✓ ${d.n} 님의 가입을 승인했어요` : `✓ ${d.n} 님의 신청을 거절했어요`, true)).catch(er => { e.target.disabled = false; fail(er); });
   }
@@ -1588,7 +1631,7 @@ async function start() {
   function drawWant() {
     const d = joins?.[wantU]; if (!d?.w) { if ($("wantDlg").open) $("wantDlg").close(); return; } // 승인하거나 거절했으면 닫아요
     const t = new Date(d.at?.toMillis?.() ?? Date.now());
-    setHtml($("wantI"), [["닉네임(별명)", esc(d.n) + (taken(d.n) ? '<small>같은 닉네임을 쓰는 회원이 있어요. 승인하면 이분이 들어올 때 바꾸게 해요.</small>' : "")], ["실제 이름", esc(d.r)], ["신청한 때", `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(""));
+    setHtml($("wantI"), [["닉네임(별명)", esc(d.n) + (taken(d.n) ? '<small>같은 닉네임을 쓰는 회원이 있어요. 승인하면 이분이 들어올 때 바꾸게 해요.</small>' : "")], ["실제 이름", esc(d.r)], ...(d.m ? [["팀 이름", esc(d.m)]] : []), ["신청한 때", `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(""));
     setHtml($("wantB"), `<button type="button" class="ghost" data-jx="${esc(wantU)}">${jnArmed === "x" + wantU ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(wantU)}">승인</button>`);
   }
   $("jnOpen").onclick = () => $("jnWipe").onclick();
@@ -1612,7 +1655,24 @@ async function start() {
     b.set(doc(db, "settings", "joinAsk"), { q: rows.map(r => r[0]), all: !!$("jnForm").elements.jnAll.value, ...w }); b.set(doc(db, "settings", "joinCode"), { a: rows.map(r => r[1]), ...w });
     commit(b).then(() => { jnEdit = false; document.activeElement?.blur(); alertBox("✓ 가입 질문을 저장했어요", true); drawJoins(); }).catch(fail);
   };
-  $("jnList").onclick = e => {
+  // 회원 정보: 팀은 운영자가 고치고, 실제 이름은 비어 있거나 운영자가 적은 것일 때만 고쳐요. 규칙도 똑같이 막아요
+  let memU = null;
+  $("jnList").onclick = e => { const u = e.target.closest("[data-mem]")?.dataset.mem; if (u) openMem(u); };
+  function openMem(u) {
+    memU = u; jnArmed = null; const t = joins?.[u]?.at?.toMillis?.(), can = !!(reals && teamOk), nameOk = can && (!reals[u] || realBy[u]);
+    const real = reals?.[u] || "";
+    setHtml($("memI"), [["닉네임(별명)", nm(u)], ...(nameOk ? [] : [["실제 이름", real || "적지 않음"]]), ["생일", cal?.bday?.(u) || "적지 않음"], ["가입한 날", t ? dText(new Date(t + 9 * 36e5)) : "가입 기록이 생기기 전"]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join(""));
+    $("memNL").hidden = !nameOk; $("memN").value = real; $("memNH").textContent = real ? "운영자가 적은 이름이라 고칠 수 있어요" : "비어 있어서 운영자가 적을 수 있어요";
+    $("memTL").hidden = $("memS").hidden = !can; pickSet("memM", teams?.[u] || ""); drawMemK(); $("memDlg").showModal();
+  }
+  function drawMemK() { if (!names[memU]) return $("memDlg").close(); setHtml($("memK"), owner && memU !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(memU)}" style="color:var(--acc)">${jnArmed === memU ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""); }
+  $("memF").onsubmit = e => {
+    e.preventDefault(); const u = memU, was = reals[u] || "", n = $("memNL").hidden ? was : $("memN").value.trim() || was, m = pickGet("memM");
+    if (n === was && m === (teams[u] || "")) return $("memDlg").close();
+    $("memS").disabled = true;
+    setDoc(doc(db, "realNames", u), { ...(n && { n }), ...(m && { m }), ...((n !== was || realBy[u]) && { b: true }), at: serverTimestamp() }).then(() => { $("memDlg").close(); alertBox(`✓ ${nm(u)} 님의 정보를 저장했어요`, true); }).catch(fail).finally(() => { $("memS").disabled = false; });
+  };
+  $("memK").onclick = e => {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
@@ -1653,7 +1713,7 @@ async function start() {
     setHtml($("hoList"), ed.map(d => `<li><span>${dl(d)} <b>${esc(ex[d])}</b></span><button type="button" class="ghost" data-ho="${esc(d)}" style="min-height:40px;color:var(--acc)">빼기</button></li>`).join(""));
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
-    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} · 후기 ${c.review} · 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
+    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -1723,6 +1783,7 @@ async function start() {
     offNotice(n);
   };
   let mlEdit = false;
+  document.querySelectorAll("[data-rvm]").forEach(x => x.hidden = !REVIEWS);
   $("mlForm").oninput = () => { mlEdit = true; };
   $("mlForm").onsubmit = e => {
     e.preventDefault(); const v = Object.fromEntries([...$("mlForm").querySelectorAll("[data-r]")].map(i => [i.dataset.r, Math.round(Number(i.value))]));
@@ -1792,12 +1853,15 @@ async function start() {
   // 지운 곡: 바로 없애지 않고 달(m)을 "0-2027-01|지운 시각"으로 바꿔 둬요. 어느 달에도 안 보이지만 이름·대화·악보는 그대로 남아요.
   // KEEP 일이 지나면 운영자가 앱을 열었을 때 완전히 지워요
   const KEEP = 14, TRASH = /^0-(\d{4}-\d{2})\|(\d+)$/;
+  // 이음악보실에서 바로 올린 악보: 곡 카드가 없으니 악보마다 songs 에 달(m)이 LIB 인 문서를 하나 만들고 그 아래 files 에 담아요. 어느 달에도 안 보여요
+  const LIB = "0-lib"; let libSongs = [];
   let trash = { songs: [], stage1: [] }, trashArmed = null; // 완전히 지울지 묻고 있는 곡
   const untrash = (c, snap) => {
     const all = snap.docs.map(d => ({ id: d.id, ...d.data() })), gone = s => TRASH.test(s.m);
     trash[c] = all.filter(gone).map(s => { const [, was, ts] = s.m.match(TRASH); return { ...s, c, was, ts: Number(ts) }; });
     drawTrash(); if (!snap.metadata.fromCache) sweepTrash();
-    return all.filter(s => !gone(s));
+    if (c === "songs") libSongs = all.filter(s => s.m === LIB);
+    return all.filter(s => !gone(s) && s.m !== LIB);
   };
   const leftDays = s => Math.min(KEEP, Math.ceil(KEEP - (Date.now() - s.ts) / 864e5));
   function toTrash(c, s) {
@@ -1878,7 +1942,7 @@ async function start() {
   let home = "l";
   try {
     const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
-    if (k && ["1", "2", "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
+    if (k && ["1", "2", REVIEWS && "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
     if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
   } catch (e) {}
   const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "a" ? album?.ready() : home === "r" ? rvOpen() : true;
@@ -1918,7 +1982,7 @@ async function start() {
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.querySelector("main").animate?.([{ transform: "translateX(-40px)", opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
   }
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
-  const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
+  const rvOpen = () => REVIEWS && (!revErr || admin), sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   // 화면을 바꾸고 그 화면이 시작하는 자리(머리 그림 바로 아래)로 가요. 떠 있는 중요한 공지(--nt)에 가리지 않게 멈춰요
   const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb", a: "al" };
   const land = (v, soft) => { goPart(v); $(START_AT[part] || "p1Main").scrollIntoView({ block: "start", behavior: soft ? "smooth" : "auto" }); };
@@ -2239,6 +2303,7 @@ async function start() {
   }
   var revs, unRev, revErr, rvArmed, rvEditId;
   function watchReviews() {
+    if (!REVIEWS) return;
     watchComments(); if (unRev || !me) return;
     revErr = false;
     unRev = onSnapshot(query(collection(db, "reviews"), orderBy("at", "desc")), snap => { revs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.m >= START); render(); },
@@ -2330,10 +2395,10 @@ async function start() {
   // ===== 쪽지: 회원끼리 둘만 주고받는 글 =====
   // notes/{id} = { from, to, x: 글, at, r: 받은 사람이 읽었는지, hid: 자기 쪽지함에서 지운 사람들 }
   // 누가 읽고 보낼 수 있는지는 보안 규칙이 정해요. 규칙을 게시하기 전에는 읽히지 않아서 내 메뉴의 쪽지 줄(#noteBtn)이 안 보여요
-  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, myReports, reports, stops, unReports;
+  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, favPics = null, myReports, reports, stops, unReports;
   function stopNotes() {
     [...(unNotes || []), ...(unReports || [])].forEach(f => f());
-    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
+    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; favs = null; paintFav(); myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
     $("noteX").value = ""; ["noteList", "noteBlL", "noteTo", "nrList"].forEach(i => { $(i).innerHTML = ""; $(i)._h = null; }); $("admNote").hidden = true;
     drawNoteBtn();
   }
@@ -2346,7 +2411,7 @@ async function start() {
     unNotes = [
       onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
-      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT)); drawNotes(); if (!snap.metadata.fromCache) { push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); }),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT) && !k.startsWith(FAV)); favs = new Set(ids.filter(k => k.startsWith(FAV))); paintFav(); drawNotes(); if (!snap.metadata.fromCache) { push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); favs = null; paintFav(); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
     ];
   }
@@ -2510,12 +2575,14 @@ async function start() {
     } catch (e) { console.warn("drive usage", e); }
     if (me === u && owner) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
   }
+  // 용량 두 줄은 이음을 처음 만든 운영자(owner)에게만 보여요. 계산은 사진·악보를 막는 기준(usedMB)과 정리에 쓰이니 누구에게서나 돌아요
+  var usageText = "";
+  function drawUsage() { $("usage").hidden = !me || !owner; $("usageT").textContent = me && owner ? usageText || "저장 공간 계산 중…" : ""; }
   async function showUsage() {
     if (!me) return;
-    $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
-    const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
+    const kept = [...allSongs, ...libSongs, ...trash.songs]; // 악보실에서 바로 올린 것과 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
     let b = kept.length * 700, full = true;
     // 지워진 곡에 남아 있던 악보·대화(고아 문서)는 계산에서 빼고 정리해요
     const alive = new Set(kept.map(x => x.id)), orphan = d => loaded && !alive.has(d.ref.parent.parent.id);
@@ -2525,7 +2592,7 @@ async function start() {
     if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
     if (ar.status === "fulfilled") b += ar.value || 0; else { full = false; console.warn("usage album", ar.reason); }
     const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
-    $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
+    usageText = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; drawUsage();
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
@@ -2559,7 +2626,8 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; $("rnIn").value = realMine; $("rnIn").required = !!realMine; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function fillReal() { $("rnIn").value = realMine; $("rnIn").required = !!realMine; pickSet("tmIn", teamMine); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; fillReal(); cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2570,7 +2638,7 @@ async function start() {
     drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
-    drawMenu();
+    drawMenu(); $("markBtn").hidden = !sirak?.ready();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -2700,7 +2768,7 @@ async function start() {
       + sec("📢 공지에 단 댓글", "개", "n", (nComs || []).filter(c => c.u === me.uid).map(c => ({ ...c, n: allNotices().find(n => n.id === c.r) })).filter(c => c.n).map(c => ({ ...c, id: c.r, m: kDay(c.at?.toMillis?.()).slice(0, 7) })), c => c.x, c => c.n.x)
       + (lounge?.mineHtml() || "") + (sirak?.mineHtml() || "") + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
       + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
-    return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
+    return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡을 올리거나 무대 뒤 수다에 한마디 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
   }
   let histTab = "joined";
   function drawHist() {
@@ -2716,7 +2784,7 @@ async function start() {
   }
   function goTo({ goP, m, id }) {
     if (goP === "l") { goPart("l"); return lounge.go(id); }
-    if (goP === "s") { land("s"); return sirak.go(id); }
+    if (goP === "s") { land("s"); return sirak.go(id, "day" in b.dataset); }
     if (goP === "n") return openNb(id);
     if (goP === "2") filter = "all";
     if (m !== month) goMonth(m);
@@ -2730,7 +2798,7 @@ async function start() {
   const flat = t => t.toLowerCase().replace(/\s+/g, "");
   function drawFind() {
     const q = $("fiX").value.trim(), k = flat(q); if (!$("findDlg").open) return;
-    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 후기, 무대 뒤 수다, 이음시락실, 공지사항에서 찾아요.</p>');
+    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 무대 뒤 수다, 이음시락실, 공지사항에서 찾아요.</p>');
     const cut = t => { const i = t.toLowerCase().indexOf(q.toLowerCase()), a = i > 50 ? "…" + t.slice(i - 30) : t; const j = a.toLowerCase().indexOf(q.toLowerCase()); return j < 0 ? esc(a) : esc(a.slice(0, j)) + "<mark>" + esc(a.slice(j, j + q.length)) + "</mark>" + esc(a.slice(j + q.length)); };
     const at = x => typeof x.at === "number" ? x.at : x.at?.toMillis?.() ?? Date.now(), mo = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, song = x => `${x.t} - ${x.a}`, ppl = s => [...new Set(order(s).flatMap(p => s.parts?.[p] || []))].map(u => names[u] || "");
     const sec = (t, unit, p, list, hay, text, info) => {
@@ -2759,7 +2827,7 @@ async function start() {
   var menu = MN && MN.makeMenu({ nav, box: $("meL"), note: $("meN"), esc, fail, tell: () => ok("메뉴를 바꿨어요"), save: v => v ? setDoc(doc(db, "months", "menu"), { menu: v }) : deleteDoc(doc(db, "months", "menu")) });
   $("meBtn2").onclick = () => { if (!admin) return; $("meDlg").showModal(); menu.draw(); $("meDlg").scrollTop = 0; };
   $("meDlg").addEventListener("close", () => { if (me && menu.dirty()) alertBox("메뉴에 저장하지 않은 것이 있어요. 관리자 모드를 다시 켜면 이어서 고칠 수 있어요."); });
-  // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
+  // 묶음(오픈마이크, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
   let shut = []; try { shut = JSON.parse(localStorage.getItem("om-shut")) || []; } catch (e) {}
   const foldName = b => b.dataset.k, fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
   nav.querySelectorAll(".mnf").forEach(b => {
@@ -2873,14 +2941,14 @@ async function start() {
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음갤러리 (album.js) =====
   var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: b => usedMB + b / 1048576 < 800, stored: () => usageSoon(),
-    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when),
-    changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
+    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when), favs: () => favPics, fav: (id, on) => favPic(id, on),
+    changed: () => { paintFav(); usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
-    ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
+    ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
-  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
+  var mile = ML && ML.createMile({ F, db, reviews: REVIEWS, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
     go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : "1"); } }), mileT;
   function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
   // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요
@@ -2917,7 +2985,7 @@ async function start() {
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), mark: () => sirak.openMarks(), joined: () => showHistory("joined"), fav: () => openLib(true), favPic: () => { album.openFavs(); land("a"); }, out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
@@ -2951,8 +3019,9 @@ async function start() {
     if ((v !== names[me.uid] || dupName === me.uid) && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
     if (cal?.check() === false) return;
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return gateBack(me); return fail(er); }
-    const rn = $("rnIn").value.trim();
-    if (realOk && rn && rn !== realMine) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, at: serverTimestamp() }); realMine = rn; } catch (er) { return fail(er); }
+    const rn = $("rnIn").value.trim(), tm = teamOk ? pickGet("tmIn") : "";
+    if (tm && !rn) { alertBox("실제 이름도 함께 적어 주세요."); return $("rnIn").focus(); }
+    if (realOk && rn && (rn !== realMine || tm !== teamMine && teamOk)) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, ...(tm && { m: tm }), at: serverTimestamp() }); realMine = rn; teamMine = tm; } catch (er) { return fail(er); }
     names[me.uid] = v; dupName = null; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };
@@ -2980,7 +3049,7 @@ async function start() {
   function openFiles(s) { fileSong = s.id; $("fileTitle").textContent = `${s.t} - ${s.a} 악보`; drawFiles(); $("fileDlg").showModal(); }
   function drawFiles() {
     const s = songs.find(x => x.id === fileSong), fs = fileList[fileSong] || [];
-    $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span style="display:flex;gap:6px"><button class="ghost fopen" data-fid="${esc(f.id)}" style="min-height:36px">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="min-height:36px;color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
+    $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>${fitName("📄 " + f.name)}<small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span class="fvs">${favBtn(fileSong, f.id)}<button class="ghost fopen" data-fid="${esc(f.id)}">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
   }
   $("files").addEventListener("click", async e => {
     const o = e.target.closest(".fopen"), d = e.target.closest(".fdel"); const sid = fileSong;
@@ -2992,61 +3061,150 @@ async function start() {
     if (d) {
       if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = "정말 지울까요?"; return; }
       const f = (fileList[sid] || []).find(x => x.id === d.dataset.fid); if (!f) return;
-      try { await deleteDoc(doc(db, "songs", sid, "files", f.id)); for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {}); ok("악보를 지웠어요"); usageSoon(); } catch (er) { fail(er); }
+      dropFile(sid, f).catch(fail);
     }
   });
+  async function dropFile(sid, f) {
+    const b = F.writeBatch(db); b.delete(doc(db, "songs", sid, "files", f.id));
+    if (libSongs.some(s => s.id === sid)) b.delete(doc(db, "songs", sid)); // 악보실에서 바로 올린 것은 담아 둔 문서도 함께
+    await b.commit();
+    for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {});
+    ok("악보를 지웠어요"); usageSoon();
+  }
   async function pdfOpen(sid, f, o) {
       o.textContent = "불러오는 중…"; o.disabled = true;
       try {
         let b64 = ""; for (let i = 0; i < f.n; i++) { const c = await F.getDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))); b64 += c.data().d; }
         const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none;color:#fff"; a.download = f.name;
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "pri fopen"; a.textContent = "PDF 보기"; a.style.cssText = "display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;min-height:36px;text-decoration:none;color:#fff"; a.download = /\.pdf$/i.test(f.name) ? f.name : f.name + ".pdf";
         o.replaceWith(a);
       } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
   }
-  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
-  let libFiles = [];
-  $("libBtn").onclick = async () => {
-    $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();
+  // 즐겨찾는 악보: 나만 읽고 쓰는 noteBlocks/{나}/who 에 "fav-곡~파일"로 담아요. 악보가 지워지면 목록에서도 사라져요. favs 가 null 이면 아직 못 읽은 것이라 단추를 숨겨요
+  const favKey = (sid, fid) => `${FAV}${sid}~${fid}`;
+  const favBtn = (sid, fid) => { const k = favKey(sid, fid), on = !!favs?.has(k); return `<button type="button" class="ghost fav" data-fav="${esc(k)}" aria-label="즐겨찾기" aria-pressed="${on}"${favs ? "" : " hidden"}>${on ? "♥" : "♡"}</button>`; };
+  // 악보 이름: 길면 한 줄에 들어가게 글씨를 줄여요(16px 에서 13px 까지). 그래도 넘치면 자르지 않고 다음 줄로 넘겨요. --n 은 글자 크기의 몇 배 너비인지 어림한 값
+  const fitName = (t, bold) => { const n = [...t].reduce((a, c) => a + (c === " " ? .3 : /[\u0020-\u024f]/.test(c) ? .62 : 1), .3) * (bold ? 1.04 : 1); return `<span class="fnm" style="--n:${n.toFixed(1)}${bold ? ";font-weight:700" : ""}">${esc(t)}</span>`; };
+  // 즐겨찾는 사진(album.js): 같은 자리에 "fav-photo~사진"으로 담아요. 규칙이 고쳐 쓰기는 막아서 담기와 빼기만 해요
+  const favPic = (id, on) => { const ref = doc(db, "noteBlocks", me.uid, "who", FAV_PIC + id); return on ? setDoc(ref, { at: serverTimestamp() }) : deleteDoc(ref); };
+  // 불러 둔 "PDF 보기"가 사라지지 않게 목록은 그대로 두고 하트만 바꿔요
+  function paintFav() {
+    $("favBtn").hidden = !favs; $("favPicBtn").hidden = !favs || !album?.ready();
+    favPics = favs && new Set([...favs].filter(k => k.startsWith(FAV_PIC)).map(k => k.slice(FAV_PIC.length))); album?.paintFavs();
+    document.querySelectorAll("[data-fav]").forEach(b => { const on = !!favs?.has(b.dataset.fav); b.hidden = !favs; b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; });
+  }
+  function favGo(e) {
+    const k = e.target.closest("[data-fav]")?.dataset.fav; if (!k || !favs) return;
+    const on = favs.has(k), ref = doc(db, "noteBlocks", me.uid, "who", k);
+    (on ? deleteDoc(ref) : setDoc(ref, { at: serverTimestamp() })).then(() => alertBox(on ? "✓ 즐겨찾는 악보에서 뺐어요" : "✓ 즐겨찾는 악보에 담았어요. 내 메뉴에서 모아 볼 수 있어요", true)).catch(fail);
+  }
+  ["files", "lib"].forEach(i => $(i).addEventListener("click", favGo));
+  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요. fav 면 내가 담은 악보만 보여요
+  let libFiles = [], libFav = false, libPick = null; const libSort = { all: "abc", fav: "abc" };
+  async function openLib(fav, keep) {
+    const u = me.uid; libFav = fav; libPick = null;
+    $("libT").textContent = fav ? "즐겨찾는 악보" : "이음악보실"; $("libH").hidden = !fav; $("libUp").hidden = fav; $("libSort").hidden = true;
+    $("libSwap").textContent = fav ? "이음악보실 보기" : "즐겨찾는 악보 보기"; $("libSwap").hidden = !favs;
+    $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; if (!$("libDlg").open) $("libDlg").showModal();
+    let list;
     try {
       const snap = await getDocs(collectionGroup(db, "files"));
-      libFiles = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
-    } catch (er) { console.error(er); $("lib").innerHTML = '<p class="hint">불러오지 못했어요. Firestore 규칙을 최신으로 게시했는지 확인해 주세요.</p>'; return; }
-    drawLib();
-  };
-  let libSort = "abc";
-  $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort = b.dataset.sort; drawLib(); });
-  function drawLib() {
-    document.querySelectorAll("#libSort [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === libSort));
-    const by = {}; libFiles.forEach(f => (by[f.sid] = by[f.sid] || []).push(f));
-    const ttl = s => `${s.t} - ${s.a}`;
-    const list = allSongs.filter(s => by[s.id]).sort((a, b) => libSort === "abc" ? ttl(a).localeCompare(ttl(b), "ko") : (b.m.localeCompare(a.m) || ttl(a).localeCompare(ttl(b), "ko")));
-    const ym = m => { const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
-    const fold = s => { const fs = by[s.id].sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
-      return `<details class="fold"><summary><span class="fi"></span> ${esc(s.t)} - ${esc(s.a)} <small>${libSort === "abc" ? ym(s.m) + " · " : ""}${fs.length}개</small></summary>
-      <ul class="my" style="margin:0 0 6px">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}" style="min-height:36px">열기</button></li>`).join("")}</ul></details>`; };
-    let h = "", last = "";
-    list.forEach(s => { if (libSort === "month" && s.m !== last) { last = s.m; h += `<h3 style="font-size:15px;margin:14px 0 2px;color:var(--acc)">${ym(s.m)}</h3>`; } h += fold(s); });
-    $("lib").innerHTML = list.length ? h : '<p class="hint">아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.</p>';
+      list = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
+    } catch (er) { console.error(er); if (libFav === fav) $("lib").innerHTML = '<p class="hint">불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; return; }
+    if (me?.uid !== u || libFav !== fav) return; // 기다리는 동안 다른 목록으로 바꿨어요
+    libFiles = list; libPick = new Set(favs); // 여기서 ♥를 빼도 창을 닫을 때까지는 줄을 남겨서, 잘못 눌렀으면 다시 담을 수 있어요
+    drawLib(keep);
   }
-  $("lib").addEventListener("click", e => {
-    const o = e.target.closest(".lopen"); if (!o || o.tagName === "A") return;
-    const f = libFiles.find(x => x.id === o.dataset.fid && x.sid === o.dataset.sid); if (f) pdfOpen(f.sid, f, o);
+  $("libBtn").onclick = () => openLib(false); $("libSwap").onclick = () => openLib(!libFav);
+  $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort[libFav ? "fav" : "all"] = b.dataset.sort; drawLib(); });
+  // 곡별 폴더의 열쇠: 띄어쓰기와 대소문자만 다른 같은 곡은 한 폴더로. 월별 보기에서는 달마다 따로
+  const libKey = (s, m) => flat(s.t) + "|" + flat(s.a) + (m ? "|" + m : "");
+  function drawLib(keep) { // keep: 다시 그린 뒤에도 펼쳐 둘 폴더들
+    const sort = libSort[libFav ? "fav" : "all"], ko = (a, b) => a.localeCompare(b, "ko"), at = f => f.at?.toMillis?.() ?? 0;
+    document.querySelectorAll("#libSort [data-sort]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.sort === sort); b.hidden = libFav && b.dataset.sort === "month"; });
+    const ttl = s => `${s.t} - ${s.a}`, art = s => flat(s.a); // 띄어쓰기와 대소문자만 다른 가수는 한 묶음으로
+    const all = new Map([...allSongs, ...libSongs].map(s => [s.id, s])), folds = new Map();
+    libFiles.forEach(f => {
+      const s = all.get(f.sid); if (!s || (libFav && !libPick.has(favKey(f.sid, f.id)))) return;
+      const k = libKey(s, sort === "month" && s.m), o = folds.get(k) || { k, t: s.t, a: s.a, m: s.m, ms: new Set(), fs: [] };
+      if (s.m > o.m) Object.assign(o, { t: s.t, a: s.a, m: s.m }); // 이름은 가장 최근 달의 곡 카드에 적힌 대로
+      if (s.m !== LIB) o.ms.add(s.m);
+      o.fs.push(f); folds.set(k, o);
+    });
+    const list = [...folds.values()].sort((a, b) => (sort === "month" ? b.m.localeCompare(a.m) : sort === "artist" ? ko(art(a), art(b)) : 0) || ko(ttl(a), ttl(b)));
+    const ym = m => { if (m === LIB) return "악보실에서 바로 올린 악보"; const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
+    const row = (f, name) => `<li><span>${name}<small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span class="fvs">${favBtn(f.sid, f.id)}<button class="ghost lopen" data-sid="${esc(f.sid)}" data-fid="${esc(f.id)}">열기</button>${!libFav && (f.u === me.uid || admin) ? `<button class="ghost ldel" data-sid="${esc(f.sid)}" data-fid="${esc(f.id)}" style="color:var(--acc)">지우기</button>` : ""}</span></li>`;
+    const fold = s => { const fs = s.fs.sort((a, b) => at(a) - at(b));
+      if (libFav) return `<ul class="my" style="margin:0 0 6px">${fs.map(f => row(f, f.p ? fitName("📄 " + f.name, true) : fitName(sort === "artist" ? s.t : ttl(s), true) + fitName("📄 " + f.name))).join("")}</ul>`; // 파트(p)가 있으면 이름에 제목과 아티스트가 이미 들어 있어요
+      return `<details class="fold" data-k="${esc(s.k)}"${keep?.has(s.k) ? " open" : ""}><summary><span class="fi"></span> ${esc(sort === "artist" ? s.t : ttl(s))} <small>${sort === "month" ? "" : [...s.ms].sort().map(m => ym(m) + " · ").join("")}${fs.length}개</small></summary>
+      <ul class="my" style="margin:0 0 6px">${fs.map(f => row(f, fitName("📄 " + f.name))).join("")}</ul></details>`; };
+    const group = sort === "month" ? s => s.m : sort === "artist" ? art : null;
+    let h = "", last = null;
+    list.forEach(s => { if (group && group(s) !== last) { last = group(s); h += `<h3 style="font-size:15px;margin:14px 0 2px;color:var(--acc)">${sort === "month" ? ym(s.m) : `${esc(s.a)} <small style="color:var(--mute);font-weight:400">${list.filter(x => art(x) === last).length}곡</small>`}</h3>`; } h += fold(s); });
+    $("libSort").hidden = !list.length;
+    $("lib").innerHTML = list.length ? h : `<p class="hint">${libFav ? "아직 담은 악보가 없어요. 이음악보실이나 곡 카드의 악보에서 ♡를 눌러 보세요." : '아직 올라온 악보가 없어요. 위의 "악보 올리기"로 첫 악보를 올려 보세요.'}</p>`;
+  }
+  const libOpen = () => new Set([...document.querySelectorAll("#lib details[open]")].map(d => d.dataset.k));
+  $("lib").addEventListener("click", async e => {
+    const o = e.target.closest(".lopen, .ldel"); if (!o || o.tagName === "A") return;
+    const f = libFiles.find(x => x.id === o.dataset.fid && x.sid === o.dataset.sid); if (!f) return;
+    if (o.classList.contains("lopen")) return pdfOpen(f.sid, f, o);
+    if (!o.dataset.armed) { o.dataset.armed = 1; o.textContent = "정말 지울까요?"; return; }
+    o.disabled = true;
+    try { await dropFile(f.sid, f); libFiles = libFiles.filter(x => x !== f); if (!libFav) drawLib(libOpen()); } catch (er) { o.disabled = false; fail(er); }
   });
-  $("fileIn").onchange = async () => {
-    const file = $("fileIn").files[0]; $("fileIn").value = ""; if (!file || !fileSong) return;
+
+  // 악보 올리기: 이름은 늘 "제목-아티스트(파트)"로 만들어요. upSong 이 있으면 2부 곡 카드에서, 없으면 이음악보실에서 연 것
+  let upSong = null, upFile = null, upBusy = false;
+  const upPart = () => { const v = document.querySelector("#upP input:checked")?.value; return v === "" ? $("upX").value.trim() : v || ""; };
+  const upTA = () => upSong ? [upSong.t, upSong.a].map(x => x.trim()) : [$("upT").value.trim(), $("upA").value.trim()];
+  // 보안 규칙이 이름을 100자까지 받아요. 넘치면 파트가 잘리지 않게 제목을 줄여요
+  const sheetName = (t, a, p) => { const end = `-${a}(${p})`; return t.slice(0, 100 - end.length) + end; };
+  function drawUp() {
+    const [t, a] = upTA(), p = upPart();
+    $("upX").hidden = !$("upXr").checked; $("upX").required = $("upXr").checked;
+    $("upFB").textContent = upFile ? `📄 ${upFile.name} (${kb(upFile.size)})` : "PDF 파일 고르기";
+    $("upN").innerHTML = `<small>이 이름으로 올라가요</small><b>${esc(sheetName(t || "제목", a || "아티스트", p || "파트"))}</b>`;
+    $("upGo").disabled = upBusy; $("upGo").textContent = upBusy ? "올리는 중…" : "올리기";
+  }
+  const openUp = s => needName(() => {
+    if (upBusy) return $("upDlg").showModal(); // 올리는 중에 창을 닫았다가 다시 연 것
+    upSong = s; upFile = null; $("upForm").reset(); $("upTA").hidden = !!s; $("upTA").style.display = s ? "none" : "grid"; ["upT", "upA"].forEach(i => $(i).disabled = !!s);
+    drawUp(); $("upDlg").showModal();
+  });
+  $("upP").innerHTML = SHEETS.map(p => `<label style="--pc:${pc(p)}"><input type="radio" name="upP" value="${p}" required>${ic(p)} ${p}</label>`).join("") + '<label style="--pc:var(--acc)"><input type="radio" name="upP" value="" id="upXr" required>직접 쓰기</label>';
+  $("libUp").onclick = () => openUp(null);
+  $("fileUp").onclick = () => { const s = songs.find(x => x.id === fileSong); if (s) openUp(s); };
+  $("upForm").addEventListener("input", drawUp);
+  $("upXr").addEventListener("change", () => $("upX").focus());
+  $("upFB").onclick = () => $("upF").click();
+  $("upF").onchange = () => {
+    const file = $("upF").files[0]; $("upF").value = ""; if (!file) return;
     if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return alertBox("PDF 파일만 올릴 수 있어요.");
     if (file.size > MAXB) return alertBox(`파일이 ${kb(file.size)}예요. 5MB 이하로 줄여서 올려 주세요.`);
-    if (!myName()) return askName();
-    const sid = fileSong; alertBox("악보를 올리는 중이에요…", true);
+    upFile = file; drawUp();
+  };
+  $("upForm").onsubmit = async e => {
+    e.preventDefault(); if (upBusy) return;
+    const file = upFile, song = upSong, [t, a] = upTA(), p = upPart();
+    if (!t || !a || !p) return alertBox(!t ? "제목을 적어 주세요." : !a ? "아티스트를 적어 주세요." : "파트 이름을 적어 주세요.");
+    if (!file) return alertBox("올릴 PDF 파일을 골라 주세요.");
+    upBusy = true; drawUp();
+    const sref = song ? doc(db, "songs", song.id) : doc(collection(db, "songs")), fref = doc(collection(sref, "files")); let n = 0;
     try {
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
-      const fref = doc(collection(db, "songs", sid, "files")), n = Math.ceil(b64.length / CH);
-      for (let i = 0; i < n; i++) await setDoc(doc(db, "songs", sid, "files", fref.id, "chunks", String(i)), { d: b64.slice(i * CH, (i + 1) * CH) });
-      await setDoc(fref, { name: file.name.slice(0, 100), size: file.size, n, u: me.uid, at: serverTimestamp() });
-      ok("악보를 올렸어요"); usageSoon();
-    } catch (er) { fail(er); }
+      n = Math.ceil(b64.length / CH);
+      // 담을 문서를 먼저 만들어요. 악보가 먼저 생기면 다른 회원의 화면이 주인 없는 악보로 보고 지울 수 있어요(showUsage)
+      if (!song) await setDoc(sref, { m: LIB, a, t, by: me.uid, parts: {}, order: [], link: "", ref: "", at: serverTimestamp() });
+      for (let i = 0; i < n; i++) await setDoc(doc(fref, "chunks", String(i)), { d: b64.slice(i * CH, (i + 1) * CH) });
+      await setDoc(fref, { name: sheetName(t, a, p), p, size: file.size, n, u: me.uid, at: serverTimestamp() });
+      upBusy = false; $("upDlg").close(); ok("악보를 올렸어요"); usageSoon();
+      if ($("libDlg").open && !libFav) openLib(false, libOpen().add(libKey({ t, a }, libSort.all === "month" && LIB)));
+    } catch (er) {
+      upBusy = false; drawUp(); fail(er);
+      purgeFile(fref, n).then(() => { if (!song) return deleteDoc(sref); }).catch(() => {}); // 올리다 만 조각은 치워요
+    }
   };
   $("fileDlg").addEventListener("close", () => { fileSong = null; });
 
