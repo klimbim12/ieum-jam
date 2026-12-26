@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sky:#6ccbf5;--lite:#a5e1fb;--ink:#15244d;--blue:#2f55d4;--red:#ff5d47;--sun:#ffd23f;--paper:#fffaf0}
+:root{color-scheme:light;--m-ink:#15244d;--m-paper:#fffaf0;--m-me:#ffd23f;--m-font:"Jua","Noto Sans KR",sans-serif;--sky:#6ccbf5;--lite:#a5e1fb;--ink:#15244d;--blue:#2f55d4;--red:#ff5d47;--sun:#ffd23f;--paper:#fffaf0}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -73,6 +73,10 @@ h3{font-size:24px}
 .who.on{color:#fff;background:var(--blue);border-color:var(--ink)}.who.on:first-child{background:var(--red);color:var(--ink)}
 .who.side0{background:var(--red);border-color:var(--ink)}.who.side1{background:var(--blue);border-color:var(--ink);color:#fff}
 .go.big{min-height:104px;font:400 34px/1 "Jua","Noto Sans KR",sans-serif}
+.who .n{flex:1;margin-right:8px}.who .n svg,.who .n img{display:inline-block;vertical-align:middle}
+.limit{height:8px;border-radius:9px;background:#15244d30;overflow:hidden;flex:none}.limit i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.top .quit{width:auto;padding:0 8px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#duel:empty{display:none}
 .sum{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 16px}
 .sum p{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
 .sum p+p{border-top:1px solid #15244d26}
@@ -95,6 +99,7 @@ ol{list-style:none;margin:0;padding:0;background:var(--paper);border:3px solid v
 </head>
 <body>
 <main id="app"></main>
+<script src="match.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -192,7 +197,7 @@ async function loadRank() {
 
 /* ── 한 판 ── */
 let g = null, t = null, mode = 'menu', screen = '', last = null, timer = 0;
-function deal(r) {
+function kinds(r) { // 한 판에 나올 악기를 골라요
   const seen = store.get('seen', []), all = INST.map(x => x.n), got = [], like = {}; // seen: 나온 악기 이름, 오래된 것부터
   for (const n of [...mix(all.filter(n => !seen.includes(n))), ...seen.filter(n => all.includes(n))]) { // 안 나온 악기, 그다음은 나온 지 오래된 악기부터
     if (got.length === r.pairs) break;
@@ -202,9 +207,9 @@ function deal(r) {
   }
   const now = got.map(k => INST[k].n);
   store.set('seen', [...seen.filter(n => !now.includes(n)), ...mix(now)]);
-  g.used = got;
-  return mix([...got, ...got]).map(k => ({ k, seen: 0, ok: 0 }));
+  return got;
 }
+function deal(r) { g.used = kinds(r); return mix([...g.used, ...g.used]).map(k => ({ k, seen: 0, ok: 0 })); }
 // 둘이 하기: duo 는 몇 게임을 할지(혼자 하기는 0), games 는 끝난 게임마다 [빨강 짝, 파랑 짝]
 const NAME = ['빨강', '파랑'], better = ([a, b]) => a === b ? -1 : a > b ? 0 : 1;
 function begin(duo) { g = { duo, i: 0, sum: 0, slips: 0, used: [], games: [], wins: [0, 0], turn: 0 }; round(); }
@@ -216,12 +221,14 @@ function round() {
 }
 function peek() { t.peek = true; paint(); clearTimeout(timer); timer = setTimeout(() => { t.peek = false; if (!t.found && !t.look) say('같은 악기 두 장을 찾아보세요.'); else say('이제 찾아보세요.'); paint(); }, peekFor(t.r.pairs)); }
 const PAUSE = '<button data-a="pause" aria-label="잠깐 멈춤"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="#15244d"/></svg></button>';
-function draw() {
+function table(rows, ks) {
   let n = 0;
-  const rows = t.r.rows.map(c => `<div class="row">${Array.from({ length: c }, () => { const i = n++; return `<button class="c" data-c="${i}">${both(t.cards[i].k)}</button>`; }).join('')}</div>`).join('');
+  return `<div class="board"><div class="rows" style="--cols:${Math.max(...rows)};--rows:${rows.length}">${rows.map(c => `<div class="row">${Array.from({ length: c }, () => { const i = n++; return `<button class="c" data-c="${i}">${both(ks[i])}</button>`; }).join('')}</div>`).join('')}</div></div>`;
+}
+function draw() {
   show('play', `<div class="top"><span class="ju">${g.duo ? g.duo > 1 ? `${g.i + 1}게임` : '둘이 하기' : `${g.i + 1}판`} <span id="left"></span></span>${g.duo ? '' : `<span class="ju">${num(g.sum)}점</span>`}${PAUSE}</div>
   ${g.duo ? marks() + '<div class="two" id="who"></div>' : dots()}
-  <div class="board"><div class="rows" style="--cols:${Math.max(...t.r.rows)};--rows:${t.r.rows.length}">${rows}</div></div>
+  ${table(t.r.rows, t.cards.map(c => c.k))}
   <p class="say" id="say" role="status">${t.say}</p>
   ${g.duo ? '' : `<button class="sub" data-a="look" id="look">한 번 더 보기 (${LOOK}점 줄어요)</button>`}`, 'play');
   paint();
@@ -284,7 +291,7 @@ function next() {
   final();
 }
 let before = 0;
-function frame(now) { const dt = Math.min(250, now - before); before = now; if (mode === 'play' && !t.peek && t.found < t.r.pairs) t.ms += dt; requestAnimationFrame(frame); }
+function frame(now) { const dt = Math.min(250, now - before); before = now; if (mode === 'play' && !t.peek && t.found < t.r.pairs) t.ms += dt; if (mode === 'online') limit(); requestAnimationFrame(frame); }
 
 /* ── 화면들 ── */
 function show(name, html, cls = '') { screen = name; $('app').innerHTML = `<div class="page ${cls}">${html}</div>`; $('app').scrollTop = 0; }
@@ -301,7 +308,7 @@ async function board(top, me) {
   try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
   catch (e) { console.error(e); if (el.isConnected) el.innerHTML = `<p>${e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'}</p>`; }
 }
-const refresh = () => ({ home, final })[screen]?.();
+const refresh = () => duel.refresh() || ({ home, final })[screen]?.();
 const canSend = () => net.on && net.st === 'in' && net.name;
 const TITLES = [[10500, '사진처럼 다 기억하시네요'], [9500, '합주실 악기 자리를 다 외우겠어요'], [8500, '눈썰미가 정말 좋아요'], [7300, '악기들과 많이 친해졌어요'], [0, '한 판 더 하면 더 잘돼요']];
 async function final(err) {
@@ -353,20 +360,108 @@ async function home() {
   show('home', `<div class="hero" aria-hidden="true">${pic(1)}${pic(1)}${pic(0, 0)}</div>
   <h1>악기 짝 맞추기</h1>
   <p>카드를 두 장씩 뒤집어 같은 악기를 찾으세요. 카드 6장으로 시작해서 한 판에 두 장씩만 늘어요. 시간제한도 소리도 없어요.</p>
-  <div class="two"><button class="go" data-a="solo"><span>혼자 하기<small>여섯 판, 랭킹 도전</small></span></button><button class="go" data-a="duo" style="background:var(--red);color:var(--ink)"><span>둘이 하기<small>3게임, 5게임 승부</small></span></button></div>
+  <div class="two"><button class="go" data-a="solo"><span>혼자 하기<small>여섯 판, 랭킹 도전</small></span></button><button class="go" data-a="duo" style="background:var(--red);color:var(--ink)"><span>둘이 하기<small>3게임, 5게임 승부</small></span></button></div><div id="duel"></div>
   <p class="tiny">처음 보는 카드는 틀려도 점수가 그대로예요. 봤던 카드를 깜빡했을 때만 조금 줄어요.</p>
   <div><h3 style="margin-bottom:8px">랭킹</h3><div id="board"><p>${WAIT}</p></div>${net.on ? '' : '<p class="tiny" style="margin-top:6px">시험판이라 이 기기에서 한 기록만 보여요.</p>'}</div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
-  await flush(); if (screen === 'home') board(5);
+  duel.button($('duel')); await flush(); if (screen === 'home') board(5);
 }
 function pause() {
   if (mode !== 'play' || t.found === t.r.pairs) return; clearTimeout(timer); if (t.open.length === 2) shut();
   mode = 'pause'; show('pause', '<h2>잠깐 멈춤</h2><p>쉬는 동안에는 시간이 가지 않아요.</p><button class="go" data-a="resume">계속하기</button><button class="sub" data-a="home">그만하기</button>', 'mid');
 }
-const ACT = { solo: () => begin(0), duo: duoPick, duoFinal, next, home, pause, look, send: () => send(net.name), resume() { mode = 'play'; draw(); if (t.peek) peek(); } };
+const ACT = { solo: () => begin(0), duo: duoPick, duoFinal, next, home, pause, look, quit, send: () => send(net.name), resume() { mode = 'play'; draw(); if (t.peek) peek(); } };
+
+/* ── 온라인 대결 ── 두 분이 각자 휴대폰에서 같은 카드를 번갈아 뒤집어요. 방과 점수는 match.js 가 맡아요.
+   방의 q 는 "게임 수|첫 게임 카드 16장/둘째 게임 카드…"(카드는 INST 번호). 뒤집을 때마다 몇 번째 차례인지(k)와 값을 서로 보내고,
+   두 분의 기록을 k 순서로 처음부터 다시 놓아 보면 두 휴대폰의 판이 늘 똑같아요 (새로고침해도 이어져요).
+   값 = 게임 번호 * 1000 + (첫 카드 + 1) * 20 + (둘째 카드 + 1, 아직이면 0). 끝 세 자리가 999 면 "상대 차례를 넘김"이고, 넘김이 늘 먼저예요 */
+const WAITS = 20, SOON = 5, LATE = 4, MOST = 44, SKIP = 999; // 카드 한 장에 20초, 두 번 넘어간 분은 5초. MOST: 한 게임에 한 분이 보낼 수 있는 기록 수
+let o = null;
+const games = room => +room.q.split('|')[0] || 3;
+function makeDuel(room) {
+  const n = games(room);
+  return { q: n + '|' + Array.from({ length: n }, () => { const k = kinds(DUO); return mix([...k, ...k]).join(' '); }).join('/'), n };
+}
+function askDuel({ i, n, room, got }) {
+  clearTimeout(timer); o = { i, n, got, ks: room.q.split('|')[1].split('/')[i].split(' ').map(Number), step: '', since: performance.now(), miss: '', until: 0, found: 0, done: 0 };
+  mode = 'online';
+  show('online', `<div class="top"><span class="ju">${i + 1}게임 <span id="left"></span></span><button class="quit" data-a="quit">나가기</button></div>${duelMarks(got, n, i)}<div class="two" id="who"></div>
+  <div class="limit" aria-hidden="true"><i id="limit"></i></div>${table(DUO.rows, o.ks)}<p class="say" id="say" role="status"></p>`, 'play');
+  moved();
+}
+function replay(P) {
+  const log = P.map(p => k => { const v = p.moves[k]; return v != null && Math.floor(v / 1000) === o.i ? v % 1000 : -1; });
+  const s = { k: 0, turn: o.i % 2, own: o.ks.map(() => 0), wins: [0, 0], idle: [0, 0], open: [], miss: null, over: false }, sent = [0, 0];
+  for (; ; s.k++) {
+    s.open = []; if (s.wins[0] + s.wins[1] === o.ks.length / 2 || s.k >= 70 || Math.max(...sent) >= MOST) { s.over = true; return s; }
+    const w = s.turn;
+    if (log[1 - w](s.k) === SKIP) { sent[1 - w]++; s.idle[w]++; s.turn = 1 - w; s.miss = null; s.skip = s.k; continue; }
+    const v = log[w](s.k); if (v < 0 || v === SKIP) return s;
+    const a = Math.floor(v / 20) - 1, b = v % 20 - 1;
+    if (b < 0) { s.open = [a]; return s; }
+    sent[w]++; s.idle[w] = 0;
+    if (o.ks[a] === o.ks[b]) { s.own[a] = s.own[b] = w + 1; s.wins[w]++; s.hit = a; s.miss = null; } else { s.miss = { key: s.k + '', cards: [a, b] }; s.turn = 1 - w; }
+  }
+}
+function moved() { // 어느 쪽이든 카드를 뒤집을 때마다
+  if (mode !== 'online' || o.done) return;
+  const P = duel.people(), me = P.findIndex(p => p.me); if (me < 0) return;
+  if (P.length < 2) { o.done = 1; return duel.answer(180, { html: `${duelMarks({ ...o.got, [o.i]: 180 }, o.n)}<h2>상대가 나갔어요</h2><p>${o.i + 1}게임은 이긴 것으로 할게요.</p>` }); }
+  const s = replay(P), now = performance.now(), step = s.k + ':' + s.open.length; Object.assign(o, { s, me, P });
+  if (step !== o.step) {
+    const first = !o.step; o.step = step; o.since = now;
+    if (s.miss && s.miss.key !== o.miss) { o.miss = s.miss.key; if (!first) { o.until = now + 1500; clearTimeout(timer); timer = setTimeout(paintDuel, 1520); } }
+    const f = s.wins[0] + s.wins[1], my = s.turn === me, name = P[1 - me].name, go = my ? '내 차례예요.' : `${name}님 차례예요.`;
+    o.say = f > o.found ? `<span><b>${INST[o.ks[s.hit]].n}!</b> ${INST[o.ks[s.hit]].d}</span>` : s.skip === s.k - 1 && s.k ? `<span>시간이 지나서 차례가 넘어왔어요. ${go}</span>`
+      : `<span>${s.open.length ? my ? '짝이 어디 있을까요? 한 장 더 뒤집어 보세요.' : `${name}님이 짝을 찾고 있어요.` : go + (my ? ' 두 장을 뒤집어 보세요.' : '')}</span>`;
+    if (my && !s.open.length && f === o.found) try { navigator.vibrate?.(40); } catch {}
+    o.pop = f > o.found && !first ? s.own.map((w, i) => w && o.ks[i] === o.ks[s.hit]) : null; o.found = f;
+    if (s.over) { o.done = 1; clearTimeout(timer); timer = setTimeout(endDuel, 1400); }
+  }
+  paintDuel();
+}
+function paintDuel() {
+  if (mode !== 'online' || !o?.s) return; const { s, me, P } = o, miss = performance.now() < o.until && s.miss ? s.miss.cards : [];
+  document.querySelectorAll('[data-c]').forEach((el, i) => {
+    const up = s.own[i] || s.open.includes(i) || miss.includes(i);
+    el.classList.toggle('up', !!up); el.classList.toggle('ok', !!s.own[i]); el.classList.toggle('no', miss.includes(i)); if (s.own[i]) el.classList.add('p' + s.own[i]); if (o.pop?.[i]) el.classList.add('pop');
+    el.setAttribute('aria-disabled', !!s.own[i] || s.turn !== me); el.setAttribute('aria-label', `${i + 1}번 카드, ${up ? INST[o.ks[i]].n : '뒷면'}`);
+  });
+  $('left').textContent = `(짝 ${o.found}/${o.ks.length / 2})`; $('say').innerHTML = o.say;
+  $('who').innerHTML = P.map((p, i) => `<div class="who ju ${s.turn === i && !s.over ? 'on' : ''}"><span class="n">${p.me ? s.turn === i && !s.over ? '내 차례' : '나' : p.name}</span><b>${s.wins[i]}</b></div>`).join('');
+}
+function touch(i) {
+  const { s, me } = o, now = performance.now(), wait = s ? spare() : 0;
+  if (!s || o.done || s.turn !== me || s.own[i] || s.open.includes(i) || o.until - now > 800 || (now - o.since) / 1000 > wait && (now - o.since) / 1000 < wait + LATE * 2) return; // 시간이 막 지났으면 상대가 넘길 틈을 줘요
+  o.until = 0; duel.move(s.k, o.i * 1000 + (s.open.length ? (s.open[0] + 1) * 20 + i + 1 : (i + 1) * 20)); moved();
+}
+const spare = () => o.s.idle[o.s.turn] > 1 ? SOON : WAITS;
+function limit() {
+  if (!o?.s || o.done) return; const sec = (performance.now() - o.since) / 1000, all = spare(), el = $('limit'); if (el) el.style.transform = `scaleX(${Math.max(0, 1 - sec / all)})`;
+  if (o.s.turn !== o.me && sec > all + LATE) { duel.move(o.s.k, o.i * 1000 + SKIP); moved(); }
+}
+// 점수: 짝 하나에 10점, 게임을 이기면 100점, 비기면 50점. 점수만 보고도 몇 짝인지 알 수 있어요
+const pairsOf = p => (p >= 100 ? p - 100 : p >= 50 ? p - 50 : p) / 10;
+function endDuel() {
+  if (mode !== 'online') return; const { s, me, i, n, got } = o, a = s.wins[me], b = s.wins[1 - me], p = a * 10 + (a > b ? 100 : a === b ? 50 : 0);
+  duel.answer(p, { html: `${duelMarks({ ...got, [i]: p }, n)}<h2>${i + 1}게임, ${a > b ? '내가 이겼어요!' : a === b ? '비겼어요!' : `${o.P[1 - me].name}님이 이겼어요!`}</h2><p>나 <b>${a}짝</b>, ${o.P[1 - me].name}님 <b>${b}짝</b></p>` });
+}
+// 막대: 노랑은 내가 이긴 게임, 흰색은 비긴 게임, 빨강은 진 게임
+const duelMarks = (got, n, now = -1) => `<div class="dots" role="img" aria-label="${n}게임 중 ${Object.keys(got).length}게임 끝남">${Array.from({ length: n }, (_, i) => `<i style="--n:1${i in got && got[i] >= 100 ? ';background:var(--sun)' : ''}" class="${i in got ? got[i] >= 100 ? '' : got[i] >= 50 ? 'tie' : 'red' : i === now ? 'o' : ''}"></i>`).join('')}</div>`;
+function quit() { // 잘못 눌러 나가지 않게 한 번 더 물어요
+  const b = document.querySelector('.quit'); setTimeout(() => { b.removeAttribute('data-a'); b.dataset.m = 'leave'; b.textContent = '정말 나가기'; }); setTimeout(() => { if (b.isConnected) { b.removeAttribute('data-m'); b.dataset.a = 'quit'; b.textContent = '나가기'; } }, 4000);
+}
+const duel = IeumMatch({
+  net, game: 'pair', title: '악기 짝 맞추기', home, max: 2, idle: 60, moved, make: makeDuel, ask: askDuel, unit: '게임', doing: '하는 중',
+  show: html => { if (mode === 'online') mode = 'duel'; show('duel', html); }, sec: () => 1500, halt() { clearTimeout(timer); if (mode === 'online') mode = 'duel'; o = null; },
+  about: '둘이서 같은 카드를 각자 휴대폰으로 번갈아 뒤집어요. 짝을 찾으면 한 번 더 해요.', small: '각자 휴대폰으로 번갈아 뒤집어요',
+  room: room => `<div class="two">${[3, 5].map(n => `<button class="${games(room) === n ? 'go' : 'sub'}" style="min-height:56px" aria-pressed="${games(room) === n}" data-set="${n}">${n}게임</button>`).join('')}</div>`,
+  after: (room, got) => `<div class="sum">${Object.entries(got).map(([i, p]) => `<p><span>${+i + 1}게임 (내가 찾은 짝 ${pairsOf(p)}개)</span><b>${p >= 100 ? '이겼어요' : p >= 50 ? '비겼어요' : '졌어요'}</b></p>`).join('')}</div>`
+});
 
 $('app').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.a) ACT[d.a](); else if (d.n) begin(+d.n); else if (d.c && mode === 'play') flip(+d.c);
+  if (d.a) ACT[d.a](); else if (d.n) begin(+d.n); else if (d.set) duel.set(d.set); else if (d.c && mode === 'online') touch(+d.c); else if (d.c && mode === 'play') flip(+d.c);
 });
 $('app').addEventListener('input', e => { if (e.target.id === 'nick') store.set('nick', e.target.value); });
 $('app').addEventListener('submit', e => { e.preventDefault(); const n = $('nick').value.trim(); n ? send(n) : $('nick').focus(); });
