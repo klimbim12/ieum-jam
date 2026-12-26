@@ -10,7 +10,7 @@
      sec(i, room) → 그 문제에 주는 시간(초)
      ask({ i, n, room, sum, got }) 문제 시작. 흐른 시간은 duel.clock(), 끝나면 duel.answer(점수, { html, c })
      halt() 문제가 넘어가거나 방을 나가서 하던 문제를 멈춰야 할 때
-   있어도 되고 없어도 되는 것: about 방 안 설명 · room(room) 기다리는 방에 보여 줄 설정 html(고치면 duel.set(글)) · after(room, got) 결과 아래 html
+   있어도 되고 없어도 되는 것: about 방 안 설명 · small 첫 화면 단추의 작은 글 · doing 순위 표의 "푸는 중" 대신 쓸 말 · room(room) 기다리는 방에 보여 줄 설정 html(고치면 duel.set(글)) · after(room, got) 결과 아래 html
      tap() 방 만들기·들어가기·시작 단추를 누른 바로 그 순간(소리 켜기용) · idle 이만큼(초) 소식이 없는 분은 기다리지 않아요. live 를 자주 보내는 게임만
      ownCount true 면 3, 2, 1 을 게임이 직접 세요(ask 가 바로 불리고 duel.clock() 이 -3.5 부터) · reveal 다 풀고 다음으로 넘어가기까지(초, 4)
    각자 속도로 끝까지 하는 게임은 n 을 1 로 하고, 다 끝났을 때 answer 를 한 번 불러요. room.q 는 다음 판까지 남아 있어서 make 에서 다시 읽을 수 있어요.
@@ -86,7 +86,7 @@ window.IeumMatch = cfg => {
   const ready = () => net.on && net.st === 'in' && net.name;
   async function button(el) {
     if (!el || !ready()) return;
-    try { const n = alive(await net.F.getDocs(query())).filter(x => x.i < 0 || x.i >= x.n).length; if (el.isConnected) el.innerHTML = `<button class="mt-b" data-m="lobby"><span>온라인 대결</span><small>${n ? `지금 방 ${n}개가 기다리고 있어요` : '회원들과 같은 문제로 겨뤄요'}</small></button>`; }
+    try { const n = alive(await net.F.getDocs(query())).filter(x => x.i < 0 || x.i >= x.n).length; if (el.isConnected) el.innerHTML = `<button class="mt-b" data-m="lobby"><span>온라인 대결</span><small>${n ? `지금 방 ${n}개가 기다리고 있어요` : cfg.small || '회원들과 같은 문제로 겨뤄요'}</small></button>`; }
     catch (e) { console.error(e); } // 보안 규칙을 게시하기 전이면 단추를 보여 주지 않아요
   }
   let rooms = null, msg = '';
@@ -172,7 +172,7 @@ window.IeumMatch = cfg => {
   }
   const chipsIn = () => inPlay().map(x => `<span class="${x.u === net.uid ? 'me' : ''}">${faces[x.u] || ''}<i>${esc(plain(x.u))}</i><b>${d.i in x.got ? '✓ ' : ''}${num(x.s)}</b></span>`).join('');
   const chips = () => `<div class="mt-c" id="mtC" aria-label="지금 순위">${chipsIn()}</div>`;
-  const table = end => { const l = inPlay(); return l.map(x => `<li class="${x.u === net.uid ? 'me' : ''}"><b>${end && l.length > 1 && place(l, x) === 1 ? '👑' : place(l, x)}</b><span class="w">${who(x.u)}</span><span class="s">${end ? '' : `<small>${d.i in x.got ? x.got[d.i] ? '+' + num(x.got[d.i]) : '놓침' : '푸는 중'}</small>`}${num(x.s)}</span></li>`).join(''); };
+  const table = end => { const l = inPlay(); return l.map(x => `<li class="${x.u === net.uid ? 'me' : ''}"><b>${end && l.length > 1 && place(l, x) === 1 ? '👑' : place(l, x)}</b><span class="w">${who(x.u)}</span><span class="s">${end ? '' : `<small>${d.i in x.got ? x.got[d.i] ? '+' + num(x.got[d.i]) : '놓침' : cfg.doing || '푸는 중'}</small>`}${num(x.s)}</span></li>`).join(''); };
   const stat = () => { const w = waiting(); return w.length ? w.length > 3 ? `${w.length}명이 아직 하고 있어요` : `${w.map(x => esc(plain(x.u))).join(', ')}님을 기다려요` : d.i + 1 < d.n ? '곧 다음 문제로 넘어가요' : '곧 결과가 나와요'; };
   function reveal(html) { show(`${html}<div class="mt"><ol class="mt-l" id="mtL">${table()}</ol><p class="mt-stat" id="mtS" aria-live="polite">${stat()}</p><button class="mt-out" data-m="leave">대결에서 나가기</button></div>`); }
 
