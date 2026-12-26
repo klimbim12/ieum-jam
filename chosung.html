@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#321028;--pink:#ff6f9c;--deep:#e0447a;--sun:#ffdc3d;--milk:#fff8ee;--tv:#1b3fae;--sky:#8fdcf2}
+:root{color-scheme:light;--ink:#321028;--pink:#ff6f9c;--deep:#e0447a;--sun:#ffdc3d;--milk:#fff8ee;--tv:#1b3fae;--sky:#8fdcf2;--m-ink:#321028;--m-paper:#fff8ee;--m-me:#ffdc3d;--m-font:Jua,"Noto Sans KR",sans-serif}
+#duel:empty{display:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -81,6 +82,7 @@ input{font-size:16px;border:3px solid var(--ink);border-radius:16px;background:#
 <body>
 <main id="app"></main>
 <script src="song.js"></script>
+<script src="match.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
@@ -1255,7 +1257,7 @@ for (const c of new Set([...han(SONGS.map(s => s.t).join('')), ...'가기고구�
 
 /* ── 난이도: 네 문제는 쉬운 노래로 시작하고, 섞인 글자가 조금씩 늘어나요. 시간은 끝까지 같아요 ── */
 const LV = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3], EXTRA = [2, 2, 3, 3, 4, 4, 5, 5, 6, 6], LIMIT = 45, HINT = [10, 18, 28], FULLTIME = 4;
-const worth = () => Math.max(100, Math.round(1000 - 600 * Math.max(0, g.time - FULLTIME) / (LIMIT - FULLTIME)) - g.wrong * 50);
+const worth = () => { const full = g.duel ? 0 : FULLTIME; return Math.max(100, Math.round(1000 - 600 * Math.max(0, g.time - full) / (LIMIT - full)) - g.wrong * 50); }; // 대결에서는 처음부터 줄어서 먼저 맞힌 분이 앞서요
 const shuffle = a => { for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const store = {
@@ -1292,10 +1294,10 @@ async function loadRank() {
 }
 
 let g = null, screen = 'home', last = null;
-function choose(eras) { // 요즘 나온 문제는 뒤로 미뤄서 판마다 다른 노래가 나와요
+function choose(eras, levels = LV) { // 요즘 나온 문제는 뒤로 미뤄서 판마다 다른 노래가 나와요
   const seen = store.get('seen', []), pool = shuffle(SONGS.filter(s => !eras || eras.includes(s.y))).sort((a, b) => seen.indexOf(a.t) - seen.indexOf(b.t));
   const out = [];
-  for (const lv of LV) { const s = [0, 1, 2].flatMap(d => pool.filter(s => Math.abs(s.lv - lv) === d)).find(s => !out.includes(s)); out.push(s); }
+  for (const lv of levels) { const s = [0, 1, 2].flatMap(d => pool.filter(s => Math.abs(s.lv - lv) === d)).find(s => !out.includes(s)); out.push(s); }
   out.sort((a, b) => a.lv - b.lv);
   store.set('seen', [...seen.filter(t => !out.some(s => s.t === t)), ...out.map(s => s.t)].slice(-700));
   return out;
@@ -1303,13 +1305,20 @@ function choose(eras) { // 요즘 나온 문제는 뒤로 미뤄서 판마다 �
 function start(era) { g = { era, list: choose(era == null ? null : PICK[era][1]), i: -1, score: 0, log: [] }; next(); }
 function next() {
   if (++g.i >= LV.length) return finish();
-  const s = g.list[g.i], ans = han(s.t), bad = [], key = ans.map(cho).join('');
+  ask(g.list[g.i], EXTRA[g.i]);
+}
+function ask(s, more, tiles) { // tiles: 온라인 대결에서 모두 똑같이 받는 글자들
+  const ans = han(s.t);
+  Object.assign(g, { s, ans, tiles: tiles || mixed(s, more), put: ans.map(() => -1), fix: -1, time: 0, wrong: 0, hint: 0, live: true, at: performance.now() });
+  play();
+}
+function mixed(s, more) {
+  const ans = han(s.t), bad = [], key = ans.map(cho).join('');
   const twin = SONGS.flatMap(o => han(o.t).map(cho).join('') === key ? han(o.t) : []); // 초성이 같은 다른 노래의 글자는 섞지 않아요
-  for (let k = 0, order = shuffle([...ans]); bad.length < EXTRA[g.i] && k < 60; k++) {
+  for (let k = 0, order = shuffle([...ans]); bad.length < more && k < 60; k++) {
     const c = shuffle([...BAG[cho(order[k % order.length])]]).find(c => !twin.includes(c) && !bad.includes(c)); if (c) bad.push(c);
   }
-  Object.assign(g, { s, ans, tiles: shuffle([...ans, ...bad]), put: ans.map(() => -1), fix: -1, time: 0, wrong: 0, hint: 0, live: true, at: performance.now() });
-  play();
+  return shuffle([...ans, ...bad]);
 }
 const HOLD = ['시대', '가수', '첫 글자'];
 function hintBox() { const v = [ERA[g.s.y], g.s.a, g.ans[0]]; return HOLD.map((h, i) => `<div>${g.hint > i ? `<b>${esc(v[i])}</b>` : `${h}<span>${HINT[i]}초 뒤</span>`}</div>`).join(''); }
@@ -1318,8 +1327,8 @@ function slots() {
   return `<div class="word${g.ans.length > 7 ? ' long' : ''}" id="word" style="--n:${Math.max(4, ...words.map(w => w.length))}">${words.map(w => `<span>${[...w].map(c => { if (!han(c)) return `<em>${esc(c)}</em>`; const i = k++, p = g.put[i], on = p >= 0;
     return `<button class="slot${on ? ' in' : ''}${g.fix === i ? ' fix' : ''}" data-s="${i}" aria-label="${on ? g.tiles[p] + ' 빼기' : '초성 ' + cho(c)}">${on ? g.tiles[p] : cho(c)}</button>`; }).join('')}</span>`).join('')}</div>`;
 }
-const hud = () => `<div class="hud"><div class="dots" role="img" aria-label="${LV.length}문제 중 ${g.i + 1}번째">${LV.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'ok' : 'no' : i === g.i ? 'now' : ''}"></i>`).join('')}</div><div class="score jua">${num(g.score)}점</div>
-  <button class="stop" data-a="pause" aria-label="잠깐 멈춤"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="#321028"/></svg></button></div>`;
+const hud = () => `<div class="hud"><div class="dots" role="img" aria-label="${g.list.length}문제 중 ${g.i + 1}번째">${g.list.map((_, i) => `<i class="${g.log[i] ? g.log[i].p ? 'ok' : 'no' : i === g.i ? 'now' : ''}"></i>`).join('')}</div><div class="score jua">${num(g.score)}점</div>
+  ${g.duel ? `<span></span></div>${duel.chips()}` : `<button class="stop" data-a="pause" aria-label="잠깐 멈춤"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="#321028"/></svg></button></div>`}`;
 function play() {
   show('play', `${hud()}<div class="tv"><div class="glass"><div class="time"><div class="bar"><i id="bar"></i></div><span id="worth"></span></div><div id="slots" style="flex:1;display:flex">${slots()}</div><div class="hints" id="hints" aria-live="polite">${hintBox()}</div></div></div>
   <p class="say" id="say" aria-live="polite">${g.i ? '' : '초성에 맞는 글자를 눌러 제목을 채워 보세요'}</p><div class="tray${g.tiles.length > 10 ? ' many' : ''}" id="tray">${tray()}</div><button class="pass" data-a="pass">모르겠어요, 정답 보기</button>`);
@@ -1344,10 +1353,12 @@ function openFirst() {
   const t = g.put[0] >= 0 && g.tiles[g.put[0]] === g.ans[0] ? g.put[0] : g.tiles.findIndex((c, i) => c === g.ans[0] && !g.put.some((p, k) => p === i && g.tiles[p] === g.ans[k]));
   g.put = g.put.map(p => p === t ? -1 : p); g.put[0] = t; g.fix = 0; paint(); check();
 }
+const wonTv = () => `<div class="tv"><div class="glass" style="justify-content:center">${slots().replace(/<button class="slot[^>]*>([^<]*)<\/button>/g, () => '<b class="slot win">\0</b>').replace(/\0/g, (k => () => g.ans[k++])(0))}<p style="text-align:center;font-size:20px;font-weight:700">${esc(g.s.a)}, ${ERA[g.s.y]}</p></div></div>`;
 function done(p) {
-  g.live = false; g.score += p; g.log.push({ s: g.s, p });
+  g.live = false; g.score += p; g.log[g.i] = { s: g.s, p };
+  if (g.duel) return duel.answer(p, { html: `${hud().replace(/<div class="mt-c"[\s\S]*/, '')}${wonTv()}<p class="jua plus" role="status" style="text-align:center;font-size:32px">${p ? '+' + num(p) + '점' : '다음엔 맞혀요'}</p>` });
   const end = g.i === LV.length - 1;
-  show('done', `${hud().replace(/<button class="stop"[\s\S]*<\/button>/, '<span></span>')}<div class="tv"><div class="glass" style="justify-content:center">${slots().replace(/<button class="slot[^>]*>([^<]*)<\/button>/g, () => '<b class="slot win">\0</b>').replace(/\0/g, (k => () => g.ans[k++])(0))}<p style="text-align:center;font-size:20px;font-weight:700">${esc(g.s.a)}, ${ERA[g.s.y]}</p></div></div>
+  show('done', `${hud().replace(/<button class="stop"[\s\S]*<\/button>/, '<span></span>')}${wonTv()}
   <div class="reveal"><p class="jua plus" role="status">${p ? '+' + num(p) + '점' : '다음엔 맞혀요'}</p><div id="song"></div><button class="go" data-a="next" id="next">${end ? '결과 보기' : '다음 노래'}</button></div>`);
   if (p) IeumSong.mount($('song'), g.s.t, g.s.a); // 맞혔을 때만, 노래를 켜 둔 사람에게만 나와요
   $('next').focus({ preventScroll: true });
@@ -1368,7 +1379,7 @@ async function board(top, me) {
   try { const all = await loadRank(); if (el.isConnected) el.innerHTML = rankList(all, me || net.uid, top); return all; }
   catch (e) { console.error(e); if (el.isConnected) el.innerHTML = note(e.code === 'permission-denied' ? SHUT : '랭킹을 불러오지 못했어요. 인터넷을 확인해 주세요.'); }
 }
-const refresh = () => ({ home, final: result })[screen]?.();
+const refresh = () => duel.refresh() || ({ home, final: result })[screen]?.();
 const canSend = () => net.on && net.st === 'in' && net.name;
 function finish() {
   window.ieumPlayed?.();
@@ -1376,6 +1387,7 @@ function finish() {
   if (net.on && last.era == null && !(store.get('last', null)?.s >= last.s)) store.set('last', { s: last.s, c: last.c }); // 못 올린 점수는 이 기기에 남겨 둬요
   result();
 }
+const played = log => `<h3>오늘 나온 노래</h3><ol>${log.map((x, i) => `<li class="${x.p ? '' : 'miss'}"><b>${i + 1}</b><span class="n">${esc(x.s.t)}<small style="font-weight:400">${esc(x.s.a)}, ${ERA[x.s.y]}</small></span><b>${x.p ? num(x.p) : '놓침'}</b></li>`).join('')}</ol>`;
 async function result(err) { // 로그인한 회원은 점수가 저절로 올라가고, 바로 아래에 랭킹이 보여요
   const L = last, play = L.era == null;
   if (play && canSend() && !L.sent && !L.busy && !err) return send(net.name);
@@ -1385,7 +1397,7 @@ async function result(err) { // 로그인한 회원은 점수가 저절로 올�
   show('final', `<div><h2>${TITLES.find(t => L.s >= t[0])[1]}</h2><p class="jua pts">${num(L.s)}점</p><p>${LV.length}곡 가운데 ${L.c}곡을 맞혔어요.</p></div>
   ${play ? `${act}${err ? `<p class="empty" role="alert">${err}</p>` : `<div><h3 id="place" aria-live="polite" style="margin-bottom:8px">${L.busy ? '점수를 올리는 중…' : '초성 노래방 랭킹'}</h3><div id="board">${note(WAIT)}</div></div>`}` : `<p>${PICK[L.era][0]} 연습이라 랭킹에는 올라가지 않아요.</p>`}
   <div class="two"><button class="sub" data-a="home">처음으로</button><button class="sub" data-a="again">다시 하기</button></div>
-  <h3>오늘 나온 노래</h3><ol>${L.log.map((x, i) => `<li class="${x.p ? '' : 'miss'}"><b>${i + 1}</b><span class="n">${esc(x.s.t)}<small style="font-weight:400">${esc(x.s.a)}, ${ERA[x.s.y]}</small></span><b>${x.p ? num(x.p) : '놓침'}</b></li>`).join('')}</ol>`);
+  ${played(L.log)}`);
   if (!play || L.busy || err) return;
   const all = await board(10, L.me); if (!all || !L.sent || last !== L || screen !== 'final') return;
   const pos = all.findIndex(r => r.id === L.me);
@@ -1414,17 +1426,30 @@ async function home() {
   show('home', `<div class="hero">${HERO}</div><h1>이음 초성 노래방</h1>
   <p>초성만 보고 노래 제목을 맞혀요. ${num(SONGS.length)}곡 가운데 열 곡이 나와요. 막히면 기다려 보세요. 시대, 가수, 첫 글자가 차례로 열려요. 빨리 맞힐수록 점수가 높아요.</p>
   <button class="go" data-a="all">열 곡 맞히기</button>
+  <div id="duel"></div>
   <div id="songSwitch"></div>
   <div><h3 style="margin-bottom:8px">초성 노래방 랭킹</h3><div id="board">${note(WAIT)}</div><p class="tiny" style="margin-top:6px">${net.on ? '회원마다 가장 높은 점수 하나만 보여요.' : '시험판이라 이 기기에서 한 기록만 보여요.'}</p></div>
   <div><h3 style="margin-bottom:8px">좋아하는 시대만 연습하기</h3><div class="two">${PICK.map((p, i) => `<button class="sub" data-e="${i}">${p[0]}</button>`).join('')}</div></div>${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
-  IeumSong.mountSwitch($('songSwitch'));
+  IeumSong.mountSwitch($('songSwitch')); duel.button($('duel'));
   await flush(); if (screen === 'home') board(5);
 }
 function pause() {
-  if (screen !== 'play') return; g.live = false;
+  if (screen !== 'play' || g.duel) return; g.live = false;
   show('pause', `<div class="hero">${HERO}</div><h2>잠깐 쉬는 중</h2><p>${g.i + 1}번째 노래에서 멈췄어요. 시간도 멈춰 있어요.</p><button class="go" data-a="back">계속하기</button><button class="sub" data-a="home">그만하기</button>`);
 }
 function show(name, html) { screen = name; app.innerHTML = html; if (name !== 'play') scrollTo(0, 0); }
+
+/* ── 온라인 대결: 방과 순위는 match.js 가 맡고, 여기서는 문제를 만들고 보여 줘요. 문제는 시작을 누른 기기가 한 번 만들어서 모두 똑같이 봐요 ── */
+const parse = r => { try { return JSON.parse(r.q); } catch { return []; } };
+const duel = IeumMatch({
+  net, game: 'chosung', title: '이음 초성 노래방', home, show: html => { if (g) g.live = false; show('duel', html); },
+  about: '일곱 곡의 초성을 모두 같은 순간에 풀어요. 빨리 맞힐수록 점수가 높아요.',
+  make() { const list = choose(null, [1, 1, 1, 2, 2, 2, 3]).map((s, i) => ({ s, x: mixed(s, EXTRA[i + (i > 2)]).join('') })); return { q: JSON.stringify(list), n: list.length }; },
+  sec: () => LIMIT,
+  ask({ i, room, sum, got }) { const list = parse(room); g = { duel: 1, list, i, score: sum, log: list.map((x, n) => n in got ? { p: got[n] } : null) }; ask(list[i].s, 0, [...list[i].x]); },
+  halt() { if (g) g.live = false; },
+  after: (room, got) => played(parse(room).map((x, i) => ({ s: x.s, p: got[i] || 0 })))
+});
 const ACT = { all: () => start(), again: () => start(last.era), home, next, pause, pass: () => g.live && done(0), send: () => send(net.name), back() { g.live = true; g.at = performance.now(); play(); } };
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -1438,7 +1463,7 @@ app.addEventListener('submit', e => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 function frame(now) {
   if (g?.live) {
-    g.time += Math.max(0, now - g.at) / 1000; g.at = now;
+    if (g.duel) { const c = duel.clock(); g.time = Math.max(g.time, c); } else g.time += Math.max(0, now - g.at) / 1000; g.at = now;
     if (g.time >= LIMIT) done(0);
     else { clock(); if (g.hint < 3 && g.time >= HINT[g.hint]) { g.hint++; $('hints').innerHTML = hintBox(); if (g.hint === 3) openFirst(); } }
   }
