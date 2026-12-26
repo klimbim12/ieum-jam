@@ -671,6 +671,16 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
+<!-- 전부터 있던 회원의 실제 이름이나 팀이 비어 있으면 들어올 때 물어요. 빈 것만 보이고, 적어야 닫혀요 (askFill) -->
+<dialog id="fillDlg" aria-labelledby="fillT"><form class="dl" id="fillForm">
+  <h2 id="fillT">회원 정보를 채워 주세요</h2>
+  <p class="hint" id="fillH"></p>
+  <label id="fillNL" class="hint">실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="fillN" maxlength="20" autocomplete="name" placeholder="예: 홍길동" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
+  <fieldset class="tmp" id="fillTL"><legend class="hint">팀 이름 <small>나와 운영자만 볼 수 있어요. 여러 팀이면 모두 골라 주세요</small></legend><div id="fillM"></div></fieldset>
+  <p class="over" id="fillE" role="alert" hidden></p>
+  <div class="row"><button type="button" class="ghost" id="fillOut" style="margin-right:auto">로그아웃</button><button class="pri" id="fillOk">저장</button></div>
+</form></dialog>
+
 <dialog id="nameDlg"><form class="dl" id="nameForm">
   <h2 id="nameT">닉네임(별명)</h2>
   <p class="hint" id="nameH">닉네임(별명)을 적어 주세요. 예: 고뱅, 슈미트, 너구리</p>
@@ -1042,7 +1052,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.245 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.248 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1238,7 +1248,31 @@ async function start() {
       joinedNow = false; askName(); // 가입하기 전에는 다른 분들 이름을 볼 수 없어서, 이름이 겹치면 여기서 바꾸게 해요
       if (sameName(me.uid)) { dupName = me.uid; $("nameErr").hidden = false; $("nameIn").select(); }
     }
+    askFill();
   }
+  // 전부터 있던 회원의 빈 실제 이름과 팀 묻기. 보안 규칙이 게시돼서 저장할 수 있을 때(teamOk)만 물어요. 운영자가 채운 것은 다시 묻지 않아요
+  // 저장이 안 되면 회원이 갇히지 않게 창을 닫고(fillSkip), 다음에 이음을 열 때 다시 물어요
+  var fillSkip = false;
+  function askFill() {
+    if (!me || !teamOk || fillSkip || realMine && teamMine || !gotNames || !names[me.uid] || joinedNow || splashOn() || aboutDue() && !aboutShown || document.querySelector("dialog[open]")) return;
+    $("fillNL").hidden = !!realMine; $("fillN").required = !realMine; $("fillTL").hidden = !!teamMine; $("fillE").hidden = true;
+    $("fillH").textContent = `${names[me.uid]} 님, ${realMine ? "팀 이름이" : teamMine ? "실제 이름이" : "실제 이름과 팀 이름이"} 비어 있어요. 한 번만 적으면 다시 묻지 않아요.`;
+    $("fillN").value = ""; pickSet("fillM", teamMine); $("fillDlg").showModal();
+  }
+  $("fillDlg").addEventListener("cancel", e => e.preventDefault());
+  document.addEventListener("close", () => setTimeout(askFill), true); // 다른 창이 떠 있었으면 닫힌 다음에 물어요
+  $("fillOut").onclick = () => { fillSkip = true; $("fillDlg").close(); signOut(); };
+  $("fillForm").onsubmit = async e => {
+    e.preventDefault(); const u = me, n = realMine || $("fillN").value.trim(), m = teamMine || pickGet("fillM"), say = t => { $("fillE").textContent = t; $("fillE").hidden = false; };
+    if (!n) { say("실제 이름을 적어 주세요."); return $("fillN").focus(); }
+    if (!m) { say("팀 이름을 골라 주세요. 팀이 없으면 \"없음\"을 골라 주세요."); return $("fillM").querySelector("input").focus(); }
+    $("fillOk").disabled = true;
+    try {
+      await Promise.race([setDoc(doc(db, "realNames", u.uid), { n, m, at: serverTimestamp() }), new Promise((_, no) => setTimeout(no, 1e4, new Error("늦어요")))]);
+      if (me !== u) return; realMine = n; teamMine = m; $("fillDlg").close(); alertBox("✓ 저장했어요. 고맙습니다", true);
+    } catch (er) { console.warn(er); if (me !== u) return; fillSkip = true; $("fillDlg").close(); alertBox("저장하지 못했어요. 다음에 이음을 열 때 다시 여쭤볼게요."); }
+    finally { $("fillOk").disabled = false; }
+  };
   var aboutShown = false; // 기기에 적어 두지 못하는 브라우저에서도 들어올 때마다 한 번만
   const openAbout = () => { $("aboutDlg").showModal(); $("aboutDlg").scrollTop = 0; $("aboutT").focus({ preventScroll: true }); };
   document.addEventListener("splashend", welcome);
@@ -1254,7 +1288,7 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); for (const i of ["wantDlg", "memDlg"]) if ($(i).open) $(i).close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
+  function gateEnd() { clearTimeout(gateT); for (const i of ["wantDlg", "memDlg", "fillDlg"]) if ($(i).open) $(i).close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 초대 링크: 질문 자리 하나에 INVQ 를 적고, 그 답(숫자 8자리)을 링크의 ?i= 에 넣어요. 링크 없이 온 분은 가입을 신청하고(joins 의 w), 운영자가 승인하면 들어와요
@@ -1340,7 +1374,7 @@ async function start() {
   const shutGate = u => { $("joinForm").hidden = true; checkMember(u); };
 
   function enter(u) {
-    me = u; joinedNow = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
+    me = u; joinedNow = fillSkip = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
     ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
     $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
@@ -1364,7 +1398,7 @@ async function start() {
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
-    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); }, () => {});
+    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); askFill(); }, () => {});
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -3004,7 +3038,7 @@ async function start() {
     clearInterval(goT); if (!["note", "call", "join", "part"].includes(k)) return; const end = Date.now() + 3e4;
     goT = setInterval(() => {
       if (Date.now() > end) return clearInterval(goT);
-      if (!me || !gotNames || splashOn() || !(k === "join" ? admin && joins : k === "note" ? noteOn : k === "part" ? loaded && !lgFirst : lounge?.ready())) return; clearInterval(goT);
+      if (!me || !gotNames || splashOn() || $("fillDlg").open || !(k === "join" ? admin && joins : k === "note" ? noteOn : k === "part" ? loaded && !lgFirst : lounge?.ready())) return; clearInterval(goT);
       if (["noteWr", "nameDlg", "aboutDlg", "byeDlg"].some(i => $(i).open)) return; // 쓰던 쪽지나 꼭 봐야 하는 창은 닫지 않아요
       document.querySelectorAll("dialog[open]").forEach(d => d.close());
       if (k === "join") return openWait(); if (k === "note") return openNotes(); if (k === "part") { const s = allSongs.find(x => x.id === id); return s ? goTo({ goP: "2", m: s.m, id }) : land("2"); } goPart("l"); lounge.go(id);
