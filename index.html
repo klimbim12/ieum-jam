@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
+  mile: "./mile.js?v=18", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -943,7 +943,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <ul class="my" id="msList"></ul>
   </div></details>
   <details class="adm" id="admGift" hidden><summary><b>🎁 마일리지 주기</b><span id="gfS"></span></summary><div>
-    <p class="hint">받는 분이 이음을 열면 바로 들어가요. 받는 분에게 까닭이 보이고, 준 기록은 운영자 모두가 봐요. 받은 뒤에는 취소할 수 없어요.</p>
+    <p class="hint">받는 분이 이음을 열면 바로 들어가요. 받는 분에게 까닭이 보이고, 준 기록은 운영자 모두가 봐요. 받기 전에는 취소할 수 있어요. 받은 뒤에 지우면 기록만 사라지고, 받은 마일리지는 그대로예요.</p>
     <form id="gfForm" style="display:grid;gap:10px">
       <label>받는 분<select id="gfTo" required></select></label>
       <label>얼마나<input type="number" id="gfN" inputmode="numeric" min="1" max="5000" required></label>
@@ -1085,7 +1085,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.282 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.283 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1922,7 +1922,7 @@ async function start() {
     setHtml($("gfTo"), `<option value="">회원을 골라 주세요</option>` + Object.keys(names).sort((a, b) => nm(a).localeCompare(nm(b), "ko")).map(u => `<option value="${esc(u)}">${esc(noteName(u))}</option>`).join(""));
     const v = $("gfTo").value; $("gfGo").textContent = v && gfArm === "go" ? `${nm(v)} 님에게 ${Number($("gfN").value).toLocaleString("ko-KR")}, 한 번 더 눌러요` : "마일리지 주기";
     $("gfS").textContent = grants?.length ? `지금까지 ${grants.length}번` : "";
-    setHtml($("gfList"), (grants || []).slice(0, 30).map(g => { const d = g.at.toDate(); return `<li><span><b>${esc(nm(g.to))}</b> +${g.n.toLocaleString("ko-KR")}<small style="display:block;color:var(--mute)">${d.getMonth() + 1}/${d.getDate()} · ${esc(g.x)} · ${esc(nm(g.u))} 님이 줌${g.g ? "" : " · 아직 이음을 안 열었어요"}</small></span>${g.g ? "" : `<button type="button" class="ghost" data-gf="${esc(g.id)}" style="min-height:40px;color:var(--acc)">${gfArm === g.id ? "정말 취소할까요?" : "취소"}</button>`}</li>`; }).join(""));
+    setHtml($("gfList"), (grants || []).slice(0, 30).map(g => { const d = g.at.toDate(); return `<li><span><b>${esc(nm(g.to))}</b> +${g.n.toLocaleString("ko-KR")}<small style="display:block;color:var(--mute)">${d.getMonth() + 1}/${d.getDate()} · ${esc(g.x)} · ${esc(nm(g.u))} 님이 줌${g.g ? "" : " · 아직 이음을 안 열었어요"}</small></span><button type="button" class="ghost" data-gf="${esc(g.id)}" style="min-height:40px;color:var(--acc)" aria-label="${esc(nm(g.to))} 님에게 준 ${g.n} ${g.g ? "기록 지우기" : "취소"}">${gfArm === g.id ? (g.g ? "기록만 지울까요?" : "정말 취소할까요?") : g.g ? "지우기" : "취소"}</button></li>`; }).join(""));
   }
   // 회원 마일리지: 운영자가 보기만 해요. 새 보안 규칙을 게시하기 전에는 읽히지 않아서 안 보여요
   let unMs = null, purses = null, msBy = "b";
@@ -1945,7 +1945,8 @@ async function start() {
   $("gfList").onclick = e => {
     const id = e.target.closest("[data-gf]")?.dataset.gf; if (!id) return;
     if (gfArm !== id) { gfArm = id; gfAt = Date.now(); return drawGrants(); } if (Date.now() - gfAt < 500) return;
-    gfArm = ""; deleteDoc(doc(db, "mileGifts", id)).then(() => alertBox("✓ 취소했어요", true)).catch(e => { if (e.code === "permission-denied") alertBox("벌써 받아서 취소할 수 없어요."); else fail(e); });
+    const got = grants?.find(g => g.id === id)?.g; gfArm = ""; drawGrants();
+    deleteDoc(doc(db, "mileGifts", id)).then(() => alertBox(got ? "✓ 기록을 지웠어요. 받은 마일리지는 그대로예요." : "✓ 취소했어요", true)).catch(e => { if (e.code === "permission-denied") alertBox(got ? "새 보안 규칙을 게시한 뒤에 지울 수 있어요." : "벌써 받아서 취소할 수 없어요."); else fail(e); });
   };
   let mlEdit = false;
   document.querySelectorAll("[data-rvm]").forEach(x => x.hidden = !REVIEWS);
