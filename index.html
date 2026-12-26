@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=10", cal: "./cal.js?v=14", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=11", cal: "./cal.js?v=14", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1042,7 +1042,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.245 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.246 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
