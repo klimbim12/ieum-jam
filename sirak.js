@@ -17,7 +17,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), put = track(F.setDoc), commit = track(b => b.commit());
-  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null, loading = null, past = null, wantDay = null, marks = null, sort = "t", reading = null, day = null; // past: 넘겨 보는 지난 날(null 이면 오늘), wantDay: 찾아갈 오늘의 시, marks: 책갈피에 담긴 시, reading: 그 가운데 펼친 시 // day: 오늘의 시에 달린 것 { key, un: 듣기 끄기, re: 반응, co: 댓글, pick: 반응 고르는 칸 }
+  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null, loading = null, past = null, wantDay = null, marks = null, sort = "t", pastSort = "d", reading = null, day = null; // past: 넘겨 보는 지난 날(null 이면 오늘), wantDay: 찾아갈 오늘의 시, marks: 책갈피에 담긴 시, reading: 그 가운데 펼친 시 // day: 오늘의 시에 달린 것 { key, un: 듣기 끄기, re: 반응, co: 댓글, pick: 반응 고르는 칸 }
   const coms = new Map(), subs = new Map(), els = new Map(), all = new Set(), wide = new Set(); // 시 id 마다: 댓글, 댓글 듣기, 화면 조각, 댓글을 다 펼친 시, 접지 않고 펼친 시
 
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
@@ -43,7 +43,8 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     <dialog aria-labelledby="srRH"><form class="dl"><p class="monl"></p><h2 id="srRH"></h2><input name="n" placeholder="낭송하는 분 이름" aria-label="낭송하는 분 이름" required maxlength="20" autocomplete="off">
       <input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off">
       <p class="hint">1부 공연 순서의 "시락" 자리에 바로 보여요.</p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">신청</button></div></form></dialog>
-    <dialog aria-labelledby="srLH" class="srb"><div class="dl"><h2 id="srLH">지난 오늘의 시</h2><div class="srbl"></div><div class="row"><button type="button" class="ghost" data-x>닫기</button></div></div></dialog>
+    <dialog aria-labelledby="srLH" class="srb"><div class="dl"><h2 id="srLH">지난 오늘의 시</h2><div class="pick" role="group" aria-label="정렬"><button type="button" class="tab2" data-b="d">날짜순</button><button type="button" class="tab2" data-b="t">가나다순</button><button type="button" class="tab2" data-b="a">작가별</button></div>
+      <div class="srbl"></div><div class="row"><button type="button" class="ghost" data-x>닫기</button></div></div></dialog>
     <dialog aria-labelledby="srBH" class="srb"><div class="dl"><h2 id="srBH">시 책갈피</h2><div class="pick" role="group" aria-label="정렬"><button type="button" class="tab2" data-b="t">가나다순</button><button type="button" class="tab2" data-b="a">작가별</button></div>
       <div class="srbl"></div><div class="row"></div></div></dialog>`;
   const [pDlg, rDlg, lDlg, bDlg] = box.querySelectorAll("dialog"), pf = pDlg.querySelector("form"), rf = rDlg.querySelector("form");
@@ -115,15 +116,27 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const kept = () => say("♥ 시 책갈피에 담았어요 · 오른쪽 위 내 메뉴에서 모아 볼 수 있어요", true);
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) drawDay(); }); // 자정을 넘겨 다시 열었을 때
 
-  function openPast() { // 지난 시 목록: 어제부터 거꾸로, 달마다 묶어서
-    let h = "", m = "";
-    for (let n = today() - 1; n >= FIRST; n--) {
-      const d = new Date(n * 864e5), k = `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`, p = poemOf(n); if (k !== m) h += `<h3>${m = k}</h3>`;
-      h += `<button type="button" class="wr" data-n="${n}"><span>${esc(p.t)}</span><small>${d.getUTCDate()}일 · ${esc(p.a)}</small></button>`;
+  const ko = (a, b) => a.localeCompare(b, "ko", { numeric: true });
+  const sorted = (l, k) => l.sort((a, b) => k === "a" ? ko(a.a, b.a) || ko(a.t, b.t) : ko(a.t, b.t) || ko(a.a, b.a)); // t: 가나다순, a: 작가별
+  const rowsHtml = (l, k, attr, info) => l.map((x, i) => (k === "a" && x.a !== l[i - 1]?.a ? `<h3>${esc(x.a)} <small>${l.filter(y => y.a === x.a).length}편</small></h3>` : "") + `<button type="button" class="wr" ${attr(x)}><span>${esc(x.t)}</span><small>${info(x)}</small></button>`).join("");
+  function drawPast() { // 지난 시 목록. 날짜순은 어제부터 거꾸로 달마다 묶고, 가나다순과 작가별은 같은 시가 여러 번 나왔으면 마지막 날 하나만
+    let l = [], h = "", m = "";
+    for (let n = today() - 1; n >= FIRST; n--) { const p = poemOf(n); l.push({ n, t: p.t, a: p.a, s: p.s }); }
+    if (pastSort === "d") for (const x of l) {
+      const d = new Date(x.n * 864e5), k = `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`; if (k !== m) h += `<h3>${m = k}</h3>`;
+      h += rowsHtml([x], "d", x => `data-n="${x.n}"`, x => `${d.getUTCDate()}일 · ${esc(x.a)}`);
+    } else {
+      const seen = new Set(); l = l.filter(x => !seen.has(x.s) && seen.add(x.s));
+      h = rowsHtml(sorted(l, pastSort), pastSort, x => `data-n="${x.n}"`, x => `${esc(x.a)} · ${dayName(x.n)}`);
     }
-    const l = lDlg.querySelector(".srbl"); set(l, h); lDlg.showModal(); l.scrollTop = 0;
+    set(lDlg.querySelector(".srbl"), h); lDlg.querySelectorAll("[data-b]").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === pastSort));
   }
-  lDlg.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; lDlg.close(); turn(Number(b.dataset.n)); $(".srday").scrollIntoView({ block: "start" }); });
+  function openPast() { pastSort = "d"; drawPast(); lDlg.showModal(); lDlg.querySelector(".srbl").scrollTop = 0; }
+  lDlg.addEventListener("click", e => {
+    const b = e.target.closest("[data-n],[data-b]"); if (!b) return;
+    if (b.dataset.b) { pastSort = b.dataset.b; drawPast(); lDlg.querySelector(".srbl").scrollTop = 0; return; }
+    lDlg.close(); turn(Number(b.dataset.n)); $(".srday").scrollIntoView({ block: "start" });
+  });
 
   // ----- 시 책갈피: 내가 ♥ 공감을 누른 시. 창을 열 때 읽고, 나만 봐요 -----
   async function openMarks() {
@@ -137,17 +150,14 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     } catch (e) { console.warn(e); if (me !== u) return; marks = false; }
     drawMarks();
   }
-  const ko = (a, b) => a.localeCompare(b, "ko", { numeric: true });
   function drawMarks() {
-    const q = x => bDlg.querySelector(x), r = reading, box = q(".srbl"), rows = r ? [r] : (marks || []).filter(x => !x.off).sort((a, b) => sort === "a" ? ko(a.a, b.a) || ko(a.t, b.t) : ko(a.t, b.t) || ko(a.a, b.a));
+    const q = x => bDlg.querySelector(x), r = reading, box = q(".srbl"), rows = r ? [r] : sorted((marks || []).filter(x => !x.off), sort);
     q("h2").textContent = r ? r.t : "시 책갈피"; q(".pick").hidden = !!r || rows.length < 2; q(".pick").querySelectorAll("[data-b]").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === sort));
-    const from = x => x.day ? "" : x.own ? " · 회원 자작시" : ` · ${esc(nm(x.u))} 님이 소개`; let last = null;
+    const from = x => x.day ? "" : x.own ? " · 회원 자작시" : ` · ${esc(nm(x.u))} 님이 소개`;
     set(box, r ? `<p class="hint">${esc(r.a)}${from(r)}</p><p class="srx${r.day || r.own ? "" : " feel"}">${esc(r.x)}</p>${r.day ? `<p class="hint">출처: ${r.b ? `『${esc(r.b)}』, ` : ""}위키문헌</p>` : ""}`
       : marks === null ? `<p class="hint">불러오는 중…</p>` : marks === false ? `<p class="hint">불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`
       : !rows.length ? `<p class="hint">아직 담은 시가 없어요. 이음시락실에서 시 아래의 ♡ 공감을 누르면 여기에 모여요.</p>`
-      : `<p class="hint">♡ 공감을 누른 시 ${rows.length}편이에요. 이 목록은 나만 볼 수 있어요.</p>` + rows.map(x => {
-        const head = sort === "a" && x.a !== last ? `<h3>${esc(last = x.a)} <small>${rows.filter(y => y.a === x.a).length}편</small></h3>` : "";
-        return head + `<button type="button" class="wr" data-i="${marks.indexOf(x)}"><span>${esc(x.t)}</span><small>${esc(x.a)}${from(x)}</small></button>`; }).join(""));
+      : `<p class="hint">♡ 공감을 누른 시 ${rows.length}편이에요. 이 목록은 나만 볼 수 있어요.</p>` + rowsHtml(rows, sort, x => `data-i="${marks.indexOf(x)}"`, x => esc(x.a) + from(x)));
     set(q(".row"), r ? `<button type="button" class="ghost" data-b="back">‹ 목록</button><button type="button" class="ghost" data-b="off">${r.off ? "♡ 다시 담기" : "♥ 빼기"}</button><button type="button" class="pri" data-b="go">시락실에서 보기</button>` : `<button type="button" class="ghost" data-b="x">닫기</button>`);
   }
   function mark(x) { // 빼기와 다시 담기 = 공감을 거두고 다시 누르기
