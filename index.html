@@ -1214,11 +1214,11 @@ async function start() {
       const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
       realOn(real);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
-      const open1 = openAsk(ask), invAt = ask.q.indexOf(INVQ), free1 = !!open1 || (invAt >= 0 && !!invite), qn = ask.q.length - (invAt >= 0); $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1;
-      $("joinHint").textContent = invAt >= 0 ? "번호를 모르면 초대 링크를 다시 누르거나, 이음 단체방이나 운영자에게 물어봐 주세요." : "답을 모르면 이음 단체방이나 운영자에게 물어봐 주세요.";
+      const open1 = openAsk(ask), invAt = ask.q.indexOf(INVQ), free1 = !!open1 || (invAt >= 0 && !!invite), qn = ask.q.length - (invAt >= 0); $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : invAt >= 0 ? "가입 번호를 한 번만 넣으면 돼요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1;
+      $("joinHint").textContent = invAt >= 0 ? "번호를 모르면 이음 단체방이나 운영자에게 물어봐 주세요." : "답을 모르면 이음 단체방이나 운영자에게 물어봐 주세요.";
       $("joinAny").hidden = free1 || ask.all || qn < 2;
       $("joinQ").innerHTML = open1 ? `<input type="hidden" value="${open1}">` : ask.q.map((q, i) => free1 || i === invAt ? `<input type="hidden" value="${free1 && i === invAt ? invite : ""}">` : `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || qn < 2 ? " required" : ""}></label>`).join("");
-      $("gateMsg").hidden = true; $("joinE").textContent = invOld && invAt >= 0 ? "초대 링크가 바뀌었어요. 새 링크를 받거나 가입 번호를 넣어 주세요." : ""; invOld = false; $("joinForm").hidden = false;
+      $("gateMsg").hidden = true; $("joinE").textContent = invOld && invAt >= 0 ? "누르신 링크는 이제 쓸 수 없어요. 가입 번호를 넣으면 가입할 수 있어요." : ""; invOld = false; $("joinForm").hidden = false;
     } catch (e) {
       console.error(e); if (!here()) return;
       $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; gateT = setTimeout(() => here() && checkMember(u), 3000);
