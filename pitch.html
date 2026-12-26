@@ -225,7 +225,7 @@ function tap(n) {
   g.miss.push(n);
   if (g.miss.length >= Math.min(3, opened().length - 1)) return reveal(0);
   $('scene').innerHTML = scene(); $('keys').innerHTML = keys(); say(hint()); // 누른 음과 문제 음을 이어서 들려줘요
-  sing([{ n, gap: .9, on: () => hit(n) }, { n: g.n, gap: 1.2, on: () => singing(true) }]);
+  sing([{ n, gap: g.duel ? .5 : .9, on: () => hit(n) }, { n: g.n, gap: 1.2, on: () => singing(true) }]);
 }
 function reveal(p) {
   g.live = false; g.p = p; g.score += p; g.log[g.i] = { n: g.n, p };
@@ -315,7 +315,7 @@ function home() {
   hush(); if (g?.duel) { g = solo; solo = null; } const best = store.get('best', {}), base = 158, gap = 20;
   show('home', `<div class="scene" id="scene">${wires(236, base, gap, `${cloud(84, 34, .6)}${cloud(318, 46, .8)}${WHITE.map((n, i) => { const x = 104 + i * 42, y = yOf(n, base, gap); return `${ledger(n, x, base, gap)}<g class="bird" data-b="${n}" role="button" tabindex="0" aria-label="${NAME[n]} 소리 듣기"><rect x="${x - 21}" y="${y - 40}" width="42" height="80" fill="transparent"/><g transform="translate(${x} ${y})">${bird(n, 14)}</g></g>`; }).join('')}`).replace('role="img"', 'role="group"')}</div>
   <h1>이음 절대음감 도전</h1><p>소리를 듣고 무슨 음인지 맞혀요. 새를 누르면 소리를 미리 들어 볼 수 있어요. 시간제한은 없고, 몇 번이든 다시 들어도 돼요.</p>
-  <p class="ear"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 21v-4a12 12 0 0 1 24 0v4" fill="none" stroke="${INK}" stroke-width="3.5"/><rect x="2" y="18" width="8" height="13" rx="4" fill="${INK}"/><rect x="24" y="18" width="8" height="13" rx="4" fill="${INK}"/></svg><span>공연 중에는 이어폰을 끼고 해 주세요.</span></p>
+  <p class="ear"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 21v-4a12 12 0 0 1 24 0v4" fill="none" stroke="${INK}" stroke-width="3.5"/><rect x="2" y="18" width="8" height="13" rx="4" fill="${INK}"/><rect x="24" y="18" width="8" height="13" rx="4" fill="${INK}"/></svg><span>공공장소에서는 이어폰을 끼고 해주세요.</span></p>
   ${g ? `<button class="go" data-a="resume">하던 판 이어서 하기 (${g.i + 1}번째)</button>` : ''}
   <div class="modes">${MODES.map((m, i) => `<button data-mode="${i}"><b>${m.t}</b><small>${m.d}</small>${best[i] != null ? `<i>최고 점수<b>${num(best[i])}</b></i>` : ''}</button>`).join('')}</div>
   <div id="duel"></div>
@@ -328,11 +328,12 @@ function resume() { if (!g.live) return next(); play(); ask(); }
 /* ══ 온라인 대결 ══ 방과 순위는 match.js 가 맡고, 여기서는 문제를 만들고 들려줘요. 방의 q 는 "단계.소리|열 음".
    점수는 혼자 할 때와 같고, 빨리 맞힌 만큼 0~15점이 더 붙어요. 열 문제를 다 더해도 150점이라 많이 맞힌 분을 앞지를 수 없고, 비겼을 때만 갈라요 */
 let solo = null; // 대결하는 동안 접어 둔 혼자 하던 판
-const LIMIT = 20, quick = () => Math.round(15 * Math.min(1, Math.max(0, 1 - duel.clock() / LIMIT)));
+const LIMIT = 5, lead = (mode, i) => (MODES[mode].ref ? 1.1 : i ? 1.55 : 0) + 1.4; // 5초는 문제 소리가 다 나온 뒤부터 세요. lead 는 ask() 가 들려주는 길이(도 먼저 듣기, 귀 씻기, 문제 음)
+const left = () => Math.min(1, 1 - (duel.clock() - lead(g.mode, g.i)) / LIMIT), quick = () => Math.round(15 * Math.max(0, left()));
 const plan = r => { const [a, b] = (r.q || '').split('|'), [m, t] = a.split('.'); return { mode: MODES[m] ? +m : 0, tone: TONES.some(x => x[0] === t) ? t : 'piano', list: b ? b.split(',').map(Number) : [] }; };
 const duel = IeumMatch({
-  net, game: 'pitch', title: '이음 절대음감 도전', home, sec: () => LIMIT, show: html => show('duel', html),
-  about: '모두 같은 순간에 같은 음을 듣고 맞혀요. 많이 맞힌 분이 이기고, 똑같이 맞혔으면 빨리 맞힌 분이 앞서요.', small: '회원들과 같은 음을 듣고 겨뤄요',
+  net, game: 'pitch', title: '이음 절대음감 도전', home, sec: (i, room) => lead(plan(room).mode, i) + LIMIT, show: html => show('duel', html),
+  about: '모두 같은 순간에 같은 음을 듣고, 소리가 나온 뒤 5초 안에 맞혀요. 많이 맞힌 분이 이기고, 똑같이 맞혔으면 빨리 맞힌 분이 앞서요.', small: '회원들과 같은 음을 듣고 겨뤄요',
   tap() { audio().catch(e => console.error(e)); }, // 누른 김에 소리를 켜 둬야 문제가 저절로 들려요
   room(r, host) { // 방장만 고쳐요
     const p = plan(r), row = (name, list) => `<div class="tone" role="group" aria-label="${name}">${list.map(([set, t, on, voice]) => `<button data-set="${set}"${voice ? ` data-voice="${voice}"` : ''} aria-pressed="${on}"${host ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
@@ -347,8 +348,8 @@ const duel = IeumMatch({
   after(room, got) { const p = plan(room); if (!p.list.length) return ''; g = { duel: true, tone: p.tone }; return `<h3>이번 판에 나온 음</h3>${melody(p.list.map((n, k) => ({ n, p: got[k] || 0 })))}`; }
 });
 setInterval(() => {
-  if (!g?.duel || !g.live) return; const left = 1 - duel.clock() / LIMIT;
-  if (left <= 0) reveal(0); else if ($('bar')) $('bar').style.transform = `scaleX(${Math.min(1, left)})`;
+  if (!g?.duel || !g.live) return; const t = left();
+  if (t <= 0) reveal(0); else if ($('bar')) $('bar').style.transform = `scaleX(${t})`;
 }, 100);
 document.addEventListener('click', () => { if (duel.on) audio().catch(e => console.error(e)); }, true); // 기다리는 동안 아무 데나 눌러도 소리가 준비돼요
 const CHORD = () => [0, 4, 7].map(n => ({ n, gap: .45 }));
