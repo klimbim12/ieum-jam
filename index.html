@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=13", cal: "./cal.js?v=15", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=15", cal: "./cal.js?v=15", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -269,6 +269,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}.kv dt{color:var(--mute);font-size:14px;line-height:1.7}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}.kv small{display:block;font-weight:400;color:var(--acc)}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir.iw span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
+.nw{display:flex;align-items:flex-start}.nw .ir{flex:1;min-width:0}.nw .ir span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.nx{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-3px -8px 0 0;border-radius:8px;color:var(--mute)}.nx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.nxa{margin:4px 6px;font-size:15px}@media(hover:hover){.nx:hover{color:var(--ink);background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
@@ -1068,7 +1069,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.250 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.253 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1246,6 +1247,8 @@ async function start() {
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
   const FAV_PIC = "fav-photo~", FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고). 갤러리 사진은 "fav-photo~사진" (favPics 참고)
   const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
+  // 나에게 온 소식에서 지운 것도 같은 자리에 "about-news~소식"으로 담아요("about-"로 시작해서 차단한 회원으로 읽히지 않아요). newsGone 이 null 이면 아직 못 읽은 것
+  const NEWS = ABOUT + "news~", NEWS_FOR = 7 * 864e5; var newsGone = null;
   const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
   const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
   const aboutSave = keys => keys.forEach(k => { if (!aboutAcc?.includes(k)) F.setDoc(doc(db, "noteBlocks", me.uid, "who", ABOUT + k), { at: serverTimestamp() }).catch(() => {}); });
@@ -1390,7 +1393,7 @@ async function start() {
   const shutGate = u => { $("joinForm").hidden = true; checkMember(u); };
 
   function enter(u) {
-    me = u; joinedNow = fillSkip = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
+    me = u; joinedNow = fillSkip = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = newsGone = null;
     ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
     $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
@@ -1936,7 +1939,7 @@ async function start() {
     return mySongs().flatMap(s => {
       const l = (chatMsgs[s.id] || []).filter(m => m.p && (s.parts[m.p] || []).includes(m.u)), mine = l.filter(m => m.u === me.uid).map(t);
       const from = s.by === me.uid || !mine.length ? 0 : Math.min(...mine);
-      return l.filter(m => m.u !== me.uid && names[m.u] && t(m) > from && Date.now() - t(m) < 30 * 864e5).map(m => ({ s, u: m.u, p: m.p, at: t(m) }));
+      return l.filter(m => m.u !== me.uid && names[m.u] && t(m) > from && Date.now() - t(m) < NEWS_FOR).map(m => ({ id: m.id, s, u: m.u, p: m.p, at: t(m) }));
     }).sort((a, b) => b.at - a.at);
   }
   function syncChats() {
@@ -2522,7 +2525,7 @@ async function start() {
     unNotes = [
       onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
-      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT) && !k.startsWith(FAV)); favs = new Set(ids.filter(k => k.startsWith(FAV))); paintFav(); drawNotes(); if (!snap.metadata.fromCache) { push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); favs = null; paintFav(); }),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT) && !k.startsWith(FAV)); favs = new Set(ids.filter(k => k.startsWith(FAV))); newsGone = new Set(ids.filter(k => k.startsWith(NEWS))); paintFav(); drawNotes(); if (!snap.metadata.fromCache) { newsTidy(snap.docs); push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); favs = null; newsGone = new Set(); paintFav(); drawInfo(); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
     ];
   }
@@ -2998,6 +3001,15 @@ async function start() {
   let bellSeen = 0; try { bellSeen = Number(localStorage.getItem("om-bell")) || 0; } catch (e) {}
   const bellAt = t => { if (t > bellSeen) { bellSeen = t; try { localStorage.setItem("om-bell", t); } catch (e) {} } return bellSeen; };
   $("bellBtn").onclick = () => { meOpen(false); $("bellDlg").showModal(); drawInfo(); $("bellL").scrollTop = 0; };
+  // 나에게 온 소식은 7일이 지나면 저절로 빠지고, ✕ 를 누르면 바로 빠져요. 이 목록에서만 빠지고 쪽지나 글, 통장 기록은 그대로예요
+  // 답해야 하는 가입 신청과 받을지 고를 선물(wait)은 답할 때까지 남아요
+  const newsAt = x => typeof x.at === "number" ? x.at : x.at?.toMillis?.() ?? Date.now();
+  const newsKey = { mail: x => "n~" + x.id, gf: x => "g~" + x.id, pn: x => `p~${x.s.id}~${x.id}`, calls: x => `c~${x.id}~${x.u}~${newsAt(x)}` };
+  const newsLeft = (k, l) => l.filter(x => x.wait || newsGone && !newsGone.has(NEWS + newsKey[k](x)) && Date.now() - newsAt(x) < NEWS_FOR).map(x => ({ ...x, nk: x.wait ? "" : newsKey[k](x) }));
+  let newsKeys = []; // 지금 지울 수 있는 소식 모두
+  const newsDrop = keys => keys.forEach(k => { if (!newsGone?.has(NEWS + k)) setDoc(doc(db, "noteBlocks", me.uid, "who", NEWS + k), { at: serverTimestamp() }).catch(fail); });
+  // 지운 표시도 하루 넉넉히 두었다가 없애요. 그때는 소식이 이미 7일을 넘겨서 다시 나오지 않아요
+  const newsTidy = docs => docs.forEach(d => { if (d.id.startsWith(NEWS) && Date.now() - newsAt(d.data()) > NEWS_FOR + 864e5) deleteDoc(d.ref).catch(() => {}); });
   function drawInfo() {
     const dock = document.body.classList.contains("dock"), bell = $("bellDlg").open; $("bellBtn").hidden = !me || dock;
     if (!me || !dock) $("info").hidden = true;
@@ -3008,7 +3020,7 @@ async function start() {
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
     // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
-    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [], wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = partNews(), gf = mile?.alerts() || []; // gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청
+    const mail = newsLeft("mail", noteOn ? notesIn.filter(x => !x.r) : []), calls = newsLeft("calls", lounge?.ready() && lounge.alerts?.() || []), wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = newsLeft("pn", partNews()), gf = newsLeft("gf", mile?.alerts() || []); // gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청
     if (!dock) {
       // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
       const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...pn, ...gf, ...wl.map(x => x[1])].map(x => ms(x.at)));
@@ -3026,7 +3038,9 @@ async function start() {
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     const seek = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
-    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...gf.slice(0, 5).map(x => row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"')), ...pn.slice(0, 8).map(x => row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"')), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
+    const nx = (x, r) => x.nk ? `<div class="nw">${r}<button type="button" class="nx" data-nx="${esc(x.nk)}" aria-label="이 소식 지우기" title="지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>` : r;
+    newsKeys = [...mail, ...gf, ...pn, ...calls].map(x => x.nk).filter(Boolean);
+    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
@@ -3036,6 +3050,7 @@ async function start() {
     const to = $(dock ? "info" : "bellL"); if (to._h !== h) setHtml(to, h); if (dock) to.hidden = !h;
   }
   for (const i of ["info", "bellL"]) $(i).addEventListener("click", e => {
+    const x = e.target.closest("[data-nx],[data-nxa]"); if (x) return newsDrop("nxa" in x.dataset ? newsKeys : [x.dataset.nx]);
     const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
     if (b?.dataset.want) return openWant(b.dataset.want); // 종 위에 떠서, 닫으면 다시 종이 보여요
     if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes(); if ("gift" in b.dataset) return mile.open("earn"); if ("joins" in b.dataset) return openWait();
