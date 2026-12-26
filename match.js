@@ -10,17 +10,21 @@
      sec(i, room) → 그 문제에 주는 시간(초)
      ask({ i, n, room, sum, got }) 문제 시작. 흐른 시간은 duel.clock(), 끝나면 duel.answer(점수, { html, c })
      halt() 문제가 넘어가거나 방을 나가서 하던 문제를 멈춰야 할 때
-   있어도 되고 없어도 되는 것: about 방 안 설명 · small 첫 화면 단추의 작은 글 · doing 순위 표의 "푸는 중" 대신 쓸 말 · room(room) 기다리는 방에 보여 줄 설정 html(고치면 duel.set(글)) · after(room, got) 결과 아래 html
-     tap() 방 만들기·들어가기·시작 단추를 누른 바로 그 순간(소리 켜기용) · idle 이만큼(초) 소식이 없는 분은 기다리지 않아요. live 를 자주 보내는 게임만
-     ownCount true 면 3, 2, 1 을 게임이 직접 세요(ask 가 바로 불리고 duel.clock() 이 -3.5 부터) · reveal 다 풀고 다음으로 넘어가기까지(초, 4)
+   있어도 되고 없어도 되는 것: about 방 안 설명 · unit "문제" 대신 쓸 말("게임" 등) · small 첫 화면 단추의 작은 글 · doing 순위 표의 "푸는 중" 대신 쓸 말 · max 몇 명까지(8) · room(room, host) 기다리는 방에 보여 줄 설정 html(host 가 true 일 때만 고치게 하고, 고치면 duel.set(글)) · after(room, got) 결과 아래 html
+     tap() 방 만들기·들어가기·준비·시작 단추를 누른 바로 그 순간(소리 켜기용) · idle 이만큼(초) 소식이 없는 분은 기다리지 않아요. live 를 자주 보내는 게임만
+     ownCount true 면 5, 4, 3, 2, 1, 시작을 게임이 직접 세요(ask 가 바로 불리고 duel.clock() 이 -5.7 부터, 마지막 0.7초가 "시작!") · reveal 다 풀고 다음으로 넘어가기까지(초, 4)
+   방을 만든 분이 방장이고, 나가거나 1분 넘게 자리를 비우면 다음으로 먼저 들어온 분이 방장이에요. 들어온 분은 준비하기, 방장은 한 명이라도 준비하면 시작하기. 준비를 안 누른 분은 그 판을 쉬어요.
+   준비는 r 에 적어요: 다음 판을 준비하면 r = 지금 판 + RD, 쉬는 분은 -1. 시작하면 5, 4, 3, 2, 1, 시작을 서버 시각에 맞춰 함께 세요
    각자 속도로 끝까지 하는 게임은 n 을 1 로 하고, 다 끝났을 때 answer 를 한 번 불러요. room.q 는 다음 판까지 남아 있어서 make 에서 다시 읽을 수 있어요.
    하는 중에 점수를 보내려면 duel.live(점수, 콤보). 알아서 몇 초에 한 번만 보내요. 순위 줄은 duel.chips() 를 화면에 넣으면 저절로 바뀌어요.
+   번갈아 두는 게임: 둘 때마다 duel.move(k, v). k 는 0~69, v 는 아홉 자리까지의 수이고, 같은 k 는 바꿔 적어요. 문제가 바뀌면 지워져요. a 칸이 400자까지라 한 분이 한 문제에 서른 번쯤이에요
+     방이 바뀔 때마다 moved() 가 불려요. duel.people() → 이번 판을 하는 분들을 들어온 순서로 [{ u, me, name(html), moves: { k: v } }]
    첫 화면에는 duel.button($("자리")), 로그인 상태가 바뀌면 duel.refresh() (true 면 대결 화면이 떠 있는 것)
    색은 CSS 변수 --m-ink, --m-paper, --m-me, --m-font */
 window.IeumMatch = cfg => {
-  const { net, game, show } = cfg, MAX = 8, LEAD = 3.5, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5;
+  const { net, game, show } = cfg, MAX = cfg.max || 8, GO = .7, LEAD = 5 + GO, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5, GONE = 6e4, RD = 1e6;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR'), $ = s => document.querySelector(s);
-  let d = null, id = null, mine = null, key = '', mode = '', due = 0, stop = null, unlist = null, off = 0, best = Infinity, sync = null, pinged = 0, sent = 0, busy = 0;
+  let d = null, id = null, mine = null, key = '', mode = '', due = 0, stop = null, unlist = null, off = 0, best = Infinity, sync = null, pinged = 0, sent = 0, drawn = 0, busy = 0;
   let link = new URLSearchParams(location.search).get('room');
   if (link && /KAKAOTALK/i.test(navigator.userAgent)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); // 카카오톡 안에서는 로그인이 안 돼요
 
@@ -62,7 +66,8 @@ window.IeumMatch = cfg => {
   const clock = () => (now() - ms(d.at)) / 1000 - (d.i ? 0 : LEAD);
   function measure() {
     const t = d?.p[net.uid]?.t; if (!sync?.b || !t || t.toMillis() === sync.old) return;
-    const trip = sync.b - sync.a; if (trip < best) { best = trip; off = t.toMillis() - (sync.a + sync.b) / 2; } sync = null;
+    const trip = sync.b - sync.a, mid = (sync.a + sync.b) / 2; sync = null; if (trip >= best) return;
+    best = trip; off = t.toMillis() - mid;
   }
   const ref = x => net.F.doc(net.db, 'matches', x), T = () => net.F.serverTimestamp();
   async function write() {
@@ -72,10 +77,14 @@ window.IeumMatch = cfg => {
   const tell = () => write().catch(e => console.error(e));
 
   /* 방 살피기 */
-  const got = a => Object.fromEntries((a || '').trim().split(' ').filter(Boolean).map(x => x.split(':').map(Number)));
+  const MOVE = 30, logs = a => (a || '').trim().split(' ').filter(Boolean).map(x => x.split(':').map(Number)), pack = l => l.map(([k, v]) => `${k}:${v} `).join('');
+  const got = a => Object.fromEntries(logs(a).filter(x => x[0] < MOVE)), moves = a => logs(a).filter(x => x[0] >= MOVE); // 30번부터는 번갈아 두는 게임의 수
   const fresh = (x, u) => u === net.uid || now() - ms(x.p[u].t) < FRESH;
   const here = x => Object.keys(x.p).filter(u => fresh(x, u)).sort((a, b) => x.p[a].j - x.p[b].j);
-  const inPlay = () => Object.keys(d.p).filter(u => d.p[u].r === d.r).map(u => { const e = u === net.uid && mine.r === d.r ? mine : d.p[u]; return { u, ...e, got: got(e.a) }; }).sort((a, b) => b.s - a.s || a.j - b.j);
+  const awake = (x, u) => u === net.uid || now() - ms(x.p[u].t) < GONE;
+  const seat = u => u === net.uid ? mine : d.p[u], isReady = u => seat(u).r === d.r + RD;
+  const host = () => { const l = here(d); return l.find(u => awake(d, u)) || l[0]; };
+  const inPlay = () => Object.keys(d.p).filter(u => { const e = seat(u); return e.r === d.r || e.r === d.r + RD && e.a; }).map(u => { const e = seat(u); return { u, t: d.p[u].t, ...e, got: got(e.a) }; }).sort((a, b) => b.s - a.s || a.j - b.j);
   const place = (l, x) => l.findIndex(y => y.s === x.s) + 1;
   const running = () => d && d.i >= 0 && d.i < d.n;
   const waiting = () => inPlay().filter(x => !(d.i in x.got) && (x.u === net.uid || !d.i || (d.i - 1) in x.got) && !(cfg.idle && x.u !== net.uid && now() - ms(x.t) > cfg.idle * 1000 && clock() > cfg.idle)); // 앞 문제도 못 끝낸 분은 나간 것으로 보고 기다리지 않아요
@@ -99,12 +108,12 @@ window.IeumMatch = cfg => {
     unlist = net.F.onSnapshot(query(), s => { rooms = alive(s); meet([...new Set(rooms.flatMap(here))]); paint(); }, e => { console.error(e); const b = $('#mtRooms'); if (b) b.innerHTML = '<p>방을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
   }
   const list = () => !rooms.length ? '<p>아직 열린 방이 없어요. 방을 만들고 회원들을 불러 보세요.</p>' : `<ul class="mt-l">${rooms.map(x => {
-    const h = here(x), on = x.i >= 0 && x.i < x.n && !x.p[net.uid]; return `<li><b>${h.length}명</b><span class="w">${h.map(who).join(', ')}</span>${on ? '<span>겨루는 중</span>' : h.length >= MAX && !x.p[net.uid] ? '<span>가득 찼어요</span>' : `<button data-m="join" data-id="${x.id}">들어가기</button>`}</li>`; }).join('')}</ul>`;
+    const h = here(x), on = x.i >= 0 && x.i < x.n; return `<li><b>${h.length}명</b><span class="w">${h.map(who).join(', ')}</span>${h.length >= MAX && !x.p[net.uid] ? '<span>가득 찼어요</span>' : `<button data-m="join" data-id="${x.id}">${on ? '구경하며 기다리기' : '들어가기'}</button>`}</li>`; }).join('')}</ul>`;
 
   /* 들어가고 나가기 */
   const url = r => { const u = new URL(location.href); r ? u.searchParams.set('room', r) : u.searchParams.delete('room'); return u; };
   async function make() {
-    if (busy) return; busy = 1; const { F, db, uid } = net, me = { j: Date.now(), r: 0, a: '', s: 0, c: 0 }, x = F.doc(F.collection(db, 'matches'));
+    if (busy) return; busy = 1; const { F, db, uid } = net, me = { j: Math.round(now()), r: -1, a: '', s: 0, c: 0 }, x = F.doc(F.collection(db, 'matches'));
     try { await F.setDoc(x, { g: game, q: '', n: 0, i: -1, r: 0, at: T(), p: { [uid]: { ...me, t: T() } } }); listen(x.id, me); sweep(); }
     catch (e) { console.error(e); lobby('방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
     busy = 0;
@@ -114,10 +123,9 @@ window.IeumMatch = cfg => {
     try {
       const v = (await F.getDoc(ref(x))).data(), mineOld = v?.p[uid];
       if (!v || v.g !== game) lobby('이 방은 이미 닫혔어요. 새 방을 만들어 보세요.');
-      else if (!mineOld && v.i >= 0 && v.i < v.n) lobby('지금 한창 겨루는 중이에요. 이번 판이 끝나면 아래 목록에서 들어갈 수 있어요.');
       else if (!mineOld && Object.keys(v.p).length >= MAX) lobby(`방이 가득 찼어요. ${MAX}명까지 들어갈 수 있어요.`);
       else {
-        const { t, ...e } = mineOld || { j: Date.now(), r: 0, a: '', s: 0, c: 0 };
+        const { t, ...e } = mineOld || { j: Math.max(0, ...Object.values(v.p).map(e => e.j)) + 1, r: -1, a: '', s: 0, c: 0 };
         await F.updateDoc(ref(x), new F.FieldPath('p', uid), { ...e, t: T() }); listen(x, e);
       }
     } catch (e) { console.error(e); lobby(e.code === 'permission-denied' ? '방에 들어가지 못했어요. 자리가 막 찼거나 아직 이음 회원이 아니에요.' : '방에 들어가지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
@@ -145,27 +153,38 @@ window.IeumMatch = cfg => {
   }
 
   /* 한 판 */
+  function prep() { // 누르면 준비, 한 번 더 누르면 취소
+    if (!d || running()) return; mine.r = isReady(net.uid) ? mine.a ? d.r : -1 : d.r + RD; tell(); paint();
+  }
+  const others = () => here(d).filter(u => u !== net.uid && isReady(u));
   async function start() {
-    if (busy || !d || running() || here(d).length < 2) return; busy = 1;
-    try { const { q, n } = cfg.make(d); await net.F.updateDoc(ref(id), { q, n, i: 0, r: d.r + 1, at: T() }); } catch (e) { console.error(e); } // 둘이 함께 누르면 먼저 누른 것만 돼요
+    if (busy || !d || running() || host() !== net.uid || !others().length) return; busy = 1;
+    try { mine.r = d.r + RD; await write(); const { q, n } = cfg.make(d); await net.F.updateDoc(ref(id), { q, n, i: 0, r: d.r + 1, at: T() }); } catch (e) { console.error(e); }
     busy = 0;
   }
   function turn() {
+    if (mode !== 'in' && mine.r === d.r && d.i < d.n) mine.a = pack(Object.entries(got(mine.a))); // 앞 문제에서 둔 수는 지워요. 새로고침해서 돌아온 때는 그대로
     due = 0; if (mode === 'play') cfg.halt?.();
     if (d.i < 0) { mode = 'wait'; return drawWait(); }
-    if (mine.r !== d.r) { if (d.i >= d.n) return final(); mine = { ...mine, r: d.r, a: '', s: 0, c: 0 }; tell(); }
+    if (mine.r !== d.r) {
+      const join = mine.r === d.r - 1 + RD && d.i < d.n, old = mine.r !== -1 || mine.a;
+      if (join || mine.r !== d.r + RD) { mine = { ...mine, r: join ? d.r : -1, a: '', s: 0, c: 0 }; if (old) tell(); }
+      if (!join && d.i < d.n) { mode = 'rest'; show(`<div class="mt"><h2>이번 판은 쉬어요</h2><p>지금 겨루는 중이에요${d.n > 1 ? ` (${d.i + 1}/${d.n})` : ''}. 끝나면 다음 판을 준비할 수 있어요.</p><ol class="mt-l" id="mtL"></ol><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); return paint(); }
+    }
     else if (d.i && !((d.i - 1) in got(mine.a)) && d.i <= d.n) { mine.a += `${d.i - 1}:0 `; tell(); }
     if (d.i >= d.n) return final();
     if (d.i in got(mine.a)) { mode = 'shown'; return reveal(''); }
-    if (clock() < 0 && !cfg.ownCount) { mode = 'count'; return show(`<div class="mt" style="margin:auto 0"><h2 style="text-align:center">곧 시작해요</h2><p class="mt-n" id="mtN" role="timer">3</p>${chips()}</div>`); }
+    if (clock() < 0 && !cfg.ownCount) { mode = 'count'; return show(`<div class="mt" style="margin:auto 0"><h2 style="text-align:center">곧 시작해요</h2><p class="mt-n" id="mtN" role="timer">5</p>${chips()}</div>`); }
     ask();
   }
   function ask() { mode = 'play'; cfg.ask({ i: d.i, n: d.n, room: d, sum: mine.s, got: got(mine.a) }); }
   function answer(p, { html = '', c } = {}) {
     if (mode !== 'play') return; p = Math.max(0, Math.round(p));
-    const g = got(mine.a); g[d.i] = p; mine.a = Object.entries(g).map(([k, v]) => `${k}:${v} `).join(''); mine.s = Object.values(g).reduce((a, b) => a + b, 0); if (c != null) mine.c = c;
+    const g = got(mine.a); g[d.i] = p; mine.a = pack([...Object.entries(g), ...moves(mine.a)]); mine.s = Object.values(g).reduce((a, b) => a + b, 0); if (c != null) mine.c = c;
     mode = 'shown'; tell(); reveal(html);
   }
+  function move(k, v) { if (mode !== 'play' || !(k >= 0 && k < 70)) return; mine.a = pack([...logs(mine.a).filter(x => x[0] !== MOVE + k), [MOVE + k, v]]); tell(); }
+  const people = () => inPlay().sort((a, b) => a.j - b.j).map(x => ({ u: x.u, me: x.u === net.uid, name: who(x.u), moves: Object.fromEntries(moves(x.a).map(([k, v]) => [k - MOVE, v])) }));
   function live(s, c = 0) {
     if (mode !== 'play') return; mine.s = Math.round(s); mine.c = c;
     if (Date.now() - sent > Math.max(3000, inPlay().length * 750)) tell(); paint();
@@ -173,31 +192,34 @@ window.IeumMatch = cfg => {
   const chipsIn = () => inPlay().map(x => `<span class="${x.u === net.uid ? 'me' : ''}">${faces[x.u] || ''}<i>${esc(plain(x.u))}</i><b>${d.i in x.got ? '✓ ' : ''}${num(x.s)}</b></span>`).join('');
   const chips = () => `<div class="mt-c" id="mtC" aria-label="지금 순위">${chipsIn()}</div>`;
   const table = end => { const l = inPlay(); return l.map(x => `<li class="${x.u === net.uid ? 'me' : ''}"><b>${end && l.length > 1 && place(l, x) === 1 ? '👑' : place(l, x)}</b><span class="w">${who(x.u)}</span><span class="s">${end ? '' : `<small>${d.i in x.got ? x.got[d.i] ? '+' + num(x.got[d.i]) : '놓침' : cfg.doing || '푸는 중'}</small>`}${num(x.s)}</span></li>`).join(''); };
-  const stat = () => { const w = waiting(); return w.length ? w.length > 3 ? `${w.length}명이 아직 하고 있어요` : `${w.map(x => esc(plain(x.u))).join(', ')}님을 기다려요` : d.i + 1 < d.n ? '곧 다음 문제로 넘어가요' : '곧 결과가 나와요'; };
+  const stat = () => { const w = waiting(); return w.length ? w.length > 3 ? `${w.length}명이 아직 하고 있어요` : `${w.map(x => esc(plain(x.u))).join(', ')}님을 기다려요` : d.i + 1 < d.n ? `곧 다음 ${cfg.unit || '문제'}로 넘어가요` : '곧 결과가 나와요'; };
   function reveal(html) { show(`${html}<div class="mt"><ol class="mt-l" id="mtL">${table()}</ol><p class="mt-stat" id="mtS" aria-live="polite">${stat()}</p><button class="mt-out" data-m="leave">대결에서 나가기</button></div>`); }
 
   function drawWait() {
-    show(`<div class="mt"><h2>대결방</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요.'} 다 모이면 아무나 시작을 눌러 주세요.</p><div id="mtSet"></div>
-      <div><h3 style="margin-bottom:8px">들어온 분</h3><ul class="mt-l" id="mtW"></ul></div><button class="mt-b on" data-m="start" id="mtGo"></button><button class="mt-b" data-m="share">초대 링크 보내기</button><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); paint();
+    show(`<div class="mt"><h2>대결방</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요.'} 준비하기를 누르고 기다리면 방장이 시작해요.</p><div id="mtSet"></div>
+      <div><h3 style="margin-bottom:8px">들어온 분</h3><ul class="mt-l" id="mtW"></ul></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" id="mtGo"></button><button class="mt-b" data-m="share">초대 링크 보내기</button><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); paint();
   }
   function final() {
     mode = 'final'; const l = inPlay(), me = l.find(x => x.u === net.uid), top = l.filter(x => x.s === l[0]?.s);
     if (me && Object.keys(me.got).length) window.ieumPlayed?.();
     const t = !me ? '이번 판이 끝났어요' : l.length < 2 ? '혼자 끝까지 남았어요' : top.length > 1 && top.includes(me) ? '비겼어요! 한 판 더?' : top.includes(me) ? '내가 이겼어요!' : `${esc(plain(l[0].u))}님이 이겼어요!`;
-    show(`<div class="mt"><h2 role="status">${t}</h2><ol class="mt-l" id="mtE"></ol><div id="mtSet"></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" data-m="start" id="mtGo"></button><div class="mt-two"><button class="mt-b" data-m="share">더 부르기</button><button class="mt-b" data-m="leave">나가기</button></div></div>${me && cfg.after?.(d, me.got) || ''}`); paint();
+    show(`<div class="mt"><h2 role="status">${t}</h2><ol class="mt-l" id="mtE"></ol><div id="mtSet"></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" id="mtGo"></button><div class="mt-two"><button class="mt-b" data-m="share">더 부르기</button><button class="mt-b" data-m="leave">나가기</button></div></div>${me && cfg.after?.(d, me.got) || ''}`); paint();
   }
   // 화면을 새로 그리지 않고 바뀐 줄만 고쳐요
   function paint() {
+    drawn = Date.now();
     const put = (s, h) => { const e = $(s); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } };
     if (mode === 'lobby') { if (rooms) put('#mtRooms', list()); return; }
     if (!d) return;
     if (mode === 'wait' || mode === 'final') {
-      const h = here(d), go = $('#mtGo'); put('#mtSet', cfg.room?.(d) || ''); put('#mtW', h.map((u, i) => `<li class="${u === net.uid ? 'me' : ''}"><b>${i + 1}</b><span class="w">${who(u)}</span></li>`).join('')); put('#mtE', table(true));
-      if (go) { go.disabled = h.length < 2; go.textContent = h.length < 2 ? '한 명 더 오면 시작할 수 있어요' : mode === 'final' ? '한 판 더' : `${h.length}명이 시작하기`; }
-      if (mode === 'final') { const nx = h.filter(u => d.p[u].r !== d.r); put('#mtS', nx.length ? `${nx.map(u => esc(plain(u))).join(', ')}님이 다음 판을 기다려요` : ''); }
+      const h = here(d), go = $('#mtGo'); put('#mtSet', cfg.room?.(d, host() === net.uid) || ''); put('#mtW', h.map((u, i) => `<li class="${u === net.uid ? 'me' : ''}"><b>${i + 1}</b><span class="w">${who(u)}</span><span>${!awake(d, u) ? '자리 비움' : u === host() ? '방장' : isReady(u) ? '✓ 준비 완료' : '준비 전'}</span></li>`).join('')); put('#mtE', table(true));
+      const boss = host() === net.uid, set = isReady(net.uid), ok = others(), end = mode === 'final';
+      if (go) { go.dataset.m = boss ? 'start' : 'ready'; go.disabled = boss && !ok.length; go.classList.toggle('on', boss || !set); go.textContent = boss ? end ? '한 판 더 시작하기' : '시작하기' : set ? '준비 취소' : end ? '한 판 더 준비하기' : '준비하기'; }
+      const rest = h.filter(u => u !== host() && !isReady(u) && awake(d, u)).length, chief = esc(plain(host()));
+      put('#mtS', boss ? h.length < 2 ? '다른 분이 들어오기를 기다려요' : !ok.length ? '한 분이라도 준비하면 시작할 수 있어요' : rest ? `${ok.length}명이 준비했어요. 준비 전인 분은 이번 판을 쉬어요` : '모두 준비했어요. 시작하기를 눌러 주세요' : set ? `준비했어요. ${chief}님이 시작하면 함께 시작해요` : `준비하기를 누르면 방장 ${chief}님이 시작해요`);
       return;
     }
-    put('#mtC', chipsIn()); if (mode === 'shown') { put('#mtL', table()); put('#mtS', stat()); }
+    put('#mtC', chipsIn()); if (mode === 'shown' || mode === 'rest') put('#mtL', table()); if (mode === 'shown') put('#mtS', stat()); if (mode === 'play') cfg.moved?.();
   }
   async function share() {
     const u = url(id).href, say = `${cfg.title} 온라인 대결에 초대해요!`;
@@ -207,8 +229,8 @@ window.IeumMatch = cfg => {
   }
   setInterval(() => {
     if (!d) return;
-    if ((mode === 'wait' || mode === 'final') && !document.hidden && Date.now() - pinged > 18e4) tell(); // 기다리는 동안 아직 있다고 알려요
-    if (mode === 'count') { const c = clock(); if (c >= 0) return ask(); const e = $('#mtN'), n = Math.min(3, Math.ceil(-c)); if (e && e.textContent !== '' + n) e.textContent = n; return; }
+    if (mode === 'wait' || mode === 'final') { if (!document.hidden && Date.now() - pinged > (here(d).length > 1 ? 2e4 : 18e4)) tell(); if (Date.now() - drawn > 5000) paint(); return; } // 아직 있다고 알려요
+    if (mode === 'count') { const c = clock(); if (c >= 0) return ask(); const e = $('#mtN'), n = -c <= GO ? '시작!' : '' + Math.min(5, Math.ceil(-c - GO)); if (e && e.textContent !== n) e.textContent = n; return; }
     if (!running() || clock() < 0) return;
     if (!due) {
       const all = !waiting().length; if (!all && clock() < cfg.sec(d.i, d) + GRACE) return;
@@ -216,13 +238,13 @@ window.IeumMatch = cfg => {
       due = Date.now() + ((all ? REVEAL : REVEAL / 2) + (k < 0 ? l.length : k) * 1.3) * 1000;
     } else if (Date.now() >= due) { due = Date.now() + 4000; net.F.updateDoc(ref(id), { i: d.i + 1, at: T() }).catch(() => {}); }
   }, 150);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && d && Date.now() - pinged > 6e4) tell(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && d && Date.now() - pinged > 1e4) tell(); });
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('[data-m]'); if (!b) return; if (/^(new|join|start)$/.test(b.dataset.m)) cfg.tap?.();
-    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave, start, share, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
+    const b = e.target.closest?.('[data-m]'); if (!b) return; if (/^(new|join|ready|start)$/.test(b.dataset.m)) cfg.tap?.();
+    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave, ready: prep, start, share, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
   });
   return {
-    button, chips, answer, live, clock: () => clock(), get on() { return !!d; }, get room() { return d; },
+    button, chips, answer, live, move, people, clock: () => clock(), get on() { return !!d; }, get room() { return d; },
     set: q => net.F.updateDoc(ref(id), { q }).catch(e => console.error(e)),
     refresh() { // 로그인 상태가 바뀌었을 때. 초대 링크로 왔으면 바로 방으로 가요
       if (d || busy || mode === 'in') return true;
