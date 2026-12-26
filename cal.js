@@ -298,7 +298,7 @@ export function createCal(o) {
   function drawWish() {
     $("wiBox").hidden = !wishes; if (!wishes) return;
     const names = o.names();
-    $("wiL").innerHTML = wishes.map(w => `<li><div class="who">${o.face(w.u, 24)}<b>${o.esc(names[w.u] || "알 수 없음")}</b><div class="ced">${o.canFix() && w.u === uid ? `<button type="button" data-fix="${o.esc(w.id)}">수정</button>` : ""}${w.u === uid || wTo === uid || o.isAdmin() ? `<button type="button" data-del="${o.esc(w.id)}">${wArm === w.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${o.esc(w.x)}${w.ed ? " <small>(수정됨)</small>" : ""}</p></li>`).join("") || '<li><p class="hint">아직 댓글이 없어요. 첫 축하를 남겨 주세요!</p></li>';
+    $("wiL").innerHTML = wishes.map(w => `<li><div class="who">${o.face(w.u, 24)}<b>${o.esc(names[w.u] || "알 수 없음")}</b><div class="ced">${o.canFix() && w.u === uid ? `<button type="button" data-fix="${o.esc(w.id)}">수정</button>` : ""}${w.u === uid || wTo === uid || o.isAdmin() ? `<button type="button" data-del="${o.esc(w.id)}">${wArm === w.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${o.esc(w.x)}</p></li>`).join("") || '<li><p class="hint">아직 댓글이 없어요. 첫 축하를 남겨 주세요!</p></li>';
   }
   $("wishDlg").addEventListener("close", () => { if (wTo) closeWish(); });
   $("wiL").onclick = e => {
