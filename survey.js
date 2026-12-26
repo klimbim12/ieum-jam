@@ -1,19 +1,19 @@
 // 뒤풀이 조사: 운영자가 공지를 쓸 때 붙이면(#ntSv), 회원이 그 공지에서 공연과 뒤풀이에 따로 "갈게요 / 못 가요 / 아직 몰라요"를 누르고 팀별 인원과 전체 인원이 저절로 모여요
 // surveys/{공지와 같은 id} { x 공지 제목, d 날짜(2027-01-22), s? 시각, w? 장소, m? "주소\n지도 링크"(한쪽만 있을 수도 있어요), c 이때까지 답해요, off? 마감했으면 true, v? 운영자 말고 결과를 볼 수 있는 회원들, h? "공연장\n지도 링크", by, at }
-// surveys/{공지}/z/sent { u 뒤풀이 확정 쪽지를 받은 회원들, g? 공연 안내만 받은 회원들, t? 공연 시각, f? 회비, b? 계좌번호 } 운영자만 읽어요. 계좌번호는 모두가 읽는 surveys 에 적지 않아요
+// surveys/{공지}/z/sent { u 뒤풀이 확정 쪽지를 받은 회원들, g? 공연 안내만 받은 회원들, t? 공연 시각, f? 회비, b? 계좌번호, r? 마감 알림을 받은 운영자들("회원@마감 때", 직접 마감했으면 "회원@off") } 운영자만 읽어요. 계좌번호는 모두가 읽는 surveys 에 적지 않아요
 // surveys/{공지}/a/{회원} { y? 뒤풀이, g? 공연 ("y" 가요 | "n" 못 가요 | "m" 아직 몰라요), t 팀들(없으면 빈 목록), p 뒤풀이에 함께 오는 분 수, x? 한마디, at, b? 운영자가 대신 적었으면 true }
 // 두 팀 이상인 분은 팀마다 이름이 나오지만 전체 인원에서는 한 번만 세요. 팀별 숫자를 더하지 말고 total() 을 써요
 
 const DAY = 864e5, KST = 9 * 36e5, NONE = "팀 없음", LONG = "링크가 너무 길어요. 지도 앱의 공유에서 짧은 링크를 복사해 주세요.", SAY = { y: "갈게요", n: "못 가요", m: "아직 몰라요" }, EV = { g: "공연", y: "뒤풀이" };
 const CSS = `
-.svd .svw,.svi .svw{font-size:15px;color:var(--mute);overflow-wrap:anywhere}.svi{display:grid;gap:10px;margin:12px 0;padding:14px;border:1.5px solid var(--acc);border-radius:16px;background:var(--card)}.svi p{margin:0}.svi p.hint{font-size:14px;line-height:1.5}.svi .ghost{width:100%}.svd .svm{width:100%;font-size:16px;font-weight:400;line-height:1.5;resize:vertical}.svc{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.svc[hidden]{display:none}.svc input{width:22px;height:22px;flex:none}#ntSvT small{font-size:14px;font-weight:400}#ntSvT label:has(:disabled){opacity:.55}#ntSvV{max-height:200px;overflow:auto;overscroll-behavior:contain}.svg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.svg span{overflow-wrap:anywhere}.svg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
+.svd .svw,.svi .svw{font-size:15px;color:var(--mute);overflow-wrap:anywhere}.svi{display:grid;gap:10px;margin:12px 0;padding:14px;border:1.5px solid var(--acc);border-radius:16px;background:var(--card)}.svi p{margin:0}.svi p.hint{font-size:14px;line-height:1.5}.svi .ghost{width:100%}.svd .svm{width:100%;font-size:16px;font-weight:400;line-height:1.5;resize:vertical}.svc{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.svc[hidden]{display:none}.svc input{width:22px;height:22px;flex:none}#ntSvT small{font-size:14px;font-weight:400}#ntSvT label:has(:disabled){opacity:.55}:is(#ntSvT,#ntSvV,.svd .pick) label:has(:checked),.svb:not(.svx) button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#10131c);font-weight:700}:is(#ntSvT,#ntSvV,.svd .pick) label:has(:checked)::before,.svb:not(.svx) button[aria-pressed=true]::before{content:"✓";margin-right:5px}#ntSvV{max-height:200px;overflow:auto;overscroll-behavior:contain}.svg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.svg span{overflow-wrap:anywhere}.svg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
 .svb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.svb button{min-height:50px;padding:4px;border:1.5px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;line-height:1.25}.svb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sve{display:grid;gap:6px}.sve>b{font-size:15px}.svd label[hidden]{display:none}.svb.svx{grid-template-columns:1fr 1fr}.svd .dl{gap:14px}.svd h2:focus{outline:none}.svd h3{margin:0;font-size:16px}.svd p{margin:0}
 .svn{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;text-align:center}.svn div{background:var(--bg);border-radius:14px;padding:10px 4px}.svn b{display:block;font-size:22px;line-height:1.25}.svn div:first-child{background:var(--accbg)}.svn div:first-child b{font-size:30px;line-height:1.1;color:light-dark(#b8320f,#ff9b80)}.svn span{font-size:14px;letter-spacing:-.3px;white-space:nowrap}
 .svt{list-style:none;margin:0;padding:0}.svt li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}.svt li>b small{display:block;font-size:14px;font-weight:500;color:var(--mute)}.svp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.svp>span,.svp>button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:15px}.svp>button{min-height:40px}.svp em{font-style:normal;font-weight:700;color:light-dark(#b8320f,#ff9b80)}.svp i{font-style:normal;color:var(--mute);font-size:14px}
 .svd details{border-top:1px solid var(--line)}.svd summary{min-height:48px;padding:12px 0;font-weight:700;font-size:16px;cursor:pointer}.svd details>*+*{margin-bottom:12px}
 .svd label.svl{display:grid;gap:5px;font-size:15px;font-weight:700}.svl small{font-weight:400;color:var(--mute)}.svd fieldset{border:0;margin:0;padding:0}.svd legend{padding:0;margin-bottom:6px;font-size:15px;font-weight:700}.svd legend small{font-weight:400;color:var(--mute)}.svd .pick label{--pc:var(--acc);min-height:44px}
-.svq{display:flex;align-items:center;gap:6px}.svq button{width:48px;min-height:48px;border:1.5px solid var(--line);font-size:22px;line-height:1}.svq output{min-width:3.4em;text-align:center;font-size:18px;font-weight:700}.sv2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svd .pick label{position:relative}.svd .pick input{position:absolute;left:14px;bottom:4px;width:1px;height:1px;min-height:0;margin:0;opacity:0}.svd .pick label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}.svq{display:flex;align-items:center;gap:6px}.svq button{width:48px;min-height:48px;border:1.5px solid var(--line);font-size:22px;line-height:1}.svq output{min-width:3.4em;text-align:center;font-size:18px;font-weight:700}.sv2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .svo{display:flex;flex-wrap:wrap;gap:8px}.svo button{flex:1 1 auto;min-height:44px}#ntSvF{display:grid;gap:10px}`;
 
 export const kday = (t = Date.now()) => new Date(t + KST).toISOString().slice(0, 10);
@@ -46,15 +46,30 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
   // 결과는 운영자와 v 에 적힌 분만 읽어요. 다른 회원은 자기 답만 읽어요 (보안 규칙도 같아요)
   const canSee = s => !!s && (isAdmin() || (s.v || []).includes(me));
   const got = id => (ans.get(id) || []).filter(a => names()[a.u]), mineOf = id => ans.get(id)?.find(a => a.u === me), both = a => !!a?.y && !!a.g; // both: 공연과 뒤풀이에 모두 답했는지
-  const place = s => [dayT(s.d) + (s.s ? " " + s.s : ""), s.w].filter(Boolean).join(" · "), until = s => `${dayT(kday(ms(s.c) - 1))}까지`;
+  const place = s => [dayT(s.d) + (s.s ? " " + s.s : ""), s.w].filter(Boolean).join(" · "), hhmm = t => new Date(t + KST).toISOString().slice(11, 16), until = s => `${dayT(kday(ms(s.c) - 1))}${hhmm(ms(s.c)) === "00:00" ? "" : " " + hhmm(ms(s.c))}까지`;
   // 주소와 지도 단추. 링크가 없으면 주소로 카카오맵에서 찾아요
   const spot = (s, k = "m") => { const l = (s[k] || "").split("\n"), url = l.find(x => /^https:\/\/[^\s"<>]+$/.test(x)) || "", ad = l.find(x => x && !/^https?:/.test(x)) || ""; return { ad, url, go: url || (ad ? "https://map.kakao.com/link/search/" + encodeURIComponent(ad) : "") }; };
   const mapHtml = s => { const { ad, go } = spot(s); return go ? `<div class="svg">${ad ? `<span>📍 ${esc(ad)}</span>` : ""}<a href="${esc(go)}" target="_blank" rel="noopener">🗺️ 지도 보기</a></div>` : ""; };
   const mapText = s => { const { ad, url } = spot(s); return [ad && "주소: " + ad, url && "지도: " + url].filter(Boolean); };
   const sort = l => [...l].sort((a, b) => nm(a.u ?? a).localeCompare(nm(b.u ?? b), "ko"));
   // 내가 아직 다 답하지 않은 가장 가까운 조사 (배너, 종과 새 소식)
-  const wait = () => { (list || []).filter(open).forEach(s => hear(s.id)); return (list || []).filter(s => open(s) && seen(s.id) && ans.has(s.id) && !both(mineOf(s.id))).sort((a, b) => a.d.localeCompare(b.d))[0] || null; };
+  const wait = () => { remind(); (list || []).filter(open).forEach(s => hear(s.id)); return (list || []).filter(s => open(s) && seen(s.id) && ans.has(s.id) && !both(mineOf(s.id))).sort((a, b) => a.d.localeCompare(b.d))[0] || null; };
 
+  // 마감되면 운영자에게 "확정 쪽지를 보내 주세요"라고 쪽지를 보내요. 마감 뒤에 이음을 열었거나 열어 둔 운영자가 자기에게 보내는 것이라, 아무도 안 열면 안 가요
+  // 확정 쪽지를 이미 보냈거나 뒤풀이 날이 지났으면 안 보내요. 마감 때를 바꾸면 그때 다시 알려요
+  const told1 = new Set();
+  function remind() {
+    if (!me || !isAdmin()) return;
+    for (const s of list || []) {
+      const key = `${me}@${s.off ? "off" : ms(s.c)}`, ref = doc(db, "surveys", s.id, "z", "sent"), u = me; if (open(s) || s.d < kday() || !seen(s.id) || told1.has(s.id + key)) continue; told1.add(s.id + key);
+      (async () => {
+        const l = (await F.getDocs(collection(db, "surveys", s.id, "a"))).docs.map(d => ({ ...d.data(), u: d.id })).filter(a => names()[a.u]), n = k => count(l, [], k).all; if (me !== u || !n("g") && !n("y")) return;
+        const mine = await F.runTransaction(db, async t => { const d = (await t.get(ref)).data() || {}; if (d.u?.length || d.g?.length || d.r?.includes(key)) return false; t.set(ref, { ...d, u: d.u || [], r: [...(d.r || []), key].slice(-50) }); return true; }); // 두 기기에서 열어도 한 번만
+        if (!mine || me !== u) return;
+        await note(u, `⏰ 조사가 마감됐어요: ${s.x}\n공연 ${n("g")}명, 뒤풀이 ${n("y")}명이 온다고 했어요.\n\n이제 확정 쪽지를 보내 주세요. 아래를 열고 "팀별로 보기"에서 "확정 쪽지 보내기"를 누르면 돼요.\n${location.origin + location.pathname}?go=survey&id=${s.id}`).catch(e => { console.warn(e); return F.updateDoc(ref, { r: F.arrayRemove(key) }); });
+      })().catch(e => console.warn(e));
+    }
+  }
   function hear(id) {
     const all = canSee(byId(id)), was = subs.get(id); if (was?.all === all) return; if (was) { was.off(); ans.delete(id); } // 볼 수 있는 분이 바뀌면 다시 읽어요
     const sub = { all }, put = l => { if (subs.get(id) !== sub) return; ans.set(id, l.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), u: d.id }))); draw(); changed(); }, bad = e => { console.warn(e); if (subs.get(id) === sub) ans.delete(id); }; subs.set(id, sub);
@@ -170,7 +185,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
 
   // ----- 확정 쪽지: 운영자가 누르면 "갈게요"라고 한 분들에게 보내요. 뒤풀이에 오는 분에게는 공연, 뒤풀이, 회비 안내를, 공연만 오는 분에게는 공연 안내만 -----
   // 쪽지는 3초에 하나, 하루 50개까지라(보안 규칙) 한 분씩 보내고, 받은 분은 z/sent 에 적어서 이어 보내거나 새로 답한 분에게만 보낼 수 있어요
-  let sending = null, sent = {}, sid = null, to = "y", own = {}; const kept = new Map(); // to: "y" 뒤풀이에 오는 분 | "g" 공연만 오는 분, sent: { y, g } 받은 분들, own: { y?, g? } 직접 고친 글, kept: 창을 닫아도 남겨 두는 적던 것 { v: { h, l, t, f, b }, own }
+  let sending = null, sent = {}, sid = null, to = "y", own = {}, ask = false; const kept = new Map(); // ask: 마감 전이라 한 번 물어봤는지, to: "y" 뒤풀이에 오는 분 | "g" 공연만 오는 분, sent: { y, g } 받은 분들, own: { y?, g? } 직접 고친 글, kept: 창을 닫아도 남겨 두는 적던 것 { v: { h, l, t, f, b }, own }
   const val = n => mf.elements[n].value.trim(), hall = () => [val("h"), val("l").replace(/^http:/, "https:")].filter(Boolean).join("\n");
   const sureText = s => {
     const { ad, url } = spot({ h: hall() }, "h"), when = [val("t"), ad].filter(Boolean).join(" · "), show = when || url ? ["🎤 공연" + (when && ": " + when), url && "지도: " + url] : [], pay = [val("f") && "💰 회비: " + val("f"), val("b") && "계좌: " + val("b")].filter(Boolean);
@@ -199,7 +214,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
     paintSure(); mDlg.showModal(); mDlg.scrollTop = 0; mf.querySelector("h2").focus({ preventScroll: true });
   }
   function paintSure() {
-    const s = byId(sid); if (!s) return; const mine = own[to] != null; const tx = mine ? own[to] : sureText(s); if (mf.elements.x.value !== tx) mf.elements.x.value = tx; const t = val("x"), l = goers(), had = all(to).filter(u => sent[to].includes(u)).length, no = (to === "g" ? [!val("t") && "시각", !val("h") && "장소"] : [!s.s && "시각", !s.w && "장소"]).filter(Boolean), what = to === "g" ? "공연" : "뒤풀이", whom = to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분";
+    ask = false; const s = byId(sid); if (!s) return; const mine = own[to] != null; const tx = mine ? own[to] : sureText(s); if (mf.elements.x.value !== tx) mf.elements.x.value = tx; const t = val("x"), l = goers(), had = all(to).filter(u => sent[to].includes(u)).length, no = (to === "g" ? [!val("t") && "시각", !val("h") && "장소"] : [!s.s && "시각", !s.w && "장소"]).filter(Boolean), what = to === "g" ? "공연" : "뒤풀이", whom = to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분";
     mf.querySelectorAll("[data-to]").forEach(b => { b.textContent = `${b.dataset.to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분"} ${all(b.dataset.to).length}명`; b.setAttribute("aria-pressed", b.dataset.to === to); b.disabled = !!sending; }); mf.querySelectorAll("label[data-y]").forEach(x => { x.hidden = to === "g"; });
     mf.querySelector(".svm").previousElementSibling.lastElementChild.textContent = mine ? "직접 고친 글이에요. 위 칸을 바꿔도 이 글은 그대로예요" : "예시예요. 마음대로 고쳐도 돼요"; mf.querySelector("[data-r]").hidden = !mine || !!sending; mf.querySelector(".svc").hidden = !had; mf.querySelector(".svc span").textContent = `이미 받은 ${had}명에게도 다시 보내기`;
     const why = no.length && !mine ? `${what} ${no.join("과 ")}${no[1] || no[0] === "장소" ? "가" : "이"} 비어 있어요. ${to === "g" ? "위 칸에 적어 주세요." : `"고치기"에서 적거나 위의 글에 직접 적어 주세요.`}` : !t ? "보낼 글을 적어 주세요." : t.length > 500 ? "글이 500자를 넘어요. 조금 줄여 주세요." : !l.length ? (had ? `${whom}은 모두 받았어요.` : `${whom}이 아직 없어요.`) : "";
@@ -224,6 +239,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
   mf.onsubmit = async e => {
     e.preventDefault(); if (sending) return; const s = byId(sid), l = goers(), t = s && val("x"), id = sid, k = to, key = k === "g" ? "g" : "u", run = sending = {}, st = mf.querySelector("[role=status]"), bad = []; let n = 0, end = "", lock;
     if (!s || !l.length) { sending = null; return; }
+    if (open(s) && !ask) { sending = null; ask = true; st.textContent = `아직 답을 받는 중이에요(${until(s)}). 지금 ${l.length}명에게 보낼까요?`; mf.querySelector(".pri").textContent = "네, 지금 보내기"; return; } // 마감 전에는 한 번 물어봐요
     try {
       paintSure(); st.textContent = `0 / ${l.length}명 보냈어요. 이 창을 열어 두세요.`; navigator.wakeLock?.request("screen").then(k => { if (sending === run) lock = k; else k.release(); }, () => {});
       await upd(doc(db, "surveys", id), { h: hall() }); await F.setDoc(doc(db, "surveys", id, "z", "sent"), { u: sent.y, g: sent.g, t: val("t"), f: val("f"), b: val("b") }, { merge: true });
@@ -248,11 +264,12 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
     $("ntSvT").querySelectorAll("input").forEach(i => { const m = inTeam(i.value), n = m.filter(x => x.checked).length; i.checked = !!n && n === m.length; i.indeterminate = !!n && n < m.length; i.disabled = !m.length; i.nextElementSibling.lastElementChild.textContent = n && n < m.length ? `${n}/${m.length}명` : `${m.length}명`; });
   }
   $("ntSvT").addEventListener("input", e => { const on = e.target.checked; inTeam(e.target.value).forEach(i => { i.checked = on; }); });
-  const check = () => { paintTeams(); $("ntSvD").setCustomValidity($("ntSvOn").checked && seers().length > 40 ? "결과를 볼 사람은 40명까지 고를 수 있어요" : ""); $("ntSvN").textContent = seers().length ? `(${seers().length}명)` : ""; const on = $("ntSvOn").checked; $("ntSvF").hidden = !on; $("ntSvD").required = $("ntSvC").required = on; $("ntSvC").setCustomValidity(on && $("ntSvC").value > $("ntSvD").value ? "뒤풀이 날보다 늦게 마감할 수는 없어요" : ""); };
+  const closeAt = () => { const h = $("ntSvH").value; return Date.parse($("ntSvC").value) - KST + (h && h !== "00:00" ? Date.parse("1970-01-01T" + h + "Z") : DAY); }; // 시각을 비우면 그날 밤 12시
+  const check = () => { paintTeams(); $("ntSvD").setCustomValidity($("ntSvOn").checked && seers().length > 40 ? "결과를 볼 사람은 40명까지 고를 수 있어요" : ""); $("ntSvN").textContent = seers().length ? `(${seers().length}명)` : ""; const on = $("ntSvOn").checked; $("ntSvF").hidden = !on; $("ntSvD").required = $("ntSvC").required = on; $("ntSvC").setCustomValidity(on && $("ntSvC").value > $("ntSvD").value ? "뒤풀이 날보다 늦게 마감할 수는 없어요" : on && !$("ntSvOn").disabled && $("ntSvC").value && closeAt() <= Date.now() ? "이미 지난 때예요. 마감을 뒤로 옮겨 주세요" : ""); };
   // id: 고치는 공지(새 공지면 null). 이미 붙인 조사는 답이 지워지지 않게 여기서 떼지 않고, 조사 창의 "조사 지우기"로 지워요
   function fill(id) {
     const s = id && byId(id), t = kday(), d = s ? s.d : omDay(); $("ntSv").hidden = !list; $("ntSvOn").checked = !!s; $("ntSvOn").disabled = !!s; $("ntSvK").hidden = !s;
-    $("ntSvD").value = d; $("ntSvS").value = s?.s || ""; $("ntSvW").value = s?.w || ""; const p = spot(s || {}); $("ntSvL").value = p.url; $("ntSvA").value = p.ad; $("ntSvC").value = s ? kday(ms(s.c) - 1) : [plus(d, -2), t].sort()[1];
+    $("ntSvD").value = d; $("ntSvS").value = s?.s || ""; $("ntSvW").value = s?.w || ""; const p = spot(s || {}); $("ntSvL").value = p.url; $("ntSvA").value = p.ad; $("ntSvC").value = s ? kday(ms(s.c) - 1) : [plus(d, -2), t].sort()[1]; $("ntSvH").value = s ? hhmm(ms(s.c)).replace("00:00", "") : "21:00"; if (!s && closeAt() <= Date.now()) $("ntSvH").value = "";
     const v = (s || [...(list || [])].sort((a, b) => ms(b.at) - ms(a.at))[0])?.v || []; // 새 조사는 지난 조사에서 고른 분들로 시작해요
     $("ntSvV").innerHTML = sort(Object.keys(names()).filter(u => u !== me)).map(u => `<label><input type="checkbox" value="${esc(u)}"${v.includes(u) ? " checked" : ""}>${esc(nm(u))}</label>`).join(""); check(); // 처음에는 이틀 전에 마감해요. 식당에 인원을 알릴 시간이 필요해요
   }
@@ -268,11 +285,11 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
     if (p.url.length > 200) return say(LONG);
     $("ntSvL").value = p.url; if (p.ad) $("ntSvA").value = p.ad.slice(0, 90); if (p.w) $("ntSvW").value = p.w.slice(0, 60);
   });
-  $("ntSvOn").onchange = () => { if ($("ntSvOn").checked && !$("ntIn").value.trim()) { $("ntIn").value = "공연과 뒤풀이, 오시나요?"; $("ntIn").dispatchEvent(new Event("input", { bubbles: true })); } };
+  $("ntSvOn").onchange = () => { check(); if ($("ntSvOn").checked && !$("ntIn").value.trim()) { $("ntIn").value = "공연과 뒤풀이, 오시나요?"; $("ntIn").dispatchEvent(new Event("input", { bubbles: true })); } };
   // 공지와 한 묶음(b)으로 저장해요
   function put(b, id, x) {
     if (!list || !$("ntSvOn").checked) return; const old = byId(id), v = seers(), s = $("ntSvS").value, w = $("ntSvW").value.trim(), m = [$("ntSvA").value.trim(), $("ntSvL").value.trim().replace(/^http:/, "https:")].filter(Boolean).join("\n");
-    b.set(doc(db, "surveys", id), { x: x.slice(0, 40), d: $("ntSvD").value, ...(s && { s }), ...(w && { w }), ...(m && { m }), ...(v.length && { v }), ...(old?.h && { h: old.h }), c: Timestamp.fromMillis(Date.parse($("ntSvC").value) + DAY - KST), ...(old?.off && { off: true }), by: me, at: old ? old.at : serverTimestamp() });
+    b.set(doc(db, "surveys", id), { x: x.slice(0, 40), d: $("ntSvD").value, ...(s && { s }), ...(w && { w }), ...(m && { m }), ...(v.length && { v }), ...(old?.h && { h: old.h }), c: Timestamp.fromMillis(closeAt()), ...(old?.off && { off: true }), by: me, at: old ? old.at : serverTimestamp() });
   }
   return { start, stop, html, click, wait, fill, put, drop, ready: () => !!list };
 }
