@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
+<meta name="theme-color" content="#121017">
 <title>이음 응원 전광판</title>
 <meta name="description" content="응원 글을 쓰면 휴대폰 화면 가득 깜빡이는 전광판이 돼요.">
 <link rel="icon" href="icons/icon-32.png">
@@ -38,9 +39,15 @@ textarea{display:block;width:100%;min-height:84px;resize:vertical;border-radius:
 #show{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
 #show[hidden]{display:none}
 #full{position:absolute;left:50%;top:50%}
-#bar{position:absolute;z-index:3;right:14px;top:14px;display:flex;gap:8px;transition:opacity .3s}
+#bar{position:absolute;z-index:3;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .3s}
 #bar.off{opacity:0;pointer-events:none}
 #bar button{min-height:48px;padding:0 18px;border-radius:99px;background:#16111c;color:#fff;font-weight:700;border:2px solid #fff}
+.turn #bar{right:calc(14px + env(safe-area-inset-bottom));top:calc(14px + env(safe-area-inset-right))}
+.locked,.locked *{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.locked #bar{display:none}
+/* 잠금 풀기: 손이 닿으면 잠깐 나오고, 꾹 누르는 동안 흰 줄이 차요 */
+#lk{position:absolute;z-index:4;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));translate:-50% 0;min-width:230px;min-height:60px;padding:0 22px;border-radius:99px;border:2px solid #fff;background:linear-gradient(#ffffff55,#ffffff55) 0 0/0% 100% no-repeat #16111c;color:#fff;font-weight:700;font-size:17px;white-space:nowrap;transition:opacity .3s}
+.turn #lk{bottom:calc(16px + env(safe-area-inset-left))}#lk.off{opacity:0}#lk.hold{background-size:100% 100%;transition:background-size 1.2s linear}
+.note{margin:8px 0 0;color:#c9c2d0;font-size:15px}
 @media(min-width:820px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:start}.hd{grid-column:1/-1}h1{font-size:40px}.l{position:sticky;top:18px}}
 </style></head><body>
 <main>
@@ -51,10 +58,10 @@ textarea{display:block;width:100%;min-height:84px;resize:vertical;border-radius:
 <fieldset><legend>움직임</legend><div class="chips" id="mv"></div></fieldset>
 <fieldset><legend>빠르기</legend><div class="chips" id="sp"></div></fieldset>
 <fieldset><legend>색</legend><div class="cols" id="co"></div></fieldset>
-<fieldset><legend>화면</legend><div class="chips" id="di"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="led">전광판 무늬</label></div></fieldset>
+<fieldset><legend>화면</legend><div class="chips" id="di"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="led">전광판 무늬</label></div><p class="note" id="ios" hidden>아이폰 사파리는 주소 줄을 없앨 수 없어요. 홈 화면에 추가한 이음에서 열면 화면이 더 꽉 차요.</p></fieldset>
 </div></main>
 <div class="go"><button type="button" id="go">전광판 켜기</button></div>
-<div id="show" role="dialog" aria-label="응원 전광판" hidden><div class="bd" id="full"><div id="bar"><button type="button" id="x">닫기</button></div></div></div>
+<div id="show" role="dialog" aria-label="응원 전광판" hidden><div class="bd" id="full"><div id="bar"><button type="button" id="fs" hidden>전체화면</button><button type="button" id="lock">잠그기</button><button type="button" id="x">닫기</button></div><button type="button" id="lk" class="off" hidden>꾹 누르면 잠금이 풀려요</button></div></div>
 <script>{
 // 쓴 글과 고른 것은 이 기기에만 적어 둬요 (localStorage ieum-board). 서버는 쓰지 않아요
 const $=i=>document.getElementById(i),KEY="ieum-board";
@@ -91,18 +98,39 @@ function paint(box,W,H,play){
  if(st.mv==="beat")t.animate([{transform:"scale(.86)"},{transform:"scale(1)",offset:.18},{transform:"scale(.9)",offset:.36},{transform:"scale(1)",offset:.52},{transform:"scale(.86)"}],inf(ms*1.2));
  if(st.mv==="swap"){const o=layer(box,txt,W,H,1);o.animate([{opacity:0},{opacity:0,offset:.49},{opacity:1,offset:.51},{opacity:1,offset:.99},{opacity:0}],inf(ms*1.5))}
 }
-function big(){const s=$("show");if(s.hidden)return;const w=s.clientWidth,h=s.clientHeight,turn=(st.di==="w")===(h>w),W=turn?h:w,H=turn?w:h,b=$("full");
+function big(){const s=$("show");if(s.hidden)return;const w=s.clientWidth,h=s.clientHeight,turn=(st.di==="w")===(h>w),W=turn?h:w,H=turn?w:h,b=$("full");b.classList.toggle("turn",turn);
  b.style.width=W+"px";b.style.height=H+"px";b.style.transform=`translate(-50%,-50%)${turn?" rotate(90deg)":""}`;paint(b,W,H,true)}
 function draw(){const p=$("pre");p.style.aspectRatio=st.di==="w"?"19/9":"9/13";p.style.width=st.di==="w"?"100%":"min(100%,230px)";p.style.marginInline="auto";paint(p,p.clientWidth,p.clientHeight,!calm.matches&&$("show").hidden);save();big()}
-let lock=null,tm=0;
-const awake=async()=>{if($("show").hidden||document.hidden||(lock&&!lock.released))return;try{const l=await navigator.wakeLock.request("screen");if($("show").hidden)l.release();else lock=l}catch(e){}};
-const bar=()=>{$("bar").classList.remove("off");clearTimeout(tm);tm=setTimeout(()=>$("bar").classList.add("off"),2500)};
-$("go").onclick=()=>{$("msg").blur();$("show").hidden=false;document.body.style.overflow="hidden";draw();bar();awake();$("x").focus({preventScroll:true});const r=$("show").requestFullscreen;if(r&&!/iPad|iPhone|Macintosh/.test(navigator.userAgent))r.call($("show")).catch(()=>{})};
-const close=()=>{if($("show").hidden)return;$("show").hidden=true;document.body.style.overflow="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});lock?.release().catch(()=>{});lock=null;draw();$("go").focus({preventScroll:true})};
-$("show").onclick=bar;$("x").onclick=e=>{e.stopPropagation();close()};
-addEventListener("keydown",e=>{if($("show").hidden)return;if(e.key==="Escape")close();else bar()});
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)close()});
-document.addEventListener("visibilitychange",awake);
+let lock=null,tm=0,locked=false,lt=0,ht=0,fsOn=false;
+const show=$("show"),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsGo=show.requestFullscreen||show.webkitRequestFullscreen;
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent),IPAD=/iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const canFs=!!fsGo&&!IPHONE; // 아이폰은 동영상만 전체화면이 돼요. 홈 화면에 추가한 이음에는 주소 줄이 없어요
+$("ios").hidden=!IPHONE||!!navigator.standalone;$("fs").hidden=!canFs;
+const full=on=>{try{const p=on?fsGo.call(show):(document.exitFullscreen||document.webkitExitFullscreen).call(document);p?.catch?.(()=>{})}catch(e){}};
+const awake=async()=>{if(show.hidden||document.hidden||(lock&&!lock.released))return;try{const l=await navigator.wakeLock.request("screen");if(show.hidden)l.release();else lock=l}catch(e){}};
+const bar=()=>{if(locked)return;$("bar").classList.remove("off");clearTimeout(tm);tm=setTimeout(()=>$("bar").classList.add("off"),3500)};
+// 주소 줄과 위아래 빈 곳도 전광판 바탕색으로 (브라우저가 페이지 바탕색을 따라가요)
+const tint=()=>{const c=show.hidden?"":CO[st.co][2];document.documentElement.style.background=document.body.style.background=show.style.background=c;document.querySelector("meta[name=theme-color]").content=c||"#121017"};
+const open=()=>{$("msg").blur();show.hidden=false;document.body.style.overflow="hidden";tint();draw();bar();awake();$("x").focus({preventScroll:true});if(canFs&&!IPAD)full(true)}; // 아이패드는 쓸어내리면 전체화면이 닫혀서 누를 때만 해요
+const close=()=>{if(show.hidden||locked)return;show.hidden=true;document.body.style.overflow="";if(fsEl())full(false);lock?.release().catch(()=>{});lock=null;tint();draw();$("go").focus({preventScroll:true})};
+$("go").onclick=open;$("x").onclick=e=>{e.stopPropagation();close()};$("fs").onclick=()=>full(!fsEl());show.onclick=bar;
+const fsNow=()=>{$("fs").textContent=fsEl()?"전체화면 끄기":"전체화면";if(!show.hidden)bar()};["fullscreenchange","webkitfullscreenchange"].forEach(t=>document.addEventListener(t,fsNow));
+// ----- 잠금: 손이 닿아도 꺼지거나 움직이지 않아요. 1.2초 꾹 눌러야 풀려요 -----
+// 휴대폰의 홈으로 가기와 옆 단추는 웹 페이지가 막을 수 없어요
+const hint=()=>{$("lk").classList.remove("off");clearTimeout(lt);lt=setTimeout(()=>{if(!ht)$("lk").classList.add("off")},2500)};
+function setLock(on){locked=on;fsOn=on&&!!fsEl();show.classList.toggle("locked",on);$("lk").hidden=!on;
+ if(on){history.pushState({lock:1},"");hint();$("lk").focus({preventScroll:true})}else{if(history.state?.lock)history.back();bar();$("lock").focus({preventScroll:true})}}
+const drop=()=>{clearTimeout(ht);ht=0;$("lk").classList.remove("hold");if(locked)hint()};
+const press=()=>{if(ht||!locked)return;hint();$("lk").classList.add("hold");ht=setTimeout(()=>{drop();setLock(false)},1200)};
+$("lock").onclick=e=>{e.stopPropagation();setLock(true)};
+show.addEventListener("pointerdown",e=>{if(!locked)return;if(e.target===$("lk")&&!$("lk").classList.contains("off"))press();else hint()});
+["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>{if(!locked)return;drop();if(t==="pointerup"&&fsOn&&!fsEl())full(true)}));
+$("lk").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(!e.repeat)press()}};$("lk").onkeyup=drop;$("lk").onblur=()=>{if(ht)drop()};
+["touchstart","touchmove","gesturestart","dblclick","contextmenu","wheel"].forEach(t=>show.addEventListener(t,e=>{if(locked&&e.cancelable)e.preventDefault()},{passive:false}));
+addEventListener("popstate",()=>{if(locked){history.pushState({lock:1},"");hint()}});
+addEventListener("beforeunload",e=>{if(locked){e.preventDefault();e.returnValue=""}});
+addEventListener("keydown",e=>{if(show.hidden)return;if(locked){if(e.key!=="Tab"){e.preventDefault();hint()}}else if(e.key==="Escape")close();else bar()});
+document.addEventListener("visibilitychange",()=>{if(ht)drop();awake()});
 let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(draw,120)});
 document.fonts?.addEventListener?.("loadingdone",draw);draw();
 }</script></body></html>
