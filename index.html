@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=8", cal: "./cal.js?v=14", lounge: "./lounge.js?v=16", sirak: "./sirak.js?v=4", bye: "./bye.js?v=12", album: "./album.js?v=8", menu: "./menu.js?v=2", push: "./push.js?v=6" };
+  mile: "./mile.js?v=8", cal: "./cal.js?v=14", lounge: "./lounge.js?v=16", sirak: "./sirak.js?v=4", bye: "./bye.js?v=12", album: "./album.js?v=8", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1034,12 +1034,12 @@ const firebaseConfig = {
 };
 const START = "2027-01";           // 이 달부터 모집판 시작
 const REVIEWS = false;             // 후기 게시판. 무대 뒤 수다와 겹쳐서 화면에서만 뺐어요. 저장된 후기는 그대로라 true 로 바꾸고 메뉴에 data-mn="r" 줄을 넣으면 돌아와요
-const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gXobU4xZt_k4anLtSg8XkPQea7ViaDJgjCxonN5SkKvufzQ/exec"; // 휴대폰 알림을 보내는 프로그램(이음 주인 계정의 Apps Script) 주소. 비워 두면 알림 기능이 안 보여요
+const PUSH_URL = "https://script.google.com/macros/s/AKfycbww4_zaouo8xZA7_hnohDl9csTqov1Wd7Bg8hQPWVcnAydcB5TFJ-oPk1py9jnbz9mT/exec"; // 휴대폰 알림을 보내는 프로그램(이음 주인 계정의 Apps Script) 주소. 비워 두면 알림 기능이 안 보여요
 const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나","카혼"]; // 악보를 올릴 때 고르는 파트. 다른 파트는 "직접 쓰기"
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.240 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.241 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
