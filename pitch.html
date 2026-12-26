@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#12304a;--sky:#6cc4ee;--deep:#2b8fc4;--milk:#fffdf6;--sun:#ffd23e}
+:root{color-scheme:light;--ink:#12304a;--sky:#6cc4ee;--deep:#2b8fc4;--milk:#fffdf6;--sun:#ffd23e;--m-ink:#12304a;--m-paper:#fffdf6;--m-me:#ffd23e;--m-font:Jua,"Noto Sans KR",sans-serif}
+#duel:empty{display:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -41,6 +42,9 @@ p{margin:0}svg{display:block;width:100%;height:auto;-webkit-user-select:none;use
 .dots .ok{background:var(--sun)}.dots .half{background:linear-gradient(90deg,var(--sun) 50%,var(--milk) 50%)}.dots .no{background:var(--ink)}.dots .now{background:var(--milk)}
 .score{font-size:26px;font-variant-numeric:tabular-nums}
 .stop{width:44px;height:44px;display:grid;place-items:center}.stop svg{width:24px}
+.bar{height:14px;border:3px solid var(--ink);border-radius:7px;background:var(--milk);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.hud.vs{grid-template-columns:minmax(0,1fr) auto}
+.set{display:flex;flex-direction:column;gap:10px}.set button:disabled{cursor:default}.set .tone button:disabled[aria-pressed=false]{color:#12304a80}.set .tone button{font-size:15px;line-height:1.25;padding:4px}
 .say{min-height:56px;display:grid;place-content:center;text-align:center;font:400 21px/1.3 Jua,"Noto Sans KR",sans-serif}
 .keys{position:relative;height:clamp(170px,28vh,220px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--ink);border:4px solid var(--ink);border-radius:16px;overflow:hidden;gap:3px}
 .keys button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:12px;font:400 23px/1 Jua,"Noto Sans KR",sans-serif}
@@ -67,13 +71,14 @@ li b{font:400 20px/1.2 Jua,sans-serif;font-variant-numeric:tabular-nums}li .n{fo
 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}form .go{width:auto;min-height:52px;font-size:19px}
 input{font:inherit;color:inherit;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 14px}
 .pts{font-size:clamp(54px,17vw,76px);font-variant-numeric:tabular-nums}
-@media(max-height:700px){#app{gap:8px}.play .scene svg{max-height:min(200px,30vh)}.keys{height:clamp(140px,27vh,190px)}.say{min-height:48px}.play .go{min-height:52px}}
+@media(max-height:700px){#app{gap:8px}.play .scene svg{max-height:min(200px,30vh)}.keys{height:clamp(140px,27vh,190px)}.say{min-height:48px}.play .go{min-height:52px}.bar~.scene svg{max-height:min(170px,26vh)}.bar~.say{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.fly{transition:none}.hop{animation:none}.sing .ring{animation:none;opacity:.7}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="snd.js"></script>
+<script src="match.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
@@ -139,7 +144,7 @@ const VOICE = {
   }) };
 function hush() { turn++; if (bus) { const b = bus; bus = null; b.gain.setTargetAtTime(0, ac.currentTime, .015); setTimeout(() => b.disconnect(), 200); } $('scene')?.classList.remove('sing'); }
 /* 차례대로 들려주기. list: {n 음, gap 다음까지 초, v 크기, rate 살짝 어긋나게, on 소리 날 때 할 일}. 끝까지 들었으면 true */
-async function sing(list, name = tone) {
+async function sing(list, name = g?.duel ? g.tone : tone) {
   hush(); const me = turn;
   try { await Promise.race([audio(), wait(1500).then(() => { throw new Error('audio blocked') })]); }
   catch (e) { console.error(e); if (me === turn && $('say')) $('say').textContent = '소리가 막혀 있어요. 한 번 더 눌러 주세요'; return false; }
@@ -175,13 +180,15 @@ const opened = () => { const m = MODES[g.mode]; return m.open.slice(0, m.size[g.
 function start(mode) { g = { mode, i: -1, score: 0, log: [] }; next(); }
 function next() {
   if (++g.i >= TOTAL) return finish();
-  const pool = opened(), used = n => g.log.filter(x => x.n === n).length, prev = g.log.at(-1)?.n;
-  const cand = pool.filter(n => n !== prev), few = Math.min(...cand.map(used)), pick = cand.filter(n => used(n) <= few + 1); // 같은 음만 자꾸 나오지 않게
-  Object.assign(g, { n: pick[Math.random() * pick.length | 0], miss: [], live: true, p: 0, fresh: g.i && MODES[g.mode].size[g.i] > MODES[g.mode].size[g.i - 1] ? pool.at(-1) : -1 });
-  play(); ask(true);
+  pose(choose(opened(), g.log.map(x => x.n))); ask(true);
 }
-const hud = () => `<div class="hud"><div class="dots" role="img" aria-label="${TOTAL}문제 중 ${g.i + 1}번째">${Array.from({ length: TOTAL }, (_, i) => `<i class="${g.log[i] ? ['no', 'half', 'ok'][g.log[i].p ? g.log[i].p === 1000 ? 2 : 1 : 0] : i === g.i ? 'now' : ''}"></i>`).join('')}</div><span class="jua score">${num(g.score)}</span>
-  <button class="stop" data-a="home" aria-label="그만하고 처음으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg></button></div>`;
+function choose(pool, past) {
+  const used = n => past.filter(x => x === n).length, cand = pool.filter(n => n !== past.at(-1)), few = Math.min(...cand.map(used)), pick = cand.filter(n => used(n) <= few + 1); // 같은 음만 자꾸 나오지 않게
+  return pick[Math.random() * pick.length | 0];
+}
+function pose(n) { const size = MODES[g.mode].size; Object.assign(g, { n, miss: [], live: true, p: 0, fresh: g.i && size[g.i] > size[g.i - 1] ? opened().at(-1) : -1 }); play(); }
+const hud = () => `<div class="hud${g.duel ? ' vs' : ''}"><div class="dots" role="img" aria-label="${TOTAL}문제 중 ${g.i + 1}번째">${Array.from({ length: TOTAL }, (_, i) => `<i class="${g.log[i] ? ['no', 'half', 'ok'][g.log[i].p ? g.log[i].p >= 1000 ? 2 : 1 : 0] : i === g.i ? 'now' : ''}"></i>`).join('')}</div><span class="jua score">${num(g.score)}</span>
+  ${g.duel ? '</div>' : `<button class="stop" data-a="home" aria-label="그만하고 처음으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg></button></div>`}`;
 const BASE = 196, GAP = 18;
 function scene() {
   const x = 262, at = g.live ? [x, 62] : [x, yOf(g.n, BASE, GAP)];
@@ -196,7 +203,7 @@ function keys() {
   return WHITE.map(key).join('') + [1, 3, 6, 8, 10].map(key).join('');
 }
 function play() {
-  show('play', `${hud()}<div class="scene" id="scene">${scene()}</div><p class="say" id="say" aria-live="polite"></p><div class="keys" id="keys">${keys()}</div><button class="go" data-a="listen" id="main">다시 듣기</button>`);
+  show('play', `${hud()}${g.duel ? duel.chips() + '<div class="bar" aria-hidden="true"><i id="bar"></i></div>' : ''}<div class="scene" id="scene">${scene()}</div><p class="say" id="say" aria-live="polite"></p><div class="keys" id="keys">${keys()}</div><button class="go" data-a="listen" id="main">다시 듣기</button>`);
 }
 const say = t => { if ($('say')) $('say').textContent = t; };
 const singing = on => $('scene')?.classList.toggle('sing', on);
@@ -204,7 +211,7 @@ function hit(n) { const b = $('keys')?.querySelector(`[data-n="${n}"]`); if (!b)
 const WHAT = () => g.miss.length ? hint() : '무슨 음일까요? 건반을 눌러 보세요';
 async function ask(first) { // 문제 들려주기
   const m = MODES[g.mode], me = g.i, list = [];
-  if (first && g.i && !m.ref) for (let k = 0; k < 6; k++) list.push({ n: Math.random() * 12 | 0, rate: 1.03 + Math.random() * .4, v: .35, gap: k < 5 ? .13 : .9, on: k ? null : () => say('앞 소리를 잊도록 귀를 씻는 중') });
+  if (first && g.i && !m.ref && !(g.duel && duel.clock() > 2)) for (let k = 0; k < 6; k++) list.push({ n: Math.random() * 12 | 0, rate: 1.03 + Math.random() * .4, v: .35, gap: k < 5 ? .13 : .9, on: k ? null : () => say('앞 소리를 잊도록 귀를 씻는 중') });
   if (m.ref) list.push({ n: 0, gap: 1.1, on: () => { say(g.fresh >= 0 && first ? `새 건반 ${NAME[g.fresh]}! 먼저 도를 들어요` : '이 소리가 도예요'); hit(0); } });
   list.push({ n: g.n, gap: 1.3, on: () => { singing(true); say(g.miss.length ? hint() : g.fresh >= 0 && first && !m.ref ? `새 건반 ${NAME[g.fresh]}! 무슨 음일까요?` : WHAT()); } });
   await sing(list); if (g?.i === me) singing(false);
@@ -214,21 +221,26 @@ function tap(n) {
   if (!opened().includes(n)) return;
   if (!g.live) { sing([{ n, gap: 1, on: () => hit(n) }]); return; }
   if (g.miss.includes(n)) return;
-  if (n === g.n) return reveal(POINT[g.miss.length]);
+  if (n === g.n) return reveal(POINT[g.miss.length] + (g.duel ? quick() : 0));
   g.miss.push(n);
   if (g.miss.length >= Math.min(3, opened().length - 1)) return reveal(0);
   $('scene').innerHTML = scene(); $('keys').innerHTML = keys(); say(hint()); // 누른 음과 문제 음을 이어서 들려줘요
-  sing([{ n, gap: .9, on: () => hit(n) }, { n: g.n, gap: 1.2, on: () => singing(true) }]);
+  sing([{ n, gap: g.duel ? .5 : .9, on: () => hit(n) }, { n: g.n, gap: 1.2, on: () => singing(true) }]);
 }
 function reveal(p) {
-  g.live = false; g.p = p; g.score += p; g.log.push({ n: g.n, p });
-  const at = $('fly'), y = yOf(g.n, BASE, GAP);
-  $('app').querySelector('.hud').outerHTML = hud(); $('hide')?.remove(); // 구름이 걷히고 새가 제자리로 날아가요
-  at.insertAdjacentHTML('beforebegin', ledger(g.n, 262, BASE, GAP)); void at.getBoundingClientRect(); at.style.transform = `translate(262px,${y}px)`;
-  $('keys').innerHTML = keys();
+  g.live = false; g.p = p; g.score += p; g.log[g.i] = { n: g.n, p };
+  if (g.duel) {
+    const box = $('scene').innerHTML; duel.answer(p, { html: `${hud()}<div class="scene" id="scene">${box}</div><p class="say" role="status">${p ? `${NAME[g.n]}! +${num(p)}점` : `${NAME[g.n]}${g.n === 7 ? '이었어요' : '였어요'}`}</p>` });
+    land(); sing([{ n: g.n, gap: 1.2 }]); return;
+  }
+  $('app').querySelector('.hud').outerHTML = hud(); land(); $('keys').innerHTML = keys();
   say(p ? `${NAME[g.n]}! +${num(p)}점` : `${NAME[g.n]}${g.n === 7 ? '이었어요' : '였어요'}. 건반을 눌러 비교해 보세요`);
   const b = $('main'); b.dataset.a = 'next'; b.textContent = g.i === TOTAL - 1 ? '결과 보기' : '다음 소리';
   sing([{ n: g.n, gap: 1.2, on: () => hit(g.n) }]);
+}
+function land() { // 구름이 걷히고 새가 제자리로 날아가요
+  const at = $('fly'), y = yOf(g.n, BASE, GAP); $('hide')?.remove();
+  at.insertAdjacentHTML('beforebegin', ledger(g.n, 262, BASE, GAP)); void at.getBoundingClientRect(); at.style.transform = `translate(262px,${y}px)`;
 }
 /* ══ 랭킹 ══ 이음 주소에서만 켜져요. 회원마다 세 단계 최고 점수(a, b, c)와 그 합(s)을 Firestore pitchScores 에 하나씩 */
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -242,7 +254,7 @@ async function netStart() {
   A.onAuthStateChanged(A.getAuth(app), async u => {
     net.uid = u?.uid; net.name = '';
     if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
-    net.st = u ? 'in' : 'out'; rank();
+    net.st = u ? 'in' : 'out'; if (!duel.refresh()) { duel.button($('duel')); rank(); }
   });
 }
 const note = t => `<p class="empty">${t}</p>`, WAIT = '불러오는 중…';
@@ -283,41 +295,76 @@ function finish() {
   best[g.mode] = last.best; store.set('best', best);
   const p = pend(); p[g.mode] = Math.max(p[g.mode] || 0, g.score); store.set('pend', p); g = null; result();
 }
+let heard = []; // 결과에 보이는 열 음
+function melody(log) {
+  heard = log; const base = 112, gap = 16, x = i => 88 + i * 31;
+  return `<div class="scene" id="scene">${wires(190, base, gap, heard.map((q, i) => `${ledger(q.n, x(i), base, gap).replace(/M[\d.]+ ([\d.]+)h50/, `M${x(i) - 15} $1h30`)}<g data-i="${i}"><g transform="translate(${x(i)} ${yOf(q.n, base, gap)})">${bird(q.n, 10)}</g></g><text x="${x(i)}" y="157" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="${INK}">${NAME[q.n]}</text>`).join(''))}</div><button class="sub" data-a="tune">오늘 나온 열 음 이어 듣기</button>`;
+}
 function result() {
-  const L = last, base = 112, gap = 16, x = i => 88 + i * 31, one = L.log.filter(x => x.p === 1000).length, lost = [...new Set(L.log.filter(x => x.p < 1000).map(x => NAME[x.n]))];
+  const L = last, one = L.log.filter(x => x.p === 1000).length, lost = [...new Set(L.log.filter(x => x.p < 1000).map(x => NAME[x.n]))];
   show('final', `<div><h2>${TITLES.find(t => L.s >= t[0])[1]}</h2><p class="jua pts">${num(L.s)}점</p><p>${MODES[L.mode].t}에서 ${one ? `열 음 가운데 ${one}개를 한 번에 맞혔어요.` : '열 음을 끝까지 들었어요.'} ${L.up ? '내 최고 점수예요!' : `내 최고 점수는 ${num(L.best)}점이에요.`}</p></div>
-  <div class="scene" id="scene">${wires(190, base, gap, L.log.map((q, i) => `${ledger(q.n, x(i), base, gap).replace(/M[\d.]+ ([\d.]+)h50/, `M${x(i) - 15} $1h30`)}<g data-i="${i}"><g transform="translate(${x(i)} ${yOf(q.n, base, gap)})">${bird(q.n, 10)}</g></g><text x="${x(i)}" y="157" text-anchor="middle" font-family="Jua,sans-serif" font-size="14" fill="${INK}">${NAME[q.n]}</text>`).join(''))}</div>
-  <button class="sub" data-a="tune">오늘 나온 열 음 이어 듣기</button>${lost.length ? `<p>다시 들어 볼 음: <b>${lost.join(', ')}</b></p>` : ''}
-  <button class="go" data-a="again">다시 하기</button>${L.s >= 7000 && L.mode < 2 ? `<button class="sub" data-m="${L.mode + 1}">${MODES[L.mode + 1].t} 해 보기</button>` : ''}<button class="sub" data-a="home">처음으로</button>${rankBox()}`);
+  ${melody(L.log)}
+  ${lost.length ? `<p>다시 들어 볼 음: <b>${lost.join(', ')}</b></p>` : ''}
+  <button class="go" data-a="again">다시 하기</button>${L.s >= 7000 && L.mode < 2 ? `<button class="sub" data-mode="${L.mode + 1}">${MODES[L.mode + 1].t} 해 보기</button>` : ''}<button class="sub" data-a="home">처음으로</button>${rankBox()}`);
   rank();
 }
-function tune() { sing(last.log.map((q, i) => ({ n: q.n, gap: .5, on: () => hop($('scene')?.querySelector(`[data-i="${i}"]`)) }))); }
+function tune() { sing(heard.map((q, i) => ({ n: q.n, gap: .5, on: () => hop($('scene')?.querySelector(`[data-i="${i}"]`)) }))); }
 function hop(el) { if (!el) return; el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }
 
 function home() {
-  hush(); const best = store.get('best', {}), base = 158, gap = 20;
+  hush(); if (g?.duel) { g = solo; solo = null; } const best = store.get('best', {}), base = 158, gap = 20;
   show('home', `<div class="scene" id="scene">${wires(236, base, gap, `${cloud(84, 34, .6)}${cloud(318, 46, .8)}${WHITE.map((n, i) => { const x = 104 + i * 42, y = yOf(n, base, gap); return `${ledger(n, x, base, gap)}<g class="bird" data-b="${n}" role="button" tabindex="0" aria-label="${NAME[n]} 소리 듣기"><rect x="${x - 21}" y="${y - 40}" width="42" height="80" fill="transparent"/><g transform="translate(${x} ${y})">${bird(n, 14)}</g></g>`; }).join('')}`).replace('role="img"', 'role="group"')}</div>
   <h1>이음 절대음감 도전</h1><p>소리를 듣고 무슨 음인지 맞혀요. 새를 누르면 소리를 미리 들어 볼 수 있어요. 시간제한은 없고, 몇 번이든 다시 들어도 돼요.</p>
   <p class="ear"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 21v-4a12 12 0 0 1 24 0v4" fill="none" stroke="${INK}" stroke-width="3.5"/><rect x="2" y="18" width="8" height="13" rx="4" fill="${INK}"/><rect x="24" y="18" width="8" height="13" rx="4" fill="${INK}"/></svg><span>공공장소에서는 이어폰을 끼고 해주세요.</span></p>
   ${g ? `<button class="go" data-a="resume">하던 판 이어서 하기 (${g.i + 1}번째)</button>` : ''}
-  <div class="modes">${MODES.map((m, i) => `<button data-m="${i}"><b>${m.t}</b><small>${m.d}</small>${best[i] != null ? `<i>최고 점수<b>${num(best[i])}</b></i>` : ''}</button>`).join('')}</div>
+  <div class="modes">${MODES.map((m, i) => `<button data-mode="${i}"><b>${m.t}</b><small>${m.d}</small>${best[i] != null ? `<i>최고 점수<b>${num(best[i])}</b></i>` : ''}</button>`).join('')}</div>
+  <div id="duel"></div>
   <div><h3 style="margin-bottom:8px">소리 고르기</h3><div class="tone">${TONES.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tone}">${t[1]}</button>`).join('')}</div></div>
   <p id="say" class="tiny" role="status"></p>${rankBox()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
-  rank();
+  rank(); duel.button($('duel'));
 }
 function show(name, html) { const moved = screen !== name; screen = name; app.className = name; app.innerHTML = html; if (moved) scrollTo(0, 0); }
 function resume() { if (!g.live) return next(); play(); ask(); }
+/* ══ 온라인 대결 ══ 방과 순위는 match.js 가 맡고, 여기서는 문제를 만들고 들려줘요. 방의 q 는 "단계.소리|열 음".
+   점수는 혼자 할 때와 같고, 빨리 맞힌 만큼 0~15점이 더 붙어요. 열 문제를 다 더해도 150점이라 많이 맞힌 분을 앞지를 수 없고, 비겼을 때만 갈라요 */
+let solo = null; // 대결하는 동안 접어 둔 혼자 하던 판
+const LIMIT = 5, lead = (mode, i) => (MODES[mode].ref ? 1.1 : i ? 1.55 : 0) + 1.4; // 5초는 문제 소리가 다 나온 뒤부터 세요. lead 는 ask() 가 들려주는 길이(도 먼저 듣기, 귀 씻기, 문제 음)
+const left = () => Math.min(1, 1 - (duel.clock() - lead(g.mode, g.i)) / LIMIT), quick = () => Math.round(15 * Math.max(0, left()));
+const plan = r => { const [a, b] = (r.q || '').split('|'), [m, t] = a.split('.'); return { mode: MODES[m] ? +m : 0, tone: TONES.some(x => x[0] === t) ? t : 'piano', list: b ? b.split(',').map(Number) : [] }; };
+const duel = IeumMatch({
+  net, game: 'pitch', title: '이음 절대음감 도전', home, sec: (i, room) => lead(plan(room).mode, i) + LIMIT, show: html => show('duel', html),
+  about: '모두 같은 순간에 같은 음을 듣고, 소리가 나온 뒤 5초 안에 맞혀요. 많이 맞힌 분이 이기고, 똑같이 맞혔으면 빨리 맞힌 분이 앞서요.', small: '회원들과 같은 음을 듣고 겨뤄요',
+  tap() { audio().catch(e => console.error(e)); }, // 누른 김에 소리를 켜 둬야 문제가 저절로 들려요
+  room(r, host) { // 방장만 고쳐요
+    const p = plan(r), row = (name, list) => `<div class="tone" role="group" aria-label="${name}">${list.map(([set, t, on, voice]) => `<button data-set="${set}"${voice ? ` data-voice="${voice}"` : ''} aria-pressed="${on}"${host ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
+    return `<div class="set"><h3>${host ? '문제 고르기' : '방장이 고른 문제'}</h3>${row('단계', MODES.map((m, i) => [`${i}.${p.tone}`, m.t, i === p.mode]))}<p class="tiny">${MODES[p.mode].d}</p>${row('소리', TONES.map(([k, t]) => [`${p.mode}.${k}`, t, k === p.tone, k]))}</div>`;
+  },
+  make(r) { const p = plan(r), m = MODES[p.mode], list = []; for (const size of m.size) list.push(choose(m.open.slice(0, size), list)); return { q: `${p.mode}.${p.tone}|${list}`, n: TOTAL }; },
+  ask({ i, room, sum, got }) {
+    if (g && !g.duel) solo = g; const p = plan(room);
+    g = { duel: true, mode: p.mode, tone: p.tone, i, score: sum, log: p.list.slice(0, i).map((n, k) => ({ n, p: got[k] || 0 })) }; pose(p.list[i]); ask(true);
+  },
+  halt() { hush(); if (g?.duel) g.live = false; },
+  after(room, got) { const p = plan(room); if (!p.list.length) return ''; g = { duel: true, tone: p.tone }; return `<h3>이번 판에 나온 음</h3>${melody(p.list.map((n, k) => ({ n, p: got[k] || 0 })))}`; }
+});
+setInterval(() => {
+  if (!g?.duel || !g.live) return; const t = left();
+  if (t <= 0) reveal(0); else if ($('bar')) $('bar').style.transform = `scaleX(${t})`;
+}, 100);
+document.addEventListener('click', () => { if (duel.on) audio().catch(e => console.error(e)); }, true); // 기다리는 동안 아무 데나 눌러도 소리가 준비돼요
+const CHORD = () => [0, 4, 7].map(n => ({ n, gap: .45 }));
 const ACT = { home, next, listen: () => ask(), again: () => start(last.mode), tune, resume };
 function chirp(el) { say(''); sing([{ n: +el.dataset.b, gap: .8, on: () => hop(el) }]); }
 app.addEventListener('click', e => {
   const b = e.target.closest('button,[data-b]'); if (!b) return; const d = b.dataset;
-  if (d.b) chirp(b); else if (d.a) ACT[d.a](); else if (d.m) start(+d.m); else if (d.n) tap(+d.n);
-  else if (d.t) { tone = d.t; store.set('tone', tone); for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); sing([0, 4, 7].map(n => ({ n, gap: .45 }))); }
+  if (d.b) chirp(b); else if (d.a) ACT[d.a](); else if (d.mode) start(+d.mode); else if (d.n) tap(+d.n);
+  else if (d.set) { duel.set(d.set); if (d.voice) sing(CHORD(), d.voice); }
+  else if (d.t) { tone = d.t; store.set('tone', tone); for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); sing(CHORD()); }
 });
 app.addEventListener('keydown', e => { const b = e.target.closest('[data-b]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); chirp(b); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 home();
-if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; rank(); });
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; if (!duel.refresh()) rank(); });
 }
 </script>
 <script src="full.js"></script>
