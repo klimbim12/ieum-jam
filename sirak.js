@@ -204,7 +204,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
   }
   function comHtml(l, id) { // 댓글이 다섯 개를 넘으면 마지막 세 개만
     const cut = l.length > 5 && !all.has(id) ? l.length - 3 : 0;
-    return l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-s="allc">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 28)}<b>${esc(nm(c.u))}</b> <small>${when(c.at)}${c.ed ? " · 수정됨" : ""}</small><div class="ced">${canFix() && c.u === me ? `<button type="button" data-s="cedit" data-c="${esc(c.id)}">수정</button>` : ""}${can(c) ? `<button type="button" data-s="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}</p></li>`).join("")}</ul>` : "";
+    return l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-s="allc">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 28)}<b>${esc(nm(c.u))}</b> <small>${when(c.at)}</small><div class="ced">${canFix() && c.u === me ? `<button type="button" data-s="cedit" data-c="${esc(c.id)}">수정</button>` : ""}${can(c) ? `<button type="button" data-s="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}</p></li>`).join("")}</ul>` : "";
   }
   function make(p) {
     const e = document.createElement("article"); e.className = "rvc"; e.dataset.id = p.id;
@@ -217,7 +217,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
     e.classList.toggle("love", !!p.a);
     set(q("h3"), esc(p.t) + (p.a ? ` <small>${esc(p.a)}</small>` : ""));
     set(q(".srx"), esc(long ? p.x.split("\n").slice(0, LONG - 6).join("\n") : p.x)); q(".srx").hidden = !p.x; q(".sro").hidden = !long;
-    set(q(".who"), `${face(p.u, 32)}<span><b>${esc(nm(p.u))}</b> ${p.a ? "님이 좋아하는 시" : "지음"} · ${when(p.at)}${p.ed ? " · 수정됨" : ""}</span>`);
+    set(q(".who"), `${face(p.u, 32)}<span><b>${esc(nm(p.u))}</b> ${p.a ? "님이 좋아하는 시" : "지음"} · ${when(p.at)}</span>`);
     set(q(".act"), `<button type="button" class="hb" data-s="heart" aria-pressed="${hit}" aria-label="공감 ${h.length}개" title="${esc(h.map(nm).join(", ") || "공감")}">${hit ? "♥" : "♡"} ${h.length || "공감"}</button><button type="button" class="hb" data-s="com" aria-expanded="${!q(".lga").hidden}">💬 댓글 ${l.length || "달기"}</button>${over() || p.a ? "" : `<button type="button" class="hb" data-s="recite">🎙️ 낭송 신청</button>`}<span class="gap">${p.u === me ? `<button type="button" data-s="edit">수정</button>` : ""}${can(p) ? `<button type="button" data-s="del" style="color:var(--acc)">${armed === p.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span>`);
     set(q(".src"), comHtml(l, p.id));
   }

@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=16", lounge: "./lounge.js?v=20", sirak: "./sirak.js?v=6", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -187,7 +187,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .rvk{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .rvk button{min-height:44px;padding:0;font-size:26px;line-height:1;border-radius:10px}.rvk button[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
 .rcs{list-style:none;margin:10px 0 0;padding:4px 0 0;border-top:1px solid var(--line)}.rcs li{padding:8px 0 0 12px}.rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rcs .who b{font-size:14px}
-.rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .ced{margin-left:auto;white-space:nowrap}.rcs .ced button{padding:0 8px}.rcs p small{color:var(--mute);font-size:13px}
+.rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .ced{margin-left:auto;white-space:nowrap}.rcs .ced button{padding:0 8px}
 .rcr{display:flex;flex-wrap:wrap;margin-left:-10px}.rcr button{min-height:40px}.rcr [aria-pressed=true]{color:var(--acc);font-weight:700}.rcs .rvk{margin:2px 0 6px}.rcs .rvk button{min-height:44px;padding:0;font-size:26px}
 #rcEdit textarea{min-height:90px;resize:vertical;line-height:1.6}#rcQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 /* 라운지: 입구(#lgBar)는 달마다 바뀌는 그림 위 하늘 자리, 화면(#lg)은 lounge.js 가 그려요 */
@@ -1059,7 +1059,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.256 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.257 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1470,7 +1470,7 @@ async function start() {
   }
   // 공지는 모두 게시판에 남고, 시작(s)과 끝(e) 사이에는 배너로도 보여요. 둘 다 없으면 내릴 때까지, off 면 게시판에만 있어요
   // x 제목, b 내용, l 링크, n 링크 단추 글, k 배너 윗줄, h 노란 줄을 칠 말, c 배너 색, t 작은 사진. 큰 사진은 noticePics/{같은 id}
-  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at, rx 댓글에 한 반응, o 답글이면 어느 댓글(한 단계만), ed 고쳤는지 }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
+  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at, rx 댓글에 한 반응, o 답글이면 어느 댓글(한 단계만), ed 고쳤는지(화면에는 안 보여 줘요) }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
   let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick, nMore, fixOn = false, cmFor = null; // fixOn: 댓글을 고칠 수 있는 규칙인지, cmFor: 고치는 중인 댓글, ntEdit: 고치는 중인 공지의 id, nbPick: 반응을 고르는 중인 공지나 댓글의 id
   const allNotices = () => [...(notices || []), ...(oldNotice ? [oldNotice] : [])].sort((a, b) => b.top - a.top || b.at - a.at);
   const noticeRef = id => id ? doc(db, "notices", id) : doc(db, "settings", "notice");
@@ -2424,7 +2424,7 @@ async function start() {
     if (!revs) { $("rvList").innerHTML = `<p class="empty">${revErr ? "아직 회원에게는 안 보여요. Firestore 보안 규칙을 새로 게시한 뒤 새로고침하면 후기 게시판이 열려요." : "불러오는 중…"}</p>`; return; }
     $("rvList").innerHTML = list.length ? list.map(r => {
       const mine = r.u === me.uid, id = esc(r.id), pick = rvPick === r.id;
-      return `<article class="rvc"><div class="who">${face(r.u, 32)}<b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}${r.ed ? " · 수정됨" : ""}</div><p>${esc(r.x)}</p>
+      return `<article class="rvc"><div class="who">${face(r.u, 32)}<b>${esc(nm(r.u))}</b> · ${hm(r.at) || "방금"}</div><p>${esc(r.x)}</p>
       <div class="act">${pillsHtml(id, reactsOf(r), !!coms, pick)}<span class="gap">${mine ? `<button data-rv="edit" data-id="${id}">수정</button>` : ""}${mine || admin ? `<button data-rv="del" data-id="${id}" style="color:var(--acc)">${rvArmed === r.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</span></div>${pick && coms ? pickHtml(id, r.rx?.[me.uid]) : ""}${comHtml(r)}</article>`; }).join("")
       : `<p class="empty">${mo}월 후기가 아직 없어요. 첫 소감을 남겨 주세요!</p>`;
   }
@@ -2443,7 +2443,7 @@ async function start() {
     const all = [...m.values()], id = esc(r.id); let i = 0, cut = 0;
     if (l.length > 5 && !rcAll.has(r.id)) { let n = 0; i = all.length; while (i && n < 3) { const t = all[--i]; n += t.reps.length + (t.top ? 1 : 0); } cut = l.length - n; }
     const one = (c, rep, top) => { const cid = esc(c.id), pick = deep && nbPick === c.id;
-      return `<li${rep ? ' class="rep"' : ""}><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}<div class="ced">${deep && fixOn && c.u === me.uid ? `<button type="button" data-rv="cedit" data-c="${cid}" data-id="${id}">수정</button>` : ""}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${cid}" data-id="${id}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}${c.ed ? " <small>(수정됨)</small>" : ""}</p>`
+      return `<li${rep ? ' class="rep"' : ""}><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}<div class="ced">${deep && fixOn && c.u === me.uid ? `<button type="button" data-rv="cedit" data-c="${cid}" data-id="${id}">수정</button>` : ""}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${cid}" data-id="${id}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}</p>`
         + (deep ? `<div class="rcr">${pillsHtml(id, nReacts(c), true, pick, cid)}${top ? `<button type="button" data-rv="reply" data-c="${cid}" data-id="${id}">답글 달기</button>` : ""}</div>${pick ? pickHtml(id, c.rx?.[me.uid], cid) : ""}` : "") + "</li>"; };
     return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${id}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${all.slice(i).map(t => (t.top ? one(t.top, false, true) : '<li class="hint">지워진 댓글이에요</li>') + t.reps.map(c => one(c, true, t.top)).join("")).join("")}</ul>`;
   }
