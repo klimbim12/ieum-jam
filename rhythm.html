@@ -306,8 +306,8 @@ function start(which, no = pick(genre, store.get('song', -1))) {
   ids = which; store.set('song', no); g = build(which, no); Object.assign(g, { sum: 0, combo: 0, best: 0, n: [0, 0, 0, 0], off: 0, hits: 0, say: null, sched: 0, now: 0 });
   $('vs').innerHTML = ''; audioOn(); held.clear(); lit.fill(0); clock = performance.now(); go();
 }
-// 온라인 대결: 방의 시계(서버 시각)에 노래를 맞춰서 모두 같은 순간에 같은 노트를 쳐요. 노래는 신호보다 1.5초 먼저 흘러요
-const setClock = () => { clock = performance.now() - (duel.clock() + 1.5) * 1000; };
+// 온라인 대결: 방의 시계(서버 시각)에 노래를 맞춰서 모두 같은 순간에 같은 노트를 쳐요. "시작!"이 끝나는 순간 첫 박이 나와요
+const setClock = () => { clock = performance.now() - (duel.clock() + g.beats[0].t) * 1000; };
 const setting = room => { try { const { g, no } = JSON.parse(room.q); return { g: GENRE[g] ? g : 'any', no: TRACK[no] ? no : -1 }; } catch { return { g: 'any', no: -1 }; } };
 function startDuel({ room }) { const no = setting(room).no; start(FULL, no < 0 ? 0 : no); g.duel = 1; g.told = 0; $('vs').innerHTML = duel.chips(); size(); setClock(); }
 function go() { mode = 'play'; screen = ''; $('over').hidden = true; $('game').inert = false; size(); }
@@ -378,7 +378,9 @@ function draw(t) {
     box(l * L + 5, top, L - 10, h, 12, COLOR[l], 3.5); text(PART[l], (l + .5) * L, top + h / 2 + (MOUSE ? -9 : 1), Math.min(24, L * .25), l === 2 ? INK : '#fff'); if (MOUSE) text(KEYS[l][3], (l + .5) * L, top + h / 2 + 18, 18, l === 2 ? INK : '#fff');
   }
   const part = g.parts.filter(p => p.t - .6 <= t).pop() || g.parts[0], first = g.beats.find(b => b.t >= part.t);
-  if (beat?.count || t < first.t) { text(part.n, W / 2, H * .24, Math.min(72, W * .17), INK, '#fff4df'); if (part === g.parts[0]) { const tr = TRACK[g.no]; text(`♪ ${tr.n} (${GENRE[tr.g]})`, W / 2, H * .24 - 62, 26, INK, '#fff4df'); } if (beat?.count) text(beat.count, W / 2, H * .24 + 74, 60, '#ff5a36', INK); }
+  if (g.duel && t < g.beats[0].t) { // 대결은 5, 4, 3, 2, 1, 시작!
+    const c = t - g.beats[0].t + .7; text(`♪ ${TRACK[g.no].n} (${GENRE[TRACK[g.no].g]})`, W / 2, H * .24 - 40, 26, INK, '#fff4df'); text(c < 0 ? Math.min(5, Math.ceil(-c)) : '시작!', W / 2, H * .24 + 50, c < 0 ? 110 : 84, '#ff5a36', INK);
+  } else if (beat?.count || t < first.t) { text(part.n, W / 2, H * .24, Math.min(72, W * .17), INK, '#fff4df'); if (part === g.parts[0]) { const tr = TRACK[g.no]; text(`♪ ${tr.n} (${GENRE[tr.g]})`, W / 2, H * .24 - 62, 26, INK, '#fff4df'); } if (beat?.count) text(beat.count, W / 2, H * .24 + 74, 60, '#ff5a36', INK); }
   $('prog').firstChild.style.transform = `scaleX(${Math.min(1, t / g.end)})`;
   if (!CALM) men.forEach((m, i) => m.style.transform = `scaleY(${1 - .07 * pulse * (i % 2 === beat?.i % 2 ? 1 : .3)})`);
 }
@@ -517,10 +519,10 @@ addEventListener('contextmenu', e => { if (e.target.closest('#game')) e.preventD
 
 /* ── 온라인 대결 (match.js): 방의 q 에는 { g: 고른 장르, no: 이번 곡 번호 } 를 담아요 ── */
 const duel = IeumMatch({
-  net, game: 'rhythm', title: '이음 리듬왕 뽑기', home, show: html => show('duel', html), small: '회원들과 같은 곡으로 겨뤄요', doing: '치는 중',
+  net, game: 'rhythm', title: '이음 리듬왕 뽑기', home, show: html => show('duel', html), small: '회원들과 같은 곡으로 겨뤄요', doing: '치는 중', unit: '곡',
   about: `모두 같은 곡을 한꺼번에 쳐요. 한 판은 ${Math.floor(LENGTH / 60)}분 ${LENGTH % 60}초예요.`,
   make(room) { const { g, no } = setting(room); return { q: JSON.stringify({ g, no: pick(g, no) }), n: 1 }; },
-  room: room => genreOpt(setting(room).g, 'duelg') + `<p class="tiny" style="margin:8px 0 14px">장르는 누구나 바꿀 수 있고, 모두에게 똑같이 바뀌어요.</p><div style="display:grid;gap:10px">${options()}</div>`,
+  room: (room, host) => (host ? genreOpt(setting(room).g, 'duelg') : `<div class="opt"><span>장르</span><span>${GENRE[setting(room).g] || '아무거나'}</span></div><p class="tiny">장르는 방장이 골라요.</p>`) + `<div style="display:grid;gap:10px;margin-top:14px">${options()}</div>`,
   sec: () => LENGTH + 5, reveal: 1, idle: 15, ownCount: true, tap: audioOn, ask: startDuel,
   halt() { if (g?.duel) { g.duel = 0; mode = 'menu'; held.clear(); } },
   after: (room, got) => result && got[0] === result.s ? tally(result) : ''
