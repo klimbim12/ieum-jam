@@ -20,10 +20,11 @@
    번갈아 두는 게임: 둘 때마다 duel.move(k, v). k 는 0~69, v 는 아홉 자리까지의 수이고, 같은 k 는 바꿔 적어요. 문제가 바뀌면 지워져요. a 칸이 400자까지라 한 분이 한 문제에 서른 번쯤이에요
      방이 바뀔 때마다 moved() 가 불려요. duel.people() → 이번 판을 하는 분들을 들어온 순서로 [{ u, me, name(html), moves: { k: v } }]
    첫 화면에는 duel.button($("자리")), 로그인 상태가 바뀌면 duel.refresh() (true 면 대결 화면이 떠 있는 것)
+   10분 동안 시작하지 않은 방은 저절로 닫혀요(만든 때나 앞 판이 끝난 때부터). 목록에서 사라지고, 안에 있던 분은 방에서 나와요. 남은 기록은 한 시간 뒤 새 방을 만들 때 지워요
    기다리는 동안 연습하기: 같은 게임 페이지를 ?practice=1 로 방 위에 얹어서(iframe) 혼자 하기를 해요. 방은 뒤에 그대로 있고, 누가 들어오거나 겨루던 판이 끝나거나 준비한 판이 시작되면 저절로 닫고 대결방으로 돌아와요. 게임에서 따로 할 일은 없어요
    색은 CSS 변수 --m-ink, --m-paper, --m-me, --m-font, 첫 화면 단추 --m-hot(없으면 --m-me) */
 window.IeumMatch = cfg => {
-  const { net, game, show } = cfg, MAX = cfg.max || 8, GO = .7, LEAD = 5 + GO, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5, GONE = 6e4, RD = 1e6;
+  const { net, game, show } = cfg, MAX = cfg.max || 8, GO = .7, LEAD = 5 + GO, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5, GONE = 6e4, SHUT = 10 * 6e4, RD = 1e6;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR'), $ = s => document.querySelector(s);
   let d = null, id = null, mine = null, key = '', mode = '', due = 0, stop = null, unlist = null, off = 0, best = Infinity, sync = null, pinged = 0, sent = 0, drawn = 0, busy = 0;
   const solo = self !== top && new URLSearchParams(location.search).has('practice'); // 방 위에 얹힌 연습 화면
@@ -94,12 +95,13 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
   const host = () => { const l = here(d); return l.find(u => awake(d, u)) || l[0]; };
   const inPlay = () => Object.keys(d.p).filter(u => { const e = seat(u); return e.r === d.r || e.r === d.r + RD && e.a; }).map(u => { const e = seat(u); return { u, t: d.p[u].t, ...e, got: got(e.a) }; }).sort((a, b) => b.s - a.s || a.j - b.j);
   const place = (l, x) => l.findIndex(y => y.s === x.s) + 1;
+  const idle = x => (x.i < 0 || x.i >= x.n) && now() - ms(x.at) > SHUT;
   const running = () => d && d.i >= 0 && d.i < d.n;
   const waiting = () => inPlay().filter(x => !(d.i in x.got) && (x.u === net.uid || !d.i || (d.i - 1) in x.got) && !(cfg.idle && x.u !== net.uid && now() - ms(x.t) > cfg.idle * 1000 && clock() > cfg.idle)); // 앞 문제도 못 끝낸 분은 나간 것으로 보고 기다리지 않아요
 
   /* 방 목록 */
   const query = () => { const { F, db } = net; return F.query(F.collection(db, 'matches'), F.where('g', '==', game), F.limit(40)); };
-  const alive = s => s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.at && Object.keys(x.p).some(u => now() - ms(x.p[u].t) < FRESH)).sort((a, b) => ms(b.at) - ms(a.at));
+  const alive = s => s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.at && !idle(x) && Object.keys(x.p).some(u => now() - ms(x.p[u].t) < FRESH)).sort((a, b) => ms(b.at) - ms(a.at));
   const ready = () => net.on && net.st === 'in' && net.name;
   async function button(el) { // 로그인 전이나 규칙 게시 전에도 단추는 늘 보여요. 방 개수는 읽힌 뒤에 작은 글만 바꿔요
     if (!el || !net.on || solo) return;
@@ -133,7 +135,7 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
     if (busy) return; busy = 1; const { F, uid } = net;
     try {
       const v = (await F.getDoc(ref(x))).data(), mineOld = v?.p[uid];
-      if (!v || v.g !== game) lobby('이 방은 이미 닫혔어요. 새 방을 만들어 보세요.');
+      if (!v || v.g !== game || !v.at || idle(v)) lobby('이 방은 이미 닫혔어요. 새 방을 만들어 보세요.');
       else if (!mineOld && Object.keys(v.p).length >= MAX) lobby(`방이 가득 찼어요. ${MAX}명까지 들어갈 수 있어요.`);
       else {
         const { t, ...e } = mineOld || { j: Math.max(0, ...Object.values(v.p).map(e => e.j)) + 1, r: -1, a: '', s: 0, c: 0 };
@@ -143,7 +145,7 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
     busy = 0;
   }
   function listen(x, me) {
-    unlist?.(); unlist = null; stop?.(); id = x; mine = me; d = null; key = ''; mode = 'in'; pinged = Date.now(); history.replaceState(history.state, '', url(x));
+    unlist?.(); unlist = null; stop?.(); id = x; mine = me; d = null; key = warned = ''; mode = 'in'; pinged = Date.now(); history.replaceState(history.state, '', url(x));
     show('<div class="mt"><p>방에 들어가는 중…</p></div>');
     stop = net.F.onSnapshot(ref(x), s => {
       const v = s.data(); if (id !== x) return;
@@ -155,9 +157,9 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
     }, e => { console.error(e); drop(); lobby('방과 연결이 끊겼어요. 다시 들어가 주세요.'); });
   }
   function drop() { back(); stop?.(); stop = null; cfg.halt?.(); d = id = mine = sync = null; key = mode = ''; link = null; history.replaceState(history.state, '', url()); }
-  function leave() {
+  function leave(note = '') {
     const { F, uid } = net, x = id, alone = d && Object.keys(d.p).every(u => u === uid); drop();
-    (alone ? F.deleteDoc(ref(x)) : F.updateDoc(ref(x), new F.FieldPath('p', uid), F.deleteField())).catch(e => console.error(e)); lobby();
+    (alone ? F.deleteDoc(ref(x)) : F.updateDoc(ref(x), new F.FieldPath('p', uid), F.deleteField())).catch(e => console.error(e)); lobby(note);
   }
   async function sweep() { // 오래전에 끝난 방 정리
     const { F, db } = net;
@@ -165,7 +167,7 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
   }
 
   /* 기다리는 동안 연습하기와 들어왔다는 알림 */
-  let pad = null, note = 0, calm = 0;
+  let pad = null, note = 0, calm = 0, warned = '';
   function practice() {
     if (pad || !d) return; $('.mt-t')?.remove(); pad = document.createElement('div'); pad.className = 'mt-p';
     pad.innerHTML = `<div><p id="mtB" role="status"></p><button id="mtBgo" class="on" hidden></button><button data-m="room">방으로</button></div><iframe src="${location.pathname}?practice=1" title="${esc(cfg.title)} 연습하기" allow="autoplay"></iframe>`;
@@ -267,8 +269,12 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
     const s = $('#mtS'); if (s) { s._h = ''; s.innerHTML = ok ? '초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요' : `<span style="font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(u)}</span>`; }
   }
   setInterval(() => {
-    if (!d) return;
-    if (mode === 'wait' || mode === 'final') { if (!document.hidden && Date.now() - pinged > (here(d).length > 1 ? 2e4 : 18e4)) tell(); if (Date.now() - drawn > 5000) paint(); return; } // 아직 있다고 알려요
+    if (!d) { if (mode === 'lobby' && rooms && Date.now() - drawn > 15000) { rooms = rooms.filter(x => !idle(x)); paint(); } return; }
+    if (mode === 'wait' || mode === 'final') {
+      const old = now() - ms(d.at); if (idle(d) && !busy) return leave('10분 동안 시작하지 않아서 방이 닫혔어요. 새 방을 만들어 주세요.');
+      if (old > SHUT - 6e4 && warned !== key) { warned = key; toast('1분 안에 시작하지 않으면 방이 닫혀요'); }
+      if (!document.hidden && Date.now() - pinged > (here(d).length > 1 ? 2e4 : 18e4)) tell(); if (Date.now() - drawn > 5000) paint(); return;
+    } // 아직 있다고 알려요
     if (mode === 'count') { const c = clock(); if (c >= 0) return ask(); const e = $('#mtN'), n = -c <= GO ? '시작!' : '' + Math.min(5, Math.ceil(-c - GO)); if (e && e.textContent !== n) e.textContent = n; return; }
     if (!running() || clock() < 0) return;
     if (!due) {
@@ -280,7 +286,7 @@ ${solo ? '.back,#duel{display:none!important}' : ''}
   document.addEventListener('visibilitychange', () => { if (!document.hidden && d && Date.now() - pinged > 1e4) tell(); });
   document.addEventListener('click', e => {
     const b = e.target.closest?.('[data-m]'); if (!b || Date.now() < calm) return; if (/^(new|join|ready|start|practice|room)$/.test(b.dataset.m)) cfg.tap?.();
-    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave, ready: prep, start, share, practice, room: back, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
+    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave: () => leave(), ready: prep, start, share, practice, room: back, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
   });
   return {
     button, chips, answer, live, move, people, clock: () => clock(), get on() { return !!d; }, get room() { return d; },
