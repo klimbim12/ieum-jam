@@ -39,7 +39,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
       poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, real, surveys, photos, wishes: wish.flat(),
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, photos, wishes: wish.flat(),
       gifts: [...giftG.filter(g => g.k === "m"), ...giftT.filter(g => g.k === "a" || g.g === 1 || g.g === 3)] // 아직 안 받은 선물은 준 분에게 돌아가게 남겨요. 운영자로서 준 기록도 남아요
     };
   }

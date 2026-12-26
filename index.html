@@ -407,7 +407,7 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .nbar{display:flex;gap:8px;flex-wrap:wrap}.nbar .pri{margin-left:auto}.nbar .tab2{min-height:44px;font-size:15px}
 #noteList{max-height:52vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}
 .nt{background:var(--bg);border:1.5px solid transparent;border-radius:14px;padding:10px 12px}.nt.new{border-color:var(--acc)}
-.nt .who{font-size:14px;color:var(--mute)}.nt .who b{color:var(--ink);font-size:16px}.nt p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt .who{font-size:14px;color:var(--mute)}.nt .who b{color:var(--ink);font-size:16px}.nt a{color:var(--acc)}.nt p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .nt .act{display:flex;flex-wrap:wrap;gap:6px}.nt .act button{min-height:40px;padding:0 12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 #noteForm select{font:inherit;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}#noteForm textarea{min-height:140px;resize:vertical;line-height:1.6}
 #noteQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;max-height:7em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -2566,7 +2566,7 @@ async function start() {
     document.querySelectorAll("[data-nb]").forEach(b => b.setAttribute("aria-pressed", b.dataset.nb === noteBox));
     setHtml($("noteList"), list.map(n => {
       const u = inn ? n.from : n.to, id = esc(n.id), fresh = inn && noteFresh.has(n.id), b = (k, t, c) => `<button type="button" data-nt="${k}" data-id="${id}"${c ? ' style="color:var(--acc)"' : ""}>${t}</button>`;
-      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${esc(noteText(n.x))}</p><div class="act">`
+      return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${linked(noteText(n.x))}</p><div class="act">`
         + (notePic(n.x) && album?.ready() ? b("pic", "사진 보기") : "")
         + (blocks.includes(u) ? "" : b("re", inn ? "답장" : "또 쓰기"))
         + (inn || n.r ? b("del", arm("del", n.id, "지우기", "정말 지울까요?"), 1) : b("del", arm("del", n.id, "보내기 취소", "상대에게서도 지울까요?"), 1))
@@ -3108,7 +3108,7 @@ async function start() {
   // ===== 뒤풀이 조사 (survey.js) =====
   // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 팀은 운영자만 읽을 수 있어요
   const teamList = m => (m || "").split(", ").filter(x => x && x !== "없음");
-  var svT, survey = SV && SV.createSurvey({ F, db, esc, track, say: alertBox, nm, names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
+  var svT, survey = SV && SV.createSurvey({ F, db, esc, track, say: alertBox, nm, note: (u, x) => postNote(u, x), names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
     myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), seen: id => allNotices().some(n => n.id === id && noticeAt(n) !== "soon"), edit: id => { const n = allNotices().find(x => x.id === id); if (n) writeNt(n); },
     omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
     changed: () => { clearTimeout(svT); svT = setTimeout(() => { if (me) { drawNotice(); render(); } }, 50); } });
