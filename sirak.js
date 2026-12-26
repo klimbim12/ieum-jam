@@ -5,16 +5,19 @@
 // dayReacts/{시~회원} = { r: 오늘의 시의 key, u: 회원, k: [고른 반응들], at }, dayComments/{id} = { r, u, x, at }: 오늘의 시에 단 반응과 댓글. 시에 붙어서 그 시가 다시 나오는 날에도 보여요
 // 1부에서 시락이 몇 번째인지와 낭송 순서는 다른 팀처럼 stageOrder 에 저장해요 (index.html 의 p1Order)
 // 오늘의 시는 poems.js 에 들어 있어요. 저작권 보호 기간이 끝난 시만 넣고, 한국 날짜로 하루에 한 편씩, 그 철에 어울리는 시를 차례로 보여 줘요
+// 지난 시는 처음 나온 날(FIRST)부터 어제까지 넘겨 봐요. 내일 시는 미리 보여 주지 않아요
+// 시 책갈피(내 메뉴)는 내가 ♥ 공감을 누른 시예요. 오늘의 시는 dayReacts 의 k 에 "♥", 회원의 시는 poems 의 h. 따로 저장하는 것은 없어요
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴에도 1부에도 안 보여요
 const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 많은 시는 접어 둬요
+const FIRST = Date.UTC(2026, 11, 23) / 864e5; // 오늘의 시가 처음 나온 날 (1970년부터 센 날수, 한국 날짜)
 export const SIRAK = "시락";
 
-// root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }
-export function createSirak({ F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, changed, reacts = {} }) {
+// root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }
+export function createSirak({ F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {} }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), put = track(F.setDoc), commit = track(b => b.commit());
-  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null, day = null; // day: 오늘의 시에 달린 것 { key, un: 듣기 끄기, re: 반응, co: 댓글, pick: 반응 고르는 칸 }
+  let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null, loading = null, past = null, wantDay = null, marks = null, sort = "t", reading = null, day = null; // past: 넘겨 보는 지난 날(null 이면 오늘), wantDay: 찾아갈 오늘의 시, marks: 책갈피에 담긴 시, reading: 그 가운데 펼친 시 // day: 오늘의 시에 달린 것 { key, un: 듣기 끄기, re: 반응, co: 댓글, pick: 반응 고르는 칸 }
   const coms = new Map(), subs = new Map(), els = new Map(), all = new Set(), wide = new Set(); // 시 id 마다: 댓글, 댓글 듣기, 화면 조각, 댓글을 다 펼친 시, 접지 않고 펼친 시
 
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
@@ -27,6 +30,7 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const FORM = `<form class="lga" hidden><input maxlength="300" placeholder="댓글을 적어 주세요" aria-label="댓글" autocomplete="off"><button class="pri">남기기</button></form>`;
   root.innerHTML = `<div class="srt"><div><h2 id="srT">이음시락실 <small lang="zh-Hant">詩樂室</small></h2><p>시를 쓰고 읽고 나누는 방</p></div><button type="button" class="pri" data-s="new">시 올리기</button></div>
     <article class="rvc srday" aria-label="오늘의 시" hidden><div class="srp"></div><div class="act"></div><div class="rvk" role="group" aria-label="반응 고르기" hidden></div><div class="src"></div>${FORM}</article>
+    <button type="button" class="ghost srpast" data-s="dlist">지난 시 모두 보기</button>
     <div class="srm"><h3></h3><p class="hint"></p><ol></ol><button type="button" class="join" data-s="read" style="--pc:var(--acc)">+ 시 낭송 신청</button></div>
     <div class="srk" role="group" aria-label="시 고르기"><button type="button" class="tab2" data-s="all">모두</button><button type="button" class="tab2" data-s="own">자작시</button><button type="button" class="tab2" data-s="love">좋아하는 시</button></div>
     <p class="empty" role="status" hidden></p><div class="srl"></div><button type="button" class="ghost lgm" data-s="more" hidden>시 더 보기</button>`;
@@ -38,15 +42,18 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
       <textarea name="x" rows="10"></textarea><p class="hint"></p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">올리기</button></div></form></dialog>
     <dialog aria-labelledby="srRH"><form class="dl"><p class="monl"></p><h2 id="srRH"></h2><input name="n" placeholder="낭송하는 분 이름" aria-label="낭송하는 분 이름" required maxlength="20" autocomplete="off">
       <input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off">
-      <p class="hint">1부 공연 순서의 "시락" 자리에 바로 보여요.</p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">신청</button></div></form></dialog>`;
-  const [pDlg, rDlg] = box.querySelectorAll("dialog"), pf = pDlg.querySelector("form"), rf = rDlg.querySelector("form");
+      <p class="hint">1부 공연 순서의 "시락" 자리에 바로 보여요.</p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">신청</button></div></form></dialog>
+    <dialog aria-labelledby="srLH" class="srb"><div class="dl"><h2 id="srLH">지난 오늘의 시</h2><div class="srbl"></div><div class="row"><button type="button" class="ghost" data-x>닫기</button></div></div></dialog>
+    <dialog aria-labelledby="srBH" class="srb"><div class="dl"><h2 id="srBH">시 책갈피</h2><div class="pick" role="group" aria-label="정렬"><button type="button" class="tab2" data-b="t">가나다순</button><button type="button" class="tab2" data-b="a">작가별</button></div>
+      <div class="srbl"></div><div class="row"></div></div></dialog>`;
+  const [pDlg, rDlg, lDlg, bDlg] = box.querySelectorAll("dialog"), pf = pDlg.querySelector("form"), rf = rDlg.querySelector("form");
   const at = (f, n) => f.querySelector(`[name="${n}"]`), isOwn = () => pf.querySelector("[type=radio]:checked").value === "own";
   function shape() { // 내가 쓴 시인지 다른 시인의 시인지에 맞춰 칸을 바꿔요
     const own = isOwn(), a = at(pf, "a"), x = at(pf, "x"); a.hidden = own; a.required = !own;
     x.maxLength = own ? 3000 : 500; x.required = own; x.placeholder = own ? "시를 적어 주세요. 줄을 바꾼 그대로 보여요." : "이 시를 좋아하는 까닭이나 느낌을 적어 주세요."; x.setAttribute("aria-label", own ? "시" : "느낌");
     pf.querySelector(".hint").textContent = own ? "로그인한 회원에게만 보여요." : "다른 시인의 시는 저작권이 있을 수 있어요. 시 전체를 옮겨 적지 말고 제목과 시인, 느낌만 적어 주세요.";
   }
-  pDlg.addEventListener("change", shape); for (const d of [pDlg, rDlg]) d.querySelector("[data-x]").onclick = () => d.close();
+  pDlg.addEventListener("change", shape); for (const d of [pDlg, rDlg, lDlg]) d.querySelector("[data-x]").onclick = () => d.close();
 
   // ----- 읽기 -----
   function watch() {
@@ -68,10 +75,16 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   const readsOf = m => (reads || []).filter(r => r.m === m).sort((a, b) => ms(a.at) - ms(b.at));
 
   // ----- 오늘의 시: 모두가 같은 날 같은 시를 봐요 -----
-  const dayPoem = () => { // 한국 날짜가 같으면 누구에게나 같은 시
-    const t = Date.now() + 9 * 36e5, w = ["겨울", "봄", "여름", "가을"][Math.floor((new Date(t).getUTCMonth() + 1) % 12 / 3)], l = daily.filter(p => !p.w || p.w === w);
-    return l[Math.floor(t / 864e5) % l.length];
+  const today = () => Math.floor((Date.now() + 9 * 36e5) / 864e5), shown = () => past !== null && past < today() ? past : today(); // 한국 날짜. 자정을 넘기면 저절로 새 시
+  const poemOf = n => { // 한국 날짜가 같으면 누구에게나 같은 시
+    const w = ["겨울", "봄", "여름", "가을"][Math.floor((new Date(n * 864e5).getUTCMonth() + 1) % 12 / 3)], l = daily.filter(p => !p.w || p.w === w);
+    return l[n % l.length];
   };
+  const dayPoem = () => poemOf(shown());
+  const dayName = n => { const d = new Date(n * 864e5), y = d.getUTCFullYear(); return (y === new Date(today() * 864e5).getUTCFullYear() ? "" : y + "년 ") + `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
+  const lastDay = key => { for (let n = today(); n >= FIRST; n--) if (dayKey(poemOf(n)) === key) return n; return null; }; // 그 시가 가장 나중에 나온 날
+  const loadDaily = () => loading ||= import("./poems.js?v=1").then(m => { daily = m.POEMS; }, e => { loading = null; throw e; });
+  function turn(n) { past = n < today() ? Math.max(n, FIRST) : null; armed = null; draw(); }
   const dayKey = p => p.s.split("/wiki/").pop().replaceAll("/", "~"); // 반응과 댓글이 붙는 이름. 위키문헌 주소에서 와요
   function hearDay(key) { // 오늘의 시에 달린 반응과 댓글만 읽어요. 보안 규칙을 게시하기 전에는 읽히지 않아서 단추도 안 보여요
     if (day?.key === key) return; day?.un(); const box = $(".srday"), f = box.querySelector(".lga"); f.reset(); f.hidden = true;
@@ -79,11 +92,13 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     const a = on("re"), b = on("co"); d.un = () => { a(); b(); };
   }
   function drawDay() {
-    const e = $(".srday"), q = x => e.querySelector(x); e.hidden = !daily?.length || !me; if (e.hidden) return;
-    const p = dayPoem(), d = new Date(Date.now() + 9 * 36e5), l = p.x.split("\n"), long = !wide.has(p.s) && l.length > LONG;
+    const e = $(".srday"), q = x => e.querySelector(x); e.hidden = $(".srpast").hidden = !daily?.length || !me; if (e.hidden) return;
+    if (wantDay) { past = lastDay(wantDay); if (past === today()) past = null; wantDay = null; }
+    const n = shown(), old = n < today(), p = dayPoem(), l = p.x.split("\n"), long = !wide.has(p.s) && l.length > LONG;
     hearDay(dayKey(p));
-    set(q(".srp"), `<div class="srdh"><b>오늘의 시</b> ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일</div><h3>${esc(p.t)} <small>${esc(p.a)}${p.tr ? `, ${esc(p.tr)} 옮김` : ""}</small></h3><p class="srx">${esc(long ? l.slice(0, LONG - 6).join("\n") : p.x)}</p>${long ? `<button type="button" class="sro" data-s="dopen">시 끝까지 보기</button>` : ""}
+    set(q(".srp"), `<div class="srdh"><span><b>${old ? "지난 시" : "오늘의 시"}</b> ${dayName(n)}</span><span class="srnv">${n > FIRST ? `<button type="button" data-s="dprev">‹ ${old ? "전날" : "어제"}</button>` : ""}${old ? `<button type="button" data-s="dnext">${n + 1 === today() ? "오늘" : "다음 날"} ›</button>` : ""}</span></div><h3>${esc(p.t)} <small>${esc(p.a)}${p.tr ? `, ${esc(p.tr)} 옮김` : ""}</small></h3><p class="srx">${esc(long ? l.slice(0, LONG - 6).join("\n") : p.x)}</p>${long ? `<button type="button" class="sro" data-s="dopen">시 끝까지 보기</button>` : ""}
       <a class="srsrc" href="${esc(p.s)}" target="_blank" rel="noopener">출처: ${p.b ? `『${esc(p.b)}』, ` : ""}위키문헌 ↗</a>`);
+    $(".srpast").hidden = today() <= FIRST;
     const ok = day.re && day.co, who = k => (day.re || []).filter(x => x.k.includes(k)).map(x => x.u), my = day.re?.find(x => x.u === me)?.k || [];
     const pills = ["♥", ...Object.keys(reacts).filter(k => who(k).length).sort((a, b) => who(b).length - who(a).length)];
     set(q(".act"), ok ? pills.map(k => { const us = who(k), hit = my.includes(k), t = k === "♥" ? "공감" : reacts[k];
@@ -95,9 +110,63 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   }
   function reactDay(k) {
     const now = day.re.find(x => x.u === me)?.k || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k], ref = doc(DREA, day.key + "~" + me);
-    (next.length ? put(ref, { r: day.key, u: me, k: next, at: serverTimestamp() }) : del(ref)).catch(fail);
+    (next.length ? put(ref, { r: day.key, u: me, k: next, at: serverTimestamp() }) : del(ref)).then(() => { if (k === "♥" && !now.includes(k)) kept(); }).catch(fail);
   }
+  const kept = () => say("♥ 시 책갈피에 담았어요 · 오른쪽 위 내 메뉴에서 모아 볼 수 있어요", true);
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) drawDay(); }); // 자정을 넘겨 다시 열었을 때
+
+  function openPast() { // 지난 시 목록: 어제부터 거꾸로, 달마다 묶어서
+    let h = "", m = "";
+    for (let n = today() - 1; n >= FIRST; n--) {
+      const d = new Date(n * 864e5), k = `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`, p = poemOf(n); if (k !== m) h += `<h3>${m = k}</h3>`;
+      h += `<button type="button" class="wr" data-n="${n}"><span>${esc(p.t)}</span><small>${d.getUTCDate()}일 · ${esc(p.a)}</small></button>`;
+    }
+    const l = lDlg.querySelector(".srbl"); set(l, h); lDlg.showModal(); l.scrollTop = 0;
+  }
+  lDlg.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; lDlg.close(); turn(Number(b.dataset.n)); $(".srday").scrollIntoView({ block: "start" }); });
+
+  // ----- 시 책갈피: 내가 ♥ 공감을 누른 시. 창을 열 때 읽고, 나만 봐요 -----
+  async function openMarks() {
+    const u = me; marks = reading = null; drawMarks(); bDlg.showModal();
+    try {
+      const [d, p] = await Promise.all([F.getDocs(query(DREA, where("u", "==", u))).catch(e => { if (e.code === "permission-denied") return { docs: [] }; throw e; }), F.getDocs(query(POEMS, where("h", "array-contains", u))), loadDaily()]);
+      if (me !== u) return;
+      const by = new Map(daily.map(x => [dayKey(x), x]));
+      marks = [...d.docs.map(row).filter(x => x.k.includes("♥") && by.has(x.r)).map(x => { const v = by.get(x.r); return { id: x.r, day: true, k: x.k, t: v.t, a: v.a, x: v.x, s: v.s, b: v.b }; }),
+        ...p.docs.map(row).map(x => ({ id: x.id, t: x.t, a: x.a || nm(x.u), x: x.x, own: !x.a, u: x.u }))];
+    } catch (e) { console.warn(e); if (me !== u) return; marks = false; }
+    drawMarks();
+  }
+  const ko = (a, b) => a.localeCompare(b, "ko", { numeric: true });
+  function drawMarks() {
+    const q = x => bDlg.querySelector(x), r = reading, box = q(".srbl"), rows = r ? [r] : (marks || []).filter(x => !x.off).sort((a, b) => sort === "a" ? ko(a.a, b.a) || ko(a.t, b.t) : ko(a.t, b.t) || ko(a.a, b.a));
+    q("h2").textContent = r ? r.t : "시 책갈피"; q(".pick").hidden = !!r || rows.length < 2; q(".pick").querySelectorAll("[data-b]").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === sort));
+    const from = x => x.day ? "" : x.own ? " · 회원 자작시" : ` · ${esc(nm(x.u))} 님이 소개`; let last = null;
+    set(box, r ? `<p class="hint">${esc(r.a)}${from(r)}</p><p class="srx${r.day || r.own ? "" : " feel"}">${esc(r.x)}</p>${r.day ? `<p class="hint">출처: ${r.b ? `『${esc(r.b)}』, ` : ""}위키문헌</p>` : ""}`
+      : marks === null ? `<p class="hint">불러오는 중…</p>` : marks === false ? `<p class="hint">불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`
+      : !rows.length ? `<p class="hint">아직 담은 시가 없어요. 이음시락실에서 시 아래의 ♡ 공감을 누르면 여기에 모여요.</p>`
+      : `<p class="hint">♡ 공감을 누른 시 ${rows.length}편이에요. 이 목록은 나만 볼 수 있어요.</p>` + rows.map(x => {
+        const head = sort === "a" && x.a !== last ? `<h3>${esc(last = x.a)} <small>${rows.filter(y => y.a === x.a).length}편</small></h3>` : "";
+        return head + `<button type="button" class="wr" data-i="${marks.indexOf(x)}"><span>${esc(x.t)}</span><small>${esc(x.a)}${from(x)}</small></button>`; }).join(""));
+    set(q(".row"), r ? `<button type="button" class="ghost" data-b="back">‹ 목록</button><button type="button" class="ghost" data-b="off">${r.off ? "♡ 다시 담기" : "♥ 빼기"}</button><button type="button" class="pri" data-b="go">시락실에서 보기</button>` : `<button type="button" class="ghost" data-b="x">닫기</button>`);
+  }
+  function mark(x) { // 빼기와 다시 담기 = 공감을 거두고 다시 누르기
+    x.off = !x.off; const undo = e => { x.off = !x.off; drawMarks(); fail(e); };
+    if (!x.day) return upd(doc(POEMS, x.id), { h: x.off ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(undo);
+    const k = x.off ? x.k.filter(y => y !== "♥") : [...x.k.filter(y => y !== "♥"), "♥"], ref = doc(DREA, x.id + "~" + me);
+    (k.length ? put(ref, { r: x.id, u: me, k, at: serverTimestamp() }) : del(ref)).catch(undo);
+  }
+  let keepTop = 0; // 시를 읽고 돌아왔을 때 목록에서 보던 자리
+  bDlg.addEventListener("click", e => {
+    const b = e.target.closest("[data-b],[data-i]"); if (!b) return; const k = b.dataset.b, box = bDlg.querySelector(".srbl");
+    if (b.dataset.i) { keepTop = box.scrollTop; reading = marks[b.dataset.i]; drawMarks(); box.scrollTop = 0; return; }
+    if (k === "x") return bDlg.close();
+    if (k === "go") { const r = reading; bDlg.close(); land(); return api.go(r.id, r.day); }
+    if (k === "off") mark(reading);
+    if (k === "back") reading = null;
+    if (k === "t" || k === "a") sort = k;
+    drawMarks(); if (k !== "off") box.scrollTop = k === "back" ? keepTop : 0;
+  });
 
   // ----- 그리기 -----
   function draw() {
@@ -183,9 +252,11 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-s]"), k = b?.dataset.s; if (!k || !api.ready()) return;
     if (k === "dopen") { wide.add(dayPoem().s); return drawDay(); }
+    if (k === "dprev" || k === "dnext") { turn(shown() + (k === "dprev" ? -1 : 1)); return $(`[data-s=${k}]`)?.focus(); }
+    if (k === "dlist") return openPast();
     if (k === "dre") { armed = null; day.pick = false; reactDay(b.dataset.k); return draw(); }
     if (k === "dpick") { armed = null; day.pick = !day.pick; return draw(); }
-    const card = b.closest("article"), today = card === $(".srday"), p = card && poems.find(x => x.id === card.dataset.id), r = b.dataset.r && reads.find(x => x.id === b.dataset.r); if (card && !p && !today) return;
+    const card = b.closest("article"), isDay = card === $(".srday"), p = card && poems.find(x => x.id === card.dataset.id), r = b.dataset.r && reads.find(x => x.id === b.dataset.r); if (card && !p && !isDay) return;
     const key = k === "del" ? p.id : k === "cdel" ? b.dataset.c : k === "rdel" ? b.dataset.r : null;
     if (key && armed !== key) { armed = key; return draw(); } // 지우기는 한 번 더 눌러야 지워요
     armed = null;
@@ -196,9 +267,9 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     if (k === "rdel") dropRead(key);
     if (k === "edit") return openPoem(p);
     if (k === "del") wipe(p).then(() => say("✓ 시를 지웠어요", true)).catch(fail);
-    if (k === "cdel") del(doc(today ? DCOM : COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
-    if (k === "heart") upd(doc(POEMS, p.id), { h: (p.h || []).includes(me) ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(fail);
-    if (k === "allc") all.add(today ? day.key : p.id);
+    if (k === "cdel") del(doc(isDay ? DCOM : COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
+    if (k === "heart") { const had = (p.h || []).includes(me); upd(doc(POEMS, p.id), { h: had ? F.arrayRemove(me) : F.arrayUnion(me) }).then(() => { if (!had) kept(); }).catch(fail); }
+    if (k === "allc") all.add(isDay ? day.key : p.id);
     if (k === "open") wide.add(p.id);
     if (k === "com") { const f = card.querySelector(".lga"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); }
     if (k === "all" || k === "own" || k === "love") tab = k;
@@ -206,10 +277,10 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     draw();
   });
   root.addEventListener("submit", e => {
-    e.preventDefault(); const card = e.target.closest("article"), today = card === $(".srday"), id = today ? day.key : card.dataset.id, i = e.target.querySelector("input"), b = e.target.querySelector(".pri"); if (!i.value.trim()) return;
+    e.preventDefault(); const card = e.target.closest("article"), isDay = card === $(".srday"), id = isDay ? day.key : card.dataset.id, i = e.target.querySelector("input"), b = e.target.querySelector(".pri"); if (!i.value.trim()) return;
     needName(() => {
       const x = i.value.trim(); b.disabled = true;
-      add(today ? DCOM : COMS, { r: id, u: me, x, at: serverTimestamp() }).then(() => { if (i.value.trim() === x) i.value = ""; }).catch(fail).finally(() => { b.disabled = false; });
+      add(isDay ? DCOM : COMS, { r: id, u: me, x, at: serverTimestamp() }).then(() => { if (i.value.trim() === x) i.value = ""; }).catch(fail).finally(() => { b.disabled = false; });
     });
   });
 
@@ -221,18 +292,22 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
       unReads = onSnapshot(READS, s => { if (me !== u) return; reads = s.docs.map(row); draw(); changed(); }, e => { console.warn(e); if (me !== u) return; reads = null; changed(); });
     },
     stop() {
-      unPoems?.(); unReads?.(); day?.un(); day = null; [...subs.keys()].forEach(drop); pDlg.close(); rDlg.close(); pf.reset(); rf.reset();
-      me = poems = reads = unPoems = unReads = armed = want = mine = poemId = readId = null; on = full = false; lim = STEP; tab = "all"; els.clear(); all.clear(); wide.clear(); list.textContent = ""; $(".srday").hidden = true; root.hidden = true;
+      unPoems?.(); unReads?.(); day?.un(); day = null; [...subs.keys()].forEach(drop); [pDlg, rDlg, lDlg, bDlg].forEach(d => d.close()); pf.reset(); rf.reset();
+      me = past = wantDay = marks = reading = poems = reads = unPoems = unReads = armed = want = mine = poemId = readId = null; on = full = false; lim = STEP; tab = "all"; els.clear(); all.clear(); wide.clear(); list.textContent = ""; $(".srday").hidden = $(".srpast").hidden = true; root.hidden = true;
     },
     // 시락실을 열고 닫을 때 (바깥 render 가 불러요). 시에 쓰는 글씨체는 처음 열 때 받아요
     open(v) {
       if (v && !font) { font = true; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"; document.head.append(l); }
-      if (v && !daily) import("./poems.js?v=1").then(m => { daily = m.POEMS; draw(); }, e => console.warn(e));
-      if (on && !v) armed = null;
+      if (v && !daily) loadDaily().then(draw, e => console.warn(e));
+      if (on && !v) { armed = null; past = null; } // 다시 들어오면 오늘의 시부터
       if (!v && day) { day.un(); day = null; }
       on = v; root.hidden = !v; draw();
     },
-    go(id) { if (!id) return $(".srday").scrollIntoView({ block: "start" }); want = id; tab = "all"; draw(); if (poems && full && !poems.some(p => p.id === id)) grow(lim + 200); },
+    openMarks, // 내 메뉴의 시 책갈피
+    go(id, isDay) { // isDay: id 는 오늘의 시 이름. 그 시가 나온 날로 가요
+      if (isDay) { wantDay = id; loadDaily().then(() => { draw(); $(".srday").scrollIntoView({ block: "start" }); }, e => console.warn(e)); return; }
+      if (!id) return $(".srday").scrollIntoView({ block: "start" }); want = id; tab = "all"; draw(); if (poems && full && !poems.some(p => p.id === id)) grow(lim + 200);
+    },
     // 내가 쓴 글 창에 넣을 것. 창을 열 때 한 번 읽어요
     loadMine() {
       if (!poems) return; const u = me, my = c => F.getDocs(query(c, where("u", "==", u))).then(s => s.docs.map(row).sort((a, b) => ms(b.at) - ms(a.at)));
@@ -240,8 +315,8 @@ export function createSirak({ F, db, root, esc, track, say, nm, face, needName, 
     },
     mineHtml() {
       if (!mine) return "";
-      const sec = (t, unit, l, id, text) => l.length ? `<h3>${t} <small>${l.length}${unit}</small></h3>` + l.map(x => `<button type="button" class="wr" data-go-p="s" data-id="${esc(id(x))}"><span>${esc(text(x))}</span><small>${when(x.at)}</small></button>`).join("") : "";
-      return sec("📜 이음시락실에 올린 시", "편", mine.p, x => x.id, x => x.a ? `${x.t} - ${x.a}` : x.t) + sec("🗨️ 시에 단 댓글", "개", mine.c, x => x.r, x => x.x) + sec("🗨️ 오늘의 시에 단 댓글", "개", mine.d, () => "", x => `${x.r.split("~").pop().replaceAll("_", " ")}: ${x.x}`);
+      const sec = (t, unit, l, id, text, d = "") => l.length ? `<h3>${t} <small>${l.length}${unit}</small></h3>` + l.map(x => `<button type="button" class="wr" data-go-p="s"${d} data-id="${esc(id(x))}"><span>${esc(text(x))}</span><small>${when(x.at)}</small></button>`).join("") : "";
+      return sec("📜 이음시락실에 올린 시", "편", mine.p, x => x.id, x => x.a ? `${x.t} - ${x.a}` : x.t) + sec("🗨️ 시에 단 댓글", "개", mine.c, x => x.r, x => x.x) + sec("🗨️ 오늘의 시에 단 댓글", "개", mine.d, x => x.r, x => `${x.r.split("~").pop().replaceAll("_", " ")}: ${x.x}`, " data-day");
     }
   };
   return api;

@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=3" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=3" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -222,7 +222,9 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .srm ol{list-style:none;margin:0 0 10px;padding:0}.srm li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}.srm li>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}.srm li small{color:var(--mute)}.srm .none{color:var(--mute);font-size:16px}.srm .mv button{min-height:40px;padding:0 10px;font-size:14px;color:var(--mute)}
 .srk{display:flex;gap:6px;margin-bottom:12px}.srk .tab2{min-height:44px;font-size:15px}#sr .rvc{padding:22px 20px 14px;scroll-margin-top:calc(var(--nt,0px) + 14px)}#sr .rvc h3{margin:0 0 14px;font:700 23px/1.4 "Gowun Batang",serif;overflow-wrap:anywhere}#sr .rvc h3 small{font-weight:400;font-size:16px;color:var(--mute);margin-left:4px}
 #sr .srx{margin:0 0 18px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all}#sr .love .srx{font:inherit;font-size:17px;line-height:1.7}.sro{margin:-8px 0 14px;padding:0;min-height:44px;font-weight:700;font-size:15px;color:var(--acc)}#sr .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}#sr .rcs .who{margin:0}.srd{width:min(640px,100vw - 24px);max-width:none}.srd textarea{font:400 17px/1.8 "Gowun Batang",serif;resize:vertical}
-.srdh{margin-bottom:12px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srdh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:-8px 0 8px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srnv{display:flex;gap:4px;margin-right:-8px}.srnv button{min-height:44px;padding:0 8px;font-weight:700;font-size:15px;color:var(--acc)}.srpast{display:block;width:100%;margin:-4px 0 22px;min-height:48px;font-size:16px}.srpast[hidden]{display:none}
+.srbl{max-height:60vh;overflow:auto;overscroll-behavior:contain}.srbl h3{font-size:16px;margin:16px 0 4px}.srbl h3 small{color:var(--mute);font-weight:400}.srbl .hint{margin:0 0 8px;word-break:keep-all}.srb h2{overflow-wrap:anywhere}.srbl .srx{margin:0 0 14px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}.srbl .feel{font:inherit;font-size:17px;line-height:1.7}.srb .wr span{font-size:17px}.srb .wr{padding:10px 2px}.srb .row{flex-wrap:wrap}
 .team .srn{flex:1;min-width:0;overflow-wrap:anywhere}.team .srn small{color:var(--mute);font-size:.88em}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
@@ -509,6 +511,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button type="button" data-me="note" id="noteBtn" hidden><i><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg></i>쪽지<span id="noteN" class="tag" hidden></span></button>
     <button type="button" data-me="push" id="pushBtn" hidden><i aria-hidden="true">🔔</i>휴대폰 알림<span id="pushN" class="tag"></span></button>
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
+    <button type="button" data-me="mark" id="markBtn" hidden><i aria-hidden="true">🔖</i>시 책갈피</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
@@ -985,7 +988,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.228 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.231 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2466,7 +2469,7 @@ async function start() {
     drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
-    drawMenu();
+    drawMenu(); $("markBtn").hidden = !sirak?.ready();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -2603,7 +2606,7 @@ async function start() {
     const b = e.target.closest("[data-go-p]"); if (!b) return;
     const { goP, m, id } = b.dataset; b.closest("dialog")?.close();
     if (goP === "l") { goPart("l"); return lounge.go(id); }
-    if (goP === "s") { land("s"); return sirak.go(id); }
+    if (goP === "s") { land("s"); return sirak.go(id, "day" in b.dataset); }
     if (goP === "n") return openNb(id);
     if (goP === "2") filter = "all";
     if (m !== month) goMonth(m);
@@ -2763,7 +2766,7 @@ async function start() {
     changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
-    ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
+    ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
@@ -2802,7 +2805,7 @@ async function start() {
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), mark: () => sirak.openMarks(), joined: () => showHistory("joined"), out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
