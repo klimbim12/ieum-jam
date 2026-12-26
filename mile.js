@@ -8,7 +8,7 @@ import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, special, avatar, backdrop, faceI
 
 export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3, giveMax: 300, birth: 500 };
 const WORDS = ["고마워요", "축하해요", "응원해요", "함께 연주해서 즐거웠어요", "생일 축하해요", "그냥 주고 싶어서요"], WEEK = 7 * 864e5, GIVE_MIN = 10; // 한마디는 뒤에만 더해요(순서가 저장돼요). 규칙은 열 개까지 받아요
-const TALK_FROM = Date.parse("2026-12-26T00:00:00+09:00"), TALK_MIN = 20, REPLY_MIN = 5, POEM_MIN = 10; // 수다, 악보, 자작시, 악기 신청은 이날부터 한 것만, 글자 수가 이만큼은 돼야. 보안 규칙과 같은 값이에요
+const TALK_FROM = Date.parse("2026-12-26T00:00:00+09:00"), TALK_MIN = 20, REPLY_MIN = 5, POEM_MIN = 50; // 수다, 악보, 자작시, 악기 신청은 이날부터 한 것만, 글자 수가 이만큼은 돼야. 보안 규칙과 같은 값이에요(자작시는 규칙에 10자로 적혀 있고, 50자는 여기서만 봐요)
 const REVIEW_MIN = 20, PLAYED = "ieum-played";
 const kst = ms => new Date(ms + 9 * 36e5), monOf = ms => { const d = kst(ms); return d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1); }, dayOf = ms => monOf(ms) + "-" + kst(ms).getUTCDate();
 const num = n => Number(n).toLocaleString("ko-KR");
