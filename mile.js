@@ -4,7 +4,7 @@
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
 //   mileGifts/{id} 선물: u 준 사람, to 받는 사람, k m 회원끼리 또는 a 운영자가 준 것, n 얼마, w 고른 한마디 또는 x 까닭, at, g 0 기다리는 중, 1 받음, 2 거절, 3 돌려받음
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
-import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=4";
+import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, MYTH, GENESIS, title, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=5";
 
 export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3, giveMax: 300, birth: 500 };
 const WORDS = ["고마워요", "축하해요", "응원해요", "함께 연주해서 즐거웠어요", "생일 축하해요", "그냥 주고 싶어서요"], WEEK = 7 * 864e5, GIVE_MIN = 10; // 한마디는 뒤에만 더해요(순서가 저장돼요). 규칙은 열 개까지 받아요
@@ -29,7 +29,9 @@ const CSS = `
 .av-it[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .av-it{position:relative}.av-it .nw{position:absolute;right:7px;top:7px;z-index:1;background:#ff5a36;color:#fff;font:700 11px/1 "Noto Sans KR",sans-serif;padding:4px 7px;border-radius:99px}
 .av-it.g1 .th{background:linear-gradient(160deg,#e3f3ff,#f3e6ff)}.av-it.g2{border-color:#e0b23c}.av-it.g2 .th{background:linear-gradient(160deg,#3a2c6e,#8a4f9e 60%,#ffb86b);position:relative;overflow:hidden}.av-it.g2 .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffff70,#fff0);transform:rotate(18deg)}.av-it.g3{border-color:#ff9a3c;box-shadow:0 0 0 1px #ffc933,0 4px 16px #ffb03c55}.av-it.g3 .th{background:radial-gradient(circle at 50% 40%,#fff6cf,#ffc94d 55%,#ff8fc0);position:relative;overflow:hidden}.av-it.g3 .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);transform:rotate(18deg)}.av-it .wn{display:block;font-size:12px;line-height:1.35;color:var(--soft,inherit);opacity:.85}.av-it .gr{font-style:normal;font-size:12px;font-weight:700;color:#a36a00}
-@media(prefers-reduced-motion:no-preference){.av-it:is(.g2,.g3) .th:after{animation:avShine 3.6s ease-in-out infinite}.av-room.yay .av{animation:avYay .7s ease-out}}@keyframes avShine{0%,55%{left:-60%}100%{left:130%}}@keyframes avYay{30%{transform:translateY(-26px) scale(1.04)}60%{transform:none}78%{transform:translateY(-8px)}}
+.av-it:is(.g4,.g5){border-color:#0000;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#ff7ac8,#ffd86b,#6ff0c0,#5fb8ff,#a878ff) border-box;box-shadow:0 0 0 1px #a878ff66,0 6px 18px #a878ff55}.av-it:is(.g2,.g3,.g4,.g5)[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}.av-it.g5{box-shadow:0 0 0 2px #ffd84a,0 8px 24px #ff7ac877}
+.av-it:is(.g4,.g5) .th{background:radial-gradient(circle at 50% 40%,#6a3fd0,#1d1358 75%);position:relative;overflow:hidden}.av-it:is(.g4,.g5) .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffff70,#fff0);transform:rotate(18deg)}
+@media(prefers-reduced-motion:no-preference){.av-it:is(.g2,.g3,.g4,.g5) .th:after{animation:avShine 3.6s ease-in-out infinite}.av-room.yay .av{animation:avYay .7s ease-out}}@keyframes avShine{0%,55%{left:-60%}100%{left:130%}}@keyframes avYay{30%{transform:translateY(-26px) scale(1.04)}60%{transform:none}78%{transform:translateY(-8px)}}
 .av-pop{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}.av-pop i{position:absolute;left:50%;top:46%;width:10px;height:14px;border-radius:3px;opacity:0;animation:avPop 1.3s ease-out forwards}@keyframes avPop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .av-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.av-set{padding:0 0 11px;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);display:block;text-align:center;font-size:15px;line-height:1.4}.av-set[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.av-set .sc{position:relative;display:block;height:176px;overflow:hidden;margin-bottom:8px}.av-set .av-bg{position:absolute;inset:0;width:100%;height:100%}.av-set .av{position:absolute;inset:8px 0 4px;width:100%;height:calc(100% - 12px)}.av-set b,.av-set i{display:block;font-style:normal}.av-set i{color:var(--acc);font-weight:700}.av-set i.own{color:var(--teal)}
 .av-wish{display:grid;grid-template-columns:84px 1fr;gap:4px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:14px}.av-wish .th{grid-row:1/4;height:84px;border-radius:12px;overflow:hidden;background:#fff1c9}.av-wish .th svg{display:block;width:100%;height:100%}.av-wish p{margin:0;font-size:15px;line-height:1.4}.av-wish .av-bar{grid-column:2;margin:2px 0}.av-wish .row{grid-column:1/-1;margin-top:6px}
@@ -311,11 +313,12 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if (tab === "bot" && item("top", o.top).skirt) l.top = "hood";
     return avatar(l, { box: CAT[tab][2] });
   }
-  const grade = p => p >= LEGEND ? 3 : p >= 600 ? 2 : p >= 300 ? 1 : 0;
+  const MARK = { 전설: "👑", 신화: "🌈", 태초: "🌌" };
+  const grade = p => p >= GENESIS ? 5 : p >= MYTH ? 4 : p >= LEGEND ? 3 : p >= 600 ? 2 : p >= 300 ? 1 : 0;
   // 몇 분이 걸치고 있는지. 이름은 적지 않아요
   function worn(k, i) {
     const n = Object.entries(looks).filter(([u, d]) => u !== uid && unpack(d)[k] === i).length;
-    return n ? `<span class="wn">${n}분이 걸쳤어요</span>` : grade(price(k, i)) === 3 && !owned(M.own, k, i) ? '<span class="wn">첫 주인공을 기다려요</span>' : "";
+    return n ? `<span class="wn">${n}분이 걸쳤어요</span>` : price(k, i) >= LEGEND && !owned(M.own, k, i) ? '<span class="wn">첫 주인공을 기다려요</span>' : "";
   }
   // 다른 회원의 캐릭터를 보다가 그 물건을 내가 입어 봐요. 이미 가진 것은 바로 입고, 없는 것은 미리 입어 보기로
   function wearSame(list) {
@@ -331,13 +334,13 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   }
   function cell(tab, k, o) {
     const m = item(tab, k), own = owned(M.own, tab, k), g = grade(m.p);
-    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g === 3 ? '<span class="gr">👑 전설</span>' : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? "내 것" : num(m.p)}</i></button>`;
+    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g >= 3 ? `<span class="gr">${MARK[title(m.p)]} ${title(m.p)}</span>` : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? "내 것" : num(m.p)}</i></button>`;
   }
   // 갖고 싶은 것까지 얼마나 남았는지
   function wishCard(btn) {
     if (!wish || owned(M.own, ...wish)) return "";
     const [k, i] = wish, p = price(k, i), left = p - M.b, c = C(), n = c.talk && c.talkMax ? Math.ceil(left / c.talk) : 0;
-    return `<div class="av-wish"><span class="th">${shot(k, i, mine())}</span><p><b>♥ ${item(k, i).n}</b></p><div class="av-bar"><u style="width:${Math.max(0, Math.min(100, M.b / p * 100))}%"></u></div><p>${left > 0 ? `${num(left)} 더 모으면 내 것이에요${n ? `. 수다 글 ${n}개면 돼요` : ""}` : "지금 살 수 있어요!"}</p><div class="row"><button type="button" class="ghost" data-nowant>찜 빼기</button>${btn ? `<button type="button" class="pri" data-wear>입어 보기</button>` : ""}</div></div>`;
+    return `<div class="av-wish"><span class="th">${shot(k, i, mine())}</span><p><b>♥ ${item(k, i).n}</b></p><div class="av-bar"><u style="width:${Math.max(0, Math.min(100, M.b / p * 100))}%"></u></div><p>${left > 0 ? `${num(left)} 더 모으면 내 것이에요${n && n <= 50 ? `. 수다 글 ${n}개면 돼요` : ""}` : "지금 살 수 있어요!"}</p><div class="row"><button type="button" class="ghost" data-nowant>찜 빼기</button>${btn ? `<button type="button" class="pri" data-wear>입어 보기</button>` : ""}</div></div>`;
   }
   // 추천: 갖고 싶은 것, 한 벌 코디(내 얼굴로 미리 입어 봐요), 새로 나온 것
   function drawPick(o) {
@@ -345,8 +348,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const left = s => Object.entries(s).filter(([k, i]) => !owned(M.own, k, i)).reduce((a, [k, i]) => a + price(k, i), 0);
     $(".av-pick").innerHTML = wishCard(true) + `<h3 style="margin-top:4px">한 벌로 입어 봐요</h3><div class="av-sets">${SETS.map(([n, s], j) => `<button type="button" class="av-set" data-set="${j}" ${press(outfit === j)}><span class="sc">${backdrop(s.stage || "mint")}${avatar({ ...me1, ...s })}</span><b>${n}</b><i class="${left(s) ? "" : "own"}">${left(s) ? num(left(s)) : "모두 내 것"}</i></button>`).join("")}</div>`
       + (outfit < 0 ? "" : `<h3 id="avParts" tabindex="-1">${SETS[outfit][0]}에 든 것</h3><p class="hint" style="margin:0 0 10px">하나씩 빼거나, 마음에 드는 것만 살 수 있어요.</p><div class="av-grid2 av-grid">${Object.entries(SETS[outfit][1]).map(([k, i]) => cell(k, i, o)).join("")}</div>`);
-    const h = hot(), lg = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).map(i => [k, i])).filter(([k, i]) => price(k, i) >= LEGEND && !owned(M.own, k, i)).sort((a, b) => price(...a) - price(...b));
-    $(".av-pick").insertAdjacentHTML("beforeend", (h.length ? `<h3>다른 회원이 걸친 멋진 물건</h3><div class="av-grid av-grid2">${h.map(([k, i]) => cell(k, i, o)).join("")}</div>` : "") + (lg.length ? `<h3>👑 전설 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 금빛 테두리가 빛나요.</p><div class="av-grid av-grid2">${lg.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""));
+    const h = hot(), lg = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).map(i => [k, i])).filter(([k, i]) => price(k, i) >= LEGEND).sort((a, b) => price(...a) - price(...b));
+    const shelf = (n, say) => { const l = lg.filter(x => title(price(...x)) === n && !owned(M.own, ...x)); return l.length ? `<h3>${MARK[n]} ${n} 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 ${say} 테두리가 빛나요.</p><div class="av-grid av-grid2">${l.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""; };
+    $(".av-pick").insertAdjacentHTML("beforeend", (h.length ? `<h3>다른 회원이 걸친 멋진 물건</h3><div class="av-grid av-grid2">${h.map(([k, i]) => cell(k, i, o)).join("")}</div>` : "") + shelf("태초", "무지갯빛에 금빛을 두른") + shelf("신화", "무지갯빛") + shelf("전설", "금빛"));
     $(".av-dress .av-grid:not(.av-grid2)").innerHTML = "";
   }
   function setWish(w) { wish = w; try { w ? localStorage.setItem("ieum-wish-" + uid, w.join(":")) : localStorage.removeItem("ieum-wish-" + uid); } catch (e) {} }

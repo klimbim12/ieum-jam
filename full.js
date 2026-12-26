@@ -4,7 +4,7 @@ window.ieumPlayed = () => { try { localStorage.setItem("ieum-played", Date.now()
 let faceOn = false; const faceDocs = {};
 window.ieumFaces = async (F, db) => {
   try {
-    const [av, s] = await Promise.all([import("./avatar.js?v=4"), F.getDocs(F.collection(db, "avatars"))]), m = {};
+    const [av, s] = await Promise.all([import("./avatar.js?v=5"), F.getDocs(F.collection(db, "avatars"))]), m = {};
     s.forEach(d => { m[d.id] = av.whoFace(av.faceImg(d.data(), 28), d.id); faceDocs[d.id] = d.data(); });
     if (!faceOn) { faceOn = true; av.watchFaces(u => faceDocs[u], (u, img) => img.parentElement.textContent.trim()); } // 얼굴을 누르면 크게 보기
     return m;
