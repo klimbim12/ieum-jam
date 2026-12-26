@@ -20,12 +20,14 @@
    번갈아 두는 게임: 둘 때마다 duel.move(k, v). k 는 0~69, v 는 아홉 자리까지의 수이고, 같은 k 는 바꿔 적어요. 문제가 바뀌면 지워져요. a 칸이 400자까지라 한 분이 한 문제에 서른 번쯤이에요
      방이 바뀔 때마다 moved() 가 불려요. duel.people() → 이번 판을 하는 분들을 들어온 순서로 [{ u, me, name(html), moves: { k: v } }]
    첫 화면에는 duel.button($("자리")), 로그인 상태가 바뀌면 duel.refresh() (true 면 대결 화면이 떠 있는 것)
+   기다리는 동안 연습하기: 같은 게임 페이지를 ?practice=1 로 방 위에 얹어서(iframe) 혼자 하기를 해요. 방은 뒤에 그대로 있고, 누가 들어오거나 겨루던 판이 끝나거나 준비한 판이 시작되면 저절로 닫고 대결방으로 돌아와요. 게임에서 따로 할 일은 없어요
    색은 CSS 변수 --m-ink, --m-paper, --m-me, --m-font, 첫 화면 단추 --m-hot(없으면 --m-me) */
 window.IeumMatch = cfg => {
   const { net, game, show } = cfg, MAX = cfg.max || 8, GO = .7, LEAD = 5 + GO, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5, GONE = 6e4, RD = 1e6;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR'), $ = s => document.querySelector(s);
   let d = null, id = null, mine = null, key = '', mode = '', due = 0, stop = null, unlist = null, off = 0, best = Infinity, sync = null, pinged = 0, sent = 0, drawn = 0, busy = 0;
-  let link = new URLSearchParams(location.search).get('room');
+  const solo = self !== top && new URLSearchParams(location.search).has('practice'); // 방 위에 얹힌 연습 화면
+  let link = solo ? null : new URLSearchParams(location.search).get('room');
   if (link && /KAKAOTALK/i.test(navigator.userAgent)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); // 카카오톡 안에서는 로그인이 안 돼요
 
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -48,17 +50,23 @@ window.IeumMatch = cfg => {
 .mt-m{background:var(--m-ink,#17174a);color:var(--m-paper,#fffaf0);border-radius:12px;padding:10px 14px}
 .mt-stat{text-align:center;font-weight:700}
 .mt-out{align-self:center;min-height:44px;padding:0 18px;border:0;background:none;color:inherit;font:700 15px/1.3 "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.mt-p{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--m-ink,#17174a)}.mt-p iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+.mt-p>div{display:flex;align-items:center;gap:8px;padding:8px 10px;color:var(--m-paper,#fffaf0)}.mt-p p{flex:1;min-width:0;margin:0;font:700 14px/1.35 "Noto Sans KR",sans-serif}
+.mt-p button{flex:none;min-height:44px;padding:4px 14px;border-radius:12px;border:2px solid var(--m-paper,#fffaf0);background:none;color:inherit;font:700 15px/1.2 "Noto Sans KR",sans-serif;cursor:pointer}.mt-p button.on{background:var(--m-me,#ffd6e4);border-color:var(--m-me,#ffd6e4);color:var(--m-ink,#17174a)}
+.mt-t{position:fixed;z-index:60;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 28px));padding:12px 18px;border-radius:16px;border:3px solid var(--m-ink,#17174a);background:var(--m-paper,#fffaf0);color:var(--m-ink,#17174a);font:700 17px/1.35 "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 6px 20px #0005;pointer-events:none;animation:mtT .25s}
+@keyframes mtT{from{opacity:0;transform:translate(-50%,-16px)}}@media(prefers-reduced-motion:reduce){.mt-t{animation:none}}
+${solo ? '.back,#duel{display:none!important}' : ''}
 </style>`);
 
   /* 이름과 얼굴 */
-  const names = {}; let faces = {}, faceAt = 0;
+  const names = {}; let faces = {}, faceAt = 0, asked = null;
   const who = u => (faces[u] ? faces[u] + ' ' : '') + esc(u === net.uid ? net.name : names[u] || '회원'), plain = u => u === net.uid ? net.name : names[u] || '회원';
   async function meet(us) {
     const { F, db } = net, miss = us.filter(u => !(u in names));
     if (!faceAt) { faceAt = 1; window.ieumFaces?.(F, db).then(m => { faces = m; paint(); }); }
-    if (!miss.length) return;
     miss.forEach(u => names[u] = '');
-    await Promise.all(miss.map(async u => { try { names[u] = (await F.getDoc(F.doc(db, 'users', u))).data()?.name || ''; } catch (e) { delete names[u]; } })); paint();
+    if (miss.length) asked = Promise.all([asked, ...miss.map(async u => { try { names[u] = (await F.getDoc(F.doc(db, 'users', u))).data()?.name || ''; } catch (e) { delete names[u]; } })]).then(paint);
+    return asked; // 이미 묻고 있는 이름도 함께 기다려요
   }
 
   /* 시계: 내 소식이 서버에 적힌 시각으로 이 기기의 시계가 얼마나 다른지 재요. 가장 빨리 다녀온 때를 믿어요 */
@@ -94,7 +102,7 @@ window.IeumMatch = cfg => {
   const alive = s => s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.at && Object.keys(x.p).some(u => now() - ms(x.p[u].t) < FRESH)).sort((a, b) => ms(b.at) - ms(a.at));
   const ready = () => net.on && net.st === 'in' && net.name;
   async function button(el) { // 로그인 전이나 규칙 게시 전에도 단추는 늘 보여요. 방 개수는 읽힌 뒤에 작은 글만 바꿔요
-    if (!el || !net.on) return;
+    if (!el || !net.on || solo) return;
     if (!el.querySelector('[data-m=lobby]')) el.innerHTML = `<button class="mt-b hot" data-m="lobby"><span>온라인 모드</span><small>${cfg.small || '회원들과 같은 문제로 겨뤄요'}</small></button>`;
     if (!ready()) return;
     try { const n = alive(await net.F.getDocs(query())).filter(x => x.i < 0 || x.i >= x.n).length, e = el.querySelector('[data-m=lobby] small'); if (n && e) e.textContent = `지금 방 ${n}개가 기다리고 있어요`; }
@@ -105,7 +113,7 @@ window.IeumMatch = cfg => {
   function lobby(note = '') {
     mode = 'lobby'; msg = note; unlist?.(); unlist = null; rooms = null;
     if (!ready()) return show(`<div class="mt"><h2>온라인 모드</h2>${net.on && net.st === 'wait' ? '<p>불러오는 중…</p>' : net.st === 'in' ? '<p>이음 회원끼리 겨루는 곳이에요. 이음 첫 화면에서 가입한 뒤에 다시 열어 주세요.</p><a class="mt-b on" href="./" target="_top">이음 첫 화면으로</a>'
-      : '<p>로그인한 회원끼리 겨뤄요. 로그인한 뒤 초대 링크를 다시 누르면 방으로 들어가요.</p><p>홈 화면에 이음을 두고 쓰신다면, 거기서 이 게임을 열고 <b>온라인 모드</b>을 누르면 열린 방이 보여요.</p><a class="mt-b on" href="./" target="_top">이음에서 구글로 로그인하기</a>'}<button class="mt-b" data-m="home">처음으로</button></div>`);
+      : '<p>로그인한 회원끼리 겨뤄요. 로그인한 뒤 초대 링크를 다시 누르면 방으로 들어가요.</p><p>홈 화면에 이음을 두고 쓰신다면, 거기서 이 게임을 열고 <b>온라인 모드</b>를 누르면 열린 방이 보여요.</p><a class="mt-b on" href="./" target="_top">이음에서 구글로 로그인하기</a>'}<button class="mt-b" data-m="home">처음으로</button></div>`);
     show(`<div class="mt"><h2>온라인 모드</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요. 빨리 맞힐수록 점수가 높아요.'} ${MAX}명까지 함께할 수 있어요.</p>${msg ? `<p class="mt-m" role="alert">${msg}</p>` : ''}
       <button class="mt-b on" data-m="new">새 방 만들기</button><h3>열린 방</h3><div id="mtRooms"><p>불러오는 중…</p></div><button class="mt-out" data-m="home">처음으로</button></div>`);
     unlist = net.F.onSnapshot(query(), s => { rooms = alive(s); meet([...new Set(rooms.flatMap(here))]); paint(); }, e => { console.error(e); const b = $('#mtRooms'); if (b) b.innerHTML = `<p>${why(e, '방을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')}</p>`; const m = $('[data-m=new]'); if (m && e.code === 'permission-denied') m.disabled = true; });
@@ -141,11 +149,12 @@ window.IeumMatch = cfg => {
       const v = s.data(); if (id !== x) return;
       if (!v || !v.p[net.uid]) { drop(); return lobby('방이 닫혔어요.'); }
       if (!v.at) return; // 내가 막 바꾼 것. 서버 시각이 정해지면 다시 와요
-      const first = !d; d = v; measure(); if (first) tell(); // 한 번 더 다녀와서 시계를 더 꼭 맞춰요
+      const first = !d, come = first ? [] : Object.keys(v.p).filter(u => !d.p[u]); d = v; measure(); if (first) tell(); // 한 번 더 다녀와서 시계를 더 꼭 맞춰요
       meet(Object.keys(d.p)); const k = d.r + ':' + d.i; if (k !== key) { key = k; turn(); } else paint();
+      if (come.length) greet(come);
     }, e => { console.error(e); drop(); lobby('방과 연결이 끊겼어요. 다시 들어가 주세요.'); });
   }
-  function drop() { stop?.(); stop = null; cfg.halt?.(); d = id = mine = sync = null; key = mode = ''; link = null; history.replaceState(history.state, '', url()); }
+  function drop() { back(); stop?.(); stop = null; cfg.halt?.(); d = id = mine = sync = null; key = mode = ''; link = null; history.replaceState(history.state, '', url()); }
   function leave() {
     const { F, uid } = net, x = id, alone = d && Object.keys(d.p).every(u => u === uid); drop();
     (alone ? F.deleteDoc(ref(x)) : F.updateDoc(ref(x), new F.FieldPath('p', uid), F.deleteField())).catch(e => console.error(e)); lobby();
@@ -153,6 +162,32 @@ window.IeumMatch = cfg => {
   async function sweep() { // 오래전에 끝난 방 정리
     const { F, db } = net;
     try { (await F.getDocs(F.query(F.collection(db, 'matches'), F.where('at', '<', new Date(now() - OLD * 1.1)), F.limit(20)))).forEach(x => { if (Object.values(x.data().p).every(e => now() - ms(e.t) > OLD)) F.deleteDoc(x.ref).catch(() => {}); }); } catch (e) { console.error(e); }
+  }
+
+  /* 기다리는 동안 연습하기와 들어왔다는 알림 */
+  let pad = null, note = 0, calm = 0;
+  function practice() {
+    if (pad || !d) return; $('.mt-t')?.remove(); pad = document.createElement('div'); pad.className = 'mt-p';
+    pad.innerHTML = `<div><p id="mtB" role="status"></p><button id="mtBgo" class="on" hidden></button><button data-m="room">방으로</button></div><iframe src="${location.pathname}?practice=1" title="${esc(cfg.title)} 연습하기" allow="autoplay"></iframe>`;
+    document.body.append(pad); paint();
+  }
+  function recall() { if (!pad) return false; back(); calm = Date.now() + 700; scrollTo(0, 0); return true; } // 저절로 돌아올 때. 연습하던 손가락이 방의 단추를 누르지 않게 잠깐 막아요
+  function back() { pad?.remove(); pad = null; } // 연습하던 소리도 함께 멈춰요
+  function bar() {
+    const t = $('#mtB'), b = $('#mtBgo'); if (!t) return;
+    const h = here(d), boss = host() === net.uid, set = isReady(net.uid), ok = others(), rest = running();
+    const say = rest ? '이번 판이 끝나면 준비할 수 있어요' : h.length < 2 ? '다른 분을 기다리며 연습하는 중' : boss ? ok.length ? `${h.length}명 중 ${ok.length}명이 준비했어요` : `${h.length}명이 모였어요. 준비를 기다려요` : set ? '준비했어요. 시작하면 연습이 닫혀요' : `${plain(host())}님이 방장이에요`;
+    if (t.textContent !== say) t.textContent = say;
+    b.hidden = rest || (boss ? !ok.length : false); b.dataset.m = boss ? 'start' : 'ready'; b.textContent = boss ? '시작하기' : set ? '준비 취소' : '준비하기';
+  }
+  function toast(t) {
+    $('.mt-t')?.remove(); clearTimeout(note); const e = document.createElement('div'); e.className = 'mt-t'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); note = setTimeout(() => e.remove(), 4500);
+    try { navigator.vibrate?.(120); } catch (x) {}
+  }
+  async function greet(us) { // 새로 들어온 분. 겨루는 중에는 방해하지 않아요
+    const was = (mode === 'wait' || mode === 'final') && recall(); // 연습은 바로 멈추고 대결방으로
+    await meet(us); if (!d || !['wait', 'final', 'rest'].includes(mode)) return;
+    toast((us.length > 2 ? `${plain(us[0])}님과 ${us.length - 1}명이 들어왔어요` : `${us.map(plain).join('님, ')}님이 들어왔어요`) + (was ? '. 연습을 멈추고 대결방으로 돌아왔어요' : ''));
   }
 
   /* 한 판 */
@@ -172,10 +207,11 @@ window.IeumMatch = cfg => {
     if (mine.r !== d.r) {
       const join = mine.r === d.r - 1 + RD && d.i < d.n, old = mine.r !== -1 || mine.a;
       if (join || mine.r !== d.r + RD) { mine = { ...mine, r: join ? d.r : -1, a: '', s: 0, c: 0 }; if (old) tell(); }
-      if (!join && d.i < d.n) { mode = 'rest'; show(`<div class="mt"><h2>이번 판은 쉬어요</h2><p>지금 겨루는 중이에요${d.n > 1 ? ` (${d.i + 1}/${d.n})` : ''}. 끝나면 다음 판을 준비할 수 있어요.</p><ol class="mt-l" id="mtL"></ol><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); return paint(); }
+      if (!join && d.i < d.n) { mode = 'rest'; show(`<div class="mt"><h2>이번 판은 쉬어요</h2><p>지금 겨루는 중이에요${d.n > 1 ? ` (${d.i + 1}/${d.n})` : ''}. 끝나면 다음 판을 준비할 수 있어요.</p><ol class="mt-l" id="mtL"></ol><button class="mt-b" data-m="practice">기다리는 동안 연습하기</button><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); return paint(); }
     }
     else if (d.i && !((d.i - 1) in got(mine.a)) && d.i <= d.n) { mine.a += `${d.i - 1}:0 `; tell(); }
     if (d.i >= d.n) return final();
+    recall(); // 준비한 판이 시작되면 연습은 닫아요
     if (d.i in got(mine.a)) { mode = 'shown'; return reveal(''); }
     if (clock() < 0 && !cfg.ownCount) { mode = 'count'; return show(`<div class="mt" style="margin:auto 0"><h2 style="text-align:center">곧 시작해요</h2><p class="mt-n" id="mtN" role="timer">5</p>${chips()}</div>`); }
     ask();
@@ -200,10 +236,10 @@ window.IeumMatch = cfg => {
 
   function drawWait() {
     show(`<div class="mt"><h2>대결방</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요.'} 준비하기를 누르고 기다리면 방장이 시작해요.</p><div id="mtSet"></div>
-      <div><h3 style="margin-bottom:8px">들어온 분</h3><ul class="mt-l" id="mtW"></ul></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" id="mtGo"></button><button class="mt-b" data-m="share">초대 링크 보내기</button><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); paint();
+      <div><h3 style="margin-bottom:8px">들어온 분</h3><ul class="mt-l" id="mtW"></ul></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" id="mtGo"></button><button class="mt-b" data-m="practice">기다리는 동안 연습하기</button><button class="mt-b" data-m="share">초대 링크 보내기</button><button class="mt-out" data-m="leave">방에서 나가기</button></div>`); paint();
   }
   function final() {
-    mode = 'final'; const l = inPlay(), me = l.find(x => x.u === net.uid), top = l.filter(x => x.s === l[0]?.s);
+    mode = 'final'; recall(); const l = inPlay(), me = l.find(x => x.u === net.uid), top = l.filter(x => x.s === l[0]?.s);
     if (me && Object.keys(me.got).length) window.ieumPlayed?.();
     const t = !me ? '이번 판이 끝났어요' : l.length < 2 ? '혼자 끝까지 남았어요' : top.length > 1 && top.includes(me) ? '비겼어요! 한 판 더?' : top.includes(me) ? '내가 이겼어요!' : `${esc(plain(l[0].u))}님이 이겼어요!`;
     show(`<div class="mt"><h2 role="status">${t}</h2><ol class="mt-l" id="mtE"></ol><div id="mtSet"></div><p class="mt-stat" id="mtS" aria-live="polite"></p><button class="mt-b on" id="mtGo"></button><div class="mt-two"><button class="mt-b" data-m="share">더 부르기</button><button class="mt-b" data-m="leave">나가기</button></div></div>${me && cfg.after?.(d, me.got) || ''}`); paint();
@@ -213,7 +249,7 @@ window.IeumMatch = cfg => {
     drawn = Date.now();
     const put = (s, h) => { const e = $(s); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } };
     if (mode === 'lobby') { if (rooms) put('#mtRooms', list()); return; }
-    if (!d) return;
+    if (!d) return; if (pad) bar();
     if (mode === 'wait' || mode === 'final') {
       const h = here(d), go = $('#mtGo'); put('#mtSet', cfg.room?.(d, host() === net.uid) || ''); put('#mtW', h.map((u, i) => `<li class="${u === net.uid ? 'me' : ''}"><b>${i + 1}</b><span class="w">${who(u)}</span><span>${!awake(d, u) ? '자리 비움' : u === host() ? '방장' : isReady(u) ? '✓ 준비 완료' : '준비 전'}</span></li>`).join('')); put('#mtE', table(true));
       const boss = host() === net.uid, set = isReady(net.uid), ok = others(), end = mode === 'final';
@@ -243,8 +279,8 @@ window.IeumMatch = cfg => {
   }, 150);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && d && Date.now() - pinged > 1e4) tell(); });
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('[data-m]'); if (!b) return; if (/^(new|join|ready|start)$/.test(b.dataset.m)) cfg.tap?.();
-    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave, ready: prep, start, share, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
+    const b = e.target.closest?.('[data-m]'); if (!b || Date.now() < calm) return; if (/^(new|join|ready|start|practice|room)$/.test(b.dataset.m)) cfg.tap?.();
+    ({ lobby: () => lobby(), new: make, join: () => join(b.dataset.id), leave, ready: prep, start, share, practice, room: back, home() { unlist?.(); unlist = null; mode = ''; link = null; history.replaceState(history.state, '', url()); cfg.home(); } })[b.dataset.m]?.();
   });
   return {
     button, chips, answer, live, move, people, clock: () => clock(), get on() { return !!d; }, get room() { return d; },
