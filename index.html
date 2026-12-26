@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=10", cal: "./cal.js?v=14", lounge: "./lounge.js?v=17", sirak: "./sirak.js?v=5", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=10", cal: "./cal.js?v=14", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>

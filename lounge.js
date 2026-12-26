@@ -1,7 +1,7 @@
 // 무대 뒤 수다 (코드에서는 lounge, 라운지): 달과 상관없이 아무 때나 쓰는 자유게시판 (index.html 이 불러요)
 // lounge/{id} = { x: 글, u: 쓴 사람, h: 하트 누른 회원들, at: 쓴 때, ed: 고쳤는지, p: 사진이 있으면 { w 너비, h 높이 }, f: 악보가 있으면 { name, size, n 조각 수 }, c: 신문기사가 있으면 { u 주소, t 제목, s 신문사, i 사진 주소 } }
 // loungePics/{글 id} = { d: 사진, at }, loungeThumbs/{글 id} = { d: 갤러리용 작은 사진, b: 큰 사진 크기, u, at }
-// loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 }, loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at, p: 사진 { w, h }, h: 좋아요 누른 회원들, o: 답글이면 어느 댓글 }
+// loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 } (v2.244부터 새로 올리지는 않아요. 전에 올린 악보를 열고 지우는 데에만 써요), loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at, p: 사진 { w, h }, h: 좋아요 누른 회원들, o: 답글이면 어느 댓글 }
 // loungeComPics/{댓글 id} = { d: 사진, b: 크기, r: 어느 글, u, at }. 이 자리를 읽을 수 있으면(more) 새 규칙이 게시된 것이라 댓글 사진, 좋아요, 답글, 기사 카드를 보여요
 // 글은 계속 쌓이니 조금씩만 읽어요. 댓글은 화면에 나온 글 것만, 사진은 가까이 내려갔을 때만 읽어요
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 입구도 안 보여요
@@ -9,7 +9,7 @@ import { ask } from "./ask.js?v=2"; // 글 쓰는 칸에 날씨와 시간에 맞
 const STEP = 20, FIND = 500;            // 한 번에 보여 주는 글, 검색할 때 살펴보는 글
 const PIC = 1280, PIC_MAX = 150000, THUMB = 320, THUMB_MAX = 25000; // 사진 긴 쪽(픽셀)과 저장 크기(바이트). 보안 규칙에는 200000, 30000 까지로 적혀 있어요
 const OLD = 365 * 864e5;                // 사진은 1년이 지나면 저절로 지워요 (글과 댓글, 악보는 남아요). 보안 규칙의 365일과 같아야 해요
-const FILE_MAX = 5 * 1048576, PIECE = 900000, GAL = 30; // 악보 PDF 크기와 나누어 저장하는 조각 크기, 갤러리에서 한 번에 보여 주는 사진
+const GAL = 30; // 갤러리에서 한 번에 보여 주는 사진
 const PHONE = /Android|iPhone|iPad/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const CALL = 30 * 864e5;                // 나를 부른 댓글은 최근 30일 것에서 찾아요
 // 신문기사로 보이는 주소만 카드로 만들어요. 제목과 사진을 가져오려면 주소를 Microlink 에 보내야 해서, 개인 문서나 대화방 주소는 보내지 않아요
@@ -46,8 +46,8 @@ export function paper(x) {
 export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed, mile }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
-  const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
-  let me = null, posts = null, unPosts = null, lim = STEP, show = STEP, full = false, on = false, tab = "new", find = "", want = null, seen = 0, mine = null, pic = null, pdf = null, armed = null, gal = null, galEnd = null, galN = 0, view = null, unCalls = null, newComs = [], more = false;
+  const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc);
+  let me = null, posts = null, unPosts = null, lim = STEP, show = STEP, full = false, on = false, tab = "new", find = "", want = null, seen = 0, mine = null, pic = null, armed = null, gal = null, galEnd = null, galN = 0, view = null, unCalls = null, newComs = [], more = false;
   const coms = new Map(), subs = new Map(), els = new Map(), pics = new Map(), urls = new Map(), all = new Set(); // 글 id 마다: 댓글, 댓글 듣기, 화면 조각, 사진, 댓글을 다 펼친 글
 
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
@@ -92,12 +92,11 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" data-nl="{l}에 쓸 글" rows="3"></textarea></div>
       <div class="lgnw" aria-live="polite"></div>
       <div class="lgv" hidden><img alt="올릴 사진 미리보기"><button type="button" class="ghost" data-l="nopic">사진 빼기</button></div>
-      <div class="lgd" hidden><span></span><button type="button" class="ghost" data-l="nopdf">악보 빼기</button></div>
-      <div class="row"><button type="button" class="lgic" data-l="pic" aria-label="사진 넣기" title="사진 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3.800 17l4.700-5 4 4 2.500-2.500 5.200 4.500M15.500 7.800a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Z"/></svg></button><button type="button" class="lgic" data-l="pdf" aria-label="악보 넣기" title="악보 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500ZM13.500 3v5.500H19M11.500 16.200V11l3.500-.8M11.500 16.200a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0Z"/></svg></button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기" data-nl="도란도란, {l}에 글 올리기">도란도란</button></div></form>
+      <div class="row"><button type="button" class="lgic" data-l="pic" aria-label="사진 넣기" title="사진 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3.800 17l4.700-5 4 4 2.500-2.500 5.200 4.500M15.500 7.800a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Z"/></svg></button><input type="file" accept="image/*" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기" data-nl="도란도란, {l}에 글 올리기">도란도란</button></div></form>
     <p class="hint lgn" role="status"></p><div class="lgl"></div><button type="button" class="ghost lgm" data-l="more" hidden>글 더 보기</button>
     <div class="lgg"></div><button type="button" class="ghost lgm" data-l="gmore" hidden>사진 더 보기</button>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-l="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-l="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-l="post">글로 가기</button><button type="button" class="pri" data-l="shut">닫기</button></div></div></dialog>`;
-  const form = $("form"), text = $("form textarea"), [file, pdfIn] = root.querySelectorAll("[type=file]"), send = $("form .pri"), list = $(".lgl"), note = $(".lgn"), box = $(".lgs"), zoom = $(".lgz");
+  const form = $("form"), text = $("form textarea"), file = $("form [type=file]"), send = $("form .pri"), list = $(".lgl"), note = $(".lgn"), box = $(".lgs"), zoom = $(".lgz");
   swipe?.(zoom, zoom.querySelector("[data-l=prev]"), zoom.querySelector("[data-l=next]"), zoom.querySelector("img"));
 
   // ----- 읽기 -----
@@ -276,18 +275,11 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     finally { URL.revokeObjectURL(url); }
   }
   function setPic(p) { if (pic) URL.revokeObjectURL(pic.url); pic = p; $(".lgv").hidden = !p; if (p) $(".lgv img").src = p.url; file.value = ""; }
-  function setPdf(f) { pdf = f; const e = form.querySelector(".lgd"); e.hidden = !f; if (f) e.firstElementChild.textContent = `📄 ${f.name} (${size(f.size)})`; pdfIn.value = ""; }
   file.onchange = async () => {
     const f = file.files[0]; if (!f) return;
     send.disabled = true;
     try { setPic(await shrink(f)); } catch (e) { console.warn(e); file.value = ""; say("이 사진은 열 수 없어요. JPG나 PNG 사진으로 골라 주세요."); }
     send.disabled = false;
-  };
-  pdfIn.onchange = () => {
-    const f = pdfIn.files[0]; if (!f) return;
-    if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) { pdfIn.value = ""; return say("악보는 PDF 파일만 올릴 수 있어요."); }
-    if (f.size > FILE_MAX) { pdfIn.value = ""; return say(`파일이 ${size(f.size)}예요. 5MB 이하로 줄여서 올려 주세요.`); }
-    setPdf(f);
   };
   async function readPdf(x, b) {
     b.textContent = "불러오는 중…"; b.disabled = true;
@@ -350,26 +342,20 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
 
   // ----- 쓰기 -----
   form.onsubmit = e => {
-    e.preventDefault(); if (send.disabled) return; if (!text.value.trim() && !pic && !pdf) return text.focus();
+    e.preventDefault(); if (send.disabled) return; if (!text.value.trim() && !pic) return text.focus();
     needName(async () => {
-      const x = text.value.trim(), p = pic, f = pdf, id = doc(POSTS).id, v = { x, u: me, h: [], at: serverTimestamp() }; let n = 0;
+      const x = text.value.trim(), p = pic, id = doc(POSTS).id, v = { x, u: me, h: [], at: serverTimestamp() };
       send.disabled = true; send.textContent = "올리는 중…";
       try {
-        // 악보는 커서 조각으로 나눠 먼저 올리고, 글은 맨 나중에 올려요
-        if (f) {
-          const d = new Uint8Array(await f.arrayBuffer());
-          for (; n * PIECE < d.length; n++) await put(doc(FILES, id + "-" + n), { r: id, u: v.u, d: F.Bytes.fromUint8Array(d.slice(n * PIECE, (n + 1) * PIECE)) });
-          v.f = { name: f.name.slice(-100), size: d.length, n };
-        }
         const c = await getCard(paper(x)); if (c) v.c = c; // 신문기사 카드
         const b = F.writeBatch(db);
         if (p) { v.p = { w: p.w, h: p.h }; b.set(doc(PICS, id), { d: F.Bytes.fromUint8Array(p.d), at: v.at }); b.set(doc(THUMBS, id), { d: F.Bytes.fromUint8Array(p.t), b: p.d.length, u: v.u, at: v.at }); }
         b.set(doc(POSTS, id), v); await commit(b); if (me === v.u) tell("post", id, x);
         // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
-        if (text.value.trim() === x) { text.value = ""; seePaper(); } if (pic === p) setPic(null); if (pdf === f) setPdf(null);
-        if (p || f) stored(); if (me !== v.u) return;
+        if (text.value.trim() === x) { text.value = ""; seePaper(); } if (pic === p) setPic(null);
+        if (p) stored(); if (me !== v.u) return;
         tab = "new"; clearFind(); if (!text.value) ask(text); say(`✓ ${mn("l")}에 올렸어요 · 모두에게 바로 보여요`, true); draw();
-      } catch (er) { fail(er); for (let i = 0; i <= n && f; i++) F.deleteDoc(doc(FILES, id + "-" + i)).catch(() => {}); }
+      } catch (er) { fail(er); }
       finally { send.disabled = false; send.textContent = "도란도란"; }
     });
   };
@@ -422,7 +408,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     }
     if (k === "noto") comTo(a, null);
     if (k === "nocpic") comPic(a, null);
-    if (k === "cpic") room() ? q(".lga [type=file]").click() : say("저장 공간이 얼마 남지 않아서 사진과 악보는 잠시 쉬어요. 글은 그대로 쓸 수 있어요.");
+    if (k === "cpic") room() ? q(".lga [type=file]").click() : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요. 글은 그대로 쓸 수 있어요.");
     if (k === "all") all.add(x.id);
     if (k === "com") { const f = q(".lga"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("[type=text]").focus(); }
     if (k === "edit") { q(".lge").hidden = false; q(".lge textarea").value = x.x; q(".lge textarea").focus(); }
@@ -449,8 +435,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     if (k === "more") { show += STEP; if (full && posts.length < show) grow(find ? lim + FIND : show); draw(); }
     if (k === "tag") { tab = "new"; box.value = b.dataset.t; if (find !== box.value) search(); note.scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (k === "nopic") setPic(null);
-    if (k === "nopdf") setPdf(null);
-    if (k === "pic" || k === "pdf") room() ? (k === "pic" ? file : pdfIn).click() : say("저장 공간이 얼마 남지 않아서 사진과 악보는 잠시 쉬어요. 글은 그대로 쓸 수 있어요.");
+    if (k === "pic") room() ? file.click() : say("저장 공간이 얼마 남지 않아서 사진은 잠시 쉬어요. 글은 그대로 쓸 수 있어요.");
   });
 
   setInterval(() => { if (on && !document.hidden) draw(); }, 6e4);
@@ -465,7 +450,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     start(u) { me = u; seen = 0; try { seen = Number(localStorage.getItem(seenKey())) || 0; } catch (e) {} watch(); watchCalls(); },
     stop() {
       unPosts?.(); unCalls?.(); unCalls = null; newComs = []; more = false; noPick(); set(paperSee, ""); [...subs.keys()].forEach(drop); pics.forEach(p => p.then(URL.revokeObjectURL, () => {})); near.disconnect(); gal?.forEach(g => URL.revokeObjectURL(g.s)); if (zoom.open) zoom.close();
-      me = posts = unPosts = want = armed = mine = gal = galEnd = null; galN++; on = full = swept = false; lim = show = STEP; tab = "new"; pics.clear(); urls.clear(); els.clear(); all.clear(); list.textContent = ""; clearFind(); setPic(null); setPdf(null); text.value = ""; bar.hidden = root.hidden = true;
+      me = posts = unPosts = want = armed = mine = gal = galEnd = null; galN++; on = full = swept = false; lim = show = STEP; tab = "new"; pics.clear(); urls.clear(); els.clear(); all.clear(); list.textContent = ""; clearFind(); setPic(null); text.value = ""; bar.hidden = root.hidden = true;
     },
     // 라운지 화면을 열고 닫을 때 (바깥 render 가 불러요)
     open(v) {
