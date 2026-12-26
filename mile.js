@@ -416,7 +416,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const days = Object.values(M.g).reduce((a, x) => a + x.length, 0), vals = f => Object.values(M[f] || {}).flatMap(x => Object.values(x)), all = l => l.reduce((a, v) => a + v, 0);
     const rest = M.b - all([..."srctqfwj"].flatMap(vals)) - all(Object.values(M.e).map(x => x[1])) - all(Object.values(M.y || {})) - all(M.own.map(x => -x.split(":")[2])) - all((gin || []).filter(x => x.g === 1).map(x => x.n)) + all((gout || []).filter(x => x.g !== 3).map(x => x.n));
     const won = rest - c.gift, fits = days ? Array.from({ length: days + 1 }, (_, i) => i * 10 + (days - i) * c.game).includes(won) : !won;
-    if (fits) { if (days) rows.push([`게임한 날 모두 ${days}일`, won]); if (c.gift) rows.push(["첫 선물", c.gift]); } else rows.push([days ? `첫 선물과 게임한 날 ${days}일` : "첫 선물", rest]);
+    if (fits) { if (days) rows.push([`게임한 날 모두 ${days}일`, won]); if (c.gift) rows.push(["첫 선물", c.gift]); } else rows.push([(days ? `첫 선물과 게임한 날 ${days}일` : "첫 선물") + (won > days * Math.max(50, c.game) ? ", 그 밖에 받은 것" : ""), rest]); // 운영자가 준 기록을 지우면 받은 만큼이 여기에 남아요
     const gifts = giftRows(), li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
     $(".av-eb").innerHTML = `${wishCard(true)}<div class="av-earn">
       ${card("수다에 글 쓰기", c.talk, c.talkMax, "개", count("t", dayOf(Date.now())), `${esc(mn("l"))}에 ${TALK_MIN}자 이상 쓴 글이 하루에 ${c.talkMax}개까지 쌓여요.`, "글 쓰러 가기", "talk", "오늘")}
