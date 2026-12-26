@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=9", cal: "./cal.js?v=14", lounge: "./lounge.js?v=17", sirak: "./sirak.js?v=4", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=10", cal: "./cal.js?v=14", lounge: "./lounge.js?v=17", sirak: "./sirak.js?v=5", bye: "./bye.js?v=12", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -889,10 +889,13 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div id="trash"></div>
   </div></details>
   <details class="adm" id="admMile" hidden><summary><b>🪙 이음마일리지 적립표</b><span id="mlS"></span></summary><form id="mlForm">
-    <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요. 하루 한도를 넘어도 글과 댓글은 더 쓸 수 있고, 0을 적으면 쌓이지 않아요.</p>
+    <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요. 하루 한도를 넘어도 글과 댓글, 악보는 더 올릴 수 있고, 0을 적으면 쌓이지 않아요.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
       <label>수다 글 하나<input type="number" data-r="talk" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="talkMax" min="0" max="31" required></label>
       <label>수다 댓글 하나<input type="number" data-r="reply" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="replyMax" min="0" max="31" required></label>
+      <label>악보 하나<input type="number" data-r="sheet" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="sheetMax" min="0" max="31" required></label>
+      <label>자작시 하나<input type="number" data-r="poem" min="0" max="1000" required></label><label>하루에 몇 편까지<input type="number" data-r="poemMax" min="0" max="31" required></label>
+      <label>악기 신청 한 번<input type="number" data-r="part" min="0" max="1000" required></label><label>하루에 몇 번까지<input type="number" data-r="partMax" min="0" max="31" required></label>
       <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
       <label data-rvm>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label data-rvm>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
       <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
@@ -1039,7 +1042,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.243 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.244 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1203,7 +1206,7 @@ async function start() {
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
-    revs = null; revErr = false; songs = []; allSongs = []; libSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
+    revs = null; revErr = false; songs = []; allSongs = []; libSongs = []; sheets = null; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0; usageText = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
@@ -1733,7 +1736,7 @@ async function start() {
     setHtml($("hoList"), ed.map(d => `<li><span>${dl(d)} <b>${esc(ex[d])}</b></span><button type="button" class="ghost" data-ho="${esc(d)}" style="min-height:40px;color:var(--acc)">빼기</button></li>`).join(""));
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
-    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
+    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 악보 ${c.sheet} · 시 ${c.poem} · 신청 ${c.part} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -1889,7 +1892,11 @@ async function start() {
     if (c === "songs") { if (!s.order) patch.order = order(s); if (s.link == null) patch.link = ""; } // 보안 규칙이 두 칸을 꼭 확인해요
     const ref = doc(db, c, s.id), paid = s.by === me.uid && mile?.paid(c, s.id); // 내 곡으로 받은 마일리지는 함께 빼야 지워져요
     return (paid ? mile.drop(c, s.id, tx => tx.update(ref, patch)) : updateDoc(ref, patch).then(() => 0))
-      .then(n => askUndo(c, s, n)).catch(fail);
+      .then(async n => {
+        // 내 곡 카드를 내가 지우면 거기 올린 내 악보의 마일리지도 빠져요. 되돌리면 다시 쌓여요
+        if (c === "songs" && s.by === me?.uid) for (const f of (sheets || []).filter(f => f.r === s.id && mile?.paid("files", f.id, s.id))) n += await mile.drop("files", f.id, null, s.id).catch(e => { console.warn("sheet", e); return 0; });
+        askUndo(c, s, n);
+      }).catch(fail);
   }
   // 지운 사람에게 잠깐 보이는 되돌리기 단추. 빠졌던 내 마일리지는 곡이 목록에 돌아오면 mile.js 가 다시 줘요
   const UNDO = 10; let undoEnd = () => {};
@@ -2565,7 +2572,7 @@ async function start() {
   });
 
   // 저장 공간 대략 계산: 악보(base64라 1.37배) + 곡 + 대화. Firebase 무료 저장 공간은 1GB
-  let usageT = null;
+  let usageT = null, sheets = null; // sheets: 내가 올린 악보 [{id, r 곡, at}]. 저장 공간을 셀 때 함께 골라 두고 마일리지에 써요
   // 곡을 완전히 지울 때 그 곡의 악보(조각 포함)와 대화도 함께 지워요 (Firestore는 하위 문서를 자동으로 안 지움)
   async function purgeFile(ref, n) {
     for (let i = 0; i < (n || 0); i++) await F.deleteDoc(doc(ref, "chunks", String(i))).catch(() => {});
@@ -2602,6 +2609,7 @@ async function start() {
     if (!me) return;
     const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
+    if (fr.status === "fulfilled") { sheets = fr.value.docs.filter(d => d.data().u === me.uid).map(d => ({ id: d.id, r: d.ref.parent.parent.id, at: d.data().at?.toMillis?.() ?? 0 })); tellMile(); }
     const kept = [...allSongs, ...libSongs, ...trash.songs]; // 악보실에서 바로 올린 것과 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
     let b = kept.length * 700, full = true;
     // 지워진 곡에 남아 있던 악보·대화(고아 문서)는 계산에서 빼고 정리해요
@@ -2757,9 +2765,11 @@ async function start() {
       commit(w).then(() => { ok(k + "에 이름을 저장했어요"); if ([s.by, ...order(s).flatMap(p => s.parts[p] || [])].some(u => u !== me?.uid)) push?.tell("part", note.id, null, s.id); }).catch(fail);
     });
     if (act === "leave") (() => {
-      const w = F.writeBatch(db); w.update(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid));
-      (chatMsgs[s.id] || []).filter(m => m.p === k && m.u === me.uid).slice(0, 100).forEach(m => w.delete(doc(db, "songs", s.id, "chat", m.id))); return commit(w);
-    })().then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
+      // 신청 소식도 함께 지워요. 신청으로 마일리지를 받았으면 같이 빼야 지워져요
+      const mine = (chatMsgs[s.id] || []).filter(m => m.p === k && m.u === me.uid).slice(0, 100), paid = mine.filter(m => mile?.paid("chat", m.id, s.id)), all = w => { w.update(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)); mine.filter(m => !paid.slice(1).includes(m)).forEach(m => w.delete(doc(db, "songs", s.id, "chat", m.id))); return w; };
+      if (!paid.length) return commit(all(F.writeBatch(db))).then(() => 0);
+      return mile.drop("chat", paid[0].id, all, s.id).then(async n => { for (const m of paid.slice(1)) n += await mile.drop("chat", m.id, tx => tx.delete(doc(db, "songs", s.id, "chat", m.id)), s.id); return n; });
+    })().then(n => ok(k + "에서 이름을 뺐어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
     if (act === "chat") openChat(s);
     if (act === "files") openFiles(s);
     render();
@@ -2964,12 +2974,12 @@ async function start() {
     canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when), favs: () => favPics, fav: (id, on) => favPic(id, on),
     changed: () => { paintFav(); usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
-  var srT, sirak = SR && SR.createSirak({ mn, F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
+  var srT, sirak = SR && SR.createSirak({ mile: () => mile, mn, F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ mn, F, db, reviews: REVIEWS, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
-    go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : to === "talk" ? "l" : "1"); } }), mileT;
+    go: to => { if (to === "sheet") return openLib(false); land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : to === "talk" ? "l" : to === "poem" ? "s" : "1"); } }), mileT;
   function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
   // 지금 올라와 있는 내 곡과 글을 알려 주면 아직 안 받은 마일리지를 받아요
   function tellMile() {
@@ -2977,7 +2987,8 @@ async function start() {
     document.querySelectorAll("[data-mile]").forEach(b => b.hidden = !mile.ready()); $("mileN").textContent = mile.balance();
     const at = x => x.at?.toMillis?.() ?? 0, my = (c, l) => l.filter(s => s.by === me.uid && /^\d{4}-\d{2}$/.test(s.m)).map(s => ({ c, id: s.id, at: at(s) }));
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
-    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), ...(lounge?.earns() || { talkOn: false, talks: [], replies: [] }), names });
+    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), ...(lounge?.earns() || { talkOn: false, talks: [], replies: [] }), sheetOn: !!sheets, sheets: (sheets || []).filter(f => allSongs.some(s => s.id === f.r) || libSongs.some(s => s.id === f.r)), ...(sirak?.earns() || { poemOn: false, poems: [] }),
+      joins: allSongs.filter(s => s.by !== me.uid).flatMap(s => (chatMsgs[s.id] || []).filter(m => m.p && m.u === me.uid && m.ts?.toMillis && (s.parts[m.p] || []).includes(me.uid)).map(m => ({ id: m.id, r: s.id, at: m.ts.toMillis() }))), names });
   }
   // ===== 계정 탈퇴 (bye.js) =====
   // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
@@ -3085,11 +3096,11 @@ async function start() {
     }
   });
   async function dropFile(sid, f) {
-    const b = F.writeBatch(db); b.delete(doc(db, "songs", sid, "files", f.id));
-    if (libSongs.some(s => s.id === sid)) b.delete(doc(db, "songs", sid)); // 악보실에서 바로 올린 것은 담아 둔 문서도 함께
-    await b.commit();
+    const lib = libSongs.some(s => s.id === sid), del = b => { b.delete(doc(db, "songs", sid, "files", f.id)); if (lib) b.delete(doc(db, "songs", sid)); return b; }; // 악보실에서 바로 올린 것은 담아 둔 문서도 함께
+    const paid = f.u === me.uid && mile?.paid("files", f.id, sid), left = paid ? await mile.drop("files", f.id, del, sid) : void await del(F.writeBatch(db)).commit(); // 악보로 받은 마일리지는 함께 빼야 지워져요
+    sheets &&= sheets.filter(x => x.id !== f.id);
     for (let i = 0; i < f.n; i++) deleteDoc(doc(db, "songs", sid, "files", f.id, "chunks", String(i))).catch(() => {});
-    ok("악보를 지웠어요"); usageSoon();
+    ok("악보를 지웠어요" + (left ? `. 이음마일리지 ${left}도 사라졌어요` : "")); usageSoon();
   }
   async function pdfOpen(sid, f, o) {
       o.textContent = "불러오는 중…"; o.disabled = true;
