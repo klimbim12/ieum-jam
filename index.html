@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=7", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=10", album: "./album.js?v=7", menu: "./menu.js?v=2", push: "./push.js?v=4" };
+  mile: "./mile.js?v=7", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=11", album: "./album.js?v=7", menu: "./menu.js?v=2", push: "./push.js?v=5" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -268,7 +268,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}.kv dt{color:var(--mute);font-size:14px;line-height:1.7}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}.kv small{display:block;font-weight:400;color:var(--acc)}
-.ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
+.ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir.iw span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
@@ -627,7 +627,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></details>
   <details><summary><b>무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
   <details><summary><b>이음갤러리</b> 구글 드라이브에도 저장해요</summary><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></details>
-  <details id="abPush" hidden><summary><b>휴대폰 알림</b> 켠 분에게만 가요</summary><p>쪽지가 오거나 무대 뒤 수다에서 누가 @로 부르면 알려 줘요. 켠 분에게만 가요.<br>켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣어요. 알림을 끄거나 로그아웃하거나 탈퇴하면 기기 번호를 지워요.</p></details>
+  <details id="abPush" hidden><summary><b>휴대폰 알림</b> 켠 분에게만 가요</summary><p>쪽지가 오거나, 무대 뒤 수다에서 누가 @로 부르거나, 내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청하면 알려 줘요. 켠 분에게만 가요.<br>켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣고, 파트 신청이면 곡과 파트 이름도 넣어요. 알림을 끄거나 로그아웃하거나 탈퇴하면 기기 번호를 지워요.</p></details>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -1037,7 +1037,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.237 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.238 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1815,14 +1815,28 @@ async function start() {
   const readKey = () => "om-read-" + me.uid;
   const readMap = () => { try { return JSON.parse(localStorage.getItem(readKey())) || {}; } catch (e) { return {}; } };
   const markRead = id => { if (!me) return; const r = readMap(); r[id] = Date.now(); try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
-  const unread = id => { const t = readMap()[id] || 0; return (chatMsgs[id] || []).filter(m => m.u !== me.uid && (m.ts?.toMillis?.() ?? Date.now()) > t).length; };
+  const unread = id => { const t = readMap()[id] || 0; return (chatMsgs[id] || []).filter(m => !m.p && m.u !== me.uid && (m.ts?.toMillis?.() ?? Date.now()) > t).length; };
   var fileSubs = {}, fileList = {};
   function stopChats() { for (const k in chatSubs) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; } for (const k in fileSubs) { fileSubs[k](); delete fileSubs[k]; delete fileList[k]; } }
+  // 파트 신청은 곡 대화방 자리(songs/{곡}/chat)에 { u 신청한 회원, x 글, p 파트, ts } 로 함께 적어요. 대화방에는 보이지 않고 종에만 나와요
+  const inSong = (s, u) => s.by === u || order(s).some(k => (s.parts[k] || []).includes(u));
+  const mySongs = () => allSongs.filter(s => s.m >= defMonth() && inSong(s, me.uid)); // 내가 올렸거나 신청한, 아직 안 끝난 곡
+  const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c < 0 || c > 11171 ? "을(를)" : c % 28 ? "을" : "를"); };
+  const partText = (n, s, k) => `${n}님이 ${s.t}-${s.a}에 ${eul(k)} 신청하셨습니다.`;
+  // 내 곡에 다른 분이 신청한 것, 새것부터. 이름을 뺀 분과 내가 신청하기 전에 있던 신청은 빼요
+  function partNews() {
+    const t = m => m.ts?.toMillis?.() ?? Date.now();
+    return mySongs().flatMap(s => {
+      const l = (chatMsgs[s.id] || []).filter(m => m.p && (s.parts[m.p] || []).includes(m.u)), mine = l.filter(m => m.u === me.uid).map(t);
+      const from = s.by === me.uid || !mine.length ? 0 : Math.min(...mine);
+      return l.filter(m => m.u !== me.uid && names[m.u] && t(m) > from && Date.now() - t(m) < 30 * 864e5).map(m => ({ s, u: m.u, p: m.p, at: t(m) }));
+    }).sort((a, b) => b.at - a.at);
+  }
   function syncChats() {
-    const ids = new Set(songs.map(s => s.id));
-    for (const k in chatSubs) if (!ids.has(k)) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; }
-    ids.forEach(id => { if (!chatSubs[id]) chatSubs[id] = onSnapshot(collection(db, "songs", id, "chat"), snap => {
-      chatMsgs[id] = snap.docs.map(d => d.data());
+    const ids = new Set(songs.map(s => s.id)), talks = new Set([...ids, ...mySongs().map(s => s.id)]); // 내 곡은 다른 달을 보고 있어도 들어요
+    for (const k in chatSubs) if (!talks.has(k)) { chatSubs[k](); delete chatSubs[k]; delete chatMsgs[k]; }
+    talks.forEach(id => { if (!chatSubs[id]) chatSubs[id] = onSnapshot(collection(db, "songs", id, "chat"), snap => {
+      chatMsgs[id] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       if (chatId === id) markRead(id);
       render();
     }, () => {}); });
@@ -2717,8 +2731,15 @@ async function start() {
       return;
     }
     armed = null;
-    if (act === "join") needName(() => updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)).then(() => ok(k + "에 이름을 저장했어요")).catch(fail));
-    if (act === "leave") updateDoc(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid)).then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
+    if (act === "join") needName(() => {
+      const w = F.writeBatch(db), note = doc(collection(db, "songs", s.id, "chat")); // 이름과 신청 소식을 한꺼번에 저장해요
+      w.update(doc(db, "songs", s.id), new FieldPath("parts", k), arrayUnion(me.uid)); w.set(note, { u: me.uid, x: eul(k) + " 신청했어요", p: k, ts: serverTimestamp() });
+      commit(w).then(() => { ok(k + "에 이름을 저장했어요"); if ([s.by, ...order(s).flatMap(p => s.parts[p] || [])].some(u => u !== me?.uid)) push?.tell("part", note.id, null, s.id); }).catch(fail);
+    });
+    if (act === "leave") (() => {
+      const w = F.writeBatch(db); w.update(doc(db, "songs", s.id), new FieldPath("parts", k), arrayRemove(me.uid));
+      (chatMsgs[s.id] || []).filter(m => m.p === k && m.u === me.uid).slice(0, 100).forEach(m => w.delete(doc(db, "songs", s.id, "chat", m.id))); return commit(w);
+    })().then(() => ok(k + "에서 이름을 뺐어요")).catch(fail);
     if (act === "chat") openChat(s);
     if (act === "files") openFiles(s);
     render();
@@ -2759,7 +2780,9 @@ async function start() {
   // 고른 글이나 곡이 있는 달과 자리로 가요 (나의 기록, 찾기)
   function goItem(e) {
     const b = e.target.closest("[data-go-p]"); if (!b) return;
-    const { goP, m, id } = b.dataset; b.closest("dialog")?.close();
+    b.closest("dialog")?.close(); goTo(b.dataset);
+  }
+  function goTo({ goP, m, id }) {
     if (goP === "l") { goPart("l"); return lounge.go(id); }
     if (goP === "s") { land("s"); return sirak.go(id, "day" in b.dataset); }
     if (goP === "n") return openNb(id);
@@ -2871,10 +2894,10 @@ async function start() {
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
     // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
-    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [], wl = admin ? waits().map(u => [u, joins[u]]) : []; // wl: 승인을 기다리는 분
+    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [], wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = partNews(); // wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청
     if (!dock) {
       // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
-      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...wl.map(x => x[1])].map(x => ms(x.at)));
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...pn, ...wl.map(x => x[1])].map(x => ms(x.at)));
       // 종은 빨간 점만. 안 읽은 쪽지 수는 옆의 종이비행기에 나와요
       if (bell) bellAt(last); const on = last > bellSeen;
       $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
@@ -2889,7 +2912,7 @@ async function start() {
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     const seek = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
-    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
+    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...pn.slice(0, 8).map(x => row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"')), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
@@ -2944,16 +2967,16 @@ async function start() {
   var push = !PU || !PUSH_URL ? null : PU.createPush({ url: PUSH_URL, app, auth, sdk: FB + "messaging.js", standalone, dlg: $("pushDlg"), say: alertBox,
     changed: () => { const on = push?.isOn(); $("pushBtn").hidden = $("abPush").hidden = false; $("pushN").textContent = on ? "켜짐" : "꺼짐"; $("bellPush").hidden = !!on; } });
   $("bellPush").onclick = () => { $("bellDlg").close(); push.open(); };
-  // 알림을 눌러서 왔을 때. 이음이 아직 열리는 중이면 그 화면이 준비될 때까지 기다려요. k: note 쪽지, call 나를 부른 글, join 가입 신청(운영자)
+  // 알림을 눌러서 왔을 때. 이음이 아직 열리는 중이면 그 화면이 준비될 때까지 기다려요. k: note 쪽지, call 나를 부른 글, join 가입 신청(운영자), part 내 희망곡의 파트 신청
   const openWait = () => { if (waits().length === 1) return openWant(waits()[0]); $("admBtn").onclick(); $("admJoin").open = true; $("admJoin").scrollIntoView(); };
   let goT; function pushGo(k, id) {
-    clearInterval(goT); if (!["note", "call", "join"].includes(k)) return; const end = Date.now() + 3e4;
+    clearInterval(goT); if (!["note", "call", "join", "part"].includes(k)) return; const end = Date.now() + 3e4;
     goT = setInterval(() => {
       if (Date.now() > end) return clearInterval(goT);
-      if (!me || !gotNames || splashOn() || !(k === "join" ? admin && joins : k === "note" ? noteOn : lounge?.ready())) return; clearInterval(goT);
+      if (!me || !gotNames || splashOn() || !(k === "join" ? admin && joins : k === "note" ? noteOn : k === "part" ? loaded && !lgFirst : lounge?.ready())) return; clearInterval(goT);
       if (["noteWr", "nameDlg", "aboutDlg", "byeDlg"].some(i => $(i).open)) return; // 쓰던 쪽지나 꼭 봐야 하는 창은 닫지 않아요
       document.querySelectorAll("dialog[open]").forEach(d => d.close());
-      if (k === "join") return openWait(); if (k === "note") return openNotes(); goPart("l"); lounge.go(id);
+      if (k === "join") return openWait(); if (k === "note") return openNotes(); if (k === "part") { const s = allSongs.find(x => x.id === id); return s ? goTo({ goP: "2", m: s.m, id }) : land("2"); } goPart("l"); lounge.go(id);
     }, 200);
   }
   if (push) {
@@ -3190,8 +3213,9 @@ async function start() {
     $("msgs").innerHTML = '<p class="hint">불러오는 중…</p>';
     if (unChat) unChat();
     unChat = onSnapshot(query(collection(db, "songs", s.id, "chat"), orderBy("ts"), limit(300)), snap => {
-      $("msgs").innerHTML = snap.empty ? '<p class="hint">아직 대화가 없어요. 서로 단체방에서 소통해요💬</p>'
-        : snap.docs.map(d => { const m = d.data(), can = m.u === me.uid || admin; return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}${can ? ` <button class="mdel" data-mid="${esc(d.id)}" aria-label="이 글 지우기">지우기</button>` : ""}</small>${esc(m.x)}</div>`; }).join("");
+      const talk = snap.docs.filter(d => !d.data().p); // 파트 신청은 종에만
+      $("msgs").innerHTML = !talk.length ? '<p class="hint">아직 대화가 없어요. 서로 단체방에서 소통해요💬</p>'
+        : talk.map(d => { const m = d.data(), can = m.u === me.uid || admin; return `<div class="m${m.u === me.uid ? " mine" : ""}"><small>${esc(nm(m.u))} · ${hm(m.ts)}${can ? ` <button class="mdel" data-mid="${esc(d.id)}" aria-label="이 글 지우기">지우기</button>` : ""}</small>${esc(m.x)}</div>`; }).join("");
       $("msgs").scrollTop = 1e6;
     });
     $("chatDlg").showModal();
@@ -3248,7 +3272,7 @@ try { localStorage.removeItem("om-zoom"); } catch (e) {}
 <script>
 // 홈 화면 앱(PWA): 서비스 워커 등록 + "📲 앱 설치" 버튼
 {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=5").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=6").catch(() => {});
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const btn = document.getElementById("installBtn"), dlg = document.getElementById("installDlg"), body = document.getElementById("installBody");
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

@@ -1,4 +1,4 @@
-// 휴대폰 알림 (index.html 이 불러요). 이음을 닫아 두어도 쪽지가 오거나 누가 나를 부르면 휴대폰에 알려 줘요
+// 휴대폰 알림 (index.html 이 불러요). 이음을 닫아 두어도 쪽지가 오거나, 누가 나를 부르거나, 내 희망곡에 파트를 신청하면 휴대폰에 알려 줘요
 // 보내는 일은 이음 주인의 구글 계정에 있는 프로그램(Apps Script)이 해요. 그 프로그램이 로그인한 본인인지, 정말 방금 쓴 글인지 다시 확인해요
 // 알림을 켠 기기의 번호는 그 프로그램 안에만 저장하고, 이음 저장소(Firestore)에는 적지 않아요. 알림에는 쪽지나 글의 내용을 넣지 않아요
 // 알림의 말과 눌렀을 때 가는 곳은 sw.js 에 있어요
@@ -52,8 +52,8 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     else { body = p("이음을 닫아 두어도 이 기기로 알려 드려요."); btns = btn("on", busy ? "켜는 중…" : "알림 켜기", "pri"); }
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
-      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>무대 뒤 수다에서 누가 @로 나를 불렀을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
-      ${p("알림에는 보낸 분의 닉네임만 나오고 내용은 나오지 않아요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
+      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>무대 뒤 수다에서 누가 @로 나를 불렀을 때</li><li>내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청했을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
+      ${p("알림에는 보낸 분의 닉네임만 나오고 쪽지나 글의 내용은 나오지 않아요. 파트 신청은 곡과 파트 이름도 나와요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
       <p class="warn" role="status" style="margin:0"${msg ? "" : " hidden"}>${msg}</p>
       <div class="row"><button type="button" class="ghost" data-close>닫기</button>${btns}</div></div>`;
   }
@@ -89,8 +89,8 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     admin(v) { if (admin === v) return; admin = v; if (isOn()) renew(); }, // 운영자는 가입 신청도 알려요. 프로그램이 정말 운영자인지 다시 확인해요
     want() { ask("want").catch(e => console.warn("push", e)); }, // 방금 가입을 신청했다고 운영자에게 알려요. 아직 회원이 아닌 분이 불러요
     blocks(l) { blocks = [...l].sort().slice(0, 100); if (isOn()) renew(); },
-    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글. to: 부른 회원들 (쪽지는 프로그램이 받는 사람을 직접 읽어요)
-    tell(k, id, to) { ask("tell", { k, id, ...(to && { to }) }).catch(e => console.warn("push", e)); },
+    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글, part 파트 신청(s: 곡). to: 부른 회원들 (쪽지와 파트 신청은 프로그램이 받는 사람을 직접 읽어요)
+    tell(k, id, to, s) { ask("tell", { k, id, ...(to && { to }), ...(s && { s }) }).catch(e => console.warn("push", e)); },
     // 로그아웃 전에: 다음에 이 기기를 쓰는 분에게 내 알림이 가지 않게 해요. 인터넷이 느려도 3초만 기다려요
     async out() { if (read()) await within(quit(), 3000).catch(() => {}); },
     gone() { quit("gone").catch(() => {}); if (!read()) ask("gone").catch(() => {}); } // 계정 탈퇴: 다른 기기에 켜 둔 것까지
