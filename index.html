@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=14", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=14", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=1" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -290,7 +290,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
 #p1Main{width:100%;max-width:760px}@media(max-width:1059px){#p1Main{margin-inline:auto}}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
-.p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}.p1top .cheergo{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none;background:none;color:inherit;border:2px solid currentColor}.cheergo+.showgo{margin-left:0}.ph .cheergo{display:none}
+.p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
 .showbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 18px}
@@ -559,6 +559,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     </form>
     <button type="button" class="ghost" id="joinOut" style="margin-top:14px" hidden>다른 구글 계정으로 들어가기</button>
   </div>
+  <!-- 뒤풀이 조사: 답을 받는 동안 화면 맨 위에서 물어봐요. 속은 survey.js 가 채워요 -->
+  <section id="svC" aria-label="뒤풀이 조사" data-nl="{v}" hidden></section>
   <div class="bar" id="tabs" hidden>
     <button class="tab" data-f="all" aria-pressed="true">전체</button>
     <button class="tab" data-f="open" aria-pressed="false">모집 중</button>
@@ -570,7 +572,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><a class="showgo cheergo" href="cheer.html?screen">응원 큰 화면</a><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
       <div id="p1List"></div>
     </div>
   </section>
@@ -623,7 +625,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <section id="abJoin" hidden><h3>가입</h3><p>초대 링크로 오면 바로 들어와요. 그냥 오면 운영자가 가입 신청을 확인하고 승인해요.</p></section>
   <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 마일리지 선물 기록, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름<span id="abTmUse" hidden>과 팀 이름</span>은 회원인지 확인하려고 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름<span id="abTmSee" hidden>과 팀 이름</span>은 본인과 운영자만 볼 수 있어요.</span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abSv" hidden> <span data-nm="v">뒤풀이 조사</span>에 답하면 답과 고른 팀 이름이 회원 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름<span id="abTmSee" hidden>과 팀 이름</span>은 본인과 운영자만 볼 수 있어요.</span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.<br>운영자가 가입을 거절하거나 내보낸 계정은 다시 들어오지 못하게 닉네임과 날짜를 남겨요.</p></details>
   <details><summary><b data-nm="l">무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
@@ -638,10 +640,10 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <div id="side"></div>
 <button type="button" class="edge" id="edgeL" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="edge" id="edgeR" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button><button type="button" class="mnt" data-mn="v" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h10v12H5ZM15 11h2.500a2 2 0 0 1 2 2v2.500a2 2 0 0 1-2 2H15M5 8a2.500 2.500 0 0 1 1-4.500 3.500 3.500 0 0 1 6.500 0A2.500 2.500 0 0 1 15 8M8.500 11.500v5M11.500 11.500v5"/></svg>뒤풀이 조사</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" data-k="om" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
   <!-- 공연 때 쓰는 것들. "응원석"은 엘비나가 우선 정한 이름이에요 -->
-  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="cheer" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM10 13v8h4v-8M3.500 5l1.500 1M20.500 5 19 6M3 10h1.500M19.500 10H21"/></svg>응원석</button></h3><a data-k="stick" href="cheer.html">응원봉</a><a data-k="board" href="board.html">응원 전광판</a></section>
+  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="cheer" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3ZM8 20h8M12 16v4M7 9h6M7 12h10"/></svg>응원석</button></h3><a data-k="board" href="board.html">응원 전광판</a></section>
   <section class="mng" data-in><button type="button" class="mnt" data-mn="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>무대 뒤 수다<em id="mnL"></em></button><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음유튜브</a></section>
   <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
@@ -1061,7 +1063,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.270 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.271 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1114,9 +1116,9 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU, SV] = await Promise.all([
     import(MODS.app), import(MODS.auth), import(MODS.store),
-    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
+    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push", "survey"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1221,7 +1223,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
@@ -1408,7 +1410,7 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
+    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); lgWait();
     Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); askFill(); }, () => {});
     F.getDoc(doc(db, "settings", "joinAsk")).then(d => { if (me === u) $("abJoin").hidden = !d.data()?.q?.includes(INVQ); }, () => {}); // 이용 안내의 "가입": 승인 방식을 켠 뒤에만 보여요
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
@@ -2757,7 +2759,7 @@ async function start() {
     drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
-    drawMenu(); $("markBtn").hidden = !sirak?.ready();
+    drawMenu(); survey?.draw(); $("markBtn").hidden = !sirak?.ready();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -2943,7 +2945,7 @@ async function start() {
   $("noteTop").onclick = () => { meOpen(false); openNotes(); };
   // ===== 전체 메뉴 (세 줄 단추) =====
   const mnGo = { 1: () => land("1"), 2: () => land("2"), r: () => land("r"), cal: () => cal.open(month), l: () => { land("l"); $("lgT").focus({ preventScroll: true }); }, n: () => land("n"), about: () => $("aboutBtn").click(),
-    g: () => land("g"), s: () => land("s"), a: () => land("a") };
+    g: () => land("g"), s: () => land("s"), a: () => land("a"), v: () => survey.open() };
   const nav = document.querySelector(".mnb"), wide = () => innerWidth >= 1180;
   var menu = MN && MN.makeMenu({ nav, box: $("meL"), note: $("meN"), esc, fail, tell: () => ok("메뉴를 바꿨어요"), save: v => v ? setDoc(doc(db, "months", "menu"), { menu: v }) : deleteDoc(doc(db, "months", "menu")) });
   $("meBtn2").onclick = () => { if (!admin) return; $("meDlg").showModal(); menu.draw(); $("meDlg").scrollTop = 0; };
@@ -2975,7 +2977,7 @@ async function start() {
     setPhone(); menu?.show(menuSet, !!me); if (syncNames() && me) setTimeout(render); // 이름이 바뀌면 다시 그려서 이름을 적은 곳을 모두 맞춰요
     const dock = !!me && wide() && !PAD; // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
-    const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
+    $("abSv").hidden = !survey?.ready(); const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready(), v: !!survey?.ready() };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
@@ -3024,10 +3026,10 @@ async function start() {
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
     // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
-    const mail = newsLeft("mail", noteOn ? notesIn.filter(x => !x.r) : []), calls = newsLeft("calls", lounge?.ready() && lounge.alerts?.() || []), wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = newsLeft("pn", partNews()), gf = newsLeft("gf", mile?.alerts() || []); // gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청
+    const mail = newsLeft("mail", noteOn ? notesIn.filter(x => !x.r) : []), calls = newsLeft("calls", lounge?.ready() && lounge.alerts?.() || []), wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = newsLeft("pn", partNews()), gf = newsLeft("gf", mile?.alerts() || []), sv = survey?.wait(); // gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청
     if (!dock) {
       // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
-      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...pn, ...gf, ...wl.map(x => x[1])].map(x => ms(x.at)));
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...pn, ...gf, ...(sv ? [sv] : []), ...wl.map(x => x[1])].map(x => ms(x.at)));
       // 종은 빨간 점만. 안 읽은 쪽지 수는 옆의 종이비행기에 나와요
       if (bell) bellAt(last); const on = last > bellSeen;
       $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
@@ -3044,7 +3046,7 @@ async function start() {
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
     const nx = (x, r) => x.nk ? `<div class="nw">${r}<button type="button" class="nx" data-nx="${esc(x.nk)}" aria-label="이 소식 지우기" title="지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>` : r;
     newsKeys = [...mail, ...gf, ...pn, ...calls].map(x => x.nk).filter(Boolean);
-    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
+    const h = sec("mail", "나에게 온 소식", [...(sv ? [row("data-sv", `🍻 ${sv.x}, 오시나요? 답해 주세요`, ago(sv.at)).replace('"ir"', '"ir iw"')] : []), ...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
@@ -3057,7 +3059,7 @@ async function start() {
     const x = e.target.closest("[data-nx],[data-nxa]"); if (x) return newsDrop("nxa" in x.dataset ? newsKeys : [x.dataset.nx]);
     const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
     if (b?.dataset.want) return openWant(b.dataset.want); // 종 위에 떠서, 닫으면 다시 종이 보여요
-    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes(); if ("gift" in b.dataset) return mile.open("earn"); if ("joins" in b.dataset) return openWait();
+    if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes(); if ("gift" in b.dataset) return mile.open("earn"); if ("sv" in b.dataset) return survey.open(); if ("joins" in b.dataset) return openWait();
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
@@ -3093,6 +3095,13 @@ async function start() {
     mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), ...(lounge?.earns() || { talkOn: false, talks: [], replies: [] }), sheetOn: !!sheets, sheets: (sheets || []).filter(f => allSongs.some(s => s.id === f.r) || libSongs.some(s => s.id === f.r)), ...(sirak?.earns() || { poemOn: false, poems: [] }),
       joins: allSongs.filter(s => s.by !== me.uid).flatMap(s => (chatMsgs[s.id] || []).filter(m => m.p && m.u === me.uid && m.ts?.toMillis && (s.parts[m.p] || []).includes(me.uid)).map(m => ({ id: m.id, r: s.id, at: m.ts.toMillis() }))), birth: cal?.myBirth(), names });
   }
+  // ===== 뒤풀이 조사 (survey.js) =====
+  // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 팀은 운영자만 읽을 수 있어요
+  const teamList = m => (m || "").split(", ").filter(x => x && x !== "없음");
+  var svT, survey = SV && SV.createSurvey({ mn, F, db, card: $("svC"), esc, track, say: alertBox, nm, names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
+    myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), shows: () => gotNames && !lgFirst && ["1", "2", "l"].includes(part),
+    omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
+    changed: () => { clearTimeout(svT); svT = setTimeout(render, 50); } });
   // ===== 계정 탈퇴 (bye.js) =====
   // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
   var left, bye = BY && BY.createBye({ mn, F, A, auth, db, dlg: $("byeDlg"), esc, track, standalone, purgeSong, now: () => defMonth(), owner: () => owner,
@@ -3101,16 +3110,16 @@ async function start() {
   var push = !PU || !PUSH_URL ? null : PU.createPush({ mn: k => esc(mn(k)), url: PUSH_URL, app, auth, sdk: FB + "messaging.js", standalone, dlg: $("pushDlg"), say: alertBox,
     changed: () => { const on = push?.isOn(); $("pushBtn").hidden = $("abPush").hidden = false; $("pushN").textContent = on ? "켜짐" : "꺼짐"; $("bellPush").hidden = !!on; } });
   $("bellPush").onclick = () => { $("bellDlg").close(); push.open(); };
-  // 알림을 눌러서 왔을 때. 이음이 아직 열리는 중이면 그 화면이 준비될 때까지 기다려요. k: note 쪽지, call 나를 부른 글, join 가입 신청(운영자), part 내 희망곡의 파트 신청
+  // 알림을 눌러서 왔을 때. 이음이 아직 열리는 중이면 그 화면이 준비될 때까지 기다려요. k: note 쪽지, call 나를 부른 글, join 가입 신청(운영자), part 내 희망곡의 파트 신청, survey 뒤풀이 조사(단톡방에 붙인 링크)
   const openWait = () => { if (waits().length === 1) return openWant(waits()[0]); $("admBtn").onclick(); $("admJoin").open = true; $("admJoin").scrollIntoView(); };
   let goT; function pushGo(k, id) {
-    clearInterval(goT); if (!["note", "call", "join", "part"].includes(k)) return; const end = Date.now() + 3e4;
+    clearInterval(goT); if (!["note", "call", "join", "part", "survey"].includes(k)) return; const end = Date.now() + 3e4;
     goT = setInterval(() => {
       if (Date.now() > end) return clearInterval(goT);
-      if (!me || !gotNames || splashOn() || $("fillDlg").open || !(k === "join" ? admin && joins : k === "note" ? noteOn : k === "part" ? loaded && !lgFirst : lounge?.ready())) return; clearInterval(goT);
+      if (!me || !gotNames || splashOn() || $("fillDlg").open || !(k === "join" ? admin && joins : k === "note" ? noteOn : k === "part" ? loaded && !lgFirst : k === "survey" ? survey?.ready() : lounge?.ready())) return; clearInterval(goT);
       if (["noteWr", "nameDlg", "aboutDlg", "byeDlg"].some(i => $(i).open)) return; // 쓰던 쪽지나 꼭 봐야 하는 창은 닫지 않아요
       document.querySelectorAll("dialog[open]").forEach(d => d.close());
-      if (k === "join") return openWait(); if (k === "note") return openNotes(); if (k === "part") { const s = allSongs.find(x => x.id === id); return s ? goTo({ goP: "2", m: s.m, id }) : land("2"); } goPart("l"); lounge.go(id);
+      if (k === "survey") return survey.open(); if (k === "join") return openWait(); if (k === "note") return openNotes(); if (k === "part") { const s = allSongs.find(x => x.id === id); return s ? goTo({ goP: "2", m: s.m, id }) : land("2"); } goPart("l"); lounge.go(id);
     }, 200);
   }
   if (push) {
