@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=15", lounge: "./lounge.js?v=19", sirak: "./sirak.js?v=5", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=16", lounge: "./lounge.js?v=20", sirak: "./sirak.js?v=6", bye: "./bye.js?v=13", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -187,7 +187,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .rvk{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .rvk button{min-height:44px;padding:0;font-size:26px;line-height:1;border-radius:10px}.rvk button[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
 .rcs{list-style:none;margin:10px 0 0;padding:4px 0 0;border-top:1px solid var(--line)}.rcs li{padding:8px 0 0 12px}.rcs .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rcs .who b{font-size:14px}
-.rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .who button{margin-left:auto}
+.rcs p{margin:2px 0 0;font-size:15px}.rcs button{min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}.rcs .ced{margin-left:auto;white-space:nowrap}.rcs .ced button{padding:0 8px}.rcs p small{color:var(--mute);font-size:13px}
 .rcr{display:flex;flex-wrap:wrap;margin-left:-10px}.rcr button{min-height:40px}.rcr [aria-pressed=true]{color:var(--acc);font-weight:700}.rcs .rvk{margin:2px 0 6px}.rcs .rvk button{min-height:44px;padding:0;font-size:26px}
 #rcEdit textarea{min-height:90px;resize:vertical;line-height:1.6}#rcQ{margin:0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 /* 라운지: 입구(#lgBar)는 달마다 바뀌는 그림 위 하늘 자리, 화면(#lg)은 lounge.js 가 그려요 */
@@ -275,7 +275,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
 .nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
-.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{margin-bottom:12px;display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
+.nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb>img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{margin-bottom:12px;display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
 :is(#info,#bellL) .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}:is(#info,#bellL) [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
@@ -792,6 +792,12 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri">저장</button></div>
 </form></dialog>
 
+<dialog id="cmDlg" aria-labelledby="cmH"><form class="dl" id="cmEdit">
+  <h2 id="cmH">댓글 고치기</h2>
+  <textarea id="cmX" maxlength="300" aria-label="댓글"></textarea>
+  <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="cmSend">저장</button></div>
+</form></dialog>
+
 <dialog id="rcDlg"><form class="dl" id="rcEdit">
   <h2 id="rcH">댓글 달기</h2>
   <p id="rcQ"></p>
@@ -1053,7 +1059,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.255 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.256 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1216,7 +1222,7 @@ async function start() {
     stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
-    unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
+    unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; libSongs = []; sheets = null; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
     meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0; usageText = "";
@@ -1456,14 +1462,16 @@ async function start() {
     unOldN = unOldN || onSnapshot(doc(db, "settings", "notice"), d => { oldNotice = d.exists() ? { ...row(d), id: "" } : null; drawNotice(); drawAdmin(); }, () => { unOldN = null; });
     unNCom = unNCom || onSnapshot(query(collection(db, "noticeComments"), orderBy("at")), s => { nComs = s.docs.map(d => ({ id: d.id, ...d.data() })); drawBoard(); }, () => { unNCom = nComs = null; drawBoard(); });
     // 새 규칙에서만 읽히는 빈 자리예요. 읽히면 댓글의 반응과 답글도 보여요
-    if (nMore === undefined) { nMore = false; F.getDocs(query(collection(db, "noticeComments", "v2", "on"), F.limit(1))).then(() => { nMore = true; drawBoard(); }).catch(() => {}); }
+    if (nMore === undefined) { nMore = false; F.getDocs(query(collection(db, "noticeComments", "v2", "on"), F.limit(1))).then(() => { nMore = true; drawBoard(); }).catch(() => {});
+      // 이 자리는 댓글 고치기까지 되는 규칙에서만 읽혀요. 읽히면 공지, 수다, 시, 생일 축하의 내 댓글에 "수정"이 보여요
+      F.getDocs(query(collection(db, "noticeComments", "v3", "fix"), F.limit(1))).then(() => { fixOn = true; render(); drawBoard(); }).catch(() => {}); }
     let was = null; // 운영자가 되거나 빠지면 새로고침하지 않아도 바로 바뀌어요
     unMine = unMine || onSnapshot(doc(db, "admins", me.uid), d => { if (was !== null && was !== d.exists()) checkAdmin(); was = d.exists(); }, () => { unMine = null; });
   }
   // 공지는 모두 게시판에 남고, 시작(s)과 끝(e) 사이에는 배너로도 보여요. 둘 다 없으면 내릴 때까지, off 면 게시판에만 있어요
   // x 제목, b 내용, l 링크, n 링크 단추 글, k 배너 윗줄, h 노란 줄을 칠 말, c 배너 색, t 작은 사진. 큰 사진은 noticePics/{같은 id}
-  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at, rx 댓글에 한 반응, o 답글이면 어느 댓글(한 단계만) }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
-  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick, nMore; // ntEdit: 고치는 중인 공지의 id, nbPick: 반응을 고르는 중인 공지나 댓글의 id
+  // rx 반응 { 회원: [그림들, ♥ 도 여기] }. 댓글은 noticeComments/{id} = { r 어느 공지, u 쓴 사람, x 글, at, rx 댓글에 한 반응, o 답글이면 어느 댓글(한 단계만), ed 고쳤는지 }. 보안 규칙을 게시하기 전에는 댓글이 읽히지 않아서(nComs 없음) 반응도 댓글도 안 보여요
+  let noticeT = null, ntEdit = null, ntPic; const nbOpen = new Set(); let nbArmed = null; var nComs, unNCom, nbPick, nMore, fixOn = false, cmFor = null; // fixOn: 댓글을 고칠 수 있는 규칙인지, cmFor: 고치는 중인 댓글, ntEdit: 고치는 중인 공지의 id, nbPick: 반응을 고르는 중인 공지나 댓글의 id
   const allNotices = () => [...(notices || []), ...(oldNotice ? [oldNotice] : [])].sort((a, b) => b.top - a.top || b.at - a.at);
   const noticeRef = id => id ? doc(db, "notices", id) : doc(db, "settings", "notice");
   const noticeAt = (n, now = Date.now()) => n.off ? "over" : n.e && now >= n.e ? "over" : now < n.s ? "soon" : "on";
@@ -1563,6 +1571,7 @@ async function start() {
       if (act === "more") rcAll.add(n.id);
       if (act === "com") needName(() => askCom(n.id, n.x));
       if (act === "reply" && c) needName(() => askCom(n.id, `${nm(c.u)}: ${c.x}`, c));
+      if (act === "cedit" && c) fixCom(doc(db, "noticeComments", c.id), c.x);
       if (act === "cdel" && c) { if (was !== c.id) rcArmed = c.id; else deleteDoc(doc(db, "noticeComments", c.id)).then(() => ok("댓글을 지웠어요")).catch(ntFail); }
       return drawBoard();
     }
@@ -2434,7 +2443,7 @@ async function start() {
     const all = [...m.values()], id = esc(r.id); let i = 0, cut = 0;
     if (l.length > 5 && !rcAll.has(r.id)) { let n = 0; i = all.length; while (i && n < 3) { const t = all[--i]; n += t.reps.length + (t.top ? 1 : 0); } cut = l.length - n; }
     const one = (c, rep, top) => { const cid = esc(c.id), pick = deep && nbPick === c.id;
-      return `<li${rep ? ' class="rep"' : ""}><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${cid}" data-id="${id}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p>`
+      return `<li${rep ? ' class="rep"' : ""}><div class="who">${face(c.u, 24)}<b>${esc(nm(c.u))}</b> · ${hm(c.at) || "방금"}<div class="ced">${deep && fixOn && c.u === me.uid ? `<button type="button" data-rv="cedit" data-c="${cid}" data-id="${id}">수정</button>` : ""}${c.u === me.uid || admin ? `<button type="button" data-rv="cdel" data-c="${cid}" data-id="${id}">${rcArmed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}${c.ed ? " <small>(수정됨)</small>" : ""}</p>`
         + (deep ? `<div class="rcr">${pillsHtml(id, nReacts(c), true, pick, cid)}${top ? `<button type="button" data-rv="reply" data-c="${cid}" data-id="${id}">답글 달기</button>` : ""}</div>${pick ? pickHtml(id, c.rx?.[me.uid], cid) : ""}` : "") + "</li>"; };
     return `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-rv="more" data-id="${id}">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${all.slice(i).map(t => (t.top ? one(t.top, false, true) : '<li class="hint">지워진 댓글이에요</li>') + t.reps.map(c => one(c, true, t.top)).join("")).join("")}</ul>`;
   }
@@ -2479,6 +2488,14 @@ async function start() {
     $("rcH").textContent = to ? "답글 달기" : "댓글 달기"; $("rcX").setAttribute("aria-label", to ? "답글" : "댓글");
     $("rcQ").textContent = q; $("rcDlg").showModal(); $("rcX").focus();
   }
+  // 내 댓글 고치는 창. 공지사항, 무대 뒤 수다, 시락실, 생일 축하가 같이 써요. blank: 사진이 있는 댓글이라 글을 비워도 되는지, max: 몇 글자까지
+  function fixCom(ref, x, blank = false, max = 300) { cmFor = { ref, x, blank }; $("cmX").maxLength = max; $("cmX").value = x; $("cmX").required = !blank; $("cmDlg").showModal(); $("cmX").focus(); }
+  $("cmEdit").onsubmit = e => {
+    e.preventDefault(); const f = cmFor, x = $("cmX").value.trim(); if (!f || (!x && !f.blank)) return;
+    if (x === f.x) return $("cmDlg").close();
+    $("cmSend").disabled = true;
+    updateDoc(f.ref, { x, ed: true }).then(() => { if (cmFor === f) $("cmDlg").close(); ok("댓글을 고쳤어요"); }).catch(fail).finally(() => { $("cmSend").disabled = false; });
+  };
   $("rcEdit").onsubmit = e => {
     e.preventDefault(); const x = $("rcX").value.trim(), n = allNotices().find(v => v.id && v.id === rcFor), r = n || (revs || []).find(v => v.id === rcFor); if (!x) return;
     if (!r) { $("rcDlg").close(); return alertBox("그 사이에 글이 지워졌어요."); }
@@ -3044,13 +3061,13 @@ async function start() {
     goItem(e);
   });
   // ===== 캘린더와 생일 (cal.js) =====
-  var cal = CL && CL.createCal({ mn, F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team), ...Object.entries(orders).flatMap(([k, x]) => k >= defMonth() ? x.extra || [] : [])])], base: TEAMS, changed: () => drawAdmin(), needName: f => needName(f), fail: e => fail(e), isAdmin: () => admin,
+  var cal = CL && CL.createCal({ canFix: () => fixOn, fixCom, mn, F, db, track, esc, say: alertBox, names: () => names, face, openDay, start: START, rnd, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team), ...Object.entries(orders).flatMap(([k, x]) => k >= defMonth() ? x.extra || [] : [])])], base: TEAMS, changed: () => drawAdmin(), needName: f => needName(f), fail: e => fail(e), isAdmin: () => admin,
     canNote: u => noteOn && !!names[u], note: u => { writeNote(u); if ($("noteTo").value === u) $("noteX").value = "생일 축하해요! 🎂 "; }, banner: l => { bdays = l; drawNotice(); },
     ready: on => { ["abBdGet", "abBdUse", "abBdSee"].forEach(i => $(i).hidden = !on); if (on) welcome(); } }); // 생일 칸이 열리면 이용 안내에도 생일을 적고 한 번 더 보여 줘요
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ mn, F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), mile: () => mile, called: (k, id, to) => push?.tell(k, id, to),
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ mn, F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), mile: () => mile, called: (k, id, to) => push?.tell(k, id, to), canFix: () => fixOn, fixCom,
     changed: () => { if (!lounge.ready() && home === "l") lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음갤러리 (album.js) =====
@@ -3058,7 +3075,7 @@ async function start() {
     canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when), favs: () => favPics, fav: (id, on) => favPic(id, on),
     changed: () => { paintFav(); usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
-  var srT, sirak = SR && SR.createSirak({ mile: () => mile, mn, F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
+  var srT, sirak = SR && SR.createSirak({ mile: () => mile, mn, F, db, reacts: REACTS, canFix: () => fixOn, fixCom, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요

@@ -1,7 +1,7 @@
 // 무대 뒤 수다 (코드에서는 lounge, 라운지): 달과 상관없이 아무 때나 쓰는 자유게시판 (index.html 이 불러요)
 // lounge/{id} = { x: 글, u: 쓴 사람, h: 하트 누른 회원들, at: 쓴 때, ed: 고쳤는지, p: 사진이 있으면 { w 너비, h 높이 }, f: 악보가 있으면 { name, size, n 조각 수 }, c: 신문기사가 있으면 { u 주소, t 제목, s 신문사, i 사진 주소 } }
 // loungePics/{글 id} = { d: 사진, at }, loungeThumbs/{글 id} = { d: 갤러리용 작은 사진, b: 큰 사진 크기, u, at }
-// loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 } (v2.244부터 새로 올리지는 않아요. 전에 올린 악보를 열고 지우는 데에만 써요), loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at, p: 사진 { w, h }, h: 좋아요 누른 회원들, o: 답글이면 어느 댓글 }
+// loungeFiles/{글 id}-{번호} = { r: 어느 글, u, d: 악보 PDF 조각 } (v2.244부터 새로 올리지는 않아요. 전에 올린 악보를 열고 지우는 데에만 써요), loungeComments/{id} = { r: 어느 글, u: 쓴 사람, x: 글, at, p: 사진 { w, h }, h: 좋아요 누른 회원들, o: 답글이면 어느 댓글, ed: 고쳤는지 }
 // loungeComPics/{댓글 id} = { d: 사진, b: 크기, r: 어느 글, u, at }. 이 자리를 읽을 수 있으면(more) 새 규칙이 게시된 것이라 댓글 사진, 좋아요, 답글, 기사 카드를 보여요
 // 글은 계속 쌓이니 조금씩만 읽어요. 댓글은 화면에 나온 글 것만, 사진은 가까이 내려갔을 때만 읽어요
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 입구도 안 보여요
@@ -42,8 +42,8 @@ export function paper(x) {
   return "";
 }
 
-// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, called(k, id, to): 새 글(post)이나 댓글(com)에서 @로 부른 회원들, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed, mile }) {
+// root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, called(k, id, to): 새 글(post)이나 댓글(com)에서 @로 부른 회원들, changed(): 바깥도 다시 그려야 할 때, canFix(): 댓글을 고칠 수 있는 규칙인지, fixCom(ref, x, blank): 댓글 고치는 창 열기
+export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed, mile, canFix, fixCom }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc);
@@ -213,7 +213,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
   }
   function comHtml(c, rep) {
     const h = c.h || [], hit = h.includes(me), d = `data-c="${esc(c.id)}"`;
-    return `<li${rep ? ' class="rep"' : ""}><div class="who">${who(c.u, rep ? 26 : 30)}<span><b>${esc(nm(c.u))}</b><small>${ago(c.at)}</small></span>${c.u === me || isAdmin() ? `<button type="button" data-l="cdel" ${d}>${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div>${c.x ? `<p>${link(c.x)}</p>` : ""}${!c.p ? "" : gone(c) ? '<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>' : `<img class="lgcp" data-l="czoom" ${d} tabindex="0" role="button" width="${Number(c.p.w)}" height="${Number(c.p.h)}"${urls.has(c.id) ? ` src="${urls.get(c.id)}"` : ""} alt="${esc(nm(c.u))} 님이 댓글에 올린 사진, 크게 보기">`}${more ? `<div class="lgr"><button type="button" data-l="cheart" ${d} aria-pressed="${hit}" aria-label="좋아요 ${h.length}개" title="${esc(h.map(nm).join(", ") || "좋아요")}">${hit ? "♥" : "♡"} ${h.length || "좋아요"}</button><button type="button" data-l="reply" ${d}>답글 달기</button></div>` : ""}</li>`;
+    return `<li${rep ? ' class="rep"' : ""}><div class="who">${who(c.u, rep ? 26 : 30)}<span><b>${esc(nm(c.u))}</b><small>${ago(c.at)}${c.ed ? " · 수정됨" : ""}</small></span><div class="ced">${canFix() && c.u === me ? `<button type="button" data-l="cedit" ${d}>수정</button>` : ""}${c.u === me || isAdmin() ? `<button type="button" data-l="cdel" ${d}>${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div>${c.x ? `<p>${link(c.x)}</p>` : ""}${!c.p ? "" : gone(c) ? '<p class="hint">🖼️ 1년이 지난 사진은 저절로 지워졌어요.</p>' : `<img class="lgcp" data-l="czoom" ${d} tabindex="0" role="button" width="${Number(c.p.w)}" height="${Number(c.p.h)}"${urls.has(c.id) ? ` src="${urls.get(c.id)}"` : ""} alt="${esc(nm(c.u))} 님이 댓글에 올린 사진, 크게 보기">`}${more ? `<div class="lgr"><button type="button" data-l="cheart" ${d} aria-pressed="${hit}" aria-label="좋아요 ${h.length}개" title="${esc(h.map(nm).join(", ") || "좋아요")}">${hit ? "♥" : "♡"} ${h.length || "좋아요"}</button><button type="button" data-l="reply" ${d}>답글 달기</button></div>` : ""}</li>`;
   }
   function fill(e, x) {
     const q = s => e.querySelector(s), my = x.u === me, h = x.h || [], hit = h.includes(me), l = coms.get(x.id) || [], [th, cut] = threads(l, all.has(x.id));
@@ -399,6 +399,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     armed = null;
     if (k === "del") wipe(x).then(n => say("✓ 글을 지웠어요" + lost(n), true)).catch(fail);
     if (k === "cdel") erase([doc(COMS, key), ...(com?.p ? [doc(COMPICS, key)] : [])], "loungeComments", key, x.id).then(n => { if (com?.p) stored(); say("✓ 댓글을 지웠어요" + lost(n), true); }).catch(fail);
+    if (k === "cedit" && com) fixCom(doc(COMS, com.id), com.x, !!com.p);
     if (k === "heart") upd(doc(POSTS, x.id), { h: (x.h || []).includes(me) ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(fail);
     if (k === "cheart" && com) upd(doc(COMS, com.id), { h: (com.h || []).includes(me) ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(fail);
     if (k === "reply" && com) {

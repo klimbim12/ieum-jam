@@ -1,8 +1,8 @@
 // 시락실: 시를 나누는 방과, 1부 중간의 시 낭송 순서 "시락(詩樂)" 신청 (index.html 이 불러요)
 // poems/{id} = { t: 제목, a: 시인(빈칸이면 자작시), x: 자작시는 시, 다른 시인의 시는 느낌, u: 올린 사람, h: 하트 누른 회원들, at: 올린 때, ed: 고쳤는지 }
-// poemComments/{id} = { r: 어느 시, u: 쓴 사람, x: 글, at }
+// poemComments/{id} = { r: 어느 시, u: 쓴 사람, x: 글, at, ed: 고쳤는지 }
 // readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, u: 신청한 회원, at }
-// dayReacts/{시~회원} = { r: 오늘의 시의 key, u: 회원, k: [고른 반응들], at }, dayComments/{id} = { r, u, x, at }: 오늘의 시에 단 반응과 댓글. 시에 붙어서 그 시가 다시 나오는 날에도 보여요
+// dayReacts/{시~회원} = { r: 오늘의 시의 key, u: 회원, k: [고른 반응들], at }, dayComments/{id} = { r, u, x, at, ed }: 오늘의 시에 단 반응과 댓글. 시에 붙어서 그 시가 다시 나오는 날에도 보여요
 // 1부에서 시락이 몇 번째인지와 낭송 순서는 다른 팀처럼 stageOrder 에 저장해요 (index.html 의 p1Order)
 // 오늘의 시는 poems.js 에 들어 있어요. 저작권 보호 기간이 끝난 시만 넣고, 한국 날짜로 하루에 한 편씩, 그 철에 어울리는 시를 차례로 보여 줘요
 // 지난 시는 처음 나온 날(FIRST)부터 어제까지 넘겨 봐요. 내일 시는 미리 보여 주지 않아요
@@ -12,8 +12,8 @@ const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 �
 const FIRST = Date.UTC(2026, 11, 23) / 864e5; // 오늘의 시가 처음 나온 날 (1970년부터 센 날수, 한국 날짜)
 export const SIRAK = "시락";
 
-// mile(): 이음마일리지(없을 수 있어요), root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }
-export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {} }) {
+// mile(): 이음마일리지(없을 수 있어요), root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }, canFix(): 댓글을 고칠 수 있는 규칙인지, fixCom(ref, x): 댓글 고치는 창 열기
+export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {}, canFix, fixCom }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), put = track(F.setDoc), commit = track(b => b.commit());
@@ -204,7 +204,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
   }
   function comHtml(l, id) { // 댓글이 다섯 개를 넘으면 마지막 세 개만
     const cut = l.length > 5 && !all.has(id) ? l.length - 3 : 0;
-    return l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-s="allc">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 28)}<b>${esc(nm(c.u))}</b> <small>${when(c.at)}</small>${can(c) ? `<button type="button" data-s="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div><p>${esc(c.x)}</p></li>`).join("")}</ul>` : "";
+    return l.length ? `<ul class="rcs" aria-label="댓글">${cut ? `<li><button type="button" data-s="allc">앞 댓글 ${cut}개 더 보기</button></li>` : ""}${l.slice(cut).map(c => `<li><div class="who">${face(c.u, 28)}<b>${esc(nm(c.u))}</b> <small>${when(c.at)}${c.ed ? " · 수정됨" : ""}</small><div class="ced">${canFix() && c.u === me ? `<button type="button" data-s="cedit" data-c="${esc(c.id)}">수정</button>` : ""}${can(c) ? `<button type="button" data-s="cdel" data-c="${esc(c.id)}">${armed === c.id ? "정말 지울까요?" : "지우기"}</button>` : ""}</div></div><p>${esc(c.x)}</p></li>`).join("")}</ul>` : "";
   }
   function make(p) {
     const e = document.createElement("article"); e.className = "rvc"; e.dataset.id = p.id;
@@ -284,6 +284,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
     if (k === "edit") return openPoem(p);
     if (k === "del") wipe(p).then(n => say("✓ 시를 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""), true)).catch(fail);
     if (k === "cdel") del(doc(isDay ? DCOM : COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
+    if (k === "cedit") { const c = (isDay ? day.co : coms.get(p.id))?.find(x => x.id === b.dataset.c); if (c) fixCom(doc(isDay ? DCOM : COMS, c.id), c.x); }
     if (k === "heart") { const had = (p.h || []).includes(me); upd(doc(POEMS, p.id), { h: had ? F.arrayRemove(me) : F.arrayUnion(me) }).then(() => { if (!had) kept(); }).catch(fail); }
     if (k === "allc") all.add(isDay ? day.key : p.id);
     if (k === "open") wide.add(p.id);
