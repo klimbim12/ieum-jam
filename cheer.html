@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121017">
+<title>이음 응원봉</title>
+<meta name="description" content="공연 중인 팀에 맞춰 모두의 휴대폰이 같은 색 응원봉이 돼요. 로그인하지 않아도 함께 흔들 수 있어요.">
+<link rel="icon" href="icons/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#ff7f55;--d:#5c1c0a;--on:#16111c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#121017}
+body{color:#f7f3ee;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.team{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15}p{margin:0}
+button,a.b{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation;text-decoration:none;font-weight:700}
+:is(button,a):focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #16111c}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border-radius:99px;background:#16111c;color:#fff;font-size:15px;white-space:nowrap}
+.fly{position:absolute;z-index:3;white-space:nowrap;font-weight:700;pointer-events:none}.fly svg{display:block;overflow:visible}.fly span{display:block;background:#fffdf8;color:#16111c;border-radius:99px;padding:.1em .7em}.fly:has(span){z-index:4}
+/* 휴대폰 응원봉 */
+#ph{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff;background:var(--d);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#fff 0,var(--c) 34%,var(--c) 62%,var(--d) 118%)}.quiet .glow{opacity:.55}
+.hd{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:12px 12px 0}
+.hd h1{flex:1;font:700 17px/1.3 "Noto Sans KR",sans-serif;color:var(--on);text-align:center}
+#pad{position:relative;z-index:2;flex:1;touch-action:none;cursor:grab;min-height:0}
+#st{position:absolute;left:50%;top:5%;height:88%;width:44%;max-width:300px;transform:translateX(-50%);overflow:visible}#st g{transform-origin:0 142px}
+.act{position:relative;z-index:3;width:100%;max-width:560px;margin:auto;padding:0 12px 14px;display:grid;gap:8px}
+#tip{text-align:center;font-weight:700;color:#16111c;background:#fffdf8;border-radius:18px;padding:5px 14px;justify-self:center;font-size:15px;text-wrap:balance}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row button,#cry,#on{min-height:58px;border-radius:16px;background:#16111c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}
+.row button{line-height:1.2}.row .ic{width:28px;height:28px;flex:none;overflow:visible}.row .sk{width:38px;height:42px;flex:none}#cry,#on{background:#fffdf8;color:#16111c}#on{min-height:64px;font-size:19px}
+.row button[aria-pressed=true]{background:#fffdf8;color:#16111c}
+#ph .fly{font-size:17px;bottom:200px}#ph .fly svg{width:54px;height:54px}
+/* 큰 화면 */
+#big{position:fixed;inset:0;background:#07060b;overflow:hidden;container-type:size;text-align:center}
+.wash,.beam{position:absolute;inset:0}.wash{background:radial-gradient(ellipse 75% 80% at 50% 105%,var(--c),transparent 75%);opacity:.55}
+.beam{opacity:calc(.55 + var(--e,0)*.45)}.beam i{position:absolute;top:-6%;left:50%;width:24%;height:112%;margin-left:-12%;background:linear-gradient(var(--c),transparent 88%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;opacity:.34}
+.say{position:absolute;inset:7% 4% auto;z-index:2;text-shadow:0 2px 12px #000}.say span{display:block;font-size:max(14px,min(2.3cqw,4.2cqh));font-weight:700}
+.team{font-size:min(calc(62cqw/var(--n,4)),26cqh);line-height:1.12;white-space:nowrap}
+#crowd svg{position:absolute;width:9.4cqw;height:18.8cqw;overflow:visible;transform-origin:50% 100%;animation:sway 1.25s ease-in-out infinite alternate}.quiet #crowd svg{animation-duration:3s}
+#crowd{--w:15}.hype #crowd{--w:25}.quiet #crowd{--w:6}
+@keyframes sway{from{transform:rotate(calc(-1deg*var(--w)))}to{transform:rotate(calc(1deg*var(--w)))}}
+#big .fly{font-size:max(14px,2.1cqw);bottom:26%}#big .fly svg{width:2.5em;height:2.5em}
+#qr{position:absolute;z-index:5;right:2cqw;top:3cqh;width:min(13cqw,24cqh);background:#fff;color:#16111c;border-radius:12px;padding:.8cqw .8cqw .5cqw;font-weight:700;font-size:max(12px,1.25cqw);line-height:1.25;text-wrap:balance}#qr svg{display:block;width:100%}
+.idle #qr{right:50%;top:33cqh;transform:translateX(50%);width:min(30cqw,46cqh);font-size:max(14px,1.9cqw)}.idle .team{font-size:min(8cqw,15cqh)}
+#bar{position:absolute;z-index:6;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;transition:opacity .3s}#bar .b{border:2px solid #fff}#bar.off{opacity:0;pointer-events:none}
+/* 진행하기 */
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:20px;background:#211c2b;color:#f7f3ee;padding:18px}dialog::backdrop{background:#000a}
+dialog h2{font-size:24px}dialog p{margin:6px 0 12px;color:#d3ccda}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#list button{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:4px 14px;border-radius:12px;background:#332c40;text-align:left;font-size:18px}#list .sk{width:42px;height:46px;flex:none}#list small{margin-left:auto;font-size:14px}
+#list button[aria-pressed=true]{background:var(--b);color:#16111c}
+.dend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#msg{color:#ffd0c2;font-weight:700}#msg:empty{display:none}
+@media(prefers-reduced-motion:reduce){#crowd svg{animation:none}}
+@media(max-height:480px){#ph .fly{bottom:40%}.act{padding-bottom:6px}#cry{min-height:44px}.row button{min-height:46px}}
+</style>
+</head>
+<body>
+<div id="defs"></div>
+<main id="ph">
+  <div class="glow"></div>
+  <div class="hd"><a class="b" href="./">이음으로</a><h1 id="ptit">이음 응원봉</h1><button type="button" class="b" id="host" hidden>진행하기</button></div>
+  <div id="pad"><svg id="st" viewBox="-48 -48 96 200" aria-hidden="true"><g id="stg"></g></svg></div>
+  <div class="act"><p id="tip" role="status"></p><div class="row" id="pick" hidden></div><div class="row" id="row" hidden></div><button type="button" id="cry" hidden></button><button type="button" id="on">응원봉 켜기</button></div>
+</main>
+<main id="big" hidden>
+  <div class="wash"></div><div class="beam" id="beam"></div>
+  <div class="say"><span id="ord"></span><h1 class="team" id="team"></h1><span id="next"></span></div>
+  <div id="crowd" aria-hidden="true"></div>
+  <div id="qr"><svg viewBox="0 0 37 37" role="img" aria-label="응원봉 QR 코드" shape-rendering="crispEdges"><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM25 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM34 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM33 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM33 18h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM33 21h1v1h-1zM2 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM5 24h1v1h-1zM8 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM28 24h1v1h-1zM33 24h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM23 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM5 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM33 29h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM34 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM21 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM33 31h1v1h-1zM2 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM15 33h1v1h-1zM19 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM31 33h1v1h-1zM2 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM22 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM28 34h1v1h-1zM34 34h1v1h-1z"/></svg>휴대폰으로 찍으면 응원봉이 켜져요</div>
+  <div id="bar"><a class="b" href="./">이음으로</a><button type="button" class="b" id="prev">이전</button><button type="button" class="b" id="nextB">다음 팀</button><button type="button" class="b" id="host2">팀 고르기</button><button type="button" class="b" id="full">전체화면</button></div>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT">공연 진행하기</h2><p>공연 중인 팀을 누르면 모두의 응원봉과 큰 화면이 함께 바뀌어요.</p><p id="msg" role="alert"></p><ol id="list"></ol><div class="dend"><button type="button" class="b" id="stop">공연 끝내기</button><a class="b" id="toBig" href="cheer.html?screen">큰 화면 열기</a><button type="button" class="b" id="shut">닫기</button></div></dialog>
+<script type="module">
+// 함께 흔드는 응원봉. 주소가 둘이에요: cheer.html 은 휴대폰 응원봉(로그인하지 않은 관객도), cheer.html?screen 은 공연장 큰 화면
+// 지금 공연: Firestore live/now { n 팀 이름(비면 쉬는 중), x 다음 팀, i 몇 번째, at }. 누구나 읽고, 회원이면 누구나 바꿔요
+// 응원: cheers/{회원} { c heart·star·note·cry, at }. 회원마다 하나를 계속 고쳐 적고(1초에 한 번까지), 큰 화면이 새로 바뀐 것만 띄워요
+// 보안 규칙에 live, cheers 블록이 있어야 해요. 없으면 응원봉은 혼자 팀을 골라 흔들 수 있어요
+// 응원봉 그림은 avatar.js 의 것을 그대로 써요. 새 팀이 생기면 T 에 한 줄 (c 빛, d 가장자리, cry 응원 말). 없는 팀은 이음 응원봉으로 나와요
+import { CAT, DEFS } from "./avatar.js?v=5";
+const BASIC = ["바라", "한새", "뮤스", "달의이름", "밴드 병아리", "자아실현"], POEM = "시락", ALL = "다 함께", BASE = { "2027-12": 17 }, OLD = 6 * 36e5; // 여섯 시간 넘게 그대로면 끝난 공연으로 봐요
+const T = {
+  "바라": { k: "bara", c: "#2fa8ff", d: "#06365f", cry: "바라, 바라던 무대!" },
+  "한새": { k: "hansae", c: "#1fcf92", d: "#04452f", cry: "한새, 높이 날아라!" },
+  "뮤스": { k: "muse", c: "#ff4d68", d: "#5f0718", cry: "뮤스, 한 곡 더!" },
+  "달의이름": { k: "moon", c: "#7f90ff", d: "#141c5c", cry: "달의이름, 오늘 밤 빛나요!" },
+  "밴드 병아리": { k: "chick", c: "#ffb21f", d: "#6b3c00", cry: "삐약삐약 병아리!" },
+  "자아실현": { k: "jaa", c: "#b97bff", d: "#33105e", cry: "자아실현, 주먹을 높이!" },
+  [POEM]: { k: "ieum", c: "#ffd9a0", d: "#5b3a1a", quiet: true, cry: "" },
+  [ALL]: { k: "ieum", c: "#ff7f55", d: "#5c1c0a", cry: "이음, 음악으로 잇다!" }
+};
+const look = n => Object.hasOwn(T, n) ? T[n] : { k: "ieum", c: "#ff7f55", d: "#5c1c0a", cry: n ? `${n}, 최고예요!` : "이음, 음악으로 잇다!" };
+const I = {
+  heart: ["하트", '<path d="M16 28C-6 13 6-2 16 8 26-2 38 13 16 28Z" fill="#ff5277" stroke="#fff" stroke-width="2"/>'],
+  star: ["반짝", '<path d="M16 1l4.500 9.500 10.500 1.300-7.800 7.200 2 10.300L16 24.200 6.800 29.300l2-10.300L1 11.800l10.500-1.300Z" fill="#ffd84a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],
+  note: ["음표", '<path d="M11 24V5l16-3v18" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M11 24V5l16-3v18" fill="none" stroke="#35c4c0" stroke-width="4"/><circle cx="7.500" cy="25" r="5" fill="#35c4c0" stroke="#fff" stroke-width="1.500"/><circle cx="23.500" cy="21" r="5" fill="#35c4c0" stroke="#fff" stroke-width="1.500"/>']
+};
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const SCREEN = new URLSearchParams(location.search).has("screen"), ic = k => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${I[k][1]}</svg>`;
+if (/KAKAOTALK/i.test(navigator.userAgent) && SCREEN) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+
+// ----- 그림 -----
+const R = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const sym = k => { const s = CAT.st[1][k], long = s.t.length > 3; // 캐릭터가 드는 것보다 손잡이가 길어요
+  return `<symbol id="s-${k}" overflow="visible"><g stroke="#2b2230" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${R(-8.5, 26, 17, 116, 7, "#fff")}<path d="M-17 20H17L11 36H-11Z" fill="${s.c}"/>${R(-8.5, 128, 17, 14, 6, s.c)}<g stroke="none" font-family="'Black Han Sans',sans-serif" font-size="${long ? 11.5 : 14}" text-anchor="middle" fill="${s.c}">${[...s.t].map((c, i) => `<text x="0" y="${(long ? 53 : 56) + i * (long ? 13 : 16)}">${c}</text>`).join("")}</g>${s.h()}</g></symbol>`; };
+$("defs").innerHTML = DEFS + `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${[...new Set(Object.values(T).map(t => t.k))].map(sym).join("")}</svg>`;
+const use = k => `<use href="#s-${k}"/>`, mini = k => `<svg class="sk" viewBox="-48 -52 96 104" aria-hidden="true">${use(k)}</svg>`;
+
+// ----- 지금 상태 -----
+let live = null, mine = "", me = null, net = null, energy = 0, swings = 0, total = 0, lit = false, teams = null;
+try { mine = sessionStorage.getItem("ieum-stick") || ""; } catch (e) {}
+const now = () => live?.n ? live.n : "", shown = () => now() || (SCREEN ? "" : mine);
+function draw() {
+  const n = shown(), t = look(n), r = document.documentElement, on = !!now();
+  r.style.setProperty("--c", t.c); r.style.setProperty("--d", t.d); r.classList.toggle("quiet", !!t.quiet); r.classList.toggle("idle", !on);
+  document.querySelector("meta[name=theme-color]").content = SCREEN ? "#07060b" : t.c;
+  if (SCREEN) {
+    $("ord").textContent = !on ? "곧 시작해요" : t.quiet ? "지금은 시 낭송" : n === ALL ? "오늘의 마지막 인사" : live.i ? `지금 ${live.i}번째 무대` : "지금 무대";
+    $("team").textContent = n || "함께 흔드는 응원봉"; $("team").style.setProperty("--n", Math.max(4, [...n].length));
+    $("next").textContent = !on ? "" : live.x ? `다음은 ${live.x}` : n === ALL ? "함께해 주셔서 고마워요" : "";
+    document.querySelectorAll("#crowd use").forEach(u => u.setAttribute("href", "#s-" + t.k));
+  } else {
+    $("stg").innerHTML = use(t.k);
+    $("ptit").textContent = on ? (t.quiet ? "시락 낭송 중" : n === ALL ? "다 함께 흔들어요" : `${n} 공연 중`) : "이음 응원봉";
+    const mem = !!me && on && !t.quiet; $("row").hidden = $("cry").hidden = !mem || !lit; $("cry").textContent = t.cry;
+    $("pick").hidden = on || !lit; $("on").hidden = lit;
+    $("pick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.n === mine));
+    tip(!lit ? "켜 두면 공연하는 팀에 맞춰 응원봉이 저절로 바뀌어요" : t.quiet && on ? "낭송 중에는 조용히 빛나요" : on ? "휴대폰을 좌우로 흔들어 보세요" : "공연이 시작되면 저절로 바뀌어요. 지금은 골라 흔들어요");
+  }
+  if ($("dlg").open) drawList();
+}
+const tip = t => { $("tip").textContent = t; };
+
+// ----- 떠오르는 응원 -----
+const rnd = (a, b) => a + Math.random() * (b - a);
+function fly(box, html, x, up) {
+  if (box.querySelectorAll(".fly").length > 24) return;
+  const e = document.createElement("div"); e.className = "fly"; e.innerHTML = html; e.style.left = x + "%"; box.append(e); const h = box.clientHeight * up;
+  e.animate(calm.matches ? [{ transform: "translateX(-50%)", opacity: 0 }, { transform: "translateX(-50%)", opacity: 1 }, { transform: "translateX(-50%)", opacity: 0 }] : [{ transform: "translate(-50%,0) scale(.5)", opacity: 0 }, { transform: `translate(-46%,${-h * .2}px) scale(1)`, opacity: 1, offset: .18 }, { transform: `translate(-54%,${-h * .75}px)`, opacity: 1, offset: .75 }, { transform: `translate(-50%,${-h}px)`, opacity: 0 }], { duration: 3200, easing: "ease-out" }).onfinish = () => e.remove();
+}
+const art = c => c === "cry" ? `<span>${esc(look(now()).cry)}</span>` : ic(c);
+function onScreen(c) { // 큰 화면에 응원 하나
+  if (!now() || look(now()).quiet || !(c === "cry" || Object.hasOwn(I, c))) return; const w = c === "cry", left = Math.random() < .5;
+  fly($("big"), art(c), left ? w ? rnd(17, 23) : rnd(8, 22) : w ? rnd(77, 83) : rnd(78, 92), w ? .3 : .5); energy = Math.min(1, energy + .12);
+}
+let lastSent = 0;
+function send(c, quietly) {
+  if (!me || !now() || look(now()).quiet) return; if (!quietly) fly($("ph"), art(c), rnd(28, 72), .5);
+  if (Date.now() - lastSent < 1300) return; lastSent = Date.now(); // 규칙도 1초에 한 번까지만 받아요
+  net.F.setDoc(net.F.doc(net.db, "cheers", me), { c, at: net.F.serverTimestamp() }).catch(e => { console.error(e); if (!quietly) tip("응원을 보내지 못했어요. 인터넷을 확인해 주세요."); });
+}
+
+// ----- 휴대폰 응원봉 -----
+let hold = null, ang = 0, vel = 0, aim = 0, last = 0, dir = 0, edge = 0, moved = 0;
+function swing() { // 방향이 바뀔 때마다 한 번 흔든 것
+  if (!lit || look(shown()).quiet) return; swings++; tip(`${swings}번 흔들었어요`); navigator.vibrate?.(15);
+  if (swings % 4 === 0) { fly($("ph"), ic("star"), rnd(28, 72), .5); send("star", true); }
+}
+const pad = $("pad");
+pad.onpointerdown = e => { hold = e.clientX - aim * pad.clientWidth / 90; edge = aim; dir = 0; try { pad.setPointerCapture(e.pointerId); } catch (x) {} };
+pad.onpointermove = e => { if (hold === null) return; aim = Math.max(-42, Math.min(42, (e.clientX - hold) * 90 / pad.clientWidth)); const d = Math.sign(aim - edge); if (Math.abs(aim - edge) > 10) { if (dir && d !== dir) swing(); dir = d; edge = aim; } else if (d === dir) edge = aim; };
+pad.onpointerup = pad.onpointercancel = () => { hold = null; aim = 0; };
+// 진짜로 흔들기: 옆으로 움직이는 힘의 방향이 바뀌는 것을 봐요 (중력은 천천히 따라가는 평균으로 빼요)
+let grav = null, side = 0, flip = 0;
+function shake(e) {
+  const g = e.accelerationIncludingGravity, land = (screen.orientation?.angle ?? window.orientation ?? 0) % 180; if (!g || g.x === null) return;
+  const v = land ? g.y : g.x; grav = grav === null ? v : grav * .9 + v * .1; const a = v - grav, t = performance.now(); if (Math.abs(a) < 5) return;
+  const s = Math.sign(a); moved = t; aim = Math.max(-38, Math.min(38, -a * 4)); if (s !== side && t - flip > 140) { if (side) swing(); side = s; flip = t; }
+}
+function tick() {
+  const t = performance.now(), dt = Math.min(.04, (t - last) / 1000 || 0), w = Date.now(); last = t; // 가만히 있을 때는 시계에 맞춰 흔들려서 모두 같은 쪽으로 기울어요
+  const slow = look(shown()).quiet, idle = calm.matches ? 0 : Math.sin(w / (slow ? 1300 : 620)) * (slow ? 4 : 9), to = hold !== null || t - moved < 250 ? aim : idle;
+  vel += ((to - ang) * 140 - vel * 14) * dt; ang += vel * dt; $("stg").style.transform = `rotate(${ang.toFixed(2)}deg)`; requestAnimationFrame(tick);
+}
+let lock = null;
+const awake = async () => { if (!(lit || SCREEN) || document.hidden || lock && !lock.released) return; try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} };
+document.addEventListener("visibilitychange", awake);
+$("on").onclick = () => { // 아이폰은 누른 바로 그 순간에만 움직임을 써도 되는지 물어볼 수 있어요
+  lit = true; draw(); awake(); const M = window.DeviceMotionEvent, go = () => addEventListener("devicemotion", shake);
+  if (M?.requestPermission) M.requestPermission().then(r => r === "granted" ? go() : tip("손가락으로 밀어서 흔들 수 있어요")).catch(() => tip("손가락으로 밀어서 흔들 수 있어요")); else go();
+};
+$("row").innerHTML = Object.keys(I).map(k => `<button type="button" data-k="${k}">${ic(k)}${I[k][0]}</button>`).join("");
+$("row").onclick = e => { const b = e.target.closest("button"); if (b) send(b.dataset.k); }; $("cry").onclick = () => send("cry");
+$("pick").innerHTML = BASIC.map(n => `<button type="button" data-n="${n}">${mini(T[n].k)}<span>${n}</span></button>`).join("");
+$("pick").onclick = e => { const b = e.target.closest("button"); if (!b) return; mine = mine === b.dataset.n ? "" : b.dataset.n; try { sessionStorage.setItem("ieum-stick", mine); } catch (x) {} draw(); };
+
+// ----- 큰 화면 -----
+let bt = 0; const bar = () => { $("bar").classList.remove("off"); clearTimeout(bt); bt = setTimeout(() => { if (!$("bar").contains(document.activeElement) || !document.activeElement.matches(":focus-visible")) $("bar").classList.add("off"); }, 3500); };
+if (SCREEN) {
+  document.title = "이음 응원 큰 화면"; $("ph").hidden = true; $("big").hidden = false; $("toBig").hidden = true;
+  $("beam").innerHTML = [-34, -17, 0, 17, 34].map(a => `<i style="transform:rotate(${a}deg)"></i>`).join("");
+  let s = ""; for (let r = 0; r < 3; r++) for (let i = 0; i < 10 - r % 2; i++) s += `<svg viewBox="-48 -48 96 192" style="left:${i * 10.2 - 1 + r % 2 * 5}%;bottom:calc(${2 - r * 4.6}cqw - 1cqh);z-index:${r + 1};opacity:${[.6, .82, 1][r]};animation-delay:${-(i * .11 + r * .2).toFixed(2)}s">${use("ieum")}</svg>`; $("crowd").innerHTML = s;
+  setInterval(() => { energy = Math.max(0, energy - .02); $("big").style.setProperty("--e", energy.toFixed(2)); document.documentElement.classList.toggle("hype", energy > .35); }, 250);
+  ["pointermove", "pointerdown", "keydown"].forEach(t => addEventListener(t, bar)); bar(); awake();
+  const fs = () => document.fullscreenElement || document.webkitFullscreenElement, el = document.documentElement, go = el.requestFullscreen || el.webkitRequestFullscreen; $("full").hidden = !go;
+  $("full").onclick = () => { const p = fs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : go.call(el); p?.catch?.(() => {}); };
+  addEventListener("keydown", e => { if ($("dlg").open || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight" || e.key === "PageDown") turn(1); if (e.key === "ArrowLeft" || e.key === "PageUp") turn(-1); });
+} else requestAnimationFrame(tick);
+
+// ----- 진행하기 -----
+const say = t => { $("msg").textContent = t; };
+function drawList() {
+  $("list").innerHTML = teams ? teams.map((n, i) => { const t = look(n); return `<li><button type="button" data-i="${i}" aria-pressed="${n === now()}" style="--b:${t.c}">${mini(t.k)}<span>${esc(n)}</span>${n === now() ? "<small>지금 공연 중</small>" : n === POEM ? "<small>시 낭송</small>" : n === ALL ? "<small>마지막 인사</small>" : ""}</button></li>`; }).join("") : "";
+  $("stop").disabled = !now(); $("stop").style.opacity = now() ? 1 : .5;
+}
+// 이번 오픈마이크의 1부 순서를 읽어요. index.html 의 p1Order, defMonth 와 같은 셈이에요
+async function loadTeams() {
+  const { F, db } = net, get = async (c, k) => (await F.getDoc(F.doc(db, c, k))).data() || {}, two = x => String(x).padStart(2, "0"), kst = new Date(Date.now() + 9 * 36e5);
+  let y = kst.getUTCFullYear(), m = kst.getUTCMonth() + 1; if (y < 2027) { y = 2027; m = 1; }
+  let k = `${y}-${two(m)}`; const set = (await get("months", k)).day, base = BASE[k] || 22 + (12 - new Date(Date.UTC(y, m - 1, 1)).getUTCDay()) % 7, day = Number.isInteger(set) ? set : base;
+  if (+kst >= Date.UTC(y, m - 1, day + 4)) { if (++m > 12) { m = 1; y++; } k = `${y}-${two(m)}`; }
+  const [o, s] = await Promise.all([get("stageOrder", k), F.getDocs(F.query(F.collection(db, "stage1"), F.where("m", "==", k)))]);
+  const used = s.docs.map(d => d.data().team), off = (o.off || []).filter(t => !used.includes(t)), ord = o.teams || [], names = [...BASIC, POEM].filter(t => !off.includes(t));
+  [...(o.extra || []), ...used].forEach(t => names.includes(t) || off.includes(t) || names.push(t));
+  const at = t => ord.includes(t) ? ord.indexOf(t) : 1000 + names.indexOf(t), out = [...names].sort((a, b) => at(a) - at(b));
+  if (out.includes(POEM) && !ord.includes(POEM)) { out.splice(out.indexOf(POEM), 1); out.splice(out.indexOf("한새") + 1 || Math.ceil(out.length / 2), 0, POEM); }
+  teams = [...out.map(t => [...t].slice(0, 20).join("")), ALL];
+}
+let busy = false;
+async function put(i) { // i 가 -1 이면 끝내기
+  if (busy || !me) return; busy = true; say("");
+  const n = teams?.[i] || "", stage = teams ? teams.slice(0, i + 1).filter(t => t !== POEM && t !== ALL).length : 0;
+  try { await net.F.setDoc(net.F.doc(net.db, "live", "now"), { n, x: n && teams[i + 1] || "", i: n && n !== POEM && n !== ALL ? stage : 0, at: net.F.serverTimestamp() }); }
+  catch (e) { console.error(e); if (!$("dlg").open) $("dlg").showModal(); drawList(); say(e.code === "permission-denied" ? "아직 준비 중이에요. 운영자가 보안 규칙을 게시하면 쓸 수 있어요." : "바꾸지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
+  busy = false;
+}
+async function open() {
+  if (!me) return; $("dlg").showModal(); say(teams ? "" : "순서를 불러오고 있어요."); drawList();
+  try { await loadTeams(); say(""); } catch (e) { console.error(e); if (!teams) say("순서를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요."); } drawList();
+}
+async function turn(by) { if (!me) return; try { if (!teams) await loadTeams(); } catch (e) { console.error(e); return open(); } const i = teams.indexOf(now()) + by; if (i >= 0 && i < teams.length) put(i); }
+$("host").onclick = $("host2").onclick = open; $("shut").onclick = () => $("dlg").close(); $("prev").onclick = () => turn(-1); $("nextB").onclick = () => turn(1);
+$("stop").onclick = () => put(-1); $("list").onclick = e => { const b = e.target.closest("button"); if (b) put(+b.dataset.i); };
+$("dlg").onclick = e => { if (e.target === $("dlg")) $("dlg").close(); };
+const hosts = () => { $("host").hidden = !me; ["prev", "nextB", "host2"].forEach(i => { $(i).hidden = !me; }); };
+
+// ----- 연결 -----
+hosts(); draw();
+async function start() {
+  const at = f => import(`https://www.gstatic.com/firebasejs/13.4.0/firebase-${f}.js`), [{ initializeApp }, A, F] = await Promise.all([at("app"), at("auth"), at("firestore")]);
+  // index.html 과 같은 설정이어야 로그인이 이어져요
+  const app = initializeApp({ apiKey: "AIzaSyA3X15lasgdz9smW3EiUENNeyFsak8AbuM", authDomain: "klimbim12.github.io", projectId: "ieum-music", storageBucket: "ieum-music.firebasestorage.app", messagingSenderId: "55173062597", appId: "1:55173062597:web:601aaab2467b50241235ac" });
+  net = { F, db: F.getFirestore(app) }; let un = null, old = 0;
+  F.onSnapshot(F.doc(net.db, "live", "now"), s => {
+    const d = s.data({ serverTimestamps: "estimate" }), t = d?.at?.toMillis?.() || 0, was = now(); clearTimeout(old);
+    live = d && typeof d.n === "string" && Date.now() - t < OLD ? d : null; if (live?.n) old = setTimeout(() => { live = null; draw(); }, OLD - (Date.now() - t));
+    if (was !== now()) { energy = 0; document.querySelectorAll(".fly").forEach(x => x.remove()); } draw();
+  }, e => console.error(e));
+  A.onAuthStateChanged(A.getAuth(app), async u => {
+    me = null; un?.(); un = null;
+    if (u) try { if ((await F.getDoc(F.doc(net.db, "users", u.uid))).data()?.name) me = u.uid; } catch (e) { console.error(e); }
+    hosts(); draw(); if (!me || !SCREEN) return;
+    un = F.onSnapshot(F.query(F.collection(net.db, "cheers"), F.where("at", ">", F.Timestamp.now())), s => s.docChanges().forEach(c => { if (c.type !== "removed") onScreen(c.doc.data().c); }), e => console.error(e));
+  });
+}
+if (location.hostname === "klimbim12.github.io") start().catch(e => { console.error(e); if (!SCREEN) tip("인터넷에 연결하지 못했어요. 지금은 골라서 흔들어요."); });
+</script>
+</body>
+</html>

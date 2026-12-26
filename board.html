@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>이음 응원 전광판</title>
+<meta name="description" content="응원 글을 쓰면 휴대폰 화면 가득 깜빡이는 전광판이 돼요.">
+<link rel="icon" href="icons/icon-32.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:#121017;color:#f7f3ee;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+h1{font:400 32px/1.1 "Black Han Sans","Noto Sans KR",sans-serif;margin:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}.hd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:#2c2638;color:inherit;text-decoration:none;font-weight:700}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
+:is(button,textarea,label):focus-visible,label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+fieldset{border:0;margin:0;padding:0}legend,.lb{display:block;padding:0;font-weight:700;margin-bottom:8px}
+textarea{display:block;width:100%;min-height:84px;resize:vertical;border-radius:12px;border:2px solid #55496a;background:#221d2c;padding:10px 14px;font-size:20px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips :is(button,label){position:relative;min-height:44px;padding:0 15px;border-radius:99px;background:#2c2638;display:inline-flex;align-items:center;font-weight:700;cursor:pointer}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips label:has(:checked){background:#f7f3ee;color:#16111c}
+.quick{margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cols label{position:relative;min-height:52px;border-radius:12px;display:grid;place-items:center;font:400 18px/1.1 "Black Han Sans","Noto Sans KR",sans-serif;border:2px solid #4a4356;text-align:center;cursor:pointer;padding:4px}
+.cols input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.cols label:has(:checked){border-color:#fff;box-shadow:0 0 0 2px #fff}
+.go{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#121017}
+.go button{display:block;width:100%;max-width:1048px;margin:auto;min-height:60px;border-radius:16px;background:#ffe14a;color:#16111c;font:400 23px/1 "Black Han Sans","Noto Sans KR",sans-serif}
+/* 전광판. 미리보기와 전체 화면이 같은 모양이에요 */
+.bd{position:relative;overflow:hidden;background:var(--b);color:var(--f)}
+#pre{width:100%;aspect-ratio:19/9;border-radius:20px;border:7px solid #000;outline:1px solid #4a4356}
+.lay{position:absolute;inset:0;display:grid;place-items:center;background:var(--b);color:var(--f)}
+.tx{font-family:"Black Han Sans","Noto Sans KR",sans-serif;line-height:1.12;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.run .tx{white-space:pre;position:absolute;left:0;top:50%;margin:0;will-change:transform}
+.inv{color:var(--b);background:var(--f)}
+.led::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0006 1px,#0000 1px) 0 0/100% var(--px),linear-gradient(90deg,#0006 1px,#0000 1px) 0 0/var(--px) 100%}
+#show{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+#show[hidden]{display:none}
+#full{position:absolute;left:50%;top:50%}
+#bar{position:absolute;z-index:3;right:14px;top:14px;display:flex;gap:8px;transition:opacity .3s}
+#bar.off{opacity:0;pointer-events:none}
+#bar button{min-height:48px;padding:0 18px;border-radius:99px;background:#16111c;color:#fff;font-weight:700;border:2px solid #fff}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:start}.hd{grid-column:1/-1}h1{font-size:40px}.l{position:sticky;top:18px}}
+</style></head><body>
+<main>
+<div class="hd"><h1>응원 전광판</h1><a href="./">이음으로</a></div>
+<div class="l"><div class="bd" id="pre" aria-label="미리보기" role="img"></div></div>
+<div style="display:grid;gap:20px">
+<div><label class="lb" for="msg">응원 글</label><textarea id="msg" rows="2" maxlength="60" placeholder="여기에 쓰면 바로 보여요"></textarea><div class="chips quick" id="quick"></div></div>
+<fieldset><legend>움직임</legend><div class="chips" id="mv"></div></fieldset>
+<fieldset><legend>빠르기</legend><div class="chips" id="sp"></div></fieldset>
+<fieldset><legend>색</legend><div class="cols" id="co"></div></fieldset>
+<fieldset><legend>화면</legend><div class="chips" id="di"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="led">전광판 무늬</label></div></fieldset>
+</div></main>
+<div class="go"><button type="button" id="go">전광판 켜기</button></div>
+<div id="show" role="dialog" aria-label="응원 전광판" hidden><div class="bd" id="full"><div id="bar"><button type="button" id="x">닫기</button></div></div></div>
+<script>{
+// 쓴 글과 고른 것은 이 기기에만 적어 둬요 (localStorage ieum-board). 서버는 쓰지 않아요
+const $=i=>document.getElementById(i),KEY="ieum-board";
+const MV={blink:"깜빡깜빡",swap:"색 바꾸기",beat:"두근두근",run:"지나가기",line:"한 줄씩",still:"가만히"},SP={s:"천천히",m:"보통",f:"빠르게"},DI={w:"가로로 크게",h:"세로로"};
+// 깜빡임은 가장 빨라도 1초에 두 번이 안 돼요. 빠르게 번쩍이면 몸에 해로운 분이 있어서예요
+const MS={s:1800,m:1150,f:750};
+const CO=[["노랑","#ffe14a","#0b0910"],["하양","#ffffff","#0b0910"],["분홍","#ff6fae","#0b0910"],["연두","#8dff5a","#0b0910"],["바라","#ffffff","#0f6fc0"],["한새","#ffffff","#0c7a55"],["뮤스","#ffffff","#c81f3c"],["달의이름","#ffe27a","#27358c"],["병아리","#4a2300","#ffc02e"],["자아실현","#ffffff","#6b2bb8"],["이음","#ffffff","#d5421c"],["검정","#0b0910","#ffffff"]];
+const QUICK=["최고예요!","앵콜! 앵콜!","한 곡 더!","사랑해요","오늘 밤 주인공"];
+let st={x:"바라\n최고예요!",mv:"blink",sp:"m",co:0,di:"w",led:true};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");for(const k in st)if(typeof o[k]===typeof st[k])st[k]=o[k]}catch(e){}
+if(!MV[st.mv])st.mv="blink";if(!SP[st.sp])st.sp="m";if(!DI[st.di])st.di="w";if(!CO[st.co])st.co=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const radios=(box,o,k)=>{$(box).innerHTML=Object.keys(o).map(v=>`<label><input type="radio" name="${k}" value="${v}" ${st[k]===v?"checked":""}>${o[v]}</label>`).join("");$(box).onchange=e=>{st[k]=e.target.value;draw()}};
+radios("mv",MV,"mv");radios("sp",SP,"sp");radios("di",DI,"di");
+$("co").innerHTML=CO.map(([n,f,b],i)=>`<label style="color:${f};background:${b}"><input type="radio" name="co" value="${i}" ${st.co===i?"checked":""}>${n}</label>`).join("");$("co").onchange=e=>{st.co=+e.target.value;draw()};
+$("quick").innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join("");$("quick").onclick=e=>{const b=e.target.closest("button");if(b){$("msg").value=st.x=b.textContent;draw()}};
+$("msg").value=st.x;$("msg").oninput=e=>{st.x=e.target.value;draw()};$("led").checked=st.led;$("led").onchange=e=>{st.led=e.target.checked;draw()};
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+function layer(box,txt,W,H,inv){const l=document.createElement("div"),t=document.createElement("div");l.className="lay"+(inv?" inv":"");t.className="tx";t.textContent=txt;l.append(t);box.append(l);
+ t.style.maxWidth=W*.94+"px";let lo=8,hi=H; // 화면에 들어가는 가장 큰 글씨. 낱말이 잘리지 않는 크기를 찾아요
+ t.style.overflowWrap="normal";
+ const ok=f=>{t.style.fontSize=f+"px";return t.scrollWidth<=W*.94+1&&t.offsetHeight<=H*.94};
+ while(lo<hi){const m=Math.ceil((lo+hi)/2);ok(m)?lo=m:hi=m-1}
+ t.style.fontSize=Math.floor(lo*.97)+"px";return l}
+function paint(box,W,H,play){
+ box.querySelectorAll(".lay").forEach(e=>{e.getAnimations({subtree:true}).forEach(a=>a.cancel());e.remove()});
+ const [,f,b]=CO[st.co],txt=st.x.trim()||"응원 글",ms=MS[st.sp],inf=d=>({duration:d,iterations:1/0});
+ box.style.setProperty("--f",f);box.style.setProperty("--b",b);box.style.setProperty("--px",Math.max(4,Math.round(Math.min(W,H)/64))+"px");box.classList.toggle("led",st.led);
+ if(st.mv==="run"){const l=layer(box,txt.replace(/\s*\n\s*/g,"  "),W,H);l.classList.add("run");const t=l.firstChild;t.style.maxWidth="none";t.style.fontSize=H*.62+"px";const w=t.offsetWidth,y="translateY(-50%)";
+  t.style.transform=`translateX(${W*.04}px) ${y}`;if(play)t.animate([{transform:`translateX(${W}px) ${y}`},{transform:`translateX(${-w}px) ${y}`}],inf((W+w)/W*ms*2.4));return}
+ if(st.mv==="line"){const p=txt.split(/\n+/).map(s=>s.trim()).filter(Boolean),q=p.length>1?p:txt.split(/\s+/),n=q.length;q.forEach((s,i)=>{const l=layer(box,s,W,H);if(i)l.style.visibility="hidden";if(play&&n>1){const k=[{visibility:i?"hidden":"visible",offset:0}];if(i)k.push({visibility:"hidden",offset:i/n},{visibility:"visible",offset:i/n});k.push({visibility:"visible",offset:(i+1)/n});if(i<n-1)k.push({visibility:"hidden",offset:(i+1)/n},{visibility:"hidden",offset:1});l.animate(k,inf(ms*n))}});return}
+ const l=layer(box,txt,W,H),t=l.firstChild;if(!play)return;
+ if(st.mv==="blink")t.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0,offset:.62},{opacity:0,offset:.98},{opacity:1}],inf(ms));
+ if(st.mv==="beat")t.animate([{transform:"scale(.86)"},{transform:"scale(1)",offset:.18},{transform:"scale(.9)",offset:.36},{transform:"scale(1)",offset:.52},{transform:"scale(.86)"}],inf(ms*1.2));
+ if(st.mv==="swap"){const o=layer(box,txt,W,H,1);o.animate([{opacity:0},{opacity:0,offset:.49},{opacity:1,offset:.51},{opacity:1,offset:.99},{opacity:0}],inf(ms*1.5))}
+}
+function big(){const s=$("show");if(s.hidden)return;const w=s.clientWidth,h=s.clientHeight,turn=(st.di==="w")===(h>w),W=turn?h:w,H=turn?w:h,b=$("full");
+ b.style.width=W+"px";b.style.height=H+"px";b.style.transform=`translate(-50%,-50%)${turn?" rotate(90deg)":""}`;paint(b,W,H,true)}
+function draw(){const p=$("pre");p.style.aspectRatio=st.di==="w"?"19/9":"9/13";p.style.width=st.di==="w"?"100%":"min(100%,230px)";p.style.marginInline="auto";paint(p,p.clientWidth,p.clientHeight,!calm.matches&&$("show").hidden);save();big()}
+let lock=null,tm=0;
+const awake=async()=>{if($("show").hidden||document.hidden||(lock&&!lock.released))return;try{const l=await navigator.wakeLock.request("screen");if($("show").hidden)l.release();else lock=l}catch(e){}};
+const bar=()=>{$("bar").classList.remove("off");clearTimeout(tm);tm=setTimeout(()=>$("bar").classList.add("off"),2500)};
+$("go").onclick=()=>{$("msg").blur();$("show").hidden=false;document.body.style.overflow="hidden";draw();bar();awake();$("x").focus({preventScroll:true});const r=$("show").requestFullscreen;if(r&&!/iPad|iPhone|Macintosh/.test(navigator.userAgent))r.call($("show")).catch(()=>{})};
+const close=()=>{if($("show").hidden)return;$("show").hidden=true;document.body.style.overflow="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});lock?.release().catch(()=>{});lock=null;draw();$("go").focus({preventScroll:true})};
+$("show").onclick=bar;$("x").onclick=e=>{e.stopPropagation();close()};
+addEventListener("keydown",e=>{if($("show").hidden)return;if(e.key==="Escape")close();else bar()});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)close()});
+document.addEventListener("visibilitychange",awake);
+let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(draw,120)});
+document.fonts?.addEventListener?.("loadingdone",draw);draw();
+}</script></body></html>

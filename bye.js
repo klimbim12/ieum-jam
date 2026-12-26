@@ -3,7 +3,7 @@
 // 신고된 쪽지(noteReports)는 운영자가 확인할 때까지 남겨 둬요
 // 회원마다 문서 하나씩 있는 자리. 새 기능이 회원 자료를 저장하면 여기에 더하고, 보안 규칙에서 본인이 지울 수 있게 해 주세요
 const MINE = ["avatars", "birthdays", "gameScores", "rhythmScores", "emojiScores", "chosungScores", "pairScores", "pitchScores", "ppikScores", "quizScores", "noteSent", "noteStops", "admins"];
-const LATER = ["scoreKey", "joins", "realNames"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록, 실제 이름). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
+const LATER = ["scoreKey", "joins", "realNames", "cheers"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록, 실제 이름, 응원봉으로 보낸 응원). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
 const FRESH = 4 * 6e4; // 구글은 로그인한 지 5분이 안 됐을 때만 계정을 지워 줘요
 
 // track: 저장이 늦으면 알려 주는 포장, busy(on): 지우기 시작하거나 멈출 때, purgeSong(id): 지운 곡의 악보와 대화 정리, now(): 지금 모집하는 달, owner(): 주인 계정인지, done(): 다 끝났을 때
