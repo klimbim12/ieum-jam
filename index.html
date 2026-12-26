@@ -70,7 +70,6 @@ header .wrap{padding:0}
 .warn{background:#fee500;color:#191919;padding:12px 16px;font-size:15px}
 /* 사용법 갤러리: 짧은 그림을 사진처럼 한 장씩 옆으로 넘겨요. 창 높이는 그림(가로 4, 세로 5)에 맞춰요 */
 #guideDlg{width:min(640px,100vw - 16px);max-height:none;overflow:hidden}#guideDlg .gb{--gh:min(830px,125vw + 205px);position:relative;display:flex;flex-direction:column;height:min(var(--gh),100vh - 24px);height:min(var(--gh),100dvh - 24px)}
-#guideTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 10px}#guideTabs button{min-height:44px;padding:0 4px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}#guideTabs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .gh{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;padding:10px 10px 8px;text-align:center}.gt{grid-column:2;grid-row:1}.gh h2{margin:0;font-size:19px;line-height:1.3}.gh p{margin:0;font-size:14px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .gn{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}.gn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.gn:disabled{opacity:.25}.gh .gn{grid-row:1}.gh .gn:last-child{grid-column:3}
 #guideG{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#guideG::-webkit-scrollbar{display:none}
@@ -620,14 +619,16 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 <span data-nm="about">이용 안내</span></h2>
+  <section id="abJoin" hidden><h3>가입</h3><p>초대 링크로 오면 바로 들어와요. 그냥 오면 운영자가 가입 신청을 확인하고 승인해요.</p></section>
   <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
-  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름<span id="abTmUse" hidden>과 팀 이름</span>은 가입할 때 확인하려고 여쭤봐요.</span></p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름<span id="abTmSee" hidden>과 팀 이름</span>은 본인과 운영자만 볼 수 있어요.</span> 즐겨찾는 악보와 사진은 나에게만 보여요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
-  <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></details>
+  <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.<br>운영자가 가입을 거절하거나 내보낸 계정은 다시 들어오지 못하게 닉네임과 날짜를 남겨요.</p></details>
   <details><summary><b data-nm="l">무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
   <details><summary><b data-nm="a">갤러리</b> 구글 드라이브에도 저장해요</summary><p>올린 사진은 찍은 날짜에 맞춰 연월별로 나뉘고, 저절로 지워지지 않아요. 올린 분과 운영자가 지울 수 있어요.<br>모임의 기록으로 간직하려고 운영자의 구글 드라이브에도 저장해요. 이음에서 지우면 하루쯤 뒤에 드라이브에서도 휴지통으로 가요.<br>올릴 때 크기를 줄이면서, 사진에 담긴 찍은 곳 정보도 지워요.</p></details>
-  <details id="abPush" hidden><summary><b>휴대폰 알림</b> 켠 분에게만 가요</summary><p>쪽지가 오거나, <span data-nm="l">무대 뒤 수다</span>에서 누가 @로 부르거나, 내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청하면 알려 줘요. 켠 분에게만 가요.<br>켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣고, 파트 신청이면 곡과 파트 이름도 넣어요. 알림을 끄거나 로그아웃하거나 탈퇴하면 기기 번호를 지워요.</p></details>
+  <details data-mile hidden><summary><b>이음마일리지</b> 캐릭터를 꾸밀 때 써요</summary><p>곡, 악보, 자작시, <span data-nm="l">무대 뒤 수다</span>의 글과 댓글을 올리거나, 희망곡에 악기를 신청하거나, 게임을 하면 쌓여요. 올린 것을 지우면 그만큼 다시 빠져요.<br>모은 마일리지와 기록은 나에게만 보이고, 꾸민 캐릭터는 모두에게 보여요.</p></details>
+  <details id="abPush" hidden><summary><b>휴대폰 알림</b> 켠 분에게만 가요</summary><p>쪽지가 오거나, <span data-nm="l">무대 뒤 수다</span>에서 누가 @로 부르거나, 내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청하면 알려 줘요. 운영자에게는 새 가입 신청도 알려 줘요.<br>켠 기기의 알림 번호를 알림을 보내는 프로그램(이음을 만든 운영자의 구글 계정)에 저장하고, 알림은 구글과 애플 같은 휴대폰 알림 서비스를 거쳐 가요.<br>알림에는 보낸 분의 닉네임만 넣고, 파트 신청이면 곡과 파트 이름도 넣어요. 알림을 끄거나 로그아웃하거나 탈퇴하면 기기 번호를 지워요.</p></details>
   <section><h3>우리의 약속</h3><p>서로 존중해요.<br>악보는 모임 안에서만 써요.</p></section>
   <div class="row"><button type="button" class="pri" id="aboutOk">확인했어요</button></div>
 </div></dialog>
@@ -968,14 +969,12 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="upGo">올리기</button></div>
 </form></dialog>
 
-<!-- 사용법 갤러리: 그림을 더할 때는 .gs 를 하나 더 넣고 data-g 에 묶음(#guideTabs 의 data-gt)을 적어요. 그림은 guide/ 에 있어요 -->
+<!-- 사용법 갤러리: 짧게 두기로 했어요. 새 기능마다 그림을 더하지 말아 주세요. 그림은 guide/ 에 있고, 더할 때는 .gs 를 하나 더 넣어요 -->
 <dialog id="guideDlg" aria-labelledby="guideT"><div class="gb">
   <div class="gh"><button type="button" class="gn" id="guideP" aria-label="앞 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="gt" aria-live="polite"><h2 id="guideT" data-nm="how">사용법</h2><p id="guideC"></p></div><button type="button" class="gn" id="guideN" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <div id="guideTabs" role="group" aria-label="사용법 묶음"><button type="button" data-gt="a" data-n="처음 시작하기" aria-pressed="false">처음</button><button type="button" data-gt="b" data-n="1부 여는무대" data-nd="1" aria-pressed="false">1부</button><button type="button" data-gt="c" data-n="2부 자유무대" data-nd="2" aria-pressed="false">2부</button><button type="button" data-gt="d" data-n="새 기능" aria-pressed="false">새 기능</button></div>
   <div id="guideG">
-    <div class="gs" data-g="a" tabindex="0" role="group"><img data-src="guide/a1.webp?v=1" width="1080" height="1350" alt="구글로 로그인해요. 카톡 안에서는 로그인이 막혀요. 카톡 화면의 ⋯에서 다른 브라우저로 열기를 눌러 주세요."></div>
-    <div class="gs" data-g="a" tabindex="0" role="group"><img data-src="guide/a2.webp?v=1" width="1080" height="1350" alt="이름과 닉네임을 적어요. 이름은 나와 운영자만 볼 수 있어요. 다른 분께는 닉네임만 보여요. 고칠 때는 오른쪽 위 내 닉네임 첫 글자를 누르고 내 프로필 수정을 골라요."></div>
-    <div class="gs" data-g="a" tabindex="0" role="group"><section id="guideApp" style="padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/1.webp?v=1" width="1080" height="1350" alt="구글로 로그인해 가입해요. 이름, 팀, 닉네임을 적어요. 다른 분께는 닉네임만 보여요. 초대 링크로 오면 바로, 아니면 운영자가 승인하면 들어와요."></div>
+    <div class="gs" tabindex="0" role="group"><section id="guideApp" style="padding:16px 18px;border:2px solid #f1d59a;border-radius:18px;background:linear-gradient(160deg,#fdf1d6,#fff9ea);color:#1c2446">
     <h3 style="margin:0 0 8px;font-size:18px">📲 휴대폰에 앱처럼 설치하기</h3>
     <p style="margin:0 0 10px;font-size:14px">홈 화면에 <b>이음</b> 아이콘을 만들면 주소창 없이 앱처럼 열려요.</p>
     <p style="margin:6px 0;font-size:15px"><b style="color:#e8590c">아이폰</b> Safari로 열고 → 아래 <b>공유 버튼</b>(네모 위 화살표) → <b>홈 화면에 추가</b> → <b>추가</b></p>
@@ -985,26 +984,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p style="margin:10px 0 0;font-size:13px;color:#5b6070">카톡 안에서 열었다면 먼저 ⋯ → 다른 브라우저로 열기. 아이폰 앱은 처음 한 번 구글 로그인을 다시 해 주세요. 아이폰은 이렇게 추가한 이음에서만 휴대폰 알림을 켤 수 있어요.</p>
     <button type="button" class="pri" id="guideInstall" style="margin-top:12px">📲 지금 설치하기</button>
   </section></div>
-    <div class="gs" data-g="b" tabindex="0" role="group"><img data-src="guide/b1.webp?v=1" width="1080" height="1350" alt="팀 공연 곡을 올려요. 맨 위 1부를 누르고, 목록 맨 아래 + 공연 곡 올리기를 눌러요. 팀 이름, 곡 제목, 아티스트를 적어요. 여러 곡이면 곡마다 따로 올려요."></div>
-    <div class="gs" data-g="b" tabindex="0" role="group"><img data-src="guide/b2.webp?v=1" width="1080" height="1350" alt="공연 순서를 정해요. ≡를 끌면 팀 순서가, ⋮⋮를 끌면 곡 순서가 바뀌어요. 시 낭송 순서 시락도 끌어서 옮겨요. 바꾼 순서는 모두에게 똑같이 보여요."></div>
-    <div class="gs" data-g="b" tabindex="0" role="group"><img data-src="guide/b3.webp?v=1" width="1080" height="1350" alt="이번 달 팀을 맞춰요. 쉬는 팀은 이번 달 빼기를 눌러요. 곡이 없는 팀만 뺄 수 있어요. 다른 팀이 함께하면 목록 맨 아래 + 이번 달 팀 추가를 눌러요."></div>
-    <div class="gs" data-g="b" tabindex="0" role="group"><img data-src="guide/b4.webp?v=1" width="1080" height="1350" alt="다 올렸으면 완료!. ✓ 완료를 누르면 그 팀의 고치기 버튼이 모두에게 숨겨져요. 다시 고치려면 ✎ 수정을 눌러요."></div>
-    <div class="gs" data-g="b" tabindex="0" role="group"><img data-src="guide/b5.webp?v=1" width="1080" height="1350" alt="진행할 때는 크게 봐요. 1부 공연순서 전체화면을 누르면 팀과 곡, 아티스트만 큰 글씨로 보여요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c1.webp?v=1" width="1080" height="1350" alt="하고 싶은 곡을 올려요. 맨 위 2부를 누르고 + 곡 올리기를 눌러요. 제목과 가수를 적고 필요한 파트를 골라요. 나중에 + 파트 추가도 돼요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c2.webp?v=1" width="1080" height="1350" alt="파트에 이름을 남겨요. + 할래요를 누르면 바로 저장돼요. 내 이름을 한 번 더 누르면 빠져요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c3.webp?v=1" width="1080" height="1350" alt="다 채워지면 확정!. 모든 파트에 이름이 있으면 오픈마이크 확정이 돼요. 모집 완료를 누르면 빈 파트가 있어도 모두에게 마감돼요. 모집 다시 열기로 되돌려요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c4.webp?v=1" width="1080" height="1350" alt="대화방에서 준비해요. 새 글이 오면 대화방 · 새 글 3처럼 보여요. 카톡 오픈채팅 링크도 붙일 수 있어요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c5.webp?v=1" width="1080" height="1350" alt="악보를 나눠 봐요. 악보 올리기로 PDF를 올리면 회원 누구나 볼 수 있어요. 파일 하나에 5MB까지 돼요. 모아 보려면 메뉴의 악보실을 눌러요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c6.webp?v=1" width="1080" height="1350" alt="고칠 때는 한 번 더 물어봐요. 파트 빼기(×), 달 옮기기, 모집 완료, 곡 삭제는 두 번 눌러야 바뀌어요. 곡을 잘못 지웠으면 바로 나오는 되돌리기를 눌러요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c7.webp?v=1" width="1080" height="1350" alt="순서를 정하고 크게 봐요. ≡를 끌면 공연 순서가 바뀌고, 모두에게 똑같이 보여요. 2부 공연순서 전체화면을 누르면 곡과 아티스트만 큰 글씨로 보여요."></div>
-    <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c8.webp?v=1" width="1080" height="1350" alt="내 기록을 모아 봐요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내가 참여한 곡에서 내가 함께한 곡과 파트를 달마다 볼 수 있어요. 바로 옆 내가 쓴 글에서는 내가 올린 곡과 글을 볼 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d1.webp?v=2" width="1080" height="1350" alt="메뉴에서 다 찾아요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터는 왼쪽에 늘 보여요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d2.webp?v=1" width="1080" height="1350" alt="무대 뒤에서 수다 떨어요. 이음을 열면 무대 뒤 수다가 먼저 보여요. 아무 이야기나 적고 도란도란을 눌러요. 사진과 유튜브도 돼요. @닉네임으로 회원을 부르고, #해시태그로 글을 모아 봐요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d3.webp?v=1" width="1080" height="1350" alt="공지사항을 확인해요. 새 소식은 맨 위 배너로 보여요. 누르면 자세히 읽어요. 지난 소식은 메뉴의 공지사항에 모여 있어요. 반응과 댓글도 남길 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d4.webp?v=1" width="1080" height="1350" alt="캘린더와 생일을 봐요. 맨 위 캘린더에서 오픈마이크, 팀 연습, 회원 생일을 봐요. 내 생일은 내 프로필 수정에서 적고 싶은 분만 적어요. 적으면 모두에게 보여요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d5.webp?v=1" width="1080" height="1350" alt="쪽지를 주고받아요. 맨 위 종이비행기를 누르고 쪽지 쓰기에서 받는 사람을 골라요. 새 쪽지가 오면 종이비행기에 숫자가 보여요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d6.webp?v=1" width="1080" height="1350" alt="휴대폰 알림을 받아요. 오른쪽 위 내 닉네임 첫 글자를 누르고 휴대폰 알림에서 켜요. 쪽지가 오거나 누가 @로 부르면 알려 줘요. 아이폰은 홈 화면에 추가한 이음에서만 켤 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d7.webp?v=2" width="1080" height="1350" alt="모으고 꾸며요. 곡을 올리거나 게임을 하면 이음마일리지가 쌓여요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내 캐릭터 꾸미기를 골라요."></div>
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/2.webp?v=1" width="1080" height="1350" alt="1부는 팀 공연이에요. + 공연 곡 올리기로 팀의 곡을 올려요. ≡를 끌면 공연 순서가 바뀌어요."></div>
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/3.webp?v=1" width="1080" height="1350" alt="2부는 희망곡을 함께해요. 곡을 올리거나 + 할래요를 눌러 함께해요. 다 차면 오픈마이크 확정! 대화방에서 준비해요."></div>
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/4.webp?v=1" width="1080" height="1350" alt="나머지는 메뉴에 다 있어요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터에서는 왼쪽에 늘 보여요."></div>
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/5.webp?v=1" width="1080" height="1350" alt="휴대폰 알림을 켜요. 오른쪽 위 동그란 내 그림을 누르고 휴대폰 알림을 켜요. 쪽지, 나를 부른 글, 희망곡 신청을 알려 줘요. 아이폰은 홈 화면에 추가한 이음에서 돼요."></div>
+    <div class="gs" tabindex="0" role="group"><img data-src="guide/6.webp?v=1" width="1080" height="1350" alt="마일리지로 캐릭터를 꾸며요. 곡, 악보, 자작시, 수다, 게임으로 이음마일리지가 쌓여요. 오른쪽 위 동그란 내 그림에서 내 캐릭터 꾸미기를 눌러요."></div>
   </div>
   <div class="gf"><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
@@ -1042,7 +1026,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.245 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.247 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1269,7 +1253,7 @@ async function start() {
     box.onchange = e => { if (e.target.checked) box.querySelectorAll("input").forEach(i => { if (i !== e.target && (i.value === "없음" || e.target.value === "없음")) i.checked = false; }); $("joinE").textContent = ""; };
   }
   const pickGet = id => [...$(id).querySelectorAll(":checked")].map(i => i.value).join(", ");
-  function realOn(d, t) { realOk = !!d; realMine = d?.data()?.n || ""; teamOk = !!(d && t); teamMine = d?.data()?.m || ""; ["joinML", "tmL", "abTmGet", "abTmSee"].forEach(i => $(i).hidden = !teamOk); ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
+  function realOn(d, t) { realOk = !!d; realMine = d?.data()?.n || ""; teamOk = !!(d && t); teamMine = d?.data()?.m || ""; ["joinML", "tmL", "abTmGet", "abTmUse", "abTmSee"].forEach(i => $(i).hidden = !teamOk); ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1365,6 +1349,7 @@ async function start() {
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
     Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); }, () => {});
+    F.getDoc(doc(db, "settings", "joinAsk")).then(d => { if (me === u) $("abJoin").hidden = !d.data()?.q?.includes(INVQ); }, () => {}); // 이용 안내의 "가입": 승인 방식을 켠 뒤에만 보여요
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -3273,13 +3258,12 @@ async function start() {
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 // 사용법 갤러리: 메뉴의 "사용법"을 누르면 열려요. 휴대폰은 옆으로 밀고, 컴퓨터는 화살표 단추나 키보드 화살표로 넘겨요
 {
-  const $g = i => document.getElementById(i), gd = $g("guideDlg"), box = $g("guideG"), pages = [...box.children], tabs = [...$g("guideTabs").children];
+  const $g = i => document.getElementById(i), gd = $g("guideDlg"), box = $g("guideG"), pages = [...box.children];
   let now = -1;
   const load = i => { const im = pages[i]?.querySelector("img"); if (im && !im.getAttribute("src")) im.src = im.dataset.src; }; // 그림은 볼 때만 받아요
   function show(i) {
     if (i === now) return; now = i; load(i); load(i + 1); load(i - 1); // 옆 그림은 넘기는 동안 비어 보이지 않게 미리
-    const k = pages[i].dataset.g, set = pages.filter(p => p.dataset.g === k); // 지금 묶음(처음, 1부, 2부, 새 기능)과 그 안에서 몇 번째인지
-    tabs.forEach(t => { const on = t.dataset.gt === k; t.setAttribute("aria-pressed", on); if (on) $g("guideT").textContent = t.dataset.n; }); $g("guideC").textContent = `${set.indexOf(pages[i]) + 1} / ${set.length}`;
+    $g("guideC").textContent = `${i + 1} / ${pages.length}`;
     $g("guideP").disabled = !i; $g("guideN").disabled = i === pages.length - 1;
     pages.forEach((p, n) => { p.inert = n !== i; if (n !== i) p.scrollTop = 0; });
   }
@@ -3289,7 +3273,6 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
   let still; box.addEventListener("scroll", () => { clearTimeout(still); still = setTimeout(() => { if (gd.open && box.clientWidth) show(Math.round(box.scrollLeft / box.clientWidth)); }, 90); });
   function open() { now = -1; if (!gd.open) gd.showModal(); show(0); go(0, true); pages[0].scrollTop = 0; pages[0].focus({ preventScroll: true }); }
   $g("guideBtn").onclick = open; $g("guideP").onclick = () => step(-1); $g("guideN").onclick = () => step(1);
-  $g("guideTabs").onclick = e => { const i = pages.findIndex(p => p.dataset.g === e.target.dataset.gt); if (i < 0) return; show(i); go(i, true); };
   gd.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
   addEventListener("resize", () => { if (gd.open) go(now, true); });
   // 처음 온 분에게만 한 번, 첫 화면이 걷힌 다음에 저절로 열어요. 이음을 써 본 기기에는 om- 으로 시작하는 기록이 남아 있어요
