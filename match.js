@@ -1,5 +1,5 @@
 /* ── 온라인 대결: 오락실 게임들이 함께 쓰는 대결 방 ──
-   방 하나가 Firestore matches/{방} 문서 하나예요. 보안 규칙에 matches 블록이 있어야 하고, 게시 전이면 대결 단추가 안 보여요.
+   방 하나가 Firestore matches/{방} 문서 하나예요. 보안 규칙에 matches 블록이 있어야 하고, 게시 전이면 단추를 눌렀을 때 준비 중이라고 알려요.
    g 게임 이름(영어 소문자) · q 문제나 설정(게임이 정하는 글) · n 문제 수 · i 지금 몇 번째(-1 모으는 중, n 이면 끝) · r 몇 번째 판 · at 문제가 시작된 서버 시각
    p { 회원: { j 들어온 때, r 하고 있는 판, a 끝낸 문제와 점수 "0:950 1:0 ", s 점수, c 작은 숫자(콤보 등), t 마지막 소식(서버 시각) } } 저마다 자기 칸만 고쳐요
 
@@ -20,7 +20,7 @@
    번갈아 두는 게임: 둘 때마다 duel.move(k, v). k 는 0~69, v 는 아홉 자리까지의 수이고, 같은 k 는 바꿔 적어요. 문제가 바뀌면 지워져요. a 칸이 400자까지라 한 분이 한 문제에 서른 번쯤이에요
      방이 바뀔 때마다 moved() 가 불려요. duel.people() → 이번 판을 하는 분들을 들어온 순서로 [{ u, me, name(html), moves: { k: v } }]
    첫 화면에는 duel.button($("자리")), 로그인 상태가 바뀌면 duel.refresh() (true 면 대결 화면이 떠 있는 것)
-   색은 CSS 변수 --m-ink, --m-paper, --m-me, --m-font */
+   색은 CSS 변수 --m-ink, --m-paper, --m-me, --m-font, 첫 화면 단추 --m-hot(없으면 --m-me) */
 window.IeumMatch = cfg => {
   const { net, game, show } = cfg, MAX = cfg.max || 8, GO = .7, LEAD = 5 + GO, GRACE = 2, REVEAL = cfg.reveal ?? 4, FRESH = 8 * 6e4, OLD = 36e5, GONE = 6e4, RD = 1e6;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => n.toLocaleString('ko-KR'), $ = s => document.querySelector(s);
@@ -32,7 +32,7 @@ window.IeumMatch = cfg => {
 .mt{display:flex;flex-direction:column;gap:14px;--i:var(--m-ink,#17174a);--p:var(--m-paper,#fffaf0);--f:var(--m-font,"Do Hyeon","Noto Sans KR",sans-serif)}
 .mt>:empty{display:none}.mt p,.mt h2,.mt h3{margin:0}
 .mt-b{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 14px;border-radius:14px;border:3px solid var(--m-ink,#17174a);background:var(--m-paper,#fffaf0);color:var(--m-ink,#17174a);font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
-.mt-b.on{background:var(--m-ink,#17174a);color:var(--m-paper,#fffaf0)}.mt-b:disabled{opacity:.55;cursor:default}
+.mt-b.on{background:var(--m-ink,#17174a);color:var(--m-paper,#fffaf0)}.mt-b.hot{background:var(--m-hot,var(--m-me,#ffd6e4));min-height:64px;font-size:19px}.mt-b:disabled{opacity:.55;cursor:default}
 .mt-b small{font-weight:500;font-size:14px}
 .mt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mt-l{list-style:none;margin:0;padding:0;background:var(--m-paper,#fffaf0);color:var(--m-ink,#17174a);border:3px solid var(--m-ink,#17174a);border-radius:14px;overflow:hidden}
@@ -93,19 +93,22 @@ window.IeumMatch = cfg => {
   const query = () => { const { F, db } = net; return F.query(F.collection(db, 'matches'), F.where('g', '==', game), F.limit(40)); };
   const alive = s => s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.at && Object.keys(x.p).some(u => now() - ms(x.p[u].t) < FRESH)).sort((a, b) => ms(b.at) - ms(a.at));
   const ready = () => net.on && net.st === 'in' && net.name;
-  async function button(el) {
-    if (!el || !ready()) return;
-    try { const n = alive(await net.F.getDocs(query())).filter(x => x.i < 0 || x.i >= x.n).length; if (el.isConnected) el.innerHTML = `<button class="mt-b" data-m="lobby"><span>온라인 대결</span><small>${n ? `지금 방 ${n}개가 기다리고 있어요` : cfg.small || '회원들과 같은 문제로 겨뤄요'}</small></button>`; }
-    catch (e) { console.error(e); } // 보안 규칙을 게시하기 전이면 단추를 보여 주지 않아요
+  async function button(el) { // 로그인 전이나 규칙 게시 전에도 단추는 늘 보여요. 방 개수는 읽힌 뒤에 작은 글만 바꿔요
+    if (!el || !net.on) return;
+    if (!el.querySelector('[data-m=lobby]')) el.innerHTML = `<button class="mt-b hot" data-m="lobby"><span>온라인 모드</span><small>${cfg.small || '회원들과 같은 문제로 겨뤄요'}</small></button>`;
+    if (!ready()) return;
+    try { const n = alive(await net.F.getDocs(query())).filter(x => x.i < 0 || x.i >= x.n).length, e = el.querySelector('[data-m=lobby] small'); if (n && e) e.textContent = `지금 방 ${n}개가 기다리고 있어요`; }
+    catch (e) { console.error(e); }
   }
+  const why = (e, t) => e.code === 'permission-denied' ? '아직 준비 중이에요. 운영자가 보안 규칙을 게시하면 열려요.' : t;
   let rooms = null, msg = '';
   function lobby(note = '') {
     mode = 'lobby'; msg = note; unlist?.(); unlist = null; rooms = null;
-    if (!ready()) return show(`<div class="mt"><h2>온라인 대결</h2>${net.on && net.st === 'wait' ? '<p>불러오는 중…</p>' : net.st === 'in' ? '<p>이음 회원끼리 겨루는 곳이에요. 이음 첫 화면에서 가입한 뒤에 다시 열어 주세요.</p><a class="mt-b on" href="./" target="_top">이음 첫 화면으로</a>'
-      : '<p>로그인한 회원끼리 겨뤄요. 로그인한 뒤 초대 링크를 다시 누르면 방으로 들어가요.</p><p>홈 화면에 이음을 두고 쓰신다면, 거기서 이 게임을 열고 <b>온라인 대결</b>을 누르면 열린 방이 보여요.</p><a class="mt-b on" href="./" target="_top">이음에서 구글로 로그인하기</a>'}<button class="mt-b" data-m="home">처음으로</button></div>`);
-    show(`<div class="mt"><h2>온라인 대결</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요. 빨리 맞힐수록 점수가 높아요.'} ${MAX}명까지 함께할 수 있어요.</p>${msg ? `<p class="mt-m" role="alert">${msg}</p>` : ''}
+    if (!ready()) return show(`<div class="mt"><h2>온라인 모드</h2>${net.on && net.st === 'wait' ? '<p>불러오는 중…</p>' : net.st === 'in' ? '<p>이음 회원끼리 겨루는 곳이에요. 이음 첫 화면에서 가입한 뒤에 다시 열어 주세요.</p><a class="mt-b on" href="./" target="_top">이음 첫 화면으로</a>'
+      : '<p>로그인한 회원끼리 겨뤄요. 로그인한 뒤 초대 링크를 다시 누르면 방으로 들어가요.</p><p>홈 화면에 이음을 두고 쓰신다면, 거기서 이 게임을 열고 <b>온라인 모드</b>을 누르면 열린 방이 보여요.</p><a class="mt-b on" href="./" target="_top">이음에서 구글로 로그인하기</a>'}<button class="mt-b" data-m="home">처음으로</button></div>`);
+    show(`<div class="mt"><h2>온라인 모드</h2><p>${cfg.about || '모두 같은 문제를 한꺼번에 풀어요. 빨리 맞힐수록 점수가 높아요.'} ${MAX}명까지 함께할 수 있어요.</p>${msg ? `<p class="mt-m" role="alert">${msg}</p>` : ''}
       <button class="mt-b on" data-m="new">새 방 만들기</button><h3>열린 방</h3><div id="mtRooms"><p>불러오는 중…</p></div><button class="mt-out" data-m="home">처음으로</button></div>`);
-    unlist = net.F.onSnapshot(query(), s => { rooms = alive(s); meet([...new Set(rooms.flatMap(here))]); paint(); }, e => { console.error(e); const b = $('#mtRooms'); if (b) b.innerHTML = '<p>방을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
+    unlist = net.F.onSnapshot(query(), s => { rooms = alive(s); meet([...new Set(rooms.flatMap(here))]); paint(); }, e => { console.error(e); const b = $('#mtRooms'); if (b) b.innerHTML = `<p>${why(e, '방을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')}</p>`; const m = $('[data-m=new]'); if (m && e.code === 'permission-denied') m.disabled = true; });
   }
   const list = () => !rooms.length ? '<p>아직 열린 방이 없어요. 방을 만들고 회원들을 불러 보세요.</p>' : `<ul class="mt-l">${rooms.map(x => {
     const h = here(x), on = x.i >= 0 && x.i < x.n; return `<li><b>${h.length}명</b><span class="w">${h.map(who).join(', ')}</span>${h.length >= MAX && !x.p[net.uid] ? '<span>가득 찼어요</span>' : `<button data-m="join" data-id="${x.id}">${on ? '구경하며 기다리기' : '들어가기'}</button>`}</li>`; }).join('')}</ul>`;
@@ -115,7 +118,7 @@ window.IeumMatch = cfg => {
   async function make() {
     if (busy) return; busy = 1; const { F, db, uid } = net, me = { j: Math.round(now()), r: -1, a: '', s: 0, c: 0 }, x = F.doc(F.collection(db, 'matches'));
     try { await F.setDoc(x, { g: game, q: '', n: 0, i: -1, r: 0, at: T(), p: { [uid]: { ...me, t: T() } } }); listen(x.id, me); sweep(); }
-    catch (e) { console.error(e); lobby('방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+    catch (e) { console.error(e); lobby(why(e, '방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')); }
     busy = 0;
   }
   async function join(x) {
@@ -222,7 +225,7 @@ window.IeumMatch = cfg => {
     put('#mtC', chipsIn()); if (mode === 'shown' || mode === 'rest') put('#mtL', table()); if (mode === 'shown') put('#mtS', stat()); if (mode === 'play') cfg.moved?.();
   }
   async function share() {
-    const u = url(id).href, say = `${cfg.title} 온라인 대결에 초대해요!`;
+    const u = url(id).href, say = `${cfg.title} 온라인 모드에 초대해요!`;
     try { if (navigator.share) return await navigator.share({ title: cfg.title, text: say, url: u }); } catch (e) { if (e.name === 'AbortError') return; }
     let ok = 0; try { await navigator.clipboard.writeText(`${say}\n${u}`); ok = 1; } catch (e) {}
     const s = $('#mtS'); if (s) { s._h = ''; s.innerHTML = ok ? '초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요' : `<span style="font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text">${esc(u)}</span>`; }
