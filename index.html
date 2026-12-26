@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=3" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=6" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -274,6 +274,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
 .nbn{position:sticky;top:var(--nt,0px);z-index:4;margin:0 0 10px;padding:8px 0;background:var(--bg)}.nbn button{min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
+#ntvDlg{width:min(720px,100vw - 24px)}#ntvDlg h3{margin:6px 0 0;font-size:16px}#ntvDlg .pick label{--pc:var(--acc);min-height:44px}#ntvDlg .rvc{padding:0;overflow:hidden;margin:0;border-width:1.5px}#ntvDlg .hint{margin:0;font-size:15px}#ntvS:not([hidden]){display:grid;gap:12px}#ntvTry{margin:0;padding:10px 14px;border-radius:12px;background:var(--accbg);font-size:15px;line-height:1.5}.ntvw{overflow:hidden}.ntvw.ph1{max-width:390px}.ntvw.pc1 .ban{width:1100px;transform-origin:0 0}.ntvt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;padding:8px 16px;border-radius:8px;background:#ffe3d9;color:#16171c;font-weight:700}
 #nb .rvc{padding:0;overflow:hidden;scroll-margin-top:calc(var(--nt,0px) + 72px)}.nbh{display:grid;gap:2px;width:100%;padding:14px 16px;border-radius:0;text-align:left;font-weight:400}.nbh:focus-visible{outline-offset:-3px}.nbh b{font-size:18px;line-height:1.45;overflow-wrap:anywhere}.nbh small{font-size:14px;color:var(--mute)}
 .nbb{padding:2px 16px 16px}.nbb p{margin:0 0 14px;font-size:17px;line-height:1.75}.nbb p a{color:inherit;text-decoration:underline}.nbb>img{display:block;max-width:min(260px,100%);height:auto;margin:4px auto 16px;border-radius:8px}.nbl{margin-bottom:12px;display:inline-flex;align-items:center;min-height:48px;border-radius:12px;text-decoration:none}#nb .act{padding:8px 12px;border-top:1px solid var(--line)}#nb .nbr{padding:4px 0 0;border:0}#nb .rcs p{margin:2px 0 0;font-size:16px;line-height:1.55}
 .adm textarea{min-height:150px;resize:vertical;line-height:1.6}.ntc{border:0;margin:0;padding:0;display:grid;gap:10px}.ntc legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:700}.adm .pick label{display:flex;font-size:15px;font-weight:500;--pc:var(--acc)}.ntpv{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ntpv img{height:72px;border-radius:6px}
@@ -872,7 +873,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     </div></fieldset>
     <div id="ntDates" hidden><label>시작하는 날<input type="date" id="ntA"></label><label>끝나는 날<input type="date" id="ntB"></label></div>
     <p class="hint" id="ntInfo" role="status"></p>
-    <div class="row"><button type="button" class="ghost" id="ntOff" hidden>고치기 그만</button><button class="pri" id="ntOn">공지 올리기</button></div>
+    <div class="row"><button type="button" class="ghost" id="ntOff" hidden>고치기 그만</button><button type="button" class="ghost" id="ntTry">👀 미리 보기</button><button class="pri" id="ntOn">공지 올리기</button></div>
   </form></details>
   <details class="adm" id="admMem" hidden><summary><b>👥 가입 회원</b><span id="jnN"></span></summary><div>
     <p class="hint" id="jnWho"></p>
@@ -967,6 +968,19 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   </div></details>
 </div></dialog>
 
+<!-- 공지 미리 보기: 저장하지 않고 회원에게 보일 모습을 보여 줘요 (drawTry) -->
+<dialog id="ntvDlg" aria-labelledby="ntvT"><div class="dl"><h2 id="ntvT" tabindex="-1">👀 공지 미리 보기</h2>
+  <p id="ntvTry">아직 올리지 않았어요. 여기서 누르는 것은 저장되지 않고, 회원에게 보이거나 알림이 가지도 않아요.</p>
+  <h3>첫 화면의 배너</h3>
+  <div id="ntvS"><div class="pick" role="radiogroup" aria-label="어디에서 볼까요?"><label><input type="radio" name="ntvW" value="ph1" checked>휴대폰</label><label><input type="radio" name="ntvW" value="pc1">컴퓨터</label></div>
+    <div class="ntvw" id="ntvW"><ul class="ban" id="ntvB"></ul></div><p class="hint">배너를 누르면 아래 글로 가요.</p>
+    <div id="ntvP" hidden><p class="hint" style="margin-bottom:6px">화면을 내리면 맨 위에 이 줄이 떠 있어요.</p><p class="ntvt" id="ntvPx"></p></div></div>
+  <p class="hint" id="ntvI"></p>
+  <h3><span data-nm="n">공지사항</span> 게시판의 글</h3>
+  <div class="pick" id="ntvV" role="radiogroup" aria-label="누구에게 보이는 모습일까요?"><label><input type="radio" name="ntvV" value="" checked>회원에게</label><label><input type="radio" name="ntvV" value="1">결과를 볼 사람에게</label></div>
+  <article class="rvc" id="ntvA"></article>
+  <p class="hint" id="ntvN" hidden>조사도 눌러 보세요. 인원에는 여기서 눌러 본 답만 세어요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>더 고치기</button><button type="button" class="pri" id="ntvGo"></button></div></div></dialog>
 <dialog id="noteDlg" aria-labelledby="noteT"><div class="dl">
   <h2 id="noteT"><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg> 쪽지</h2>
   <div class="nbar"><button type="button" class="tab2" data-nb="in" aria-pressed="true">받은 쪽지</button><button type="button" class="tab2" data-nb="out" aria-pressed="false">보낸 쪽지</button><button type="button" class="pri" id="noteNew">쪽지 쓰기</button></div>
@@ -1071,7 +1085,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.279 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.281 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1488,9 +1502,9 @@ async function start() {
   const noticeRef = id => id ? doc(db, "notices", id) : doc(db, "settings", "notice");
   const noticeAt = (n, now = Date.now()) => n.off ? "over" : n.e && now >= n.e ? "over" : now < n.s ? "soon" : "on";
   const picUrl = new Map(), blobOf = b => { const k = b.toBase64(); if (!picUrl.has(k)) picUrl.set(k, URL.createObjectURL(new Blob([b.toUint8Array()], { type: "image/jpeg" }))); return picUrl.get(k); };
-  function banner(n, pic, side = esc(mn("n"))) {
+  function banner(n, pic, side = esc(mn("n")), ask = n.id && survey?.wait()?.id === n.id) {
     const i = n.h ? n.x.indexOf(n.h) : -1, x = i < 0 ? esc(n.x) : `${esc(n.x.slice(0, i))}<mark>${esc(n.h)}</mark>${esc(n.x.slice(i + n.h.length))}`;
-    return `<button type="button" class="bn" data-nb="${esc(n.id)}">${pic ? `<img src="${pic}" alt="">` : ""}<span class="bnt"><small>${esc(n.k || "이음 공지")}</small><b>${x}</b></span><span class="bng"><small>${side}</small><b><span>${n.id && survey?.wait()?.id === n.id ? "답하기" : "바로가기"} </span>→</b></span></button>`;
+    return `<button type="button" class="bn" data-nb="${esc(n.id)}">${pic ? `<img src="${pic}" alt="">` : ""}<span class="bnt"><small>${esc(n.k || "이음 공지")}</small><b>${x}</b></span><span class="bng"><small>${side}</small><b><span>${ask ? "답하기" : "바로가기"} </span>→</b></span></button>`;
   }
   const setNt = () => document.documentElement.style.setProperty("--nt", `calc(${$("notice").hidden ? 0 : $("notice").scrollHeight}px + var(--qs,0px))`);
   function fillRoll(el, h) { if (el._h !== h) { setHtml(el, h); el._at = 0; el.firstElementChild?.classList.add("on"); rollGo(el); } }
@@ -1536,14 +1550,17 @@ async function start() {
     const now = rx?.[me.uid] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
     updateDoc(ref, { ["rx." + me.uid]: next.length ? next : deleteField() }).catch(ntFail);
   }
+  // 게시판 글의 머리와 내용. 공지 미리 보기(drawTry)도 같은 것을 써요. sv: 붙인 뒤풀이 조사
+  const nbHead = (n, o, info) => `<button type="button" class="nbh" data-o="${esc(n.id)}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`;
+  const nbBody = (n, sv) => `${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${esc(n.id)}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${sv}${n.b || n.l || n.t || sv ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}`;
   function drawBoard() {
     if (part !== "n" || $("nb").hidden) return;
     $("nbNew").hidden = !admin;
     setHtml($("nbL"), board().map(n => {
       const o = nbOpen.has(n.id), st = noticeAt(n), id = esc(n.id);
       const info = [kText(n.at || Date.now()), admin && (st === "soon" ? `예약: ${kText(n.s)}부터 배너` : st === "on" ? `배너 ${n.e ? kText(n.e - 1) + "까지" : "내릴 때까지"}` : "게시판에만"), !o && nbInfo(n)].filter(Boolean).join(" · ");
-      return `<article class="rvc" data-id="${id}"><button type="button" class="nbh" data-o="${id}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`
-        + (o ? `<div class="nbb">${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${id}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.id && survey?.html(n.id) || ""}${n.b || n.l || n.t || survey?.html(n.id) ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id), nMore)}` : ""}</div>` : "")
+      return `<article class="rvc" data-id="${id}">${nbHead(n, o, info)}`
+        + (o ? `<div class="nbb">${nbBody(n, n.id && survey?.html(n.id) || "")}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id), nMore)}` : ""}</div>` : "")
         + (admin ? `<div class="act"><button type="button" data-a="edit" data-id="${id}">고치기</button>${st === "over" ? "" : `<button type="button" data-a="off" data-id="${id}">배너 내리기</button>`}<button type="button" data-a="del" data-id="${id}" class="gap">${nbArmed === n.id ? "정말 지울까요?" : "지우기"}</button></div>` : "") + "</article>";
     }).join("") || '<p class="empty">아직 공지가 없어요.</p>');
     $("nbL").querySelectorAll("img[data-p]").forEach(bigPic);
@@ -1613,7 +1630,7 @@ async function start() {
     $("ntInfo").textContent = !v ? "끝나는 날은 오늘이거나 그 뒤, 그리고 시작하는 날과 같거나 그 뒤여야 해요."
       : v.off ? `배너는 안 뜨고 ${mn("n")} 게시판에만 올라가요.`
       : !v.b ? "내릴 때까지 배너가 계속 떠 있어요." : `${v.a > kDay() ? t(v.a) + "부터" : "지금부터"} ${t(v.b)} 밤 12시까지 배너로 보이고, 그 뒤에는 게시판에만 남아요.`;
-    $("ntOn").disabled = notices === null || !v;
+    $("ntOn").disabled = $("ntTry").disabled = notices === null || !v;
   }
   function fillNotice(n = null) {
     ntEdit = n && n.id; ntPic = undefined; survey?.fill(ntEdit); $("ntIn").value = n?.x || ""; $("ntBody").value = n?.b || ""; $("ntL").value = n?.l || ""; $("ntN").value = n?.n || ""; $("ntK").value = n?.k || ""; $("ntH").value = n?.h || ""; $("ntForm").elements.ntC.value = n?.c || "blue"; $("ntPic").value = "";
@@ -1837,14 +1854,44 @@ async function start() {
     if (notices === null) { checkAdmin(); watchAdmin(); }
     drawAdmin(); $("dayM").selectedIndex = 0; fillDay(); trashArmed = null; drawTrash();
   };
+  // 공지 쓰기에 적은 것 (사진과 조사는 빼고). 올릴 때와 미리 볼 때 함께 써요. old: 고치는 공지
+  function ntData(x, v, old) {
+    const d = { x, top: $("ntTop").checked, by: me.uid, at: old?.raw || serverTimestamp() }; // 고쳐도 처음 올린 날짜는 그대로
+    const l = $("ntL").value.trim(), c = $("ntForm").elements.ntC.value, h = $("ntH").value.trim();
+    for (const [k, t] of [["b", $("ntBody").value.trim()], ["l", l], ["n", l && $("ntN").value.trim()], ["k", $("ntK").value.trim()], ["h", x.includes(h) && h], ["c", c !== "blue" && c], ["off", v.off]]) if (t) d[k] = t;
+    if (v.a > kDay()) d.s = F.Timestamp.fromMillis(kStart(v.a));
+    if (v.b) d.e = F.Timestamp.fromMillis(kStart(v.b, 1));
+    return d;
+  }
+  // ----- 공지 미리 보기: 저장하지 않아요 -----
+  let tryN = null, nbTryOpen = true; // 미리 보는 공지, 그 글을 펼쳤는지
+  function openTry() {
+    if (!$("ntForm").reportValidity()) return; const x = $("ntIn").value.trim(), v = ntSpan(); if (!v) return;
+    if (!x) { $("ntIn").value = ""; return $("ntForm").reportValidity(); }
+    const old = ntEdit !== null && allNotices().find(n => n.id === ntEdit) || null, d = ntData(x, v, old);
+    tryN = { ...d, id: ntEdit || "", at: old?.at || Date.now(), s: d.s?.toMillis(), e: d.e?.toMillis(), t: ntPic ? F.Bytes.fromUint8Array(ntPic.d) : ntPic === undefined && old?.t || null };
+    if (ntPic) bigOk.set(blobOf(tryN.t), blobOf(tryN.t)); // 새 사진은 이미 큰 사진이에요
+    nbTryOpen = true; document.querySelector("#ntvV input").checked = true; $("ntvGo").textContent = ntEdit === null ? "이대로 올리기" : "이대로 바꾸기"; $("ntvI").textContent = $("ntInfo").textContent;
+    $("ntvDlg").showModal(); drawTry(); $("ntvDlg").scrollTop = 0; $("ntvT").focus({ preventScroll: true });
+  }
+  function drawTry() {
+    if (!tryN || !$("ntvDlg").open) return; const n = tryN, sv = survey?.trial(n.x, !!document.querySelector("#ntvV input:checked").value, drawTry), pc = document.querySelector("#ntvS input:checked").value === "pc1";
+    $("ntvS").hidden = !!n.off; $("ntvW").className = "ntvw " + (pc ? "pc1" : "ph1");
+    setHtml($("ntvB"), `<li data-c="${esc(n.c || "blue")}">${banner({ ...n, id: "" }, ntPic ? ntPic.url : n.t && blobOf(n.t), undefined, sv?.ask)}</li>`);
+    const w = $("ntvW"), b = $("ntvB"), k = pc ? w.clientWidth / 1100 : 1; b.style.transform = pc ? `scale(${k})` : ""; w.style.height = pc ? Math.ceil(b.offsetHeight * k) + "px" : ""; // 컴퓨터 배너는 넓은 모양 그대로 줄여서 보여 줘요
+    $("ntvP").hidden = !n.top; $("ntvPx").textContent = "📌 " + n.x; $("ntvV").hidden = $("ntvN").hidden = !sv;
+    setHtml($("ntvA"), nbHead(n, nbTryOpen, kText(n.at)) + (nbTryOpen ? `<div class="nbb">${nbBody(n, sv?.html || "")}</div>` : ""));
+    $("ntvA").querySelectorAll("img[data-p]").forEach(bigPic);
+  }
+  $("ntTry").onclick = openTry; $("ntvS").onchange = $("ntvV").onchange = drawTry; addEventListener("resize", drawTry);
+  $("ntvB").onclick = () => { nbTryOpen = true; drawTry(); $("ntvA").scrollIntoView({ block: "start", behavior: "smooth" }); };
+  $("ntvA").onclick = e => { if (survey?.click(e)) return; if (e.target.closest(".nbh")) { nbTryOpen = !nbTryOpen; drawTry(); $("ntvA").querySelector(".nbh").focus({ preventScroll: true }); } };
+  $("ntvDlg").addEventListener("close", () => { tryN = null; survey?.trialEnd(); });
+  $("ntvGo").onclick = () => { $("ntvDlg").close(); $("ntForm").requestSubmit(); };
   $("ntForm").onsubmit = e => {
     e.preventDefault(); const x = $("ntIn").value.trim(), v = ntSpan(); if (!x || !v) return;
     const id = ntEdit, old = id !== null && allNotices().find(n => n.id === id) || null, b = F.writeBatch(db), to = id ? noticeRef(id) : doc(collection(db, "notices"));
-    const d = { x, top: $("ntTop").checked, by: me.uid, at: id && old?.raw || serverTimestamp() }, later = v.a > kDay(); // 고쳐도 처음 올린 날짜는 그대로
-    const l = $("ntL").value.trim(), c = $("ntForm").elements.ntC.value, h = $("ntH").value.trim();
-    for (const [k, t] of [["b", $("ntBody").value.trim()], ["l", l], ["n", l && $("ntN").value.trim()], ["k", $("ntK").value.trim()], ["h", x.includes(h) && h], ["c", c !== "blue" && c], ["off", v.off]]) if (t) d[k] = t;
-    if (later) d.s = F.Timestamp.fromMillis(kStart(v.a));
-    if (v.b) d.e = F.Timestamp.fromMillis(kStart(v.b, 1));
+    const d = ntData(x, v, old), later = v.a > kDay();
     if (ntPic) { d.t = F.Bytes.fromUint8Array(ntPic.t); b.set(doc(db, "noticePics", to.id), { d: F.Bytes.fromUint8Array(ntPic.d) }); }
     else if (old?.t) { if (ntPic === null) b.delete(doc(db, "noticePics", to.id)); else d.t = old.t; }
     // 고칠 때는 비운 칸만 지워요. 통째로 덮어쓰면 회원들의 반응(rx)이 사라져요
