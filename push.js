@@ -6,10 +6,11 @@ const KEY = "om-push", DAY = 864e5;
 
 // url: 보내는 프로그램 주소, sdk: Firebase 알림 도구 주소, changed(): 켜짐이 바뀌었을 때
 export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, changed }) {
+  const W = url.slice(-16, -5); // 프로그램 주소의 끝. 주소가 바뀌면 켜 둔 기기를 새 프로그램에 바로 다시 알려요
   let me = null, admin = null, busy = false, blocks = null, msg = "";
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  // 이 기기에 적어 두는 것: { u 켠 회원, d 기기 번호, at 마지막으로 알린 때, b 그때 차단한 회원, a 운영자 알림까지 받는지 }
+  // 이 기기에 적어 두는 것: { u 켠 회원, d 기기 번호, at 마지막으로 알린 때, b 그때 차단한 회원, a 운영자 알림까지 받는지, w 그때 알린 프로그램 }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   const save = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
   const isOn = () => { const r = read(); return !!(can && me && r?.u === me && Notification.permission === "granted"); };
@@ -27,7 +28,7 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     const d = await M.getToken(m, { serviceWorkerRegistration: reg }); if (!d) throw new Error("기기 번호를 받지 못했어요");
     const b = blocks; if (me !== u) return;
     const got = await ask("on", { d, ...(was?.u === u && was.d !== d && { old: was.d }), ...(b && { b }) });
-    if (me === u) save({ u, d, at: Date.now(), b: b ? b.join() : was?.b, a: !!got.a });
+    if (me === u) save({ u, d, at: Date.now(), b: b ? b.join() : was?.b, a: !!got.a, w: W });
   }
   async function quit(a = "off") { // 둘 가운데 하나만 되어도 이 기기에는 더 오지 않아요
     const r = read(); if (!r) return true;
@@ -73,13 +74,13 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     busy = false; draw();
   });
 
-  // 켜 둔 기기는 하루에 한 번, 그리고 차단한 회원이 바뀌었을 때 다시 알려요
+  // 켜 둔 기기는 하루에 한 번, 그리고 차단한 회원이나 프로그램 주소가 바뀌었을 때 다시 알려요
   async function renew() {
     const r = read(); if (!can || !me || !r || busy) return;
     if (r.u !== me) return void quit().catch(() => {}); // 이 기기를 전에 쓰던 다른 회원의 알림은 멈춰요
     if (Notification.permission !== "granted") return void quit().then(changed, () => {});
     const sub = await navigator.serviceWorker.ready.then(g => g.pushManager.getSubscription()).catch(() => null);
-    if (sub && (admin === null || admin === !!r.a) && Date.now() - r.at < DAY && (!blocks || blocks.join() === r.b)) return;
+    if (sub && r.w === W && (admin === null || admin === !!r.a) && Date.now() - r.at < DAY && (!blocks || blocks.join() === r.b)) return;
     await join().catch(e => console.warn("push", e));
   }
 
