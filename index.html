@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=3" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=6" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -855,14 +855,14 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <label>배너 윗줄 작은 글씨 (안 적어도 돼요)<input id="ntK" maxlength="30" placeholder="이음 공지" autocomplete="off"></label>
     <label>노란 줄을 칠 말 (제목에 있는 말 그대로)<input id="ntH" maxlength="40" autocomplete="off"></label>
     <!-- 뒤풀이 조사 (survey.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
-    <fieldset class="ntc" id="ntSv" hidden><label class="ntop"><input type="checkbox" id="ntSvOn">🍻 뒤풀이 인원 조사 붙이기</label>
+    <fieldset class="ntc" id="ntSv" hidden><label class="ntop"><input type="checkbox" id="ntSvOn">🍻 공연과 뒤풀이 인원 조사 붙이기</label>
       <div id="ntSvF" hidden><p class="hint">회원이 이 공지에서 바로 답하고, 팀별 인원이 저절로 모여요.<span id="ntSvK" hidden> 조사를 빼려면 공지의 "팀별로 보기"에서 지워 주세요.</span></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>뒤풀이 날<input type="date" id="ntSvD"></label><label>시각 (몰라도 돼요)<input type="time" id="ntSvS"></label></div>
       <label>장소 (나중에 적어도 돼요)<input id="ntSvW" maxlength="60" autocomplete="off" placeholder="예: 이음 근처 식당"></label>
       <label>지도 링크 (안 적어도 돼요)<input id="ntSvL" type="url" maxlength="200" pattern="https?://.+" title="https:// 로 시작하는 주소를 넣어 주세요" autocomplete="off" placeholder="지도 앱의 공유에서 복사해 붙여 넣기"></label>
       <label>주소 (안 적어도 돼요)<input id="ntSvA" maxlength="90" autocomplete="off" placeholder="예: 부산 ○○구 ○○로 12"></label>
-      <label>언제까지 답할까요? (그날 밤 12시에 마감)<input type="date" id="ntSvC"></label>
-      <fieldset class="ntc"><legend>결과를 볼 사람 <span id="ntSvN"></span></legend><p class="hint">운영자는 늘 볼 수 있어요. 여기서 고른 분도 누가 오는지와 팀별 인원을 볼 수 있고, 다른 회원에게는 자기 답만 보여요.</p><div class="pick" id="ntSvV"></div></fieldset></div></fieldset>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end"><label>언제까지 답할까요?<input type="date" id="ntSvC"></label><label>마감 시각 (비우면 밤 12시)<input type="time" id="ntSvH"></label></div>
+      <fieldset class="ntc"><legend>결과를 볼 사람 <span id="ntSvN"></span></legend><p class="hint">운영자는 늘 볼 수 있어요. 여기서 고른 분도 누가 오는지와 팀별 인원을 볼 수 있고, 다른 회원에게는 자기 답만 보여요. 팀을 누르면 그 팀 분들이 모두 골라져요.</p><div class="pick" id="ntSvT" role="group" aria-label="팀으로 고르기"></div><p class="hint">한 분씩 고르기</p><div class="pick" id="ntSvV"></div></fieldset></div></fieldset>
     <p class="hint">배너 미리보기</p><ul class="ban" id="ntPre"></ul>
     <fieldset class="ntc"><legend>배너 모양: 계절 템플릿</legend><div class="pick"><label data-c="xmas"><input type="radio" name="ntC" value="xmas"><i class="art"></i>크리스마스</label><label data-c="spring"><input type="radio" name="ntC" value="spring"><i class="art"></i>봄</label><label data-c="summer"><input type="radio" name="ntC" value="summer"><i class="art"></i>여름</label><label data-c="autumn"><input type="radio" name="ntC" value="autumn"><i class="art"></i>가을</label><label data-c="winter"><input type="radio" name="ntC" value="winter"><i class="art"></i>겨울</label></div></fieldset>
     <fieldset class="ntc"><legend>배너 모양: 색만</legend><div class="pick"><label data-c="blue"><input type="radio" name="ntC" value="blue" checked><i></i>파랑</label><label data-c="sky"><input type="radio" name="ntC" value="sky"><i></i>하늘</label><label data-c="teal"><input type="radio" name="ntC" value="teal"><i></i>청록</label><label data-c="green"><input type="radio" name="ntC" value="green"><i></i>초록</label><label data-c="yellow"><input type="radio" name="ntC" value="yellow"><i></i>노랑</label><label data-c="orange"><input type="radio" name="ntC" value="orange"><i></i>주황</label><label data-c="red"><input type="radio" name="ntC" value="red"><i></i>빨강</label><label data-c="pink"><input type="radio" name="ntC" value="pink"><i></i>분홍</label><label data-c="purple"><input type="radio" name="ntC" value="purple"><i></i>보라</label><label data-c="night"><input type="radio" name="ntC" value="night"><i></i>밤하늘</label><label data-c="forest"><input type="radio" name="ntC" value="forest"><i></i>숲</label><label data-c="wine"><input type="radio" name="ntC" value="wine"><i></i>와인</label><label data-c="choco"><input type="radio" name="ntC" value="choco"><i></i>초콜릿</label><label data-c="stage"><input type="radio" name="ntC" value="stage"><i></i>무대</label></div></fieldset>
@@ -1085,7 +1085,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.278 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.281 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
