@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=4" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=4" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -60,6 +60,8 @@ header .wrap{padding:0}
 .gate p{color:var(--mute)}
 .gate .gadr{margin-top:14px;word-break:keep-all}.gadr b{color:var(--ink);white-space:nowrap}#loginBtn[hidden]+.gadr{display:none}
 .gjoin{max-width:400px;margin:0 auto;display:grid;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+.my .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 2px;text-align:left;color:var(--ink)}.mrow small{color:var(--mute)}.mrow em{font-style:normal;color:var(--acc);font-weight:700}.mrow>small{flex:none}
+.tmp{border:0;margin:0;padding:0;min-width:0}.tmp legend{padding:0;margin-bottom:6px}.gjoin .tmp legend{font-weight:700}.tmp>div{display:flex;flex-wrap:wrap;gap:6px}.gjoin .tmp label,.tmp label{display:inline-flex;align-items:center;position:relative;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;font-size:15px;font-weight:500;cursor:pointer}.tmp input,.gjoin .tmp input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.tmp label:has(:checked){background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tmp label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .gjoin h2{margin:0;font-size:21px}.gjoin p{margin:0}.gjoin label{font-weight:700;display:grid;gap:6px}.gjoin #joinQ{display:grid;gap:14px}.gjoin label{overflow-wrap:anywhere}.gjoin #joinQ input{font-size:22px;letter-spacing:.2em;text-align:center;font-weight:700}.gate .joinE{color:var(--acc);font-weight:700}.joinE:empty{display:none}
 /* 저장되지 않은 것이 있을 때 맨 위에 뜨는 안내 (popover 라서 열린 창보다도 위에 보여요) */
 .net{position:fixed;inset:12px 12px auto;width:auto;margin:0;border:0;border-radius:12px;padding:12px 16px;background:#fee500;color:#191919;font-size:16px;font-weight:500;box-shadow:0 4px 14px #0004;z-index:100}
@@ -263,7 +265,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#wantI{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}#wantI dt{color:var(--mute);font-size:14px;line-height:1.7}#wantI dd{margin:0;font-weight:700;overflow-wrap:anywhere}#wantI small{display:block;font-weight:400;color:var(--acc)}
+.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}.kv dt{color:var(--mute);font-size:14px;line-height:1.7}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}.kv small{display:block;font-weight:400;color:var(--acc)}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
@@ -541,6 +543,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
       <label id="joinRL" hidden>이름 <small>운영자만 볼 수 있어요</small><input id="joinR" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></label>
       <p class="hint" id="joinRH" hidden>이름은 가입 절차에 필요해서 여쭤봐요. 다른 회원에게 실제로 보이는 것은 닉네임(별명)이에요.</p>
+      <fieldset class="tmp" id="joinML" hidden><legend>팀 이름 <small>운영자만 볼 수 있어요. 여러 팀이면 모두 골라 주세요</small></legend><div id="joinM"></div></fieldset>
       <label><span id="joinNT">닉네임(별명)</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="예: 고뱅"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
@@ -611,9 +614,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></details>
   <details><summary><b>무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
@@ -638,9 +641,17 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
+<dialog id="memDlg" aria-labelledby="memT"><form class="dl" id="memF">
+  <h2 id="memT">회원 정보</h2>
+  <dl class="kv" id="memI"></dl>
+  <label id="memNL" class="hint" hidden>실제 이름 <small id="memNH"></small><input id="memN" maxlength="20" autocomplete="off" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
+  <fieldset class="tmp" id="memTL"><legend class="hint">팀 이름 <small>여러 팀이면 모두 골라 주세요</small></legend><div id="memM"></div></fieldset>
+  <p class="hint">닉네임과 생일, 본인이 적은 실제 이름은 본인만 고칠 수 있어요.</p>
+  <div class="row"><span id="memK" style="margin-right:auto"></span><button type="button" class="ghost" data-close>닫기</button><button class="pri" id="memS">저장</button></div>
+</form></dialog>
 <dialog id="wantDlg" aria-labelledby="wantT"><div class="dl">
   <h2 id="wantT">가입 신청</h2>
-  <dl id="wantI"></dl>
+  <dl class="kv" id="wantI"></dl>
   <p class="hint">승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p>
   <div class="row"><button type="button" class="ghost" data-close>닫기</button><span id="wantB" style="display:flex;gap:8px"></span></div>
 </div></dialog>
@@ -662,6 +673,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 닉네임이에요. 다른 닉네임을 적어 주세요.</p>
   <!-- 실제 이름. 본인과 운영자만 읽어요 (realNames). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <label id="rnL" class="hint" hidden>실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="rnIn" maxlength="20" autocomplete="name" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
+  <fieldset class="tmp" id="tmL" hidden><legend class="hint">팀 이름 <small>나와 운영자만 볼 수 있어요</small></legend><div id="tmIn"></div></fieldset>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -827,8 +839,12 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p class="hint" id="ntInfo" role="status"></p>
     <div class="row"><button type="button" class="ghost" id="ntOff" hidden>고치기 그만</button><button class="pri" id="ntOn">공지 올리기</button></div>
   </form></details>
-  <details class="adm" id="admJoin" hidden><summary><b>🔑 가입과 회원</b><span id="jnS"></span></summary><div>
-    <div id="jnWaitW" style="display:grid;gap:8px" hidden><h3 style="margin:0;font-size:16px">🙋 가입 신청 <span id="jnWaitN"></span></h3><p class="hint">굵은 글씨는 닉네임(별명), 그 옆은 실제 이름이에요. 승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p><ul class="my" id="jnWait"></ul></div>
+  <details class="adm" id="admMem" hidden><summary><b>👥 가입 회원</b><span id="jnN"></span></summary><div>
+    <p class="hint" id="jnWho"></p>
+    <ul class="my" id="jnList"></ul>
+  </div></details>
+  <details class="adm" id="admJoin" hidden><summary><b>🔑 가입 신청과 초대 링크</b><span id="jnS"></span></summary><div>
+    <div id="jnWaitW" style="display:grid;gap:8px" hidden><h3 style="margin:0;font-size:16px">🙋 가입 신청 <span id="jnWaitN"></span></h3><p class="hint">굵은 글씨는 닉네임(별명), 그 옆은 실제 이름과 팀 이름이에요. 승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p><ul class="my" id="jnWait"></ul></div>
     <div id="jnInv" style="display:grid;gap:10px">
       <h3 style="margin:0;font-size:16px">🔗 초대 링크</h3>
       <p class="hint" id="jnInvS"></p>
@@ -847,9 +863,6 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <p class="hint">질문은 구글로 로그인한 사람이면 회원이 아니어도 볼 수 있어요. 주소처럼 알리고 싶지 않은 것은 빼 주세요. 답은 운영자만 볼 수 있어요.</p>
       <div class="row"><button type="button" class="ghost" id="jnWipe" hidden>질문 모두 지우기</button><button class="pri">질문 저장</button></div>
     </form>
-    <h3 style="margin:8px 0 0;font-size:16px">회원 <span id="jnN"></span></h3>
-    <p class="hint" id="jnWho"></p>
-    <ul class="my" id="jnList"></ul>
     <div id="jnOutW" hidden><h3 style="margin:8px 0 6px;font-size:16px">강제탈퇴하거나 거절한 사람</h3><ul class="my" id="jnOut"></ul></div>
   </div></details>
   <details class="adm"><summary><b>📅 오픈마이크 날짜</b><span id="dayS"></span></summary><form id="dayForm">
@@ -1196,15 +1209,22 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); if ($("wantDlg").open) $("wantDlg").close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
+  function gateEnd() { clearTimeout(gateT); for (const i of ["wantDlg", "memDlg"]) if ($(i).open) $(i).close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 초대 링크: 질문 자리 하나에 INVQ 를 적고, 그 답(숫자 8자리)을 링크의 ?i= 에 넣어요. 링크 없이 온 분은 가입을 신청하고(joins 의 w), 운영자가 승인하면 들어와요
   const INVQ = "초대 링크", dice = n => String(crypto.getRandomValues(new Uint32Array(1))[0] % 10 ** n).padStart(n, "0");
   var invOld = false, asking = false, unWait = null, waited = false; // invOld 바뀌기 전의 초대 링크로 온 분, asking 신청하는 화면, waited 기다리다가 승인된 분
-  // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
-  var realOk = false, realMine = "", reals = null, unReals = null;
-  function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
+  // 실제 이름: realNames/{회원} { n, m 팀 이름(없으면 "없음"), at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요. 팀 이름(teamOk)도 같아요
+  var realOk = false, realMine = "", teamOk = false, teamMine = "", teams = null, realBy = {}, reals = null, unReals = null;
+  // 팀 고르기: 여러 팀을 고를 수 있고, "없음"은 혼자만 골라져요. 목록은 캘린더, 1부와 같은 TEAMS
+  function pickSet(id, v) {
+    const now = v ? v.split(", ") : [], box = $(id);
+    box.innerHTML = [...new Set([...TEAMS, ...now.filter(x => x !== "없음"), "없음"])].map(x => `<label><input type="checkbox" value="${esc(x)}"${now.includes(x) ? " checked" : ""}>${esc(x)}</label>`).join("");
+    box.onchange = e => { if (e.target.checked) box.querySelectorAll("input").forEach(i => { if (i !== e.target && (i.value === "없음" || e.target.value === "없음")) i.checked = false; }); $("joinE").textContent = ""; };
+  }
+  const pickGet = id => [...$(id).querySelectorAll(":checked")].map(i => i.value).join(", ");
+  function realOn(d, t) { realOk = !!d; realMine = d?.data()?.n || ""; teamOk = !!(d && t); teamMine = d?.data()?.m || ""; ["joinML", "tmL", "abTmGet", "abTmSee"].forEach(i => $(i).hidden = !teamOk); ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
   const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   async function checkMember(u) {
     const here = () => auth.currentUser === u && !me, look = (...k) => F.getDocFromServer(doc(db, ...k));
@@ -1219,14 +1239,14 @@ async function start() {
       $("joinOut").hidden = false;
       if (j.data()?.x) { $("gateMsg").textContent = "이 계정으로는 이음에 들어올 수 없어요. 궁금한 점은 운영자에게 물어봐 주세요."; return; }
       const w0 = j.data()?.w ? j.data() : null; if (w0 && !invite) return waitOn(u); // 신청하고 기다리는 분. 그 뒤에 초대 링크를 받았으면 바로 가입할 수 있어요
-      const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
-      realOn(real);
+      const [askD, real, team] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied), look("settings", "joinTeam").catch(denied)]), ask = askD.data(); if (!here()) return;
+      realOn(real, team);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
       const open1 = openAsk(ask), invAt = ask.q.indexOf(INVQ), free1 = !!open1 || (invAt >= 0 && !!invite); asking = invAt >= 0 && !free1;
-      if (w0) { $("joinN").value = w0.n; $("joinR").value = w0.r; }
-      $("joinOk").textContent = asking ? "가입 신청하기" : "가입하기"; $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : asking ? "이름과 닉네임(별명)을 적고 신청하면, 운영자가 확인하고 승인해요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1 || asking; $("joinAny").hidden = free1 || asking || ask.all || ask.q.length < 2;
+      if (w0) { $("joinN").value = w0.n; $("joinR").value = w0.r; pickSet("joinM", w0.m || ""); }
+      $("joinOk").textContent = asking ? "가입 신청하기" : "가입하기"; $("joinWhy").textContent = free1 ? teamOk ? "이름, 팀 이름, 닉네임(별명)을 적으면 바로 들어올 수 있어요." : realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : asking ? (teamOk ? "이름, 팀 이름, 닉네임(별명)" : "이름과 닉네임(별명)") + "을 적고 신청하면, 운영자가 확인하고 승인해요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1 || asking; $("joinAny").hidden = free1 || asking || ask.all || ask.q.length < 2;
       $("joinQ").innerHTML = open1 ? `<input type="hidden" value="${open1}">` : asking ? "" : free1 ? ask.q.map((q, i) => `<input type="hidden" value="${i === invAt ? invite : ""}">`).join("") : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
-      $("gateMsg").hidden = true; $("joinE").textContent = invOld && asking ? "누르신 링크는 이제 쓸 수 없어요. 신청하면 운영자가 확인하고 승인해요." : ""; invOld = false; $("joinForm").hidden = false;
+      if (!$("joinM").childElementCount) pickSet("joinM", ""); $("gateMsg").hidden = true; $("joinE").textContent = invOld && asking ? "누르신 링크는 이제 쓸 수 없어요. 신청하면 운영자가 확인하고 승인해요." : ""; invOld = false; $("joinForm").hidden = false;
     } catch (e) {
       console.error(e); if (!here()) return;
       $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; gateT = setTimeout(() => here() && checkMember(u), 3000);
@@ -1242,14 +1262,15 @@ async function start() {
   $("joinOut").onclick = () => A.signOut(auth);
   $("joinQ").oninput = () => { $("joinE").textContent = ""; };
   $("joinForm").onsubmit = async e => {
-    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), rn = $("joinR").value.trim(), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
+    e.preventDefault(); const u = auth.currentUser, n = $("joinN").value.trim(), rn = $("joinR").value.trim(), tm = pickGet("joinM"), c = [...$("joinQ").querySelectorAll("input")].map(i => i.value), ref = u && doc(db, "joins", u.uid); if (!u || !n) return;
     if (realOk && !rn) { $("joinR").value = ""; $("joinE").textContent = "이름을 적어 주세요."; return $("joinR").focus(); }
+    if (teamOk && !tm) { $("joinE").textContent = "팀 이름을 골라 주세요. 팀이 없으면 \"없음\"을 골라 주세요."; return $("joinM").querySelector("input").focus(); }
     const say = t => { $("joinE").textContent = t; }, LATER = "오늘은 다섯 번 틀려서 더 답할 수 없어요. 내일 이 시간 뒤에 다시 해 주세요.", NEVER = "여러 번 틀려서 이 계정으로는 더 답할 수 없어요. 운영자에게 물어봐 주세요.";
     if (asking) {
       $("joinOk").disabled = true; say("");
       try {
         const was = (await F.getDocFromServer(ref)).data(); if (was?.x) return shutGate(u);
-        const d = { n, r: rn, w: true, at: serverTimestamp() }; if (was?.t) for (const f of ["k", "d", "t"]) d[f] = was[f]; // 틀린 횟수는 그대로 남겨요
+        const d = { n, r: rn, ...(teamOk && { m: tm }), w: true, at: serverTimestamp() }; if (was?.t) for (const f of ["k", "d", "t"]) d[f] = was[f]; // 틀린 횟수는 그대로 남겨요
         if (await F.setDoc(ref, d).then(() => true, e => denied(e) !== null)) push?.want();
         if (auth.currentUser === u && !me) shutGate(u);
       } catch (er) { console.error(er); say("신청하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
@@ -1265,9 +1286,9 @@ async function start() {
       if (t > ALL) return say(NEVER);
       if (k > TRIES) return say(LATER);
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
-      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, at: serverTimestamp() });
+      const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, ...(teamOk && { m: tm }), at: serverTimestamp() });
       if (await b.commit().then(() => false, e => denied(e) === null)) { if (!$("joinQ").querySelector("input:not([type=hidden])")) { invOld = !!invite; setInvite(""); return shutGate(u); } const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
-      if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
+      if (realOk) realMine = rn; if (teamOk) teamMine = tm; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
   };
@@ -1298,7 +1319,7 @@ async function start() {
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
     watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); lgWait();
-    F.getDoc(doc(db, "realNames", u.uid)).then(d => { if (me === u) realOn(d); }, () => {});
+    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); }, () => {});
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
 
@@ -1526,11 +1547,12 @@ async function start() {
     const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = openAsk(d.data()) ? false : d.data() || null; drawJoins(); }, off);
     const b = onSnapshot(collection(db, "joins"), s => { joins = {}; s.forEach(d => joins[d.id] = d.data()); drawJoins(); }, off);
     unJoins = () => { a(); q(); b(); };
-    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; s.forEach(d => reals[d.id] = d.data().n); drawJoins(); }, () => { unReals = reals = null; });
+    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; teams = {}; realBy = {}; s.forEach(d => { reals[d.id] = d.data().n; teams[d.id] = d.data().m; realBy[d.id] = !!d.data().b; }); drawJoins(); }, () => { unReals = reals = null; });
   }
+  const teamT = m => m ? ` · ${m === "없음" ? "팀 없음" : esc(m)}` : "";
   function drawJoins() {
-    const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
-    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu(); drawWant();
+    const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = $("admMem").hidden = !on; if (!on) return;
+    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnInvAt() >= 0 ? "초대 링크 켜짐" : jnQ ? "가입 질문 켜짐" : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu(); drawWant();
     if (!$("admDlg").open) return;
     $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
     const iv = jnInvAt(), inv = iv >= 0;
@@ -1541,7 +1563,7 @@ async function start() {
     $("jnOpen").textContent = wipeArmed ? "정말 누구나 들어오게 할까요?" : "승인 없이 열기";
     if (inv) { $("jnUrl").value = jnA?.a[iv] ? HOME + "?i=" + jnA.a[iv] : ""; $("jnSend").hidden = !navigator.share; }
     const wl = waits(); $("jnWaitW").hidden = !wl.length && !inv; $("jnWaitN").textContent = wl.length ? wl.length + "명" : "";
-    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${taken(joins[u].n) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
+    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${teamT(joins[u].m)}${taken(joins[u].n) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none;margin-left:auto"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
     if (!jnEdit) {
       setHtml($("jnRows"), [0, 1, 2].map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
       $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = !inv && jnQ && jnQ.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = !inv && jnQ && jnA?.a[i] || "");
@@ -1549,10 +1571,9 @@ async function start() {
     }
     const at = u => joins[u]?.n && !joins[u].x && joins[u].at?.toMillis?.() || 0, day = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, "");
     const l = Object.keys(names).sort((a, b) => at(b) - at(a) || nm(a).localeCompare(nm(b), "ko")), out = Object.keys(joins).filter(u => joins[u].x);
-    $("jnN").textContent = l.length + "명";
-    $("jnWho").textContent = owner ? "새로 가입한 분이 맨 위에 나와요. 모르는 분은 강제탈퇴로 내보낼 수 있어요. 그분이 쓴 글은 남아서, 필요하면 따로 지워 주세요." : "새로 가입한 분이 맨 위에 나와요. 강제탈퇴는 이음을 처음 만든 운영자만 할 수 있어요.";
-    setHtml($("jnList"), l.map(u => `<li><span><b>${esc(nm(u))}</b>${reals ? reals[u] ? ` · ${esc(reals[u])}` : ` <small style="color:var(--mute)">· 이름 없음</small>` : ""}${at(u) ? ` <small style="color:var(--mute)">${day(at(u))} 가입</small>` : ""}</span>${owner && u !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(u)}" style="min-height:40px;color:var(--acc)">${jnArmed === u ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""}</li>`).join(""));
-    if (reals) $("jnWho").textContent = "굵은 글씨는 닉네임(별명), 그 옆은 실제 이름이에요. 실제 이름은 운영자에게만 보여요. " + $("jnWho").textContent;
+    const empty = u => reals && (!reals[u] || teamOk && !teams[u]), el = l.filter(empty).length; $("jnN").textContent = l.length + "명" + (el ? ` · 빈칸 ${el}명` : ""); if ($("memDlg").open) drawMemK();
+    $("jnWho").textContent = "회원을 누르면 정보를 보고 빈칸을 채울 수 있어요. 실제 이름과 팀은 본인과 운영자에게만 보여요. 새로 가입한 분이 맨 위에 나와요.";
+    setHtml($("jnList"), l.map(u => `<li><button type="button" class="mrow" data-mem="${esc(u)}"><span><b>${esc(nm(u))}</b>${reals ? (reals[u] ? ` · ${esc(reals[u])}` : " · <em>이름 없음</em>") + (!teamOk ? "" : teams[u] ? teamT(teams[u]) : " · <em>팀 안 고름</em>") : ""}</span><small>${at(u) ? day(at(u)) + " 가입 " : ""}›</small></button></li>`).join(""));
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
@@ -1577,7 +1598,7 @@ async function start() {
     const y = e.target.closest("[data-jy]")?.dataset.jy, x = e.target.closest("[data-jx]")?.dataset.jx, u = y || x, d = joins?.[u]; if (!d?.w) return;
     if (x) { if (jnArmed !== "x" + u) { jnArmed = "x" + u; jnAt = Date.now(); return drawJoins(); } if (Date.now() - jnAt < 500) return; }
     jnArmed = null; const b = F.writeBatch(db), at = serverTimestamp();
-    if (y) { b.set(doc(db, "users", u), { name: d.n }); b.set(doc(db, "realNames", u), { n: d.r, at }); b.set(doc(db, "joins", u), { n: d.n, at }); } else b.set(doc(db, "joins", u), { n: d.n, at, x: true });
+    if (y) { b.set(doc(db, "users", u), { name: d.n }); b.set(doc(db, "realNames", u), { n: d.r, ...(d.m && { m: d.m }), at }); b.set(doc(db, "joins", u), { n: d.n, at }); } else b.set(doc(db, "joins", u), { n: d.n, at, x: true });
     e.target.disabled = true;
     commit(b).then(() => alertBox(y ? `✓ ${d.n} 님의 가입을 승인했어요` : `✓ ${d.n} 님의 신청을 거절했어요`, true)).catch(er => { e.target.disabled = false; fail(er); });
   }
@@ -1588,7 +1609,7 @@ async function start() {
   function drawWant() {
     const d = joins?.[wantU]; if (!d?.w) { if ($("wantDlg").open) $("wantDlg").close(); return; } // 승인하거나 거절했으면 닫아요
     const t = new Date(d.at?.toMillis?.() ?? Date.now());
-    setHtml($("wantI"), [["닉네임(별명)", esc(d.n) + (taken(d.n) ? '<small>같은 닉네임을 쓰는 회원이 있어요. 승인하면 이분이 들어올 때 바꾸게 해요.</small>' : "")], ["실제 이름", esc(d.r)], ["신청한 때", `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(""));
+    setHtml($("wantI"), [["닉네임(별명)", esc(d.n) + (taken(d.n) ? '<small>같은 닉네임을 쓰는 회원이 있어요. 승인하면 이분이 들어올 때 바꾸게 해요.</small>' : "")], ["실제 이름", esc(d.r)], ...(d.m ? [["팀 이름", esc(d.m)]] : []), ["신청한 때", `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(""));
     setHtml($("wantB"), `<button type="button" class="ghost" data-jx="${esc(wantU)}">${jnArmed === "x" + wantU ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(wantU)}">승인</button>`);
   }
   $("jnOpen").onclick = () => $("jnWipe").onclick();
@@ -1612,7 +1633,24 @@ async function start() {
     b.set(doc(db, "settings", "joinAsk"), { q: rows.map(r => r[0]), all: !!$("jnForm").elements.jnAll.value, ...w }); b.set(doc(db, "settings", "joinCode"), { a: rows.map(r => r[1]), ...w });
     commit(b).then(() => { jnEdit = false; document.activeElement?.blur(); alertBox("✓ 가입 질문을 저장했어요", true); drawJoins(); }).catch(fail);
   };
-  $("jnList").onclick = e => {
+  // 회원 정보: 팀은 운영자가 고치고, 실제 이름은 비어 있거나 운영자가 적은 것일 때만 고쳐요. 규칙도 똑같이 막아요
+  let memU = null;
+  $("jnList").onclick = e => { const u = e.target.closest("[data-mem]")?.dataset.mem; if (u) openMem(u); };
+  function openMem(u) {
+    memU = u; jnArmed = null; const t = joins?.[u]?.at?.toMillis?.(), can = !!(reals && teamOk), nameOk = can && (!reals[u] || realBy[u]);
+    const real = reals?.[u] || "";
+    setHtml($("memI"), [["닉네임(별명)", nm(u)], ...(nameOk ? [] : [["실제 이름", real || "적지 않음"]]), ["생일", cal?.bday?.(u) || "적지 않음"], ["가입한 날", t ? dText(new Date(t + 9 * 36e5)) : "가입 기록이 생기기 전"]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join(""));
+    $("memNL").hidden = !nameOk; $("memN").value = real; $("memNH").textContent = real ? "운영자가 적은 이름이라 고칠 수 있어요" : "비어 있어서 운영자가 적을 수 있어요";
+    $("memTL").hidden = $("memS").hidden = !can; pickSet("memM", teams?.[u] || ""); drawMemK(); $("memDlg").showModal();
+  }
+  function drawMemK() { if (!names[memU]) return $("memDlg").close(); setHtml($("memK"), owner && memU !== me.uid ? `<button type="button" class="ghost" data-jn="${esc(memU)}" style="color:var(--acc)">${jnArmed === memU ? "정말 탈퇴시킬까요?" : "강제탈퇴"}</button>` : ""); }
+  $("memF").onsubmit = e => {
+    e.preventDefault(); const u = memU, was = reals[u] || "", n = $("memNL").hidden ? was : $("memN").value.trim() || was, m = pickGet("memM");
+    if (n === was && m === (teams[u] || "")) return $("memDlg").close();
+    $("memS").disabled = true;
+    setDoc(doc(db, "realNames", u), { ...(n && { n }), ...(m && { m }), ...((n !== was || realBy[u]) && { b: true }), at: serverTimestamp() }).then(() => { $("memDlg").close(); alertBox(`✓ ${nm(u)} 님의 정보를 저장했어요`, true); }).catch(fail).finally(() => { $("memS").disabled = false; });
+  };
+  $("memK").onclick = e => {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
@@ -2545,7 +2583,8 @@ async function start() {
       </div>`;
   }
 
-  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; $("rnIn").value = realMine; $("rnIn").required = !!realMine; cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
+  function fillReal() { $("rnIn").value = realMine; $("rnIn").required = !!realMine; pickSet("tmIn", teamMine); }
+  function askName(fn) { pending = fn || null; $("nameIn").value = myName() || ""; $("nameErr").hidden = true; fillReal(); cal?.fill(); $("nameDlg").showModal(); $("nameIn").focus(); }
   const needName = fn => myName() ? fn() : askName(fn);
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
@@ -2928,8 +2967,9 @@ async function start() {
     if ((v !== names[me.uid] || dupName === me.uid) && Object.keys(names).some(u => u !== me.uid && nameKey(names[u]) === k)) { $("nameErr").hidden = false; $("nameIn").focus(); return; }
     if (cal?.check() === false) return;
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return gateBack(me); return fail(er); }
-    const rn = $("rnIn").value.trim();
-    if (realOk && rn && rn !== realMine) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, at: serverTimestamp() }); realMine = rn; } catch (er) { return fail(er); }
+    const rn = $("rnIn").value.trim(), tm = teamOk ? pickGet("tmIn") : "";
+    if (tm && !rn) { alertBox("실제 이름도 함께 적어 주세요."); return $("rnIn").focus(); }
+    if (realOk && rn && (rn !== realMine || tm !== teamMine && teamOk)) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, ...(tm && { m: tm }), at: serverTimestamp() }); realMine = rn; teamMine = tm; } catch (er) { return fail(er); }
     names[me.uid] = v; dupName = null; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };

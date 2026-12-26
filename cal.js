@@ -345,5 +345,7 @@ export function createCal(o) {
     if (was && was.m === b.m && was.d === b.d && was.l === b.l) return;
     await setDoc(ref, b); o.say("✓ 생일을 저장했어요", true);
   }
-  return { start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today, births };
+  // 관리자 화면의 회원 정보에 보여 줄 생일. 보기만 해요
+  const bday = u => all[u] ? `${all[u].l ? "음력 " : ""}${all[u].m}월 ${all[u].d}일` : "";
+  return { bday, start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today, births };
 }
