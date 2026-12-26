@@ -38,15 +38,16 @@ async function idOf(f) {
 }
 
 // canAsk(): 쪽지를 보낼 수 있는지, asked(id): 이미 지워 달라고 했는지, ask(id, 올린 사람, 어느 달): 쪽지 보내기
+// favs(): 내가 담은 사진 이름들(못 읽었으면 null), fav(id, 담을지): 즐겨찾기에 담거나 빼기. 나만 볼 수 있어요
 // root: 갤러리 화면, squeeze: 사진 줄이기(lounge.js), track: 저장이 늦으면 알려 주는 포장, room(b): 사진을 b 바이트 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, changed(): 바깥도 다시 그려야 할 때
-export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed, canAsk, asked, ask }) {
+export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, needName, isAdmin, room, stored, changed, canAsk, asked, ask, favs, fav }) {
   const { doc, collection, query, where, orderBy, limit } = F, PHOTOS = collection(db, "photos"), PICS = collection(db, "photoPics"), commit = track(b => b.commit());
-  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "", openY = 0; // openY: 월별 카드를 펼친 연도
-  // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달
+  let me = null, ready = false, on = false, month = "", year = 0, list = null, end = null, turn = 0, more = null, first = null, view = null, armed = false, busy = "", picks = null, told = "", openY = 0, want = ""; // want: 갤러리를 열 때 먼저 보여 줄 칸, openY: 월별 카드를 펼친 연도
+  // month: "" 모든 연도(열 때는 늘 여기서 시작해요), "2026" 그 해, "2026-12" 그 달, "fav" 내가 담은 사진
   const counts = new Map(), big = new Map(); // 달마다 사진 수, 크게 읽은 사진. picks: 옮기려고 고른 사진들(고르는 중이 아니면 null), told: 올린 결과
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h === h) return; if (el._h && h.startsWith(el._h)) el.insertAdjacentHTML("beforeend", h.slice(el._h.length)); else el.innerHTML = h; el._h = h; }; // 이어 읽은 사진은 뒤에 붙이기만 해요
   const inMonth = m => !m ? [] : m.length === 4 ? [where("k", ">=", m + "-"), where("k", "<", m + ".")] : [where("k", ">=", m + "|"), where("k", "<", m + "}")]; // "." 는 "-", "}" 는 "|" 바로 다음 글자
-  const title = m => !m ? "전체" : m.length === 4 ? m + "년" : name(m), whole = () => month[4] !== "-"; // whole: 달 하나가 아니라 전체나 한 해를 보는 중
+  const title = m => !m ? "전체" : m === "fav" ? "즐겨찾는 사진" : m.length === 4 ? m + "년" : name(m), whole = () => month[4] !== "-"; // whole: 달 하나가 아니라 전체나 한 해를 보는 중
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
@@ -56,7 +57,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     <div class="alm" id="alM" role="group" aria-label="달 고르기"></div>
     <p class="alr" role="status"></p><button type="button" class="ghost ald" data-a="dir">📁 폴더째 올리기</button><div class="alh"><h3 class="aln" aria-live="polite"></h3><button type="button" class="ghost" data-a="pick"></button></div>
     <div class="alv" hidden><span aria-live="polite"></span><button type="button" class="ghost" data-a="all">모두 고르기</button><button type="button" class="pri" data-a="kill">지우기</button><select aria-label="옮길 년도"></select><select aria-label="옮길 달"></select><button type="button" class="ghost" data-a="move">옮기기</button></div><div class="lgg"></div><button type="button" class="ghost lgm" data-a="more" hidden>사진 더 보기</button><div class="alg" hidden><span></span><a target="_blank" rel="noopener">📂 구글 드라이브 폴더 열기</a></div>
-    <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="ghost" data-a="req"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>
+    <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><div class="lgf"><p class="lgq"></p><button type="button" class="ghost fav" data-a="fav" aria-label="즐겨찾기"></button></div><div class="row"><button type="button" class="ghost" data-a="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-a="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-a="del" style="color:var(--acc)"></button><button type="button" class="ghost" data-a="req"></button><button type="button" class="pri" data-a="shut">닫기</button></div></div></dialog>
     <dialog class="alk" aria-labelledby="alkT"><div class="dl"><h2 id="alkT"></h2><p></p><div class="row"><button type="button" class="ghost" data-a="keep">그만두기</button><button type="button" class="pri" data-a="yes"></button></div></div></dialog>`;
   const [file, dir] = root.querySelectorAll("[type=file]"), zoom = $(".lgz"), sure = $(".alk"), z = s => zoom.querySelector(s);
   swipe?.(zoom, z("[data-a=prev]"), z("[data-a=next]"), z("img"));
@@ -66,13 +67,23 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   const drop = () => { more = null; list?.forEach(p => URL.revokeObjectURL(p.s)); list = end = null; };
   async function load(next, size = PAGE) {
     const n = next ? turn : ++turn, m = month; if (!next) drop(); draw();
+    const row = d => { const { u, at, t, k } = d.data(); return { id: d.id, u, at, k, s: url(t) }; };
     try {
+      if (m === "fav") return await loadFavs(n, row);
       const s = await F.getDocs(query(PHOTOS, ...inMonth(m), orderBy("k", "desc"), ...(next && end ? [F.startAfter(end)] : []), limit(size)));
       if (n !== turn) return;
       const have = new Set(next ? list.map(p => p.id) : []);
-      list = [...(next ? list : []), ...s.docs.filter(d => !have.has(d.id)).map(d => { const { u, at, t, k } = d.data(); return { id: d.id, u, at, k, s: url(t) }; })];
+      list = [...(next ? list : []), ...s.docs.filter(d => !have.has(d.id)).map(row)];
       end = s.size === size ? s.docs[s.size - 1] : null; draw(); watch();
     } catch (e) { console.warn(e); if (n !== turn) return; list = list || []; draw(); say("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  }
+  // 담은 사진은 한 번에 모두 읽어요. 여기서 ♥를 빼도 다른 칸으로 갈 때까지는 남겨서, 잘못 눌렀으면 다시 담을 수 있어요
+  async function loadFavs(n, row) {
+    const ids = [...(favs() || [])], parts = []; for (let i = 0; i < ids.length; i += 30) parts.push(ids.slice(i, i + 30)); // 이름으로는 한 번에 서른 장까지 찾을 수 있어요
+    const got = await Promise.all(parts.map(p => F.getDocs(query(PHOTOS, where(F.documentId(), "in", p))))); if (n !== turn) return;
+    const docs = got.flatMap(s => s.docs), have = new Set(docs.map(d => d.id));
+    list = docs.map(row).sort((a, b) => a.k < b.k ? 1 : -1); end = null; draw(); watch();
+    if (!got.some(s => s.metadata.fromCache)) ids.forEach(id => { if (!have.has(id)) fav(id, false).catch(() => {}); }); // 그 사이에 지워진 사진은 담은 표시도 치워요
   }
   // 이어서 읽기. 화면을 내릴 때와 단추, 크게 보기가 겹쳐도 한 번만 읽어요
   function loadMore(size) {
@@ -88,24 +99,24 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   }
   const countYear = () => count(["", String(year), ...Array.from({ length: 12 }, (_, i) => key(year, i + 1))]);
   const recount = l => count([...new Set(["", String(year), ...l.map(m => m.slice(0, 4)), ...l])]); // 사진이 바뀐 달과 그 달이 들어 있는 칸
-  function go(m) { month = m; picks = null; if (m) year = Number(m.slice(0, 4)); first = load(); }
+  function go(m) { month = m; picks = null; if (m && m !== "fav") year = Number(m.slice(0, 4)); first = load(); }
 
   // ----- 그리기 -----
   function draw() {
     if (!on) return;
-    const now = thisMonth(), n = counts.get(month), all = counts.get("");
-    set($(".ala"), `<button type="button" data-a="m" data-m="" aria-pressed="${!month}">전체 사진<small>${all ? all + "장" : "&nbsp;"}</small></button>`);
+    const now = thisMonth(), n = month === "fav" ? list?.length : counts.get(month), all = counts.get("");
+    set($(".ala"), `<button type="button" data-a="m" data-m="" aria-pressed="${!month}">전체 사진<small>${all ? all + "장" : "&nbsp;"}</small></button>` + (favs() ? `<button type="button" data-a="m" data-m="fav" aria-pressed="${month === "fav"}">♥ 즐겨찾는 사진<small>${favs().size ? favs().size + "장" : "&nbsp;"}</small></button>` : ""));
     $("[data-a=add]").textContent = busy || "+ 사진 올리기"; $("[data-a=add]").disabled = $("[data-a=dir]").disabled = !!busy;
     $("[data-a=dir]").hidden = !matchMedia("(pointer:fine)").matches; // 폴더는 컴퓨터에서만 고를 수 있어요
     const yb = $(".alY"); yb.textContent = `${year}년`; yb.toggleAttribute("aria-current", month === String(year)); yb.setAttribute("aria-expanded", openY === year); $(".alm").hidden = openY !== year; $("[data-a=py]").disabled = year <= Number(FIRST.slice(0, 4)); $("[data-a=ny]").disabled = year >= Number(now.slice(0, 4));
     set($(".alm"), Array.from({ length: 12 }, (_, i) => { const m = key(year, i + 1), c = counts.get(m); return `<button type="button" data-a="m" data-m="${m}" aria-pressed="${m === month}"${open(m) ? "" : " disabled"}>${i + 1}월<small>${c ? c + "장" : "&nbsp;"}</small></button>`; }).join(""));
-    $(".aln").textContent = title(month) + (n ? ` · 사진 ${n}장` : "");
+    $(".aln").textContent = title(month) + (n ? ` · ${month === "fav" ? "" : "사진 "}${n}장` : "");
     const mine = list?.some(can), pb = $("[data-a=pick]"), v = $(".alv"); $(".alr").textContent = told; $(".alr").hidden = !told;
-    pb.hidden = !mine; pb.textContent = picks ? "고르기 끝" : "골라서 지우기·옮기기"; pb.disabled = !!busy; v.hidden = !picks;
+    pb.hidden = !mine || month === "fav"; pb.textContent = picks ? "고르기 끝" : "골라서 지우기·옮기기"; pb.disabled = !!busy; v.hidden = !picks;
     if (picks) { v.firstElementChild.textContent = picks.size ? `${picks.size}장 골랐어요` : "지우거나 옮길 사진을 누르세요"; $("[data-a=move]").disabled = $("[data-a=kill]").disabled = !picks.size || !!busy; $("[data-a=all]").disabled = !!busy; $("[data-a=all]").textContent = picks.size && !end && list.every(p => !can(p) || picks.has(p.id)) ? "고른 것 풀기" : "모두 고르기"; }
-    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => (!whole() || (i && monthOf(list[i - 1]) === monthOf(p)) ? "" : `<h4>${name(monthOf(p))}</h4>`) + `<button type="button" data-a="see" data-id="${esc(p.id)}" aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}"><img src="${p.s}" alt=""></button>`).join("") : `<p class="empty">${month ? title(month) + " " : ""}사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
+    set($(".lgg"), !list ? '<p class="empty">불러오는 중…</p>' : list.length ? list.map((p, i) => (!whole() || (i && monthOf(list[i - 1]) === monthOf(p)) ? "" : `<h4>${name(monthOf(p))}</h4>`) + `<button type="button" data-a="see" data-id="${esc(p.id)}" aria-label="${esc(nm(p.u))} 님이 올린 사진 ${i + 1}"><img src="${p.s}" alt=""></button>`).join("") : month === "fav" ? '<p class="empty">아직 담은 사진이 없어요. 사진을 크게 보고 ♡를 누르면 여기에 모여요.</p>' : `<p class="empty">${month ? title(month) + " " : ""}사진이 아직 없어요. 첫 사진을 올려 보세요!</p>`);
     // 고른 표시는 사진을 다시 그리지 않고 붙였다 떼요
-    root.querySelectorAll(".lgg [data-id]").forEach((b, i) => { b.disabled = !!picks && !can(list[i]); if (picks) b.setAttribute("aria-pressed", picks.has(b.dataset.id)); else b.removeAttribute("aria-pressed"); });
+    root.querySelectorAll(".lgg [data-id]").forEach((b, i) => { b.classList.toggle("fv", !!favs()?.has(b.dataset.id)); b.disabled = !!picks && !can(list[i]); if (picks) b.setAttribute("aria-pressed", picks.has(b.dataset.id)); else b.removeAttribute("aria-pressed"); });
     $("[data-a=more]").hidden = !end;
   }
   const [selY, selM] = root.querySelectorAll(".alv select");
@@ -175,6 +186,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (!big.has(id)) { big.set(id, F.getDoc(doc(PICS, id)).then(d => { if (!d.exists()) throw new Error("no picture"); return url(d.data().d); })); big.get(id).catch(() => big.delete(id)); }
     return big.get(id);
   }
+  function heart() { const b = z("[data-a=fav]"), on = !!favs()?.has(view); b.hidden = !favs(); b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; }
   function see(id) {
     const i = list?.findIndex(p => p.id === id) ?? -1, p = list?.[i], img = z("img"); if (!p) return;
     view = id; armed = false; img.src = p.s; img.alt = `${nm(p.u)} 님이 올린 사진`; // 큰 사진이 올 때까지 작은 사진을 먼저 보여요
@@ -183,7 +195,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     z("[data-a=prev]").disabled = !i; z("[data-a=next]").disabled = i === list.length - 1;
     z("[data-a=del]").hidden = !can(p); z("[data-a=del]").textContent = "지우기";
     const q = z("[data-a=req]"); q.hidden = can(p) || !canAsk(); q.disabled = asked(id); q.textContent = asked(id) ? "삭제 요청함" : "삭제 요청";
-    if (!zoom.open) zoom.showModal();
+    heart(); if (!zoom.open) zoom.showModal();
     getBig(id).then(s => { if (view === id) img.src = s; }, e => { console.warn(e); if (view === id) say("큰 사진을 불러오지 못했어요."); });
     if (end && i >= list.length - 3) loadMore().then(() => { if (view === id) z("[data-a=next]").disabled = list.at(-1)?.id === id; }); // 끝에 가까워지면 이어서 읽어요
   }
@@ -260,12 +272,16 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (k === "keep") sure.close();
     if (k === "yes") { const f = run; run = null; sure.close(); f?.(); }
     if (k === "req") askDel();
+    if (k === "fav" && favs()) { const on = !favs().has(view); fav(view, on).then(() => say(on ? "✓ 즐겨찾는 사진에 담았어요. 내 메뉴에서 모아 볼 수 있어요" : "✓ 즐겨찾는 사진에서 뺐어요", true), e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }); }
     if (k === "prev" || k === "next") step(k === "next" ? 1 : -1);
     if (k === "del") remove();
     if (k === "shut") zoom.close();
   });
 
   return {
+    // 내 메뉴의 "즐겨찾는 사진". 갤러리 화면을 열기 전에 불러요
+    openFavs() { told = ""; if (on) go("fav"); else want = "fav"; },
+    paintFavs() { if (!favs() && month === "fav" && on) go(""); draw(); if (zoom.open) heart(); }, // 담은 사진이 바뀌었을 때
     // 쪽지에서 온 사진 하나 크게 보기. 갤러리 화면이 열린 다음에 불러요
     async show(id) {
       const u = me, d = await F.getDoc(doc(PHOTOS, id)); if (me !== u || !on) return;
@@ -281,8 +297,8 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
       me = u;
       F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; openY = 0; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
     },
-    stop() { this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
-    open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(""); countYear(); } else draw(); },
+    stop() { this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = want = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
+    open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(want); want = ""; countYear(); } else draw(); },
     // 저장 공간(바이트). 작은 사진은 한 장에 20KB 로 어림해요
     bytes: async () => { if (!ready) return 0; const s = (await F.getAggregateFromServer(PHOTOS, { b: F.sum("b"), n: F.count() })).data(); return s.b + s.n * 20000; }
   };

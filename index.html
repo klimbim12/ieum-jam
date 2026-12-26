@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=3" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=7", menu: "./menu.js?v=1", push: "./push.js?v=3" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -211,7 +211,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
 /* 이음갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
 #al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
-.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.lgf{display:flex;align-items:center;justify-content:space-between;gap:10px}.lgf .fav{flex:none}#al .lgg .fv::before{content:"♥";position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#0008;color:#fff;font:15px/26px sans-serif;text-align:center}.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
 .aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly .alY{display:flex;align-items:center;justify-content:center;gap:12px;width:auto;min-width:150px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:20px;font-weight:700}.alY::after{content:"";flex:none;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.alY[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.aly button:disabled{opacity:.3}
 .alm:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(.ala,.alm) button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}:is(.ala,.alm) small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}:is(.ala,.alm) [aria-pressed=true],.aly .alY[aria-current]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
 .alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:90px;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv button{flex:none;min-height:48px}.alv button:disabled{opacity:.4}.alv :is([data-a=all],[data-a=kill]){flex:1 0 45%}
@@ -514,6 +514,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
     <button type="button" data-me="mark" id="markBtn" hidden><i aria-hidden="true">🔖</i>시 책갈피</button>
     <button type="button" data-me="fav" id="favBtn" hidden><i aria-hidden="true">🎼</i>즐겨찾는 악보</button>
+    <button type="button" data-me="favPic" id="favPicBtn" hidden><i aria-hidden="true">🖼️</i>즐겨찾는 사진</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
@@ -615,7 +616,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록, 즐겨찾는 악보<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
   <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
@@ -991,7 +992,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.232 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.233 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1144,7 +1145,7 @@ async function start() {
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
-  const FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고)
+  const FAV_PIC = "fav-photo~", FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고). 갤러리 사진은 "fav-photo~사진" (favPics 참고)
   const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
   const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
   const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
@@ -2234,7 +2235,7 @@ async function start() {
   // ===== 쪽지: 회원끼리 둘만 주고받는 글 =====
   // notes/{id} = { from, to, x: 글, at, r: 받은 사람이 읽었는지, hid: 자기 쪽지함에서 지운 사람들 }
   // 누가 읽고 보낼 수 있는지는 보안 규칙이 정해요. 규칙을 게시하기 전에는 읽히지 않아서 내 메뉴의 쪽지 줄(#noteBtn)이 안 보여요
-  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, myReports, reports, stops, unReports;
+  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, favPics = null, myReports, reports, stops, unReports;
   function stopNotes() {
     [...(unNotes || []), ...(unReports || [])].forEach(f => f());
     unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; favs = null; paintFav(); myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
@@ -2766,8 +2767,8 @@ async function start() {
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음갤러리 (album.js) =====
   var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: b => usedMB + b / 1048576 < 800, stored: () => usageSoon(),
-    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when),
-    changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
+    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when), favs: () => favPics, fav: (id, on) => favPic(id, on),
+    changed: () => { paintFav(); usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
@@ -2809,7 +2810,7 @@ async function start() {
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), mark: () => sirak.openMarks(), joined: () => showHistory("joined"), fav: () => openLib(true), out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), mark: () => sirak.openMarks(), joined: () => showHistory("joined"), fav: () => openLib(true), favPic: () => { album.openFavs(); land("a"); }, out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
@@ -2902,9 +2903,12 @@ async function start() {
   const favBtn = (sid, fid) => { const k = favKey(sid, fid), on = !!favs?.has(k); return `<button type="button" class="ghost fav" data-fav="${esc(k)}" aria-label="즐겨찾기" aria-pressed="${on}"${favs ? "" : " hidden"}>${on ? "♥" : "♡"}</button>`; };
   // 악보 이름: 길면 한 줄에 들어가게 글씨를 줄여요(16px 에서 13px 까지). 그래도 넘치면 자르지 않고 다음 줄로 넘겨요. --n 은 글자 크기의 몇 배 너비인지 어림한 값
   const fitName = (t, bold) => { const n = [...t].reduce((a, c) => a + (c === " " ? .3 : /[\u0020-\u024f]/.test(c) ? .62 : 1), .3) * (bold ? 1.04 : 1); return `<span class="fnm" style="--n:${n.toFixed(1)}${bold ? ";font-weight:700" : ""}">${esc(t)}</span>`; };
+  // 즐겨찾는 사진(album.js): 같은 자리에 "fav-photo~사진"으로 담아요. 규칙이 고쳐 쓰기는 막아서 담기와 빼기만 해요
+  const favPic = (id, on) => { const ref = doc(db, "noteBlocks", me.uid, "who", FAV_PIC + id); return on ? setDoc(ref, { at: serverTimestamp() }) : deleteDoc(ref); };
   // 불러 둔 "PDF 보기"가 사라지지 않게 목록은 그대로 두고 하트만 바꿔요
   function paintFav() {
-    $("favBtn").hidden = !favs;
+    $("favBtn").hidden = !favs; $("favPicBtn").hidden = !favs || !album?.ready();
+    favPics = favs && new Set([...favs].filter(k => k.startsWith(FAV_PIC)).map(k => k.slice(FAV_PIC.length))); album?.paintFavs();
     document.querySelectorAll("[data-fav]").forEach(b => { const on = !!favs?.has(b.dataset.fav); b.hidden = !favs; b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; });
   }
   function favGo(e) {
