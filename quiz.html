@@ -37,6 +37,12 @@ h1{font-size:clamp(38px,11.5vw,54px);line-height:1.05}
 .note{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .note .sub{flex:none}
 
+#duel:empty{display:none}
+main{--m-ink:#17151a;--m-paper:#fff;--m-me:#fff0a8;--m-font:"Nanum Myeongjo","AppleMyungjo",serif}
+.duel{align-content:start;flex:1}.duel h2{font-size:28px;line-height:1.3}.duel h3{margin:0}.duel .list{margin-top:8px}
+.set{display:grid;gap:10px}.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{min-height:46px;border:2px solid var(--line);border-radius:10px;text-align:center;font-weight:700;font-size:15px}.pick [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+header .mt-c{margin-top:8px;padding-right:10px}
 .mode{display:grid;gap:8px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);border-radius:10px;overflow:hidden}
 .seg button{min-height:48px;text-align:center;font-weight:700}
@@ -105,11 +111,14 @@ footer{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--rose)
 </head>
 <body>
 <main id="app"></main>
-<script src="snd.js"></script>
+<script src="snd.js?v=2"></script>
+<script src="match.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
-const rnd = n => Math.floor(Math.random() * n), any = a => a[rnd(a.length)];
+let rand = Math.random; // 온라인 대결에서는 paper 가 잠깐 씨앗 숫자로 바꿔서 모두 같은 문제가 나와요
+const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rnd = n => Math.floor(rand() * n), any = a => a[rnd(a.length)];
 const mixed = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('ieum-quiz-' + k)) ?? d } catch { return d } },
@@ -151,7 +160,7 @@ const cells = t => [...t].map(c => +(c === 'x') || +c || 0);
 // 들리는 것만 남기기: 하이햇은 스네어나 킥과 겹치면, 카혼의 톡은 원래 작아서 구별에 쓰지 않아요
 const heard = o => o.k ? o.k.map((v, i) => v + 2 * o.s[i] + (v || o.s[i] ? 0 : 4 * o.h[i])) : o.c ? o.c.map(v => v % 3) : o.on;
 function nudge(o, st) { // 리듬 하나를 살짝 바꾸기: 킥(둥)·스네어(탁)를 옮기거나 더하거나 빼요. 단계가 낮으면 8분음표 자리에만
-  const n = structuredClone(o); delete n.name; const free = st > 5 ? [2, 3, 6, 7, 8, 9, 10, 11, 14, 15] : [2, 6, 8, 10, 14], i = any(free), roll = Math.random();
+  const n = structuredClone(o); delete n.name; const free = st > 5 ? [2, 3, 6, 7, 8, 9, 10, 11, 14, 15] : [2, 6, 8, 10, 14], i = any(free), roll = rand();
   if (n.k) {
     if (roll < .5) { const on = free.filter(x => n.k[x]); if (on.length) n.k[any(on)] = 0; n.k[i] = 1; } else if (roll < .8 || st < 4) n.k[i] ^= 1; else n.s[i] ^= 1;
   } else if (roll < .5) { const on = free.filter(x => n.c[x] === 1); if (on.length) { const j = any(on); n.c[j] = j % 2 ? 0 : 3; } n.c[i] = 1; } else n.c[i] = n.c[i] === 1 ? (i % 2 ? 0 : 3) : roll > .85 && st > 3 ? 2 : 1;
@@ -224,7 +233,8 @@ function chordQ(part, n) {
   return { ...base, bpm: 88, prog: 1, beat: any(n < 5 ? ['x.x.', 'x.xx', 'xxx.'] : ['x.xx', 'xx.x', 'x..x', '.xxx']), opts: seqs.map(s => s.map(i => key[i])) };
 }
 const MAKE = { drum: st => groove('drum', DRUMS, st), bass: bassQ, guitar: n => chordQ('guitar', n), keys: n => chordQ('keys', n), cajon: st => groove('cajon', CAJONS, st), ocarina: n => melodyQ('ocarina', n), melodion: n => melodyQ('melodion', n) };
-function paper(part, mode) {
+function paper(part, mode, seed) {
+  if (seed != null) { rand = seeded(seed); try { return paper(part, mode); } finally { rand = Math.random; } }
   const [, step, open, , , lo, hi] = MODE[mode];
   const seen = new Set(), order = mixed(Object.keys(MAKE));
   return Array.from({ length: 10 }, (_, n) => {
@@ -481,7 +491,7 @@ async function netStart() {
   A.onAuthStateChanged(A.getAuth(app), async u => {
     net.uid = u?.uid; net.name = '';
     if (u) { try { net.name = (await F.getDoc(F.doc(net.db, 'users', u.uid))).data()?.name || '' } catch (e) { console.error(e) } }
-    net.st = u ? 'in' : 'out'; rank();
+    net.st = u ? 'in' : 'out'; if (!duel.refresh()) { duel.button($('duel')); rank(); }
   });
 }
 const note = t => `<p class="empty">${t}</p>`;
@@ -518,7 +528,7 @@ app.addEventListener('submit', e => {
 let S = null; // 지금 푸는 시험 { part, qs, i, review }
 const RING = '<svg class="o" viewBox="0 0 54 54" aria-hidden="true"><path d="M31 5C15 2 4 14 5 28s13 23 26 20 20-16 17-28S32 3 18 9" fill="none" stroke="#e0142c" stroke-width="3.5" stroke-linecap="round"/></svg>';
 const ICON = { play: '<path d="M7 4v16l13-8Z" fill="#fff"/>', stop: '<path d="M6 6h12v12H6Z" fill="#fff"/>', ear: '<path d="M4 9v6h4l5 5V4L8 9Zm12-1q4 4 0 8m2.500-11q7 7 0 14" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>' }, icon = n => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const worth = q => q.pick !== q.a ? 0 : q.cut.length ? 5 : 10;
+const worth = q => q.pick !== q.a ? 0 : S?.duel ? 110 - 10 * Math.min(TIMES, Math.max(1, q.heard)) - (q.cut.length ? 50 : 0) : q.cut.length ? 5 : 10; // 대결은 적게 듣고 맞힐수록 높아요
 const ask = q => ({ drum: '들리는 드럼 악보를 고르세요.', bass: '들리는 베이스 타브 악보를 고르세요.', cajon: '들리는 카혼 악보를 고르세요.', melody: `들리는 ${PART[q.part][0]} 악보를 고르세요.` })[q.kind]
   || (q.prog ? `${PART[q.inst][0]} 코드 네 개가 차례로 나와요. 들리는 진행을 고르세요.` : `먼저 ${q.ref} 코드가 나와요. 그다음에 들리는 ${PART[q.inst][0]} 코드를 고르세요.`);
 
@@ -533,21 +543,22 @@ function home() {
     <g transform="translate(318 206) rotate(-52)"><path d="M6 10h196v22H6Z" fill="#17151a22"/><path d="M0 9 -20 3v-4L0-9Z" fill="#8f8893"/><path d="M-20 3-27 1.500v-3l7-1.500Z" fill="#17151a"/><path d="M0-12h62v24H0Z" fill="#2c2930"/><path d="M62-14h150v28H62Z" fill="#17151a"/><path d="M62-14h150v7H62Z" fill="#4a4550"/><path d="M96-3h70v5H96Z" fill="#fff"/><path d="M212-14h9q7 0 7 7V7q0 7-7 7h-9Z" fill="#e0142c"/></g></svg></div>
   <div class="pad"><div><h1>이음 듣기 평가</h1><p style="margin-top:8px">연주를 듣고 네 개의 보기 중에서 맞는 것을 고르세요. 열 문제이고, 처음은 쉽고 조금씩 어려워져요.</p></div>
   <div class="note"><p><b>이어폰을 꽂아 주세요.</b> 지금 누군가 연주하고 있을 수 있어요.</p><button class="sub" data-a="test">소리 확인</button></div>
+  <div id="duel"></div>
   <div class="mode"><div class="seg" role="group" aria-label="난이도">${Object.entries(MODE).map(([k, m]) => `<button data-mode="${k}" aria-pressed="${k === mode}">${m[0]}</button>`).join('')}</div><p class="tiny">${MODE[mode][4]}</p></div>
   <div class="parts">${Object.entries(PART).map(([k, [n, d]], i) => `<button data-part="${k}"><span class="bb">${i + 1}</span><span><b>${n} 영역</b><small>${d}</small></span>${best[k] != null ? `<em aria-label="최고 ${best[k]}점">${best[k]}점</em>` : '<i>시작</i>'}</button>`).join('')}</div>
   <p class="tiny">문제마다 연주를 세 번까지 들을 수 있어요. 문제는 매번 새로 만들어져요.</p>
   ${rankBox()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}</div>`;
-  scrollTo(0, 0); rank();
+  scrollTo(0, 0); rank(); duel.button($('duel'));
 }
-function begin(part) { S = { part, qs: paper(part, mode), i: 0 }; show(true); }
+function begin(part) { S = { part, mode, qs: paper(part, mode), i: 0 }; show(true); }
 const strip = () => S.qs.map((q, i) => `<span class="bb ${i === S.i ? 'now' : ''} ${q.pick != null && i !== S.i ? 'on' : ''} ${q.pick != null && q.pick !== q.a ? 'bad' : ''}">${i + 1}</span>`).join('');
 function show(auto) {
   stop();
   const q = S.qs[S.i];
-  app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 <small>${MODE[mode][0]}</small></h2><button data-a="${S.review ? 'result' : 'quit'}">${S.review ? '성적표로' : '그만하기'}</button></div><div class="omr" id="omr" role="img" aria-label="열 문제 중 ${S.i + 1}번째">${strip()}</div></header>
+  app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 <small>${MODE[S.mode][0]}</small></h2><button ${S.review ? 'data-a="result"' : S.duel ? 'data-m="leave"' : 'data-a="quit"'}>${S.review ? S.duel ? '결과로' : '성적표로' : S.duel ? '나가기' : '그만하기'}</button></div><div class="omr" id="omr" role="img" aria-label="열 문제 중 ${S.i + 1}번째">${strip()}</div>${S.duel && !S.review ? duel.chips() : ''}</header>
   <section id="body"><p class="q">${S.i + 1}. ${ask(q)}${q.swing ? ' <small>셔플: 8분음표를 길게-짧게 쳐요.</small>' : ''}</p>
     <div class="play"><button id="pl" data-a="listen" aria-label="연주 듣기">${icon('play')}</button><div><div id="st">연주 듣기</div><div id="bar"><i></i></div></div></div>
-    <div class="tools">${q.kind === 'drum' || q.kind === 'cajon' ? `<button id="grid" data-a="grid"></button>` : ''}<button id="hint" data-a="hint">둘 지우기 (-5점)</button></div>
+    <div class="tools">${q.kind === 'drum' || q.kind === 'cajon' ? `<button id="grid" data-a="grid"></button>` : ''}<button id="hint" data-a="hint">둘 지우기 (-${S.duel ? 50 : 5}점)</button></div>
     <div class="ops ${q.kind === 'chord' && !q.prog ? 'grid' : ''}" id="ops"></div></section>
   <footer id="foot" hidden><p id="say" aria-live="polite"></p><button class="go" data-a="next"></button></footer>`;
   draw(); scrollTo(0, 0); if (auto) listen();
@@ -560,7 +571,7 @@ function draw() {
   $('ops').innerHTML = q.opts.map((o, i) => `<button class="op ${done && i === q.a ? 'right' : ''} ${i === q.pick ? 'on' : ''}" data-op="${i}" ${q.cut.includes(i) && !done ? 'disabled' : ''}><span class="bb ${done && i === q.pick && i !== q.a ? 'bad' : ''}">${i + 1}</span>${pic(q, o)}${done && i === q.a ? RING : ''}</button>`).join('');
   if (!done) return;
   $('say').innerHTML = (q.pick === q.a ? `<b>정답이에요!</b> ${worth(q)}점.${q.opts[q.a].name ? ` 리듬 이름은 '${q.opts[q.a].name}'.` : ''}` : `아쉬워요. 정답은 <b>${q.a + 1}번</b>이에요.`) + ' 보기를 눌러 비교해 보세요.';
-  $('foot').querySelector('.go').textContent = S.review ? '성적표로 돌아가기' : S.i < 9 ? '다음 문제' : '성적표 보기';
+  $('foot').querySelector('.go').textContent = S.review ? S.duel ? '결과로 돌아가기' : '성적표로 돌아가기' : S.i < 9 ? '다음 문제' : S.duel ? '다 풀었어요' : '성적표 보기';
 }
 function idle(q) { // 듣기 버튼과 남은 횟수
   if (now) return; const done = q.pick != null, left = TIMES - q.heard;
@@ -581,15 +592,17 @@ function follow(el, make) { // 소리를 틀고 화면이 따라가게. el 이 �
 function listen() { // 답을 고르기 전에는 세 번까지, 중간에 멈출 수 없어요. 고른 뒤에는 몇 번이든
   const q = S.qs[S.i]; if (now) { if (q.pick != null) stop(); return; }
   if (q.pick == null && q.heard >= TIMES) return;
-  follow(null, () => { if (q.pick == null) q.heard++; return perform(q, q.opts[q.a], true); });
+  follow(null, () => { if (q.pick == null) { q.heard++; keep(); } return perform(q, q.opts[q.a], true); });
 }
 function choose(i) {
   const q = S.qs[S.i]; if (!q.open || q.cut.includes(i) && q.pick == null) return;
-  if (q.pick == null) { q.pick = i; stop(); draw(); $('ops').children[q.a].scrollIntoView({ block: 'nearest' }); return; }
+  if (q.pick == null) { q.pick = i; stop(); draw(); keep(); $('ops').children[q.a].scrollIntoView({ block: 'nearest' }); return; }
   follow($('ops').children[i], () => perform(q, q.opts[i], false));
 }
+const marks = qs => `<div class="list">${qs.map((q, i) => `<button data-q="${i}" aria-label="${i + 1}번 ${q.pick === q.a ? '맞음' : '틀림'}, 다시 보기"><svg viewBox="0 0 54 54" aria-hidden="true">${q.pick === q.a ? RING.replace(/<\/?svg[^>]*>/g, '') : '<path d="M44 6 10 48" stroke="#e0142c" stroke-width="4" stroke-linecap="round"/>'}</svg>${i + 1}번</button>`).join('')}</div>`;
 const GRADE = [[90, '수', '귀가 정말 밝으시네요!'], [80, '우', '합주할 때 든든한 귀예요.'], [70, '미', '소리를 잘 듣고 있어요.'], [60, '양', '조금만 더 들으면 금방 늘어요.'], [0, '가', '이제 시작이에요. 한 번 더 들어 봐요.']];
 function result() {
+  if (S.duel) return S.review ? back() : finish();
   if (!S.review) window.ieumPlayed?.();
   stop(); S.review = false; const pts = S.qs.reduce((a, q) => a + worth(q), 0), best = store.get(MODE[mode][3], {}), old = S.old ??= best[S.part] ?? -1;
   if (pts > (best[S.part] ?? -1)) store.set(MODE[mode][3], { ...best, [S.part]: pts });
@@ -598,33 +611,67 @@ function result() {
   app.innerHTML = `<header><div class="top"><h2>${PART[S.part][0]} 영역 성적표 <small>${MODE[mode][0]}</small></h2></div></header><div class="pad">
   <div class="score"><div class="pen" aria-label="${pts}점">${pts}<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5Q50 1 97 4M8 11q45-4 84-2" fill="none" stroke="#e0142c" stroke-width="2.500" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div><div class="gr"><span>평가</span><b>${g[1]}</b></div></div>
   <p><b>${g[2]}</b> ${old < 0 ? '' : pts > old ? `지난 최고 ${old}점을 넘었어요.` : `내 최고 점수는 ${old}점이에요.`}${net.on ? ` 랭킹 점수로는 ${pts * by}점(${pts} × ${by})이에요.` : ''}</p>
-  <div class="list">${S.qs.map((q, i) => `<button data-q="${i}" aria-label="${i + 1}번 ${q.pick === q.a ? '맞음' : '틀림'}, 다시 보기"><svg viewBox="0 0 54 54" aria-hidden="true">${q.pick === q.a ? RING.replace(/<\/?svg[^>]*>/g, '') : '<path d="M44 6 10 48" stroke="#e0142c" stroke-width="4" stroke-linecap="round"/>'}</svg>${i + 1}번</button>`).join('')}</div>
+  ${marks(S.qs)}
   <p class="tiny">번호를 누르면 그 문제를 다시 듣고 보기끼리 비교할 수 있어요.</p>
   <button class="go" data-a="again">새 문제로 한 번 더</button><button class="sub" data-a="home">다른 영역 고르기</button>${rankBox()}</div>`;
   scrollTo(0, 0); rank();
 }
+/* ══ 온라인 대결 ══ 방과 순위는 match.js 가 맡아요. 모두 같은 씨앗으로 같은 열 문제를 만들어서 저마다 속도로 풀어요.
+   방의 q 는 "영역.난이도|씨앗". 푼 자리는 이 기기에 적어 둬서 새로고침해도 이어져요 */
+let D = null, held = null, bye = 0;
+const plan = r => { const [a, seed] = (r.q || '').split('|'), [p, m] = a.split('.'); return { part: PART[p] ? p : 'keys', mode: MODE[m] ? m : 'easy', seed: seed ? +seed : null }; };
+function exam(room) { // 이 판의 시험지. 하던 것이 있으면 이어요
+  if (D?.key === room.q) return D; const { part, mode, seed } = plan(room); if (seed == null) return null;
+  const old = store.get('duel', {}), qs = paper(part, mode, seed); if (old.key === room.q) qs.forEach((q, i) => Object.assign(q, old.log[i]));
+  const at = qs.findIndex(q => q.pick == null); return D = { duel: true, key: room.q, part, mode, qs, i: at < 0 ? 9 : at };
+}
+const total = () => D.qs.reduce((a, q) => a + worth(q), 0), solved = () => D.qs.filter(q => q.pick != null).length;
+function keep() { // 듣거나 풀 때마다 적어 두고 다른 분들에게 알려요
+  if (!S?.duel || S.review) return; store.set('duel', { key: D.key, log: D.qs.map(({ pick, cut, heard, open }) => ({ pick, cut, heard, open })) }); duel.live(total(), solved());
+  if (solved() === 10) { clearTimeout(bye); bye = setTimeout(finish, 8000); } // 마지막 답을 볼 틈만 주고, 기다리는 분들이 있으니 저절로 넘어가요
+}
+function finish() {
+  clearTimeout(bye); if (!S?.duel || S.review) return; const s = total();
+  duel.answer(s, { c: 10, html: `<div><h2>다 풀었어요</h2><p>열 문제 중 <b>${D.qs.filter(q => q.pick === q.a).length}문제</b>를 맞혀서 ${num(s)}점이에요.</p></div>` });
+}
+function back() { stop(); S = null; if (held) { app.replaceChildren(held); held = null; } scrollTo(0, 0); } // 다시 듣기에서 결과 화면으로
+const duel = IeumMatch({
+  net, game: 'quiz', title: '이음 듣기 평가', home, tap: () => { audio().catch(e => console.error(e)); }, idle: 120, sec: () => 600,
+  about: '같은 열 문제를 함께 시작해서 저마다 속도로 풀어요. 적게 듣고 맞힐수록 점수가 높아요.',
+  show(html) { stop(); clearTimeout(bye); S = held = null; app.innerHTML = `<div class="pad duel">${html}</div>`; scrollTo(0, 0); },
+  small: '같은 연주를 듣고 겨뤄요', room(r, host) { // 방장만 고를 수 있고, 다른 분에게는 고른 것만 보여요
+    const { part, mode } = plan(r); if (!host) return `<p class="empty">이번 판은 <b>${PART[part][0]} 영역, ${MODE[mode][0]}</b>이에요. 방장이 고를 수 있어요.</p>`;
+    return `<div class="set"><h3>문제 고르기</h3><div class="pick" role="group" aria-label="영역">${Object.entries(PART).map(([k, [n]]) => `<button data-set="${k}.${mode}" aria-pressed="${k === part}">${n}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="난이도">${Object.entries(MODE).map(([k, m]) => `<button data-set="${part}.${k}" aria-pressed="${k === mode}">${m[0]}</button>`).join('')}</div></div>`; },
+  make(r) { const { part, mode } = plan(r); return { q: `${part}.${mode}|${Math.floor(Math.random() * 2 ** 31)}`, n: 1 }; },
+  ask({ room }) { S = exam(room); if (solved() === 10) return finish(); show(wake.fresh()); }, // 다른 앱에 다녀왔으면 저절로 틀지 않고, 누를 때 소리를 새로 켜요
+  halt() { stop(); clearTimeout(bye); if (S?.duel) S = null; },
+  after(room, got) { if (!(0 in got) || !exam(room) && !D) return ''; S = D; D.qs.forEach(q => q.pick ??= -1); const html = `<div><h3>이번 판 문제 다시 듣기</h3>${marks(D.qs)}</div>`; S = null; return html; }
+});
+document.addEventListener('click', () => { if (duel.on && !wake.fresh()) audio().catch(e => console.error(e)); }, true); // 기다리는 동안 아무 데나 눌러도 소리가 준비돼요
 const ACT = {
   home, result, quit: home, again: () => begin(S.part), listen,
   next: () => { if (S.review || S.i === 9) return result(); S.i++; show(true); },
   grid() { grid = !grid; store.set('grid', grid); draw(); },
-  hint() { const q = S.qs[S.i]; if (!q.open || q.cut.length || q.pick != null) return; q.cut = mixed([0, 1, 2, 3].filter(i => i !== q.a)).slice(0, 2); draw(); },
+  hint() { const q = S.qs[S.i]; if (!q.open || q.cut.length || q.pick != null) return; q.cut = mixed([0, 1, 2, 3].filter(i => i !== q.a)).slice(0, 2); draw(); keep(); },
   test() { const b = app.querySelector('[data-a=test]'); sound(() => { const ev = []; strum(ev, 'guitar', 'C', 0, 1.6); strum(ev, 'keys', 'C', 1.2, 1.6); [0, .3, .6].forEach((t, i) => ev.push({ t: 2.4 + t, b: HIT[['kick', 'snare', 'kick'][i]](), v: .8 })); return { ev, at: [[0, '들리나요?']], len: 3.4 }; }, (p, w) => { b.textContent = w.length > 6 ? '다시 누르기' : w; }, () => { b.textContent = '소리 확인'; const p = b.previousElementSibling; if (p) p.innerHTML = '<b>안 들렸나요?</b> 볼륨을 올려 보고, 그래도 안 들리면 이음을 완전히 닫았다가 다시 열어 주세요.'; }); } };
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mode) { mode = d.mode; store.set('mode', mode); const y = scrollY; home(); scrollTo(0, y); app.querySelector('.seg [aria-pressed=true]').focus({ preventScroll: true }); return; }
-  if (d.a) ACT[d.a](); else if (d.part) begin(d.part); else if (d.op) choose(+d.op); else if (d.q) { S.i = +d.q; S.review = true; show(false); }
+  if (d.a) ACT[d.a](); else if (d.part) begin(d.part); else if (d.op) choose(+d.op); else if (d.set) duel.set(d.set);
+  else if (d.q) { if (!S && D) { held = document.createDocumentFragment(); held.append(...app.childNodes); S = D; } S.i = +d.q; S.review = true; show(false); }
 });
 addEventListener('keydown', e => { // 컴퓨터: 1~4 로 고르고, 스페이스로 듣고, 엔터로 다음
   if (!S || !$('ops') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (/^[1-4]$/.test(e.key)) choose(e.key - 1); else if (e.code === 'Space') { e.preventDefault(); ACT.listen(); } else if (e.key === 'Enter' && !$('foot').hidden && !e.target.closest('button')) ACT.next();
 });
 // 화면을 떠나서 끊긴 연주는 들은 횟수에서 빼요
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; const q = S?.qs[S.i]; if (now && q && q.pick == null) q.heard--; stop(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; const q = S?.qs[S.i]; if (now && q && q.pick == null) { q.heard--; keep(); } stop(); });
 addEventListener('pagehide', stop);
 
 home();
 requestAnimationFrame(frame);
-if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; rank(); });
+if (net.on) netStart().catch(e => { console.error(e); net.st = 'err'; if (!duel.refresh()) rank(); });
 }
 </script>
 <script src="full.js"></script>

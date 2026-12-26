@@ -8,7 +8,7 @@ window.ieumSound = build => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); });
   addEventListener("pagehide", leave);
   const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
-  return () => {
+  const wake = () => {
     const t = performance.now();
     if (ac) {
       const stuck = ac.state === "running" && t - at > 500 && ac.currentTime === clock;
@@ -25,4 +25,6 @@ window.ieumSound = build => {
     if (!at || t - at > 500) { at = t; clock = ac.currentTime; }
     return ac;
   };
+  wake.fresh = () => ac?.state === "running" && !left; // 누르지 않아도 바로 소리를 내도 되는지
+  return wake;
 };
