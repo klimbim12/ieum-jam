@@ -10,7 +10,8 @@ export function merge(def, saved) {
   const by = Object.fromEntries(def.map(r => [r.k, r])), out = [], seen = new Set(); let g = null;
   for (const x of Array.isArray(saved?.o) ? saved.o : []) {
     if (!isStr(x)) continue; const sub = x[0] === ">", k = sub ? x.slice(1) : x, d = Object.hasOwn(by, k) && by[k];
-    if (!d || seen.has(k)) continue; seen.add(k);
+    if (!d) { if (!sub) g = null; continue; } // 없어진 묶음에 있던 줄은 앞 묶음에 붙지 않고 밖으로 나와요
+    if (seen.has(k)) continue; seen.add(k);
     if (d.group) g = k; else if (!sub) g = null;
     out.push({ k, group: d.group, up: d.group ? null : g });
   }

@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=3" };
+  mile: "./mile.js?v=7", cal: "./cal.js?v=12", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=2", push: "./push.js?v=3" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -633,8 +633,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="menuDlg" aria-labelledby="mnT"><div class="mnh"><h2 id="mnT">메뉴</h2><button type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><nav class="mnb" aria-label="전체 메뉴">
   <section class="mng" data-in><button type="button" class="mnt" data-mn="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500"/></svg>공지사항<em id="mnNt"></em></button><button type="button" class="mnt" data-mn="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>캘린더</button></section>
   <section class="mng" data-in><h3><button type="button" class="mnf" data-k="om" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg>오픈마이크</button></h3><button type="button" data-mn="1">1부 여는무대</button><button type="button" data-mn="2">2부 자유무대</button></section>
-  <section class="mng" data-in><h3><button type="button" class="mnf" data-k="st" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>이야기</button></h3><button type="button" data-mn="l">무대 뒤 수다<em id="mnL"></em></button><button type="button" data-mn="r">후기</button></section>
-  <section class="mng" data-in><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
+  <section class="mng" data-in><button type="button" class="mnt" data-mn="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500h-8.500L7 20.500v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg>무대 뒤 수다<em id="mnL"></em></button><button type="button" class="mnt" data-mn="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 9h.01"/></svg>이음갤러리</button><button type="button" class="mnt" data-mn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4.500 6.500 9 6 16.500M20 4c0 7-4 11.500-12.500 11.500M4 20.500l2-4 7-6.500M12 20.500h8"/></svg>이음시락실</button><button type="button" class="mnt" data-mn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7.500h9a5 5 0 0 1 5 5c0 5-3.500 6-5.500 3h-8c-2 3-5.500 2-5.500-3a5 5 0 0 1 5-5ZM8 10v4M6 12h4M15.500 11h.01M17.500 13h.01"/></svg>이음오락실</button><button type="button" class="mnt" id="libBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 9.500l10-2M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg>이음악보실</button><a class="mnt" data-k="yt" href="https://www.youtube.com/@%EC%9D%B4%EC%9D%8C-x6w" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500h12a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 15V9A3.500 3.500 0 0 1 6 5.500ZM10 9l5 3-5 3Z"/></svg>이음 유튜브 채널</a></section>
   <section class="mng"><h3><button type="button" class="mnf" data-k="how" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 13C12 8.500 9 6 3.500 6c0 5 3 7.500 8.500 7M12 11c0-4 3-6.500 8.500-6.500 0 4.500-3 7-8.500 6.500"/></svg>사용법</button></h3><button type="button" id="guideBtn">사용법 보기</button><button type="button" data-mn="about">이용 안내</button><button type="button" id="installBtn" hidden>앱 설치</button></section>
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <!-- 화면 모양 고르기. 태블릿에서만 보여요 -->
@@ -645,7 +644,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="ghost" id="bellPush" hidden>휴대폰 알림 켜기</button><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
 <!-- 휴대폰 알림 켜고 끄기 (push.js) -->
 <dialog id="pushDlg" aria-labelledby="pushT"></dialog>
-<!-- 찾기: 1부·2부 곡, 후기, 무대 뒤 수다 -->
+<!-- 찾기: 1부·2부 곡, 무대 뒤 수다, 이음시락실, 공지사항 -->
 <dialog id="findDlg" aria-labelledby="fiT"><div class="dl">
   <h2 id="fiT">찾기</h2>
   <input type="search" id="fiX" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="찾을 말" placeholder="곡, 가수, 팀, 닉네임, 글">
@@ -861,10 +860,10 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
       <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
-      <label>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
+      <label data-rvm>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label data-rvm>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
       <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
-      <label>댓글 하나<input type="number" data-r="comment" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="commentMax" min="0" max="31" required></label>
-      <label>반응 한 번<input type="number" data-r="react" min="0" max="1000" required></label><label>하루에 몇 번까지<input type="number" data-r="reactMax" min="0" max="31" required></label>
+      <label data-rvm>댓글 하나<input type="number" data-r="comment" min="0" max="1000" required></label><label data-rvm>하루에 몇 개까지<input type="number" data-r="commentMax" min="0" max="31" required></label>
+      <label data-rvm>반응 한 번<input type="number" data-r="react" min="0" max="1000" required></label><label data-rvm>하루에 몇 번까지<input type="number" data-r="reactMax" min="0" max="31" required></label>
       <label>첫 선물<input type="number" data-r="gift" min="0" max="1000" required></label>
     </div>
     <div class="row"><button class="pri">적립표 바꾸기</button></div>
@@ -874,7 +873,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div id="nrList" style="display:grid;gap:10px"></div>
   </div></details>
   <details class="adm"><summary><b>👤 운영자</b><span id="opS"></span></summary><div>
-    <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 후기와 악보도 지울 수 있어요.</p>
+    <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 글과 악보도 지울 수 있어요.</p>
     <ul class="my" id="opList"></ul>
     <form id="opForm" style="display:grid;gap:10px" hidden>
       <label>회원 목록에서 고르기<select id="opIn" required></select></label>
@@ -949,13 +948,13 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c6.webp?v=1" width="1080" height="1350" alt="고칠 때는 한 번 더 물어봐요. 파트 빼기(×), 달 옮기기, 모집 완료, 곡 삭제는 두 번 눌러야 바뀌어요. 곡을 잘못 지웠으면 바로 나오는 되돌리기를 눌러요."></div>
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c7.webp?v=1" width="1080" height="1350" alt="순서를 정하고 크게 봐요. ≡를 끌면 공연 순서가 바뀌고, 모두에게 똑같이 보여요. 2부 공연순서 전체화면을 누르면 곡과 아티스트만 큰 글씨로 보여요."></div>
     <div class="gs" data-g="c" tabindex="0" role="group"><img data-src="guide/c8.webp?v=1" width="1080" height="1350" alt="내 기록을 모아 봐요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내가 참여한 곡에서 내가 함께한 곡과 파트를 달마다 볼 수 있어요. 바로 옆 내가 쓴 글에서는 내가 올린 곡과 글을 볼 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d1.webp?v=1" width="1080" height="1350" alt="메뉴에서 다 찾아요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터는 왼쪽에 늘 보여요."></div>
+    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d1.webp?v=2" width="1080" height="1350" alt="메뉴에서 다 찾아요. 휴대폰은 오른쪽 위 세 줄을 눌러요. 컴퓨터는 왼쪽에 늘 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d2.webp?v=1" width="1080" height="1350" alt="무대 뒤에서 수다 떨어요. 이음을 열면 무대 뒤 수다가 먼저 보여요. 아무 이야기나 적고 도란도란을 눌러요. 사진과 유튜브도 돼요. @닉네임으로 회원을 부르고, #해시태그로 글을 모아 봐요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d3.webp?v=1" width="1080" height="1350" alt="공지사항을 확인해요. 새 소식은 맨 위 배너로 보여요. 누르면 자세히 읽어요. 지난 소식은 메뉴의 공지사항에 모여 있어요. 반응과 댓글도 남길 수 있어요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d4.webp?v=1" width="1080" height="1350" alt="캘린더와 생일을 봐요. 맨 위 캘린더에서 오픈마이크, 팀 연습, 회원 생일을 봐요. 내 생일은 내 프로필 수정에서 적고 싶은 분만 적어요. 적으면 모두에게 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d5.webp?v=1" width="1080" height="1350" alt="쪽지를 주고받아요. 맨 위 종이비행기를 누르고 쪽지 쓰기에서 받는 사람을 골라요. 새 쪽지가 오면 종이비행기에 숫자가 보여요."></div>
     <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d6.webp?v=1" width="1080" height="1350" alt="휴대폰 알림을 받아요. 오른쪽 위 내 닉네임 첫 글자를 누르고 휴대폰 알림에서 켜요. 쪽지가 오거나 누가 @로 부르면 알려 줘요. 아이폰은 홈 화면에 추가한 이음에서만 켤 수 있어요."></div>
-    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d7.webp?v=1" width="1080" height="1350" alt="모으고 꾸며요. 곡, 후기, 후기에 단 댓글과 반응, 게임으로 이음마일리지가 쌓여요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내 캐릭터 꾸미기를 골라요."></div>
+    <div class="gs" data-g="d" tabindex="0" role="group"><img data-src="guide/d7.webp?v=2" width="1080" height="1350" alt="모으고 꾸며요. 곡을 올리거나 게임을 하면 이음마일리지가 쌓여요. 오른쪽 위 내 닉네임 첫 글자를 누르고 내 캐릭터 꾸미기를 골라요."></div>
   </div>
   <div class="gf"><button type="button" class="pri" data-close>닫기</button></div>
 </div></dialog>
@@ -987,11 +986,12 @@ const firebaseConfig = {
   appId: "1:55173062597:web:601aaab2467b50241235ac"
 };
 const START = "2027-01";           // 이 달부터 모집판 시작
+const REVIEWS = false;             // 후기 게시판. 무대 뒤 수다와 겹쳐서 화면에서만 뺐어요. 저장된 후기는 그대로라 true 로 바꾸고 메뉴에 data-mn="r" 줄을 넣으면 돌아와요
 const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gXobU4xZt_k4anLtSg8XkPQea7ViaDJgjCxonN5SkKvufzQ/exec"; // 휴대폰 알림을 보내는 프로그램(이음 주인 계정의 Apps Script) 주소. 비워 두면 알림 기능이 안 보여요
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.232 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.234 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1571,7 +1571,7 @@ async function start() {
     setHtml($("hoList"), ed.map(d => `<li><span>${dl(d)} <b>${esc(ex[d])}</b></span><button type="button" class="ghost" data-ho="${esc(d)}" style="min-height:40px;color:var(--acc)">빼기</button></li>`).join(""));
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
-    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} · 후기 ${c.review} · 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
+    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -1641,6 +1641,7 @@ async function start() {
     offNotice(n);
   };
   let mlEdit = false;
+  document.querySelectorAll("[data-rvm]").forEach(x => x.hidden = !REVIEWS);
   $("mlForm").oninput = () => { mlEdit = true; };
   $("mlForm").onsubmit = e => {
     e.preventDefault(); const v = Object.fromEntries([...$("mlForm").querySelectorAll("[data-r]")].map(i => [i.dataset.r, Math.round(Number(i.value))]));
@@ -1782,7 +1783,7 @@ async function start() {
   let home = "l";
   try {
     const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
-    if (k && ["1", "2", "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
+    if (k && ["1", "2", REVIEWS && "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
     if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
   } catch (e) {}
   const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "a" ? album?.ready() : home === "r" ? rvOpen() : true;
@@ -1822,7 +1823,7 @@ async function start() {
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.querySelector("main").animate?.([{ transform: "translateX(-40px)", opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
   }
   // 보안 규칙에 reviews 가 아직 없으면 후기 버튼은 운영자에게만 보여요
-  const rvOpen = () => !revErr || admin, sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
+  const rvOpen = () => REVIEWS && (!revErr || admin), sidePart = n => { const o = ["1", "2"]; if (rvOpen()) o.push("r"); if (lounge?.ready()) o.push("l"); return o.includes(part) ? o[o.indexOf(part) + n] : ""; };
   // 화면을 바꾸고 그 화면이 시작하는 자리(머리 그림 바로 아래)로 가요. 떠 있는 중요한 공지(--nt)에 가리지 않게 멈춰요
   const START_AT = { 1: "p1Main", 2: "tabs", r: "rv", l: "lg", g: "games", s: "sr", n: "nb", a: "al" };
   const land = (v, soft) => { goPart(v); $(START_AT[part] || "p1Main").scrollIntoView({ block: "start", behavior: soft ? "smooth" : "auto" }); };
@@ -2143,6 +2144,7 @@ async function start() {
   }
   var revs, unRev, revErr, rvArmed, rvEditId;
   function watchReviews() {
+    if (!REVIEWS) return;
     watchComments(); if (unRev || !me) return;
     revErr = false;
     unRev = onSnapshot(query(collection(db, "reviews"), orderBy("at", "desc")), snap => { revs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.m >= START); render(); },
@@ -2596,7 +2598,7 @@ async function start() {
       + sec("📢 공지에 단 댓글", "개", "n", (nComs || []).filter(c => c.u === me.uid).map(c => ({ ...c, n: allNotices().find(n => n.id === c.r) })).filter(c => c.n).map(c => ({ ...c, id: c.r, m: kDay(c.at?.toMillis?.()).slice(0, 7) })), c => c.x, c => c.n.x)
       + (lounge?.mineHtml() || "") + (sirak?.mineHtml() || "") + sec("🎸 2부에 올린 곡", "곡", "2", by(allSongs), song, s => isDone(s) ? "확정" : "모집 중")
       + sec("🎤 1부에 올린 곡", "곡", "1", by(stage), song, x => x.team);
-    return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡이나 오픈마이크 후기를 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
+    return (h ? '<p class="hint">누르면 그 글이 있는 곳으로 가요. 고치거나 지우는 것도 거기서 할 수 있어요.</p>' + h : loaded ? '<p class="hint">아직 쓴 글이 없어요. 하고 싶은 곡을 올리거나 무대 뒤 수다에 한마디 남겨 보세요!</p>' : '<p class="hint">불러오는 중…</p>');
   }
   let histTab = "joined";
   function drawHist() {
@@ -2624,7 +2626,7 @@ async function start() {
   const flat = t => t.toLowerCase().replace(/\s+/g, "");
   function drawFind() {
     const q = $("fiX").value.trim(), k = flat(q); if (!$("findDlg").open) return;
-    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 후기, 무대 뒤 수다, 이음시락실, 공지사항에서 찾아요.</p>');
+    if (!k) return setHtml($("fiL"), '<p class="hint">1부·2부 곡과 무대 뒤 수다, 이음시락실, 공지사항에서 찾아요.</p>');
     const cut = t => { const i = t.toLowerCase().indexOf(q.toLowerCase()), a = i > 50 ? "…" + t.slice(i - 30) : t; const j = a.toLowerCase().indexOf(q.toLowerCase()); return j < 0 ? esc(a) : esc(a.slice(0, j)) + "<mark>" + esc(a.slice(j, j + q.length)) + "</mark>" + esc(a.slice(j + q.length)); };
     const at = x => typeof x.at === "number" ? x.at : x.at?.toMillis?.() ?? Date.now(), mo = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`, song = x => `${x.t} - ${x.a}`, ppl = s => [...new Set(order(s).flatMap(p => s.parts?.[p] || []))].map(u => names[u] || "");
     const sec = (t, unit, p, list, hay, text, info) => {
@@ -2653,7 +2655,7 @@ async function start() {
   var menu = MN && MN.makeMenu({ nav, box: $("meL"), note: $("meN"), esc, fail, tell: () => ok("메뉴를 바꿨어요"), save: v => v ? setDoc(doc(db, "months", "menu"), { menu: v }) : deleteDoc(doc(db, "months", "menu")) });
   $("meBtn2").onclick = () => { if (!admin) return; $("meDlg").showModal(); menu.draw(); $("meDlg").scrollTop = 0; };
   $("meDlg").addEventListener("close", () => { if (me && menu.dirty()) alertBox("메뉴에 저장하지 않은 것이 있어요. 관리자 모드를 다시 켜면 이어서 고칠 수 있어요."); });
-  // 묶음(오픈마이크, 이야기, 자료, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
+  // 묶음(오픈마이크, 사용법) 접고 펼치기. 처음에는 모두 펼쳐져 있고, 접은 것은 이 기기에 적어 둬요
   let shut = []; try { shut = JSON.parse(localStorage.getItem("om-shut")) || []; } catch (e) {}
   const foldName = b => b.dataset.k, fold = (b, off) => { b.setAttribute("aria-expanded", !off); b.closest(".mng").classList.toggle("shut", off); };
   nav.querySelectorAll(".mnf").forEach(b => {
@@ -2773,7 +2775,7 @@ async function start() {
     ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
-  var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
+  var mile = ML && ML.createMile({ F, db, reviews: REVIEWS, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
     go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : "1"); } }), mileT;
   function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
   // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요

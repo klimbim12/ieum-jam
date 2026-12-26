@@ -33,7 +33,8 @@ const CSS = `
 @media(min-width:860px){.av-dress{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}.av-left{position:sticky;top:76px}.av-room{margin:0;border-radius:22px;height:440px}.av-tabs{flex-wrap:wrap}.av-earn{grid-template-columns:repeat(3,1fr)}.av-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}`;
 
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
-export function createMile({ F, db, dlg, esc, track, say, myName, nm, changed, go }) {
+// reviews 가 거짓이면 후기로 쌓는 칸(후기, 댓글, 반응)을 안 보여요. 이미 받은 것은 기록에 그대로 나와요
+export function createMile({ F, db, reviews, dlg, esc, track, say, myName, nm, changed, go }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "hair", tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
@@ -220,15 +221,15 @@ export function createMile({ F, db, dlg, esc, track, say, myName, nm, changed, g
     const li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
     $("[data-s=earn]").innerHTML = `<div class="av-earn">
       ${card("곡 올리기", c.song, c.songMax, "곡", count("s", m), `1부와 2부를 합쳐 한 달에 ${c.songMax}곡까지 쌓여요.`, "곡 올리러 가기", "song")}
-      ${card("후기 쓰기", c.review, c.reviewMax, "번", count("r", m), `한 달에 ${c.reviewMax}번, ${REVIEW_MIN}자 이상 쓴 후기에 쌓여요.`, "후기 쓰러 가기", "review")}
+      ${!reviews ? "" : card("후기 쓰기", c.review, c.reviewMax, "번", count("r", m), `한 달에 ${c.reviewMax}번, ${REVIEW_MIN}자 이상 쓴 후기에 쌓여요.`, "후기 쓰러 가기", "review")}
       ${card("게임하기", c.game, c.gameMax, "일", count("g", m), `아무 게임이나 하루에 한 번, 한 달에 ${c.gameMax}일까지 쌓여요.`, done ? "오늘은 받았어요. 그래도 한판?" : "이음오락실 가기", "game")}
-      ${card("댓글 달기", c.comment, c.commentMax, "개", count("c", dayOf(Date.now())), `다른 회원의 후기에 단 댓글이 하루에 ${c.commentMax}개까지 쌓여요.`, "댓글 달러 가기", "review", "오늘")}
-      ${card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}</div>
-      <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || '<li><span>아직 기록이 없어요. 곡이나 후기를 올려 보세요!</span></li>'}</ul></div>
+      ${!reviews ? "" : card("댓글 달기", c.comment, c.commentMax, "개", count("c", dayOf(Date.now())), `다른 회원의 후기에 단 댓글이 하루에 ${c.commentMax}개까지 쌓여요.`, "댓글 달러 가기", "review", "오늘")}
+      ${!reviews ? "" : card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}</div>
+      <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${reviews ? "곡이나 후기를" : "곡을"} 올려 보세요!</span></li>`}</ul></div>
       <div><h3>지우면 이렇게 돼요</h3><ul class="av-list av-rule">
-        <li><b>내가 올린 글이나 댓글을 지우거나 반응을 빼면</b>받은 마일리지가 다시 사라져요.</li>
+        <li><b>${reviews ? "내가 올린 글이나 댓글을 지우거나 반응을 빼면" : "내가 올린 곡을 지우면"}</b>받은 마일리지가 다시 사라져요.</li>
         <li><b>이미 다 썼다면</b>산 물건은 그대로 두고 마일리지가 마이너스가 돼요. 다시 모을 때까지 새로 살 수 없어요.</li>
-        <li><b>다른 회원이 내 곡이나, 내가 댓글 단 후기를 지우면</b>마일리지는 그대로예요.</li>
+        <li><b>다른 회원이 내 곡${reviews ? "이나, 내가 댓글 단 후기" : ""}${reviews ? "를" : "을"} 지우면</b>마일리지는 그대로예요.</li>
         <li><b>지운 곡을 운영자가 되살리면</b>사라졌던 마일리지도 돌아와요.</li></ul></div></div>`;
   }
   // 입어 본 것을 하나씩 사요. 중간에 끊겨도 산 것까지는 남아요
