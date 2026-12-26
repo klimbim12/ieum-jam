@@ -5,7 +5,7 @@
 const KEY = "om-push", DAY = 864e5;
 
 // url: 보내는 프로그램 주소, sdk: Firebase 알림 도구 주소, changed(): 켜짐이 바뀌었을 때
-export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed }) {
+export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, changed }) {
   let me = null, busy = false, blocks = null, msg = "";
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -42,7 +42,7 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     changed(); if (!dlg.open) return;
     let body, btns = "";
     if (!can) body = ios && !standalone
-      ? p("아이폰과 아이패드에서는 <b>홈 화면에 추가한 이음</b>에서만 알림을 켤 수 있어요.") + p("전체 메뉴의 <b>앱 설치</b>를 따라 홈 화면에 추가한 뒤, 홈 화면의 이음을 열어 다시 와 주세요.")
+      ? p("아이폰과 아이패드에서는 <b>홈 화면에 추가한 이음</b>에서만 알림을 켤 수 있어요.") + p(`전체 메뉴의 <b>${mn("installBtn")}</b> 안내를 따라 홈 화면에 추가한 뒤, 홈 화면의 이음을 열어 다시 와 주세요.`)
       : ios ? p("이 아이폰에서는 알림을 받을 수 없어요. 설정 → 일반 → 소프트웨어 업데이트에서 <b>iOS 16.4 이상</b>으로 올려 주세요.")
       : p("이 브라우저에서는 알림을 받을 수 없어요. <b>Chrome</b>에서 이음을 열어 주세요.");
     else if (Notification.permission === "denied") body = p("이 기기에서 이음 알림이 막혀 있어요.") + p(ios
@@ -52,7 +52,7 @@ export function createPush({ url, app, auth, sdk, standalone, dlg, say, changed 
     else { body = p("이음을 닫아 두어도 이 기기로 알려 드려요."); btns = btn("on", busy ? "켜는 중…" : "알림 켜기", "pri"); }
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
-      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>무대 뒤 수다에서 누가 @로 나를 불렀을 때</li></ul>
+      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>${mn("l")}에서 누가 @로 나를 불렀을 때</li></ul>
       ${p("알림에는 보낸 분의 닉네임만 나오고 내용은 나오지 않아요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
       <p class="warn" role="status" style="margin:0"${msg ? "" : " hidden"}>${msg}</p>
       <div class="row"><button type="button" class="ghost" data-close>닫기</button>${btns}</div></div>`;

@@ -7,7 +7,7 @@ const LATER = ["scoreKey", "joins", "realNames"]; // 아직 규칙에 없을 수
 const FRESH = 4 * 6e4; // 구글은 로그인한 지 5분이 안 됐을 때만 계정을 지워 줘요
 
 // track: 저장이 늦으면 알려 주는 포장, busy(on): 지우기 시작하거나 멈출 때, purgeSong(id): 지운 곡의 악보와 대화 정리, now(): 지금 모집하는 달, owner(): 주인 계정인지, done(): 다 끝났을 때
-export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, purgeSong, now, owner, done }) {
+export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, busy, purgeSong, now, owner, done }) {
   const { doc, collection, query, where } = F, BACK = "om-leave";
   let working = false, authAt = 0, has = null;
 
@@ -95,10 +95,10 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
     const li = [
       [line(n(live, "2부 곡 #개"), n(x.stage.filter(s => /^\d{4}-\d\d$/.test(s.m)), "1부 곡 #개")), "곡에 딸린 대화방과 악보도 함께 지워져요"],
       [line(n(x.revs, "후기 #개"), n(x.coms, "댓글 #개"), n([...new Set([...x.hearts, ...x.reacts].map(r => r.id))], "반응한 후기 #개"), n(x.wishes, "주고받은 생일 축하 #개")), ""],
-      [line(n(x.talk, "무대 뒤 수다 글 #개"), n(x.talkComs, "수다 댓글 #개"), n([...x.likes, ...x.talkComLikes], "공감한 글과 댓글 #개")), ""],
-      [line(n(x.poems, "시락실에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
+      [line(n(x.talk, esc(mn("l")) + " 글 #개"), n(x.talkComs, "수다 댓글 #개"), n([...x.likes, ...x.talkComLikes], "공감한 글과 댓글 #개")), ""],
+      [line(n(x.poems, esc(mn("s")) + "에 올린 시 #편"), n(x.poemComs, "시 댓글 #개"), n(x.poemLikes, "공감한 시 #편"), n(x.reads, "시 낭송 신청 #개")), ""],
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
-      [n(x.photos, "이음갤러리에 올린 사진 #장"), ""],
+      [n(x.photos, esc(mn("a")) + "에 올린 사진 #장"), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
       [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]

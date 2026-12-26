@@ -43,7 +43,7 @@ export function paper(x) {
 }
 
 // root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, called(k, id, to): 새 글(post)이나 댓글(com)에서 @로 부른 회원들, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed }) {
+export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -86,14 +86,14 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   const fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const seenKey = () => "om-lounge-" + me;
 
-  root.innerHTML = `<h2 class="lgt" id="lgT" tabindex="-1">무대 뒤 수다</h2>
+  root.innerHTML = `<h2 class="lgt" id="lgT" tabindex="-1" data-nm="l">무대 뒤 수다</h2>
     <div class="lgh"><div role="group" aria-label="글 순서"><button type="button" class="tab2" data-l="new">최신순</button><button type="button" class="tab2" data-l="hot">오늘 인기</button><button type="button" class="tab2" data-l="gal">🖼️ 갤러리</button></div></div>
-    <input type="search" class="lgs" placeholder="🔍 수다 검색" aria-label="무대 뒤 수다 검색" maxlength="40" enterkeyhint="search">
-    <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" rows="3"></textarea></div>
+    <input type="search" class="lgs" placeholder="🔍 수다 검색" aria-label="무대 뒤 수다 검색" data-nl="{l} 검색" maxlength="40" enterkeyhint="search">
+    <form class="rvf lgf"><div class="lgw"><span class="lgme"></span><textarea maxlength="1000" aria-label="무대 뒤 수다에 쓸 글" data-nl="{l}에 쓸 글" rows="3"></textarea></div>
       <div class="lgnw" aria-live="polite"></div>
       <div class="lgv" hidden><img alt="올릴 사진 미리보기"><button type="button" class="ghost" data-l="nopic">사진 빼기</button></div>
       <div class="lgd" hidden><span></span><button type="button" class="ghost" data-l="nopdf">악보 빼기</button></div>
-      <div class="row"><button type="button" class="ghost" data-l="pic">🖼️ 사진</button><button type="button" class="ghost" data-l="pdf">📄 악보</button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기">도란도란</button></div></form>
+      <div class="row"><button type="button" class="ghost" data-l="pic">🖼️ 사진</button><button type="button" class="ghost" data-l="pdf">📄 악보</button><input type="file" accept="image/*" hidden><input type="file" accept="application/pdf,.pdf" hidden><button class="pri" aria-label="도란도란, 무대 뒤 수다에 글 올리기" data-nl="도란도란, {l}에 글 올리기">도란도란</button></div></form>
     <p class="hint lgn" role="status"></p><div class="lgl"></div><button type="button" class="ghost lgm" data-l="more" hidden>글 더 보기</button>
     <div class="lgg"></div><button type="button" class="ghost lgm" data-l="gmore" hidden>사진 더 보기</button>
     <dialog class="lgz" aria-label="사진 크게 보기"><div class="dl"><img alt=""><p class="lgq"></p><div class="row"><button type="button" class="ghost" data-l="prev" aria-label="앞 사진">‹</button><button type="button" class="ghost" data-l="next" aria-label="다음 사진">›</button><button type="button" class="ghost" data-l="post">글로 가기</button><button type="button" class="pri" data-l="shut">닫기</button></div></div></dialog>`;
@@ -161,7 +161,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     if (!me || !posts) return;
     const p = posts[0], fresh = on ? 0 : posts.filter(x => x.u !== me && ms(x.at) > seen).length;
     bar.hidden = false; bar.setAttribute("aria-pressed", on);
-    set(bar, `<b>무대 뒤 수다</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
+    set(bar, `<b>${esc(mn("l"))}</b><span>${p ? `<i>${esc(nm(p.u))}</i> ${esc(p.x || (p.p ? "🖼️ 사진을 올렸어요" : "📄 악보를 올렸어요"))}` : "무엇이든 편하게 이야기해요"}</span><em>${fresh ? `새 글 ${fresh}${fresh === posts.length && full ? "+" : ""}개` : "›"}</em>`);
     bar.classList.toggle("new", fresh > 0);
     if (!on) return;
     if (posts.length) look(ms(posts[0].at));
@@ -245,7 +245,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
   }
   function drawGal() {
     if (tab !== "gal") return;
-    set($(".lgg"), !gal ? '<p class="empty">불러오는 중…</p>' : gal.length ? gal.map(g => `<button type="button" data-l="gal1" data-id="${esc(g.id)}" aria-label="${esc(nm(g.u))} 님의 사진, ${when(g.at)}"><img src="${g.s}" alt=""></button>`).join("") : '<p class="empty">아직 올라온 사진이 없어요. 무대 뒤 수다에 사진을 올리면 여기에 모여요.</p>');
+    set($(".lgg"), !gal ? '<p class="empty">불러오는 중…</p>' : gal.length ? gal.map(g => `<button type="button" data-l="gal1" data-id="${esc(g.id)}" aria-label="${esc(nm(g.u))} 님의 사진, ${when(g.at)}"><img src="${g.s}" alt=""></button>`).join("") : `<p class="empty">아직 올라온 사진이 없어요. ${esc(mn("l"))}에 사진을 올리면 여기에 모여요.</p>`);
     $("[data-l=gmore]").hidden = !gal || !galEnd;
   }
   // 크게 보기. ids 가 여럿이면 앞뒤로 넘겨요
@@ -368,7 +368,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
         // 저장이 끝난 뒤에만 칸을 비워요 (실패해도 쓴 글이 남게)
         if (text.value.trim() === x) { text.value = ""; seePaper(); } if (pic === p) setPic(null); if (pdf === f) setPdf(null);
         if (p || f) stored(); if (me !== v.u) return;
-        tab = "new"; clearFind(); if (!text.value) ask(text); say("✓ 무대 뒤 수다에 올렸어요 · 모두에게 바로 보여요", true); draw();
+        tab = "new"; clearFind(); if (!text.value) ask(text); say(`✓ ${mn("l")}에 올렸어요 · 모두에게 바로 보여요`, true); draw();
       } catch (er) { fail(er); for (let i = 0; i <= n && f; i++) F.deleteDoc(doc(FILES, id + "-" + i)).catch(() => {}); }
       finally { send.disabled = false; send.textContent = "도란도란"; }
     });
@@ -478,7 +478,7 @@ export function createLounge({ F, db, swipe, root, bar, esc, track, say, nm, nam
     mineHtml() {
       if (!mine) return "";
       const sec = (t, l, id) => l.length ? `<h3>${t} <small>${l.length}개</small></h3>` + l.map(x => `<button type="button" class="wr" data-go-p="l" data-id="${esc(id(x))}"><span>${esc(x.x || (x.p ? "🖼️ 사진" : "📄 악보"))}</span><small>${when(x.at)}</small></button>`).join("") : "";
-      return sec("🎭 무대 뒤 수다", mine.posts, x => x.id) + sec("🗨️ 무대 뒤 수다에 단 댓글", mine.coms, x => x.r);
+      return sec("🎭 " + esc(mn("l")), mine.posts, x => x.id) + sec(`🗨️ ${esc(mn("l"))}에 단 댓글`, mine.coms, x => x.r);
     },
     // 사진과 악보가 쓰는 저장 공간(바이트)
     bytes: async () => {

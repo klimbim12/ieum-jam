@@ -34,7 +34,7 @@ const CSS = `
 
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
 // reviews 가 거짓이면 후기로 쌓는 칸(후기, 댓글, 반응)을 안 보여요. 이미 받은 것은 기록에 그대로 나와요
-export function createMile({ F, db, reviews, dlg, esc, track, say, myName, nm, changed, go }) {
+export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "hair", tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
@@ -222,7 +222,7 @@ export function createMile({ F, db, reviews, dlg, esc, track, say, myName, nm, c
     $("[data-s=earn]").innerHTML = `<div class="av-earn">
       ${card("곡 올리기", c.song, c.songMax, "곡", count("s", m), `1부와 2부를 합쳐 한 달에 ${c.songMax}곡까지 쌓여요.`, "곡 올리러 가기", "song")}
       ${!reviews ? "" : card("후기 쓰기", c.review, c.reviewMax, "번", count("r", m), `한 달에 ${c.reviewMax}번, ${REVIEW_MIN}자 이상 쓴 후기에 쌓여요.`, "후기 쓰러 가기", "review")}
-      ${card("게임하기", c.game, c.gameMax, "일", count("g", m), `아무 게임이나 하루에 한 번, 한 달에 ${c.gameMax}일까지 쌓여요.`, done ? "오늘은 받았어요. 그래도 한판?" : "이음오락실 가기", "game")}
+      ${card("게임하기", c.game, c.gameMax, "일", count("g", m), `아무 게임이나 하루에 한 번, 한 달에 ${c.gameMax}일까지 쌓여요.`, done ? "오늘은 받았어요. 그래도 한판?" : esc(mn("g")) + " 가기", "game")}
       ${!reviews ? "" : card("댓글 달기", c.comment, c.commentMax, "개", count("c", dayOf(Date.now())), `다른 회원의 후기에 단 댓글이 하루에 ${c.commentMax}개까지 쌓여요.`, "댓글 달러 가기", "review", "오늘")}
       ${!reviews ? "" : card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}</div>
       <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${reviews ? "곡이나 후기를" : "곡을"} 올려 보세요!</span></li>`}</ul></div>

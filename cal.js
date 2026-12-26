@@ -322,7 +322,7 @@ export function createCal(o) {
   function info() {
     const b = picked(), t = today(), y = Number(t.slice(0, 4)); $("bdD").setCustomValidity("");
     const next = b.m && b.d && b.l && [y, y + 1, y + 2].flatMap(k => birthDates(b, k)).sort().find(d => d >= t);
-    $("bdH").textContent = (next ? `다음 음력 생일은 양력 ${next.slice(0, 4)}년 ${Number(next.slice(5, 7))}월 ${Number(next.slice(8))}일이에요. ` : "") + "회원 모두의 캘린더에 보이고, 생일날 맨 위에 축하가 떠요. 지우려면 월에서 '적지 않음'을 골라요.";
+    $("bdH").textContent = (next ? `다음 음력 생일은 양력 ${next.slice(0, 4)}년 ${Number(next.slice(5, 7))}월 ${Number(next.slice(8))}일이에요. ` : "") + `회원 모두의 ${o.mn("cal")}에 보이고, 생일날 맨 위에 축하가 떠요. 지우려면 월에서 '적지 않음'을 골라요.`;
   }
   function fill() {
     $("bdIn").hidden = !all; if (!all) return;
