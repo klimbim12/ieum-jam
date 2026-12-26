@@ -2996,7 +2996,7 @@ async function start() {
       o.fs.push(f); folds.set(k, o);
     });
     const list = [...folds.values()].sort((a, b) => (sort === "month" ? b.m.localeCompare(a.m) : sort === "artist" ? ko(art(a), art(b)) : 0) || ko(ttl(a), ttl(b)));
-    const ym = m => { if (m === LIB) return mn("libBtn") + "에서 바로 올린 악보"; const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
+    const ym = m => { if (m === LIB) return esc(mn("libBtn")) + "에서 바로 올린 악보"; const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
     const row = (f, name) => `<li><span>${name}<small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span class="fvs">${favBtn(f.sid, f.id)}<button class="ghost lopen" data-sid="${esc(f.sid)}" data-fid="${esc(f.id)}">열기</button>${!libFav && (f.u === me.uid || admin) ? `<button class="ghost ldel" data-sid="${esc(f.sid)}" data-fid="${esc(f.id)}" style="color:var(--acc)">지우기</button>` : ""}</span></li>`;
     const fold = s => { const fs = s.fs.sort((a, b) => at(a) - at(b));
       if (libFav) return `<ul class="my" style="margin:0 0 6px">${fs.map(f => row(f, f.p ? fitName("📄 " + f.name, true) : fitName(sort === "artist" ? s.t : ttl(s), true) + fitName("📄 " + f.name))).join("")}</ul>`; // 파트(p)가 있으면 이름에 제목과 아티스트가 이미 들어 있어요
