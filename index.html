@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=3" };
+  mile: "./mile.js?v=17", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=4" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1071,7 +1071,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.279 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.280 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -3108,7 +3108,9 @@ async function start() {
   // ===== 뒤풀이 조사 (survey.js) =====
   // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 팀은 운영자만 읽을 수 있어요
   const teamList = m => (m || "").split(", ").filter(x => x && x !== "없음");
-  var svT, survey = SV && SV.createSurvey({ F, db, esc, track, say: alertBox, nm, note: (u, x) => postNote(u, x), names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
+  var svT, survey = SV && SV.createSurvey({ F, db, esc, track, say: alertBox, nm, note: (u, x) => postNote(u, x),
+    // 확정 안내를 공지 내용 끝에 붙여요. 다시 붙이면 앞서 붙인 것과 바꿔요
+    attach: (id, x) => { const n = allNotices().find(k => k.id === id), old = n?.b || "", at = /📌 확정 안내\n[\s\S]*?\n―――/, put = "📌 확정 안내\n" + x + "\n―――", b = at.test(old) ? old.replace(at, () => put) : [old, put].filter(Boolean).join("\n\n"); if (!n) throw new Error("없는 공지"); if (b.length > 3000) throw { long: true }; return track(F.updateDoc)(doc(db, "notices", id), { b, by: me.uid }); }, names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
     myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), seen: id => allNotices().some(n => n.id === id && noticeAt(n) !== "soon"), edit: id => { const n = allNotices().find(x => x.id === id); if (n) writeNt(n); },
     omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
     changed: () => { clearTimeout(svT); svT = setTimeout(() => { if (me) { drawNotice(); render(); } }, 50); } });
