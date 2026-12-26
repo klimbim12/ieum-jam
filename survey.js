@@ -1,11 +1,11 @@
 // 뒤풀이 조사: 운영자가 공지를 쓸 때 붙이면(#ntSv), 회원이 그 공지에서 "갈게요 / 못 가요 / 아직 몰라요"를 누르고 팀별 인원과 전체 인원이 저절로 모여요
-// surveys/{공지와 같은 id} { x 공지 제목, d 날짜(2027-01-22), s? 시각, w? 장소, c 이때까지 답해요, off? 마감했으면 true, by, at }
+// surveys/{공지와 같은 id} { x 공지 제목, d 날짜(2027-01-22), s? 시각, w? 장소, m? "주소\n지도 링크"(한쪽만 있을 수도 있어요), c 이때까지 답해요, off? 마감했으면 true, v? 운영자 말고 결과를 볼 수 있는 회원들, by, at }
 // surveys/{공지}/a/{회원} { y "y" 가요 | "n" 못 가요 | "m" 아직 몰라요, t 팀들(없으면 빈 목록), p 함께 오는 분 수, x? 한마디, at, b? 운영자가 대신 적었으면 true }
 // 두 팀 이상인 분은 팀마다 이름이 나오지만 전체 인원에서는 한 번만 세요. 팀별 숫자를 더하지 말고 total() 을 써요
 
 const DAY = 864e5, KST = 9 * 36e5, NONE = "팀 없음", SAY = { y: "갈게요", n: "못 가요", m: "아직 몰라요" };
 const CSS = `
-.svd .svw,.svi .svw{font-size:15px;color:var(--mute);overflow-wrap:anywhere}.svi{display:grid;gap:10px;margin:12px 0;padding:14px;border:1.5px solid var(--acc);border-radius:16px;background:var(--card)}.svi p{margin:0}.svi p.hint{font-size:14px;line-height:1.5}.svi .ghost{width:100%}
+.svd .svw,.svi .svw{font-size:15px;color:var(--mute);overflow-wrap:anywhere}.svi{display:grid;gap:10px;margin:12px 0;padding:14px;border:1.5px solid var(--acc);border-radius:16px;background:var(--card)}.svi p{margin:0}.svi p.hint{font-size:14px;line-height:1.5}.svi .ghost{width:100%}#ntSvV{max-height:200px;overflow:auto;overscroll-behavior:contain}.svg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.svg span{overflow-wrap:anywhere}.svg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
 .svb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.svb button{min-height:50px;padding:4px;border:1.5px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;line-height:1.25}.svb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .svd .dl{gap:14px}.svd h2:focus{outline:none}.svd h3{margin:0;font-size:16px}.svd p{margin:0}
 .svn{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;text-align:center}.svn div{background:var(--bg);border-radius:14px;padding:10px 4px}.svn b{display:block;font-size:22px;line-height:1.25}.svn div:first-child{background:var(--accbg)}.svn div:first-child b{font-size:30px;line-height:1.1;color:light-dark(#b8320f,#ff9b80)}.svn span{font-size:14px;letter-spacing:-.3px;white-space:nowrap}
@@ -41,21 +41,28 @@ export function createSurvey({ F, db, esc, track, say, nm, names, needName, isAd
   const ms = t => t?.toMillis?.() ?? Date.now(), fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const open = s => !!s && !s.off && Date.now() < ms(s.c), byId = id => list?.find(s => s.id === id);
   // 내보낸 분이나 탈퇴한 분의 답은 이름이 없으니 세지 않아요
+  // 결과는 운영자와 v 에 적힌 분만 읽어요. 다른 회원은 자기 답만 읽어요 (보안 규칙도 같아요)
+  const canSee = s => !!s && (isAdmin() || (s.v || []).includes(me));
   const got = id => (ans.get(id) || []).filter(a => names()[a.u]), mineOf = id => ans.get(id)?.find(a => a.u === me);
   const place = s => [dayT(s.d) + (s.s ? " " + s.s : ""), s.w].filter(Boolean).join(" · "), until = s => `${dayT(kday(ms(s.c) - 1))}까지`;
+  // 주소와 지도 단추. 링크가 없으면 주소로 카카오맵에서 찾아요
+  const spot = s => { const l = (s.m || "").split("\n"), url = l.find(x => /^https:\/\/[^\s"<>]+$/.test(x)) || "", ad = l.find(x => x && !/^https?:/.test(x)) || ""; return { ad, url, go: url || (ad ? "https://map.kakao.com/link/search/" + encodeURIComponent(ad) : "") }; };
+  const mapHtml = s => { const { ad, go } = spot(s); return go ? `<div class="svg">${ad ? `<span>📍 ${esc(ad)}</span>` : ""}<a href="${esc(go)}" target="_blank" rel="noopener">🗺️ 지도 보기</a></div>` : ""; };
+  const mapText = s => { const { ad, url } = spot(s); return [ad && "주소: " + ad, url && "지도: " + url].filter(Boolean); };
   const sort = l => [...l].sort((a, b) => nm(a.u ?? a).localeCompare(nm(b.u ?? b), "ko"));
   // 내가 아직 답하지 않은 가장 가까운 조사 (배너, 종과 새 소식)
-  const wait = () => (list || []).filter(s => open(s) && seen(s.id) && ans.has(s.id) && !mineOf(s.id)).sort((a, b) => a.d.localeCompare(b.d))[0] || null;
+  const wait = () => { (list || []).filter(open).forEach(s => hear(s.id)); return (list || []).filter(s => open(s) && seen(s.id) && ans.has(s.id) && !mineOf(s.id)).sort((a, b) => a.d.localeCompare(b.d))[0] || null; };
 
   function hear(id) {
-    if (subs.has(id)) return;
-    subs.set(id, onSnapshot(collection(db, "surveys", id, "a"), s => { ans.set(id, s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), u: d.id }))); draw(); changed(); }, e => { console.warn(e); subs.delete(id); ans.delete(id); }));
+    const all = canSee(byId(id)), was = subs.get(id); if (was?.all === all) return; if (was) { was.off(); ans.delete(id); } // 볼 수 있는 분이 바뀌면 다시 읽어요
+    const sub = { all }, put = l => { if (subs.get(id) !== sub) return; ans.set(id, l.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), u: d.id }))); draw(); changed(); }, bad = e => { console.warn(e); if (subs.get(id) === sub) ans.delete(id); }; subs.set(id, sub);
+    sub.off = all ? onSnapshot(collection(db, "surveys", id, "a"), s => put(s.docs), bad) : onSnapshot(doc(db, "surveys", id, "a", me), d => put(d.exists() ? [d] : []), bad);
   }
   function start(uid) {
     stop(); me = uid;
-    un = onSnapshot(query(ALL, orderBy("at", "desc"), limit(24)), s => { list = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); if (vDlg.open && !byId(cur)) vDlg.close(); list.filter(open).forEach(s => hear(s.id)); draw(); changed(); }, e => { if (e.code !== "permission-denied") console.warn(e); un = null; list = null; draw(); changed(); });
+    un = onSnapshot(query(ALL, orderBy("at", "desc"), limit(24)), s => { list = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); if (vDlg.open && !canSee(byId(cur))) vDlg.close(); list.filter(open).forEach(s => hear(s.id)); draw(); changed(); }, e => { if (e.code !== "permission-denied") console.warn(e); un = null; list = null; draw(); changed(); });
   }
-  function stop() { un?.(); subs.forEach(f => f()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = null; [vDlg, aDlg].forEach(d => d.open && d.close()); }
+  function stop() { un?.(); subs.forEach(f => f.off()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = null; [vDlg, aDlg].forEach(d => d.open && d.close()); }
 
   // ----- 답 저장 -----
   function save(id, u, v) {
@@ -71,14 +78,16 @@ export function createSurvey({ F, db, esc, track, say, nm, names, needName, isAd
     if (next < Infinity) timer = setTimeout(() => { draw(); changed(); }, Math.min(next - Date.now() + 500, 6 * 36e5));
     if (vDlg.open) drawView();
   }
+  const who3 = s => { const l = (s.v || []).filter(u => names()[u]).map(u => esc(nm(u)) + " 님"); return `<p class="hint">내 답과 팀 이름은 운영자${l.length ? `와 ${l.join(", ")}` : ""}만 볼 수 있어요. 마감 전에는 언제든 다시 눌러 바꿀 수 있어요.</p>`; };
+  const mineT = a => a ? `${esc(a.t.join(", ") || NONE)}${a.p ? ` · 함께 ${a.p}명 더` : ""} · 고치기` : "팀, 함께 오는 분도 적기";
   const pick3 = a => `<div class="svb" role="group" aria-label="내 답">${Object.keys(SAY).map(k => `<button type="button" data-y="${k}" aria-pressed="${a?.y === k}">${SAY[k]}</button>`).join("")}</div>`;
   // ----- 공지 안의 조사 칸 (index.html 의 drawBoard 가 불러요) -----
   function html(id) {
     const s = byId(id); if (!s) return ""; hear(id); if (!ans.has(id)) return '<div class="svi"><p class="svw">불러오는 중…</p></div>';
     const a = mineOf(id), c = count(got(id), []), op = open(s);
-    return `<div class="svi" data-svi="${esc(id)}"><p>🍻 <b>${esc(place(s))}</b><br><span class="svw">${op ? until(s) + " 답해 주세요" : "마감됐어요"}</span></p>${op ? pick3(a) + '<p class="hint">내 답과 팀 이름은 회원 모두에게 보여요.</p>' : a ? `<p>내 답: <b>${SAY[a.y]}</b></p>` : ""}<button type="button" class="ghost" data-v="see">${op ? "지금" : "모두"} <b>${c.all}명</b> 와요 · 팀별로 보기${op && a ? ", 고치기" : ""}</button></div>`;
+    return `<div class="svi" data-svi="${esc(id)}"><p>🍻 <b>${esc(place(s))}</b><br><span class="svw">${op ? until(s) + " 답해 주세요" : "마감됐어요"}</span></p>${mapHtml(s)}${op ? pick3(a) + who3(s) : a ? `<p>내 답: <b>${SAY[a.y]}</b></p>` : ""}${op ? `<button type="button" class="ghost" data-v="mine">${mineT(a)}</button>` : ""}${canSee(s) ? `<button type="button" class="ghost" data-v="see">${op ? "지금" : "모두"} <b>${c.all}명</b> 와요 · 팀별로 보기</button>` : ""}</div>`;
   }
-  function click(e) { const b = e.target.closest(".svi button"), id = b?.closest(".svi").dataset.svi; if (!id) return false; b.dataset.y ? quick(id, b.dataset.y) : openView(id); return true; }
+  function click(e) { const b = e.target.closest(".svi button"), id = b?.closest(".svi").dataset.svi; if (!id) return false; if (b.dataset.y) quick(id, b.dataset.y); else if (b.dataset.v === "mine") { cur = id; needName(() => write(me)); } else openView(id); return true; }
 
   // ----- 조사 창 -----
   const chip = a => `<span>${esc(nm(a.u))}${a.p ? ` <em>+${a.p}</em>` : ""}${a.t.length > 1 ? ' <i title="두 팀 이상인 분">두 팀</i>' : ""}</span>`;
@@ -96,9 +105,9 @@ export function createSurvey({ F, db, esc, track, say, nm, names, needName, isAd
     else {
       const l = got(s.id), c = count(l, base), a = mineOf(s.id), op = open(s), lf = left(s), talk = sort(l.filter(x => x.x));
       const some = (t, x) => x.length ? `<li><b>${t}<small>${heads(x)}명</small></b><div class="svp">${sort(x).map(chip).join("")}</div></li>` : "";
-      h = title + `<p class="svw">${esc(place(s))}<br>${op ? until(s) + " 답해 주세요" : "마감됐어요"}</p>
+      h = title + `<p class="svw">${esc(place(s))}<br>${op ? until(s) + " 답해 주세요" : "마감됐어요"}</p>${mapHtml(s)}
         ${op ? `<section style="display:grid;gap:8px"><h3>내 답</h3>${pick3(a)}
-          <button type="button" class="ghost" data-v="mine">${a ? `${esc(a.t.join(", ") || NONE)}${a.p ? ` · 함께 ${a.p}명 더` : ""} · 고치기` : "팀, 함께 오는 분도 적기"}</button><p class="hint">내 답과 팀 이름은 회원 모두에게 보여요.</p></section>` : a ? `<p>내 답: <b>${SAY[a.y]}</b></p>` : ""}
+          <button type="button" class="ghost" data-v="mine">${mineT(a)}</button>${who3(s)}</section>` : a ? `<p>내 답: <b>${SAY[a.y]}</b></p>` : ""}
         <div class="svn"><div><b>${c.all}명</b><span>와요</span></div><div><b>${heads(c.may)}명</b><span>아직 몰라요</span></div><div><b>${c.no.length}명</b><span>못 와요</span></div></div>
         <section><h3 style="margin-bottom:8px">팀별로 오는 분</h3><ul class="svt">${c.rows.map(r => `<li><b>${esc(r.t)}<small>${r.n}명</small></b><div class="svp">${r.who.length ? sort(r.who).map(chip).join("") : "<i>아직 없어요</i>"}</div></li>`).join("")}</ul>
           ${c.twice || c.extra ? `<p class="hint">${[c.twice && `두 팀 이상인 ${c.twice}명은 팀마다 나오지만, 전체 ${c.all}명에서는 한 번만 셌어요.`, c.extra && `+숫자는 함께 오는 분이에요.`].filter(Boolean).join(" ")}</p>` : ""}</section>
@@ -112,14 +121,14 @@ export function createSurvey({ F, db, esc, track, say, nm, names, needName, isAd
     const was = [...view.querySelectorAll("details[open]")].map(d => d.dataset.k), y = vDlg.scrollTop; view.innerHTML = h;
     view.querySelectorAll("details").forEach(d => { d.open = was.includes(d.dataset.k); }); vDlg.scrollTop = y;
   }
-  function openView(id) { if (!byId(id)) return; cur = id; armed = false; view._h = ""; view.innerHTML = ""; if (!vDlg.open) vDlg.showModal(); hear(id); drawView(); vDlg.scrollTop = 0; view.querySelector("h2").focus({ preventScroll: true }); }
+  function openView(id) { if (!canSee(byId(id))) return; cur = id; armed = false; view._h = ""; view.innerHTML = ""; if (!vDlg.open) vDlg.showModal(); hear(id); drawView(); vDlg.scrollTop = 0; view.querySelector("h2").focus({ preventScroll: true }); }
   vDlg.addEventListener("close", () => { armed = false; });
   const copy = t => navigator.clipboard.writeText(t).then(() => say("✓ 복사했어요. 단톡방에 붙여 넣어 주세요", true)).catch(() => say("복사하지 못했어요. 다시 한 번 눌러 주세요."));
   const link = () => location.origin + location.pathname + "?go=survey&id=" + cur;
-  const askText = s => [`🍻 ${s.x}`, place(s), "", `${until(s)} 이음에서 답해 주세요.`, link()].join("\n");
+  const askText = s => [`🍻 ${s.x}`, place(s), ...mapText(s), "", `${until(s)} 이음에서 답해 주세요.`, link()].join("\n");
   function sumText(s) {
     const c = count(got(s.id), []), say1 = l => sort(l).map(a => nm(a.u) + (a.p ? `(+${a.p})` : "")).join(", ");
-    return [`🍻 ${s.x}`, place(s), "", `오는 분 모두 ${c.all}명`, ...c.rows.map(r => `- ${r.t} ${r.n}명: ${say1(r.who)}`), c.twice ? `(두 팀 이상인 ${c.twice}명은 전체에서 한 번만 셌어요)` : null, c.may.length ? `아직 모르는 분 ${heads(c.may)}명: ${say1(c.may)}` : null].filter(x => x !== null).join("\n");
+    return [`🍻 ${s.x}`, place(s), ...mapText(s), "", `오는 분 모두 ${c.all}명`, ...c.rows.map(r => `- ${r.t} ${r.n}명: ${say1(r.who)}`), c.twice ? `(두 팀 이상인 ${c.twice}명은 전체에서 한 번만 셌어요)` : null, c.may.length ? `아직 모르는 분 ${heads(c.may)}명: ${say1(c.may)}` : null].filter(x => x !== null).join("\n");
   }
   view.addEventListener("click", e => {
     const b = e.target.closest("button"), s = byId(cur); if (!b) return; const v = b.dataset.v;
@@ -156,18 +165,32 @@ export function createSurvey({ F, db, esc, track, say, nm, names, needName, isAd
   };
 
   // ----- 공지 쓰기의 "뒤풀이 인원 조사 붙이기" 칸 (운영자) -----
-  const check = () => { const on = $("ntSvOn").checked; $("ntSvF").hidden = !on; $("ntSvD").required = $("ntSvC").required = on; $("ntSvC").setCustomValidity(on && $("ntSvC").value > $("ntSvD").value ? "뒤풀이 날보다 늦게 마감할 수는 없어요" : ""); };
+  const seers = () => [...$("ntSvV").querySelectorAll(":checked")].map(i => i.value);
+  const check = () => { $("ntSvN").textContent = seers().length ? `(${seers().length}명)` : ""; const on = $("ntSvOn").checked; $("ntSvF").hidden = !on; $("ntSvD").required = $("ntSvC").required = on; $("ntSvC").setCustomValidity(on && $("ntSvC").value > $("ntSvD").value ? "뒤풀이 날보다 늦게 마감할 수는 없어요" : ""); };
   // id: 고치는 공지(새 공지면 null). 이미 붙인 조사는 답이 지워지지 않게 여기서 떼지 않고, 조사 창의 "조사 지우기"로 지워요
   function fill(id) {
     const s = id && byId(id), t = kday(), d = s ? s.d : omDay(); $("ntSv").hidden = !list; $("ntSvOn").checked = !!s; $("ntSvOn").disabled = !!s; $("ntSvK").hidden = !s;
-    $("ntSvD").value = d; $("ntSvS").value = s?.s || ""; $("ntSvW").value = s?.w || ""; $("ntSvC").value = s ? kday(ms(s.c) - 1) : [plus(d, -2), t].sort()[1]; check(); // 처음에는 이틀 전에 마감해요. 식당에 인원을 알릴 시간이 필요해요
+    $("ntSvD").value = d; $("ntSvS").value = s?.s || ""; $("ntSvW").value = s?.w || ""; const p = spot(s || {}); $("ntSvL").value = p.url; $("ntSvA").value = p.ad; $("ntSvC").value = s ? kday(ms(s.c) - 1) : [plus(d, -2), t].sort()[1];
+    const v = (s || [...(list || [])].sort((a, b) => ms(b.at) - ms(a.at))[0])?.v || []; // 새 조사는 지난 조사에서 고른 분들로 시작해요
+    $("ntSvV").innerHTML = sort(Object.keys(names()).filter(u => u !== me)).map(u => `<label><input type="checkbox" value="${esc(u)}"${v.includes(u) ? " checked" : ""}>${esc(nm(u))}</label>`).join(""); check(); // 처음에는 이틀 전에 마감해요. 식당에 인원을 알릴 시간이 필요해요
   }
-  $("ntSv").addEventListener("input", check);
+  $("ntSv").addEventListener("input", check); $("ntSv").addEventListener("change", check);
+  // 지도 앱에서 복사한 글을 붙이면 장소, 주소, 링크로 나눠 넣어요 ("[네이버 지도]", 이름, 주소, 링크가 줄마다 있어요). 링크만 붙여도 링크 칸으로 가요
+  function split(t) {
+    const url = t.match(/https?:\/\/[^\s"<>]+/)?.[0]; if (!url) return null;
+    const l = t.replace(url, "\n").split("\n").map(x => x.replace(/^\s*\[[^\]]*(지도|맵|map)[^\]]*\]\s*/i, "").trim()).filter(Boolean), ad = l.find(x => /(로|길|동|리|가)\s*(지하\s*)?\d/.test(x) && /\s/.test(x)) || "";
+    return { url: url.replace(/^http:/, "https:"), ad, w: l.find(x => x !== ad && !/^[\d\s()+-]+$/.test(x)) || "" };
+  }
+  for (const i of ["ntSvW", "ntSvL", "ntSvA"]) $(i).addEventListener("paste", e => {
+    const p = split(e.clipboardData?.getData("text") || ""); if (!p) return; e.preventDefault();
+    if (p.url.length > 200) return say("링크가 너무 길어요. 지도 앱의 공유에서 짧은 링크를 복사해 주세요.");
+    $("ntSvL").value = p.url; if (p.ad) $("ntSvA").value = p.ad.slice(0, 90); if (p.w) $("ntSvW").value = p.w.slice(0, 60);
+  });
   $("ntSvOn").onchange = () => { if ($("ntSvOn").checked && !$("ntIn").value.trim()) { $("ntIn").value = `${Number($("ntSvD").value.slice(5, 7))}월 오픈마이크 뒤풀이, 오시나요?`; $("ntIn").dispatchEvent(new Event("input", { bubbles: true })); } };
   // 공지와 한 묶음(b)으로 저장해요
   function put(b, id, x) {
-    if (!list || !$("ntSvOn").checked) return; const old = byId(id), s = $("ntSvS").value, w = $("ntSvW").value.trim();
-    b.set(doc(db, "surveys", id), { x: x.slice(0, 40), d: $("ntSvD").value, ...(s && { s }), ...(w && { w }), c: Timestamp.fromMillis(Date.parse($("ntSvC").value) + DAY - KST), ...(old?.off && { off: true }), by: me, at: old ? old.at : serverTimestamp() });
+    if (!list || !$("ntSvOn").checked) return; const old = byId(id), v = seers(), s = $("ntSvS").value, w = $("ntSvW").value.trim(), m = [$("ntSvA").value.trim(), $("ntSvL").value.trim().replace(/^http:/, "https:")].filter(Boolean).join("\n");
+    b.set(doc(db, "surveys", id), { x: x.slice(0, 40), d: $("ntSvD").value, ...(s && { s }), ...(w && { w }), ...(m && { m }), ...(v.length && { v }), c: Timestamp.fromMillis(Date.parse($("ntSvC").value) + DAY - KST), ...(old?.off && { off: true }), by: me, at: old ? old.at : serverTimestamp() });
   }
   return { start, stop, html, click, wait, fill, put, drop, ready: () => !!list };
 }
