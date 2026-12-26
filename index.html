@@ -622,7 +622,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <h2 id="aboutT" tabindex="-1">이음 <span data-nm="about">이용 안내</span></h2>
   <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 마일리지 선물 기록, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.</p></details>
   <details><summary><b data-nm="l">무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
@@ -906,6 +906,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     </div>
     <div class="row"><button class="pri">적립표 바꾸기</button></div>
   </form></details>
+  <details class="adm" id="admSee" hidden><summary><b>💰 회원 마일리지</b><span id="msS"></span></summary><div>
+    <p class="hint">회원마다 지금 가진 이음마일리지예요. 쓰고 남은 만큼이고, 운영자에게만 보여요.</p>
+    <div class="row" style="justify-content:flex-start"><button type="button" class="ghost" data-ms="b" aria-pressed="true">많은 순</button><button type="button" class="ghost" data-ms="n" aria-pressed="false">이름순</button></div>
+    <ul class="my" id="msList"></ul>
+  </div></details>
   <details class="adm" id="admGift" hidden><summary><b>🎁 마일리지 주기</b><span id="gfS"></span></summary><div>
     <p class="hint">받는 분이 이음을 열면 바로 들어가요. 받는 분에게 까닭이 보이고, 준 기록은 운영자 모두가 봐요. 받은 뒤에는 취소할 수 없어요.</p>
     <form id="gfForm" style="display:grid;gap:10px">
@@ -1053,7 +1058,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.248 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.249 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1213,7 +1218,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf].forEach(f => f && f()); unGf = grants = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
@@ -1748,7 +1753,7 @@ async function start() {
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
     if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 악보 ${c.sheet} · 시 ${c.poem} · 신청 ${c.part} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
-    drawGrants();
+    drawGrants(); drawPurses();
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -1827,6 +1832,17 @@ async function start() {
     $("gfS").textContent = grants?.length ? `지금까지 ${grants.length}번` : "";
     setHtml($("gfList"), (grants || []).slice(0, 30).map(g => { const d = g.at.toDate(); return `<li><span><b>${esc(nm(g.to))}</b> +${g.n.toLocaleString("ko-KR")}<small style="display:block;color:var(--mute)">${d.getMonth() + 1}/${d.getDate()} · ${esc(g.x)} · ${esc(nm(g.u))} 님이 줌${g.g ? "" : " · 아직 이음을 안 열었어요"}</small></span>${g.g ? "" : `<button type="button" class="ghost" data-gf="${esc(g.id)}" style="min-height:40px;color:var(--acc)">${gfArm === g.id ? "정말 취소할까요?" : "취소"}</button>`}</li>`; }).join(""));
   }
+  // 회원 마일리지: 운영자가 보기만 해요. 새 보안 규칙을 게시하기 전에는 읽히지 않아서 안 보여요
+  let unMs = null, purses = null, msBy = "b";
+  function drawPurses() {
+    unMs = unMs || onSnapshot(collection(db, "mile"), s => { purses = {}; s.forEach(d => purses[d.id] = d.data().b); drawAdmin(); }, () => { purses = null; $("admSee").hidden = true; });
+    $("admSee").hidden = !purses; if (!purses) return;
+    const l = Object.keys(names), v = u => purses[u] ?? -Infinity, abc = (a, b) => nm(a).localeCompare(nm(b), "ko"), give = !!mile?.giftsOn(); l.sort(msBy === "b" ? (a, b) => (v(a) === v(b) ? 0 : v(b) - v(a)) || abc(a, b) : abc);
+    $("msS").textContent = `${l.length}명`; document.querySelectorAll("[data-ms]").forEach(b => { const on = b.dataset.ms === msBy; b.setAttribute("aria-pressed", on); b.style.cssText = on ? "background:var(--ink);color:var(--bg)" : ""; });
+    setHtml($("msList"), l.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b><small style="display:block;color:var(--mute)">${u in purses ? "이음마일리지 " + purses[u].toLocaleString("ko-KR") : "아직 이음마일리지를 안 열었어요"}</small></span>${give ? `<button type="button" class="ghost" data-mg="${esc(u)}" style="min-height:40px" aria-label="${esc(nm(u))} 님에게 마일리지 주기">주기</button>` : ""}</li>`).join(""));
+  }
+  document.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { msBy = b.dataset.ms; drawPurses(); });
+  $("msList").onclick = e => { const u = e.target.closest("[data-mg]")?.dataset.mg; if (!u) return; $("admGift").open = true; $("gfTo").value = u; gfArm = ""; drawGrants(); $("admGift").scrollIntoView(); $("gfN").focus(); };
   $("gfForm").oninput = () => { gfArm = ""; drawGrants(); };
   $("gfForm").onsubmit = e => {
     e.preventDefault(); const to = $("gfTo").value, n = Number($("gfN").value), x = $("gfX").value.trim(); if (!to || !x || !Number.isInteger(n)) return;
