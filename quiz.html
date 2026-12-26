@@ -639,7 +639,9 @@ const duel = IeumMatch({
   net, game: 'quiz', title: '이음 듣기 평가', home, tap: () => { audio().catch(e => console.error(e)); }, idle: 120, sec: () => 600,
   about: '같은 열 문제를 함께 시작해서 저마다 속도로 풀어요. 적게 듣고 맞힐수록 점수가 높아요.',
   show(html) { stop(); clearTimeout(bye); S = held = null; app.innerHTML = `<div class="pad duel">${html}</div>`; scrollTo(0, 0); },
-  room(r) { const { part, mode } = plan(r); return `<div class="set"><h3>문제 고르기</h3><div class="pick" role="group" aria-label="영역">${Object.entries(PART).map(([k, [n]]) => `<button data-set="${k}.${mode}" aria-pressed="${k === part}">${n}</button>`).join('')}</div>
+  small: '같은 연주를 듣고 겨뤄요', room(r, host) { // 방장만 고를 수 있고, 다른 분에게는 고른 것만 보여요
+    const { part, mode } = plan(r); if (!host) return `<p class="empty">이번 판은 <b>${PART[part][0]} 영역, ${MODE[mode][0]}</b>이에요. 방장이 고를 수 있어요.</p>`;
+    return `<div class="set"><h3>문제 고르기</h3><div class="pick" role="group" aria-label="영역">${Object.entries(PART).map(([k, [n]]) => `<button data-set="${k}.${mode}" aria-pressed="${k === part}">${n}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="난이도">${Object.entries(MODE).map(([k, m]) => `<button data-set="${part}.${k}" aria-pressed="${k === mode}">${m[0]}</button>`).join('')}</div></div>`; },
   make(r) { const { part, mode } = plan(r); return { q: `${part}.${mode}|${Math.floor(Math.random() * 2 ** 31)}`, n: 1 }; },
   ask({ room }) { S = exam(room); if (solved() === 10) return finish(); show(wake.fresh()); }, // 다른 앱에 다녀왔으면 저절로 틀지 않고, 누를 때 소리를 새로 켜요
