@@ -87,7 +87,7 @@ form .go{width:auto}
 </main>
 <div id="over"></div>
 <script src="snd.js"></script>
-<script src="match.js?v=1"></script>
+<script src="match.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -469,10 +469,10 @@ async function home() {
     ${MAN.map((m, i) => `<svg x="${12 + i * 114}" y="${i % 3 ? 74 : 66}" width="${114}" height="${i % 3 ? 126 : 134}" viewBox="0 0 100 ${120}">${m}</svg>`).join('')}</svg></div>
   <h1>이음 리듬왕 뽑기</h1>
   <p>노트가 흰 선에 닿을 때 그 줄을 누르세요. 긴 노트는 끝날 때까지 누르고 있으면 돼요. 한 판은 ${Math.floor(LENGTH / 60)}분 ${LENGTH % 60}초예요.${MOUSE ? ' 컴퓨터에서는 D, F, J, K 키로 해요.' : ''}</p>
+  <div id="duel"></div>
   ${genreOpt(genre, 'genre', '혼자 하기')}
   <div class="two pick"><button class="go" data-a="loud">${SPK('<path d="M22 11q5 5 0 10M26 7q9 9 0 18"/>')}소리 버전<small>반주에 맞춰서</small></button><button class="go" data-a="mute">${SPK('<path d="M22 12l8 8M30 12l-8 8"/>')}무음 버전<small>눈으로 박자 타기</small></button></div>
   <p class="tiny">고른 장르의 곡 중 하나가 무작위로 나와요. 어느 장르든 난이도와 점수 기준은 같아요.</p>
-  <div id="duel"></div>
   ${left && !canSend() ? `<button class="sub" data-a="left">안 올린 점수 ${num(left.s)}점 올리기</button>` : ''}
   <div><h3>리듬왕 랭킹</h3><div id="board"><p>${WAIT}</p></div></div>
   <div class="two"><button class="sub" data-a="practice">연습하기</button><button class="sub" data-a="rank">랭킹 더 보기</button></div>${speedOpt()}${net.on ? '<a class="back" href="./" target="_top">이음으로 돌아가기</a>' : ''}`);
