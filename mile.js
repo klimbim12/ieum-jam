@@ -497,7 +497,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   return {
     start, stop, open, drop, reacted, unreact,
     // 종에 보여 줄 것: 받을지 기다리는 선물과, 지난 7일 동안 운영자가 준 것 [{ id, t 글, at }]
-    alerts: () => !M ? [] : [...waiting().map(g => ({ id: g.id, at: g.at, t: `🎁 ${nm(g.u)} 님이 마일리지 ${num(g.n)}을 선물했어요. 받을지 골라 주세요` })), ...(gin || []).filter(g => g.k === "a" && g.g === 1 && Date.now() < g.at + WEEK).map(g => ({ id: g.id, at: g.at, t: `🎁 운영자가 마일리지 ${num(g.n)}을 주었어요: ${g.x}` }))].sort((a, b) => b.at - a.at),
+    alerts: () => !M ? [] : [...waiting().map(g => ({ id: g.id, at: g.at, wait: true, t: `🎁 ${nm(g.u)} 님이 마일리지 ${num(g.n)}을 선물했어요. 받을지 골라 주세요` })), ...(gin || []).filter(g => g.k === "a" && g.g === 1 && Date.now() < g.at + WEEK).map(g => ({ id: g.id, at: g.at, t: `🎁 운영자가 마일리지 ${num(g.n)}을 주었어요: ${g.x}` }))].sort((a, b) => b.at - a.at),
     giftsOn: () => !!gin,
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
     paid: (c, id, r) => !!find(F1(c), keyOf(c, id, r)), paidReact: id => !!M?.e[id],
