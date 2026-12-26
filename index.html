@@ -263,6 +263,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#wantI{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px}#wantI dt{color:var(--mute);font-size:14px;line-height:1.7}#wantI dd{margin:0;font-weight:700;overflow-wrap:anywhere}#wantI small{display:block;font-weight:400;color:var(--acc)}
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 공지사항 게시판 */
@@ -637,6 +638,12 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
+<dialog id="wantDlg" aria-labelledby="wantT"><div class="dl">
+  <h2 id="wantT">가입 신청</h2>
+  <dl id="wantI"></dl>
+  <p class="hint">승인하면 바로 들어올 수 있어요. 거절하면 그 계정으로는 다시 신청할 수 없어요.</p>
+  <div class="row"><button type="button" class="ghost" data-close>닫기</button><span id="wantB" style="display:flex;gap:8px"></span></div>
+</div></dialog>
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="ghost" id="bellPush" hidden>휴대폰 알림 켜기</button><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
 <!-- 휴대폰 알림 켜고 끄기 (push.js) -->
 <dialog id="pushDlg" aria-labelledby="pushT"></dialog>
@@ -1189,7 +1196,7 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
+  function gateEnd() { clearTimeout(gateT); if ($("wantDlg").open) $("wantDlg").close(); unWait?.(); unWait = null; unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
   // 초대 링크: 질문 자리 하나에 INVQ 를 적고, 그 답(숫자 8자리)을 링크의 ?i= 에 넣어요. 링크 없이 온 분은 가입을 신청하고(joins 의 w), 운영자가 승인하면 들어와요
@@ -1523,7 +1530,7 @@ async function start() {
   }
   function drawJoins() {
     const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
-    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu();
+    $("jnS").textContent = waits().length ? `신청 ${waits().length}명` : jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports(); drawMenu(); drawWant();
     if (!$("admDlg").open) return;
     $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
     const iv = jnInvAt(), inv = iv >= 0;
@@ -1534,7 +1541,7 @@ async function start() {
     $("jnOpen").textContent = wipeArmed ? "정말 누구나 들어오게 할까요?" : "승인 없이 열기";
     if (inv) { $("jnUrl").value = jnA?.a[iv] ? HOME + "?i=" + jnA.a[iv] : ""; $("jnSend").hidden = !navigator.share; }
     const wl = waits(); $("jnWaitW").hidden = !wl.length && !inv; $("jnWaitN").textContent = wl.length ? wl.length + "명" : "";
-    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${Object.values(names).some(x => nameKey(x) === nameKey(joins[u].n)) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
+    setHtml($("jnWait"), wl.map(u => `<li><span><b>${esc(joins[u].n)}</b> · ${esc(joins[u].r)}${taken(joins[u].n) ? ` <small style="color:var(--acc)">같은 닉네임이 있어요</small>` : ""}</span><span style="display:flex;gap:6px;flex:none"><button type="button" class="ghost" data-jx="${esc(u)}" style="min-height:40px">${jnArmed === "x" + u ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(u)}" style="min-height:40px">승인</button></span></li>`).join("") || '<li><span class="hint">기다리는 분이 없어요.</span></li>');
     if (!jnEdit) {
       setHtml($("jnRows"), [0, 1, 2].map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
       $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = !inv && jnQ && jnQ.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = !inv && jnQ && jnA?.a[i] || "");
@@ -1566,14 +1573,24 @@ async function start() {
   $("jnSend").onclick = () => navigator.share({ text: inviteText() }).catch(() => {});
   // 가입 신청: 승인하면 신청서의 별명과 실제 이름으로 회원이 돼요
   function waits() { return joins ? Object.keys(joins).filter(u => joins[u].w).sort((a, b) => (joins[a].at?.toMillis?.() || 0) - (joins[b].at?.toMillis?.() || 0)) : []; }
-  $("jnWait").onclick = e => {
+  function decide(e) { // 관리자 화면과 종에서 함께 써요
     const y = e.target.closest("[data-jy]")?.dataset.jy, x = e.target.closest("[data-jx]")?.dataset.jx, u = y || x, d = joins?.[u]; if (!d?.w) return;
     if (x) { if (jnArmed !== "x" + u) { jnArmed = "x" + u; jnAt = Date.now(); return drawJoins(); } if (Date.now() - jnAt < 500) return; }
     jnArmed = null; const b = F.writeBatch(db), at = serverTimestamp();
     if (y) { b.set(doc(db, "users", u), { name: d.n }); b.set(doc(db, "realNames", u), { n: d.r, at }); b.set(doc(db, "joins", u), { n: d.n, at }); } else b.set(doc(db, "joins", u), { n: d.n, at, x: true });
     e.target.disabled = true;
     commit(b).then(() => alertBox(y ? `✓ ${d.n} 님의 가입을 승인했어요` : `✓ ${d.n} 님의 신청을 거절했어요`, true)).catch(er => { e.target.disabled = false; fail(er); });
-  };
+  }
+  $("jnWait").onclick = $("wantDlg").onclick = decide;
+  // 종에서 신청을 누르면: 신청한 분의 정보를 보고 승인하거나 거절해요
+  let wantU = null;
+  function openWant(u) { wantU = u; jnArmed = null; drawWant(); if (joins?.[u]?.w && !$("wantDlg").open) $("wantDlg").showModal(); }
+  function drawWant() {
+    const d = joins?.[wantU]; if (!d?.w) { if ($("wantDlg").open) $("wantDlg").close(); return; } // 승인하거나 거절했으면 닫아요
+    const t = new Date(d.at?.toMillis?.() ?? Date.now());
+    setHtml($("wantI"), [["닉네임(별명)", esc(d.n) + (taken(d.n) ? '<small>같은 닉네임을 쓰는 회원이 있어요. 승인하면 이분이 들어올 때 바꾸게 해요.</small>' : "")], ["실제 이름", esc(d.r)], ["신청한 때", `${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(""));
+    setHtml($("wantB"), `<button type="button" class="ghost" data-jx="${esc(wantU)}">${jnArmed === "x" + wantU ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-jy="${esc(wantU)}">승인</button>`);
+  }
   $("jnOpen").onclick = () => $("jnWipe").onclick();
   $("jnWipe").onclick = () => { // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (!wipeArmed) { wipeArmed = Date.now(); return drawJoins(); }
@@ -2327,6 +2344,7 @@ async function start() {
   // 이름이 같은 회원이 또 있으면 참여한 곡 수를 붙여 구별해요
   // 띄어쓰기와 대소문자만 다른 이름, 눈에 안 보이는 글자를 끼운 이름도 같은 이름으로 봐요
   const nameKey = x => x.normalize("NFKC").replace(/[\s\p{Cf}\u115f\u1160]/gu, "").toLowerCase();
+  const taken = n => Object.values(names).some(x => nameKey(x) === nameKey(n));
   const sameName = u => Object.keys(names).some(x => x !== u && nameKey(names[x]) === nameKey(nm(u)));
   const noteName = u => nm(u) + (sameName(u) ? ` (참여 ${allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length}곡)` : "");
   function drawNotes() {
@@ -2785,10 +2803,10 @@ async function start() {
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
     // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
-    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [], wl = admin ? waits().map(u => joins[u]) : []; // wl: 승인을 기다리는 분
+    const mail = noteOn ? notesIn.filter(x => !x.r) : [], calls = lounge?.ready() && lounge.alerts?.() || [], wl = admin ? waits().map(u => [u, joins[u]]) : []; // wl: 승인을 기다리는 분
     if (!dock) {
       // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
-      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...wl].map(x => ms(x.at)));
+      const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...wl.map(x => x[1])].map(x => ms(x.at)));
       // 종은 빨간 점만. 안 읽은 쪽지 수는 옆의 종이비행기에 나와요
       if (bell) bellAt(last); const on = last > bellSeen;
       $("bellBtn").classList.toggle("new", on); $("bellBtn").setAttribute("aria-label", on ? "알림, 새 소식 있음" : "알림");
@@ -2803,7 +2821,7 @@ async function start() {
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     const seek = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
-    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(x => row("data-joins", `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
+    const h = sec("mail", "나에게 온 소식", [...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at))), ...calls.slice(0, 5).map(x => row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
@@ -2814,6 +2832,7 @@ async function start() {
   }
   for (const i of ["info", "bellL"]) $(i).addEventListener("click", e => {
     const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
+    if (b?.dataset.want) return openWant(b.dataset.want); // 종 위에 떠서, 닫으면 다시 종이 보여요
     if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes(); if ("joins" in b.dataset) return openWait();
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
@@ -2858,7 +2877,7 @@ async function start() {
     changed: () => { const on = push?.isOn(); $("pushBtn").hidden = $("abPush").hidden = false; $("pushN").textContent = on ? "켜짐" : "꺼짐"; $("bellPush").hidden = !!on; } });
   $("bellPush").onclick = () => { $("bellDlg").close(); push.open(); };
   // 알림을 눌러서 왔을 때. 이음이 아직 열리는 중이면 그 화면이 준비될 때까지 기다려요. k: note 쪽지, call 나를 부른 글, join 가입 신청(운영자)
-  const openWait = () => { $("admBtn").onclick(); $("admJoin").open = true; $("admJoin").scrollIntoView(); };
+  const openWait = () => { if (waits().length === 1) return openWant(waits()[0]); $("admBtn").onclick(); $("admJoin").open = true; $("admJoin").scrollIntoView(); };
   let goT; function pushGo(k, id) {
     clearInterval(goT); if (!["note", "call", "join"].includes(k)) return; const end = Date.now() + 3e4;
     goT = setInterval(() => {
