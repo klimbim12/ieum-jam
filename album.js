@@ -51,7 +51,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
   const can = p => p.u === me || isAdmin(); // 지우고 옮기는 것은 올린 분과 운영자
   const open = m => m >= FIRST && m <= thisMonth(), key = (y, i) => `${y}-${String(i).padStart(2, "0")}`;
 
-  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1">이음갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
+  root.innerHTML = `<div class="alt"><h2 id="alT" tabindex="-1" data-nm="a">갤러리</h2><button type="button" class="pri" data-a="add"></button><input type="file" accept="image/*" multiple hidden><input type="file" webkitdirectory multiple hidden></div>
     <div class="ala" role="group" aria-label="모아 보기"></div>
     <div class="aly"><button type="button" data-a="py" aria-label="앞 년도">‹</button><button type="button" class="alY" data-a="y" aria-controls="alM"></button><button type="button" data-a="ny" aria-label="다음 년도">›</button></div>
     <div class="alm" id="alM" role="group" aria-label="달 고르기"></div>
