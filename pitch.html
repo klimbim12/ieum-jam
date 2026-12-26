@@ -44,7 +44,7 @@ p{margin:0}svg{display:block;width:100%;height:auto;-webkit-user-select:none;use
 .stop{width:44px;height:44px;display:grid;place-items:center}.stop svg{width:24px}
 .bar{height:14px;border:3px solid var(--ink);border-radius:7px;background:var(--milk);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
 .hud.vs{grid-template-columns:minmax(0,1fr) auto}
-.set{display:flex;flex-direction:column;gap:10px}.set .tone button{font-size:15px;line-height:1.25;padding:4px}
+.set{display:flex;flex-direction:column;gap:10px}.set button:disabled{cursor:default}.set .tone button:disabled[aria-pressed=false]{color:#12304a80}.set .tone button{font-size:15px;line-height:1.25;padding:4px}
 .say{min-height:56px;display:grid;place-content:center;text-align:center;font:400 21px/1.3 Jua,"Noto Sans KR",sans-serif}
 .keys{position:relative;height:clamp(170px,28vh,220px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--ink);border:4px solid var(--ink);border-radius:16px;overflow:hidden;gap:3px}
 .keys button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:12px;font:400 23px/1 Jua,"Noto Sans KR",sans-serif}
@@ -334,9 +334,9 @@ const duel = IeumMatch({
   net, game: 'pitch', title: '이음 절대음감 도전', home, sec: () => LIMIT, show: html => show('duel', html),
   about: '모두 같은 순간에 같은 음을 듣고 맞혀요. 많이 맞힌 분이 이기고, 똑같이 맞혔으면 빨리 맞힌 분이 앞서요.', small: '회원들과 같은 음을 듣고 겨뤄요',
   tap() { audio().catch(e => console.error(e)); }, // 누른 김에 소리를 켜 둬야 문제가 저절로 들려요
-  room(r) {
-    const p = plan(r), row = (name, list) => `<div class="tone" role="group" aria-label="${name}">${list.map(([set, t, on, voice]) => `<button data-set="${set}"${voice ? ` data-voice="${voice}"` : ''} aria-pressed="${on}">${t}</button>`).join('')}</div>`;
-    return `<div class="set"><h3>문제 고르기</h3>${row('단계', MODES.map((m, i) => [`${i}.${p.tone}`, m.t, i === p.mode]))}<p class="tiny">${MODES[p.mode].d}</p>${row('소리', TONES.map(([k, t]) => [`${p.mode}.${k}`, t, k === p.tone, k]))}</div>`;
+  room(r, host) { // 방장만 고쳐요
+    const p = plan(r), row = (name, list) => `<div class="tone" role="group" aria-label="${name}">${list.map(([set, t, on, voice]) => `<button data-set="${set}"${voice ? ` data-voice="${voice}"` : ''} aria-pressed="${on}"${host ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
+    return `<div class="set"><h3>${host ? '문제 고르기' : '방장이 고른 문제'}</h3>${row('단계', MODES.map((m, i) => [`${i}.${p.tone}`, m.t, i === p.mode]))}<p class="tiny">${MODES[p.mode].d}</p>${row('소리', TONES.map(([k, t]) => [`${p.mode}.${k}`, t, k === p.tone, k]))}</div>`;
   },
   make(r) { const p = plan(r), m = MODES[p.mode], list = []; for (const size of m.size) list.push(choose(m.open.slice(0, size), list)); return { q: `${p.mode}.${p.tone}|${list}`, n: TOTAL }; },
   ask({ i, room, sum, got }) {
