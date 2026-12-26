@@ -821,11 +821,22 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div class="row"><button type="button" class="ghost" id="ntOff" hidden>고치기 그만</button><button class="pri" id="ntOn">공지 올리기</button></div>
   </form></details>
   <details class="adm" id="admJoin" hidden><summary><b>🔑 가입 질문과 회원</b><span id="jnS"></span></summary><div>
+    <div id="jnInv" style="display:grid;gap:10px">
+      <h3 style="margin:0;font-size:16px">🔗 초대 링크와 가입 번호</h3>
+      <p class="hint" id="jnInvS"></p>
+      <div id="jnInvOn" style="display:grid;gap:10px" hidden>
+        <label>초대 링크<input id="jnUrl" readonly></label>
+        <p style="margin:0" id="jnNum"></p>
+        <div class="row"><button type="button" class="ghost" id="jnSend" hidden>보내기</button><button type="button" class="pri" id="jnCopy">초대 글 복사</button></div>
+      </div>
+      <div class="row"><button type="button" class="ghost" id="jnMake"></button></div>
+    </div>
+    <h3 style="margin:8px 0 0;font-size:16px">가입 질문</h3>
     <form id="jnForm" style="display:grid;gap:10px">
-      <p class="hint">처음 온 분은 이 질문에 답해야 들어올 수 있어요. 이미 쓰고 있는 회원에게는 묻지 않아요. 비번이 바뀌면 여기서 숫자만 고치면 돼요.</p>
+      <p class="hint" id="jnFormH">처음 온 분은 이 질문에 답해야 들어올 수 있어요. 이미 쓰고 있는 회원에게는 묻지 않아요. 비번이 바뀌면 여기서 숫자만 고치면 돼요.</p>
       <p id="jnNow" style="margin:0" hidden><b></b></p>
       <div id="jnRows" style="display:grid;gap:14px"></div>
-      <fieldset class="ntc"><legend>몇 개를 맞혀야 하나요?</legend><div class="pick"><label><input type="radio" name="jnAll" value="" checked>하나만 맞혀도 돼요</label><label><input type="radio" name="jnAll" value="1">모두 맞혀야 해요</label></div></fieldset>
+      <fieldset class="ntc" id="jnAllF"><legend>몇 개를 맞혀야 하나요?</legend><div class="pick"><label><input type="radio" name="jnAll" value="" checked>하나만 맞혀도 돼요</label><label><input type="radio" name="jnAll" value="1">모두 맞혀야 해요</label></div></fieldset>
       <p class="hint">질문은 구글로 로그인한 사람이면 회원이 아니어도 볼 수 있어요. 주소처럼 알리고 싶지 않은 것은 빼 주세요. 답은 운영자만 볼 수 있어요.</p>
       <div class="row"><button type="button" class="ghost" id="jnWipe" hidden>질문 모두 지우기</button><button class="pri">질문 저장</button></div>
     </form>
@@ -985,7 +996,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.228 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.229 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1001,6 +1012,11 @@ const ua = navigator.userAgent;
 const isAndroid = /Android/i.test(ua);
 const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Telegram|; wv\)/i.test(ua);
 const chromeIntent = () => "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+// 초대 링크(?i=숫자 8자리): 로그인하고 가입할 때까지 이 기기에 적어 두고, 주소에서는 지워요. 앱 안 브라우저에서는 바깥 브라우저로 주소째 넘겨야 해서 그대로 둬요
+let invite = (new URLSearchParams(location.search).get("i") || "").match(/^\d{8}$/)?.[0] || "";
+const setInvite = v => { invite = v; try { v ? localStorage.setItem("om-inv", v) : localStorage.removeItem("om-inv"); } catch (e) {} };
+if (invite) { setInvite(invite); if (!inApp) { const u = new URL(location.href); u.searchParams.delete("i"); history.replaceState(history.state, "", u); } }
+else try { invite = localStorage.getItem("om-inv") || ""; } catch (e) {}
 if (/KAKAOTALK/i.test(ua)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
 else if (isAndroid && inApp) location.href = chromeIntent();
 if (inApp) {
@@ -1173,9 +1189,12 @@ async function start() {
   const okd = u => { try { return localStorage.getItem(OKKEY) === u.uid; } catch (e) { return false; } };
   const setOkd = v => { try { v ? localStorage.setItem(OKKEY, v) : localStorage.removeItem(OKKEY); } catch (e) {} };
   var gateT, joinedNow = false, dupName = null;
-  function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; }
+  function gateEnd() { clearTimeout(gateT); unJoins?.(); unJoins = null; joins = null; unReals?.(); unReals = reals = null; realOn(null); jnQ = jnA = undefined; jnArmed = null; jnEdit = false; makeArmed = wipeArmed = 0; }
   // 질문을 모두 지우면 질문 없이 열려요. 보안 규칙은 빈 질문을 받지 않아서, 질문 자리에 "-숫자" 를 적고 앱이 그 숫자로 대신 답해요. 가입한 기록과 강제탈퇴는 그대로 돼요
   const openAsk = a => a?.q.length === 1 && /^-\d{8}$/.test(a.q[0]) ? a.q[0].slice(1) : "";
+  // 초대 링크: 질문 자리 하나에 INVQ 를 적고, 그 답(숫자 8자리)을 링크의 ?i= 에 넣어요. 하나만 맞으면 되니까(all: false) 링크로도, 가입 번호로도 들어올 수 있어요
+  const INVQ = "초대 링크", NUMQ = "이음 가입 번호 6자리를 넣어 주세요", dice = n => String(crypto.getRandomValues(new Uint32Array(1))[0] % 10 ** n).padStart(n, "0");
+  var invOld = false; // 바뀌기 전의 초대 링크로 온 분
   // 실제 이름: realNames/{회원} { n, at }. 본인과 운영자만 읽어요. realOk 가 false 면 보안 규칙을 아직 게시하지 않은 것이라 칸을 안 보여 줘요
   var realOk = false, realMine = "", reals = null, unReals = null;
   function realOn(d) { realOk = !!d; realMine = d?.data()?.n || ""; ["joinRL", "rnL", "abRnGet", "abRnUse", "abRnSee"].forEach(i => $(i).hidden = !realOk); $("joinRH").hidden = !realOk; $("joinR").required = realOk; $("joinNT").textContent = realOk ? "닉네임(별명) · 모두에게 보여요" : "닉네임(별명)"; }
@@ -1195,10 +1214,11 @@ async function start() {
       const [askD, real] = await Promise.all([look("settings", "joinAsk"), look("realNames", u.uid).catch(denied)]), ask = askD.data(); if (!here()) return;
       realOn(real);
       if (!ask) { $("gateMsg").textContent = "아직 새로 가입할 수 없어요. 이음 단체방이나 운영자에게 물어봐 주세요."; return; }
-      const free1 = openAsk(ask); $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = !!free1;
-      $("joinAny").hidden = ask.all || ask.q.length < 2;
-      $("joinQ").innerHTML = free1 ? `<input type="hidden" value="${free1}">` : ask.q.map(q => `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || ask.q.length < 2 ? " required" : ""}></label>`).join("");
-      $("gateMsg").hidden = true; $("joinE").textContent = ""; $("joinForm").hidden = false;
+      const open1 = openAsk(ask), invAt = ask.q.indexOf(INVQ), free1 = !!open1 || (invAt >= 0 && !!invite), qn = ask.q.length - (invAt >= 0); $("joinWhy").textContent = free1 ? realOk ? "이름과 닉네임(별명)을 적으면 바로 들어올 수 있어요." : "닉네임(별명)을 정하면 바로 들어올 수 있어요." : "이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요."; $("joinHint").hidden = free1;
+      $("joinHint").textContent = invAt >= 0 ? "번호를 모르면 초대 링크를 다시 누르거나, 이음 단체방이나 운영자에게 물어봐 주세요." : "답을 모르면 이음 단체방이나 운영자에게 물어봐 주세요.";
+      $("joinAny").hidden = free1 || ask.all || qn < 2;
+      $("joinQ").innerHTML = open1 ? `<input type="hidden" value="${open1}">` : ask.q.map((q, i) => free1 || i === invAt ? `<input type="hidden" value="${free1 && i === invAt ? invite : ""}">` : `<label>${esc(q)}<input inputmode="numeric" pattern="[0-9]{4,8}" title="숫자만 넣어 주세요" maxlength="8" autocomplete="off"${ask.all || qn < 2 ? " required" : ""}></label>`).join("");
+      $("gateMsg").hidden = true; $("joinE").textContent = invOld && invAt >= 0 ? "초대 링크가 바뀌었어요. 새 링크를 받거나 가입 번호를 넣어 주세요." : ""; invOld = false; $("joinForm").hidden = false;
     } catch (e) {
       console.error(e); if (!here()) return;
       $("gateMsg").textContent = "인터넷에 연결하지 못했어요. 연결되면 저절로 열려요."; gateT = setTimeout(() => here() && checkMember(u), 3000);
@@ -1222,7 +1242,7 @@ async function start() {
       if (k > TRIES) return say(LATER);
       if (await F.setDoc(ref, { c, k, d, t }).then(() => false, e => denied(e) === null)) return say(LATER);
       const b = F.writeBatch(db); b.set(doc(db, "users", u.uid), { name: n }); b.set(ref, { n, at: serverTimestamp() }); if (realOk) b.set(doc(db, "realNames", u.uid), { n: rn, at: serverTimestamp() });
-      if (await b.commit().then(() => false, e => denied(e) === null)) { if ($("joinQ").querySelector("[type=hidden]")) return shutGate(u); const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
+      if (await b.commit().then(() => false, e => denied(e) === null)) { if (!$("joinQ").querySelector("input:not([type=hidden])")) { invOld = !!invite; setInvite(""); return shutGate(u); } const left = Math.min(TRIES - k, ALL - t); say(left ? `답이 달라요. 오늘 ${left}번 더 답할 수 있어요.` : t < ALL ? LATER : NEVER); return; }
       if (realOk) realMine = rn; setOkd(u.uid); if (auth.currentUser === u && !me) { $("joinForm").hidden = $("joinOut").hidden = true; enter(u); joinedNow = true; scrollTo(0, 0); }
     } catch (er) { console.error(er); say("확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     finally { $("joinOk").disabled = false; }
@@ -1230,7 +1250,7 @@ async function start() {
   const shutGate = u => { $("joinForm").hidden = true; checkMember(u); };
 
   function enter(u) {
-    me = u; joinedNow = false; gotNames = aboutShown = false; aboutAcc = null;
+    me = u; joinedNow = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
     ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
     $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
@@ -1487,10 +1507,16 @@ async function start() {
     const on = !!(admin && joins && jnQ !== undefined && jnA !== undefined); $("admJoin").hidden = !on; if (!on) return;
     $("jnS").textContent = jnQ ? `회원 ${Object.keys(names).length}명` : jnQ === null ? "질문을 정해 주세요" : "질문 없이 열림"; drawReports();
     if (!$("admDlg").open) return;
-    $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
+    $("jnNow").hidden = !!jnQ; $("jnWipe").hidden = jnQ === false; $("jnNow").firstElementChild.textContent = jnQ === false ? "지금은 질문 없이 열려 있어요. 구글 계정이 있으면 누구나 가입할 수 있어요. 아래에 질문을 저장하면 다시 물어봐요." : "아직 질문이 없어서 새로 온 분이 들어올 수 없어요."; $("jnWipe").textContent = wipeArmed ? jnInvAt() >= 0 ? "정말 링크와 번호를 없앨까요?" : jnQ ? "정말 모두 지울까요?" : "정말 누구나 들어오게 할까요?" : jnInvAt() >= 0 ? "누구나 가입하게 열기" : jnQ ? "질문 모두 지우기" : "질문 없이 열기";
+    $("jnFormH").textContent = jnInvAt() >= 0 ? "링크 없이 온 분에게 묻는 질문이에요. 가입 번호를 직접 정하고 싶으면 아래 답을 고치고 저장해 주세요. 초대 링크는 그대로예요." : "처음 온 분은 이 질문에 답해야 들어올 수 있어요. 이미 쓰고 있는 회원에게는 묻지 않아요. 비번이 바뀌면 여기서 숫자만 고치면 돼요.";
+    const iv = jnInvAt(), qs = jnQ ? jnQ.q.map((q, i) => [q, jnA?.a[i] || ""]).filter((r, i) => i !== iv) : [];
+    $("jnInvOn").hidden = iv < 0; $("jnAllF").hidden = iv >= 0;
+    $("jnInvS").textContent = iv >= 0 ? "링크를 누르고 온 분은 묻지 않고, 링크 없이 온 분은 아래 번호를 넣어야 가입할 수 있어요. 모르는 곳에 퍼졌으면 새로 바꿔 주세요. 그러면 예전 링크와 번호로는 가입할 수 없어요." : "만들면 초대 링크를 누르거나 가입 번호 6자리를 아는 분만 가입할 수 있어요. 이미 쓰고 있는 회원은 그대로예요.";
+    $("jnMake").textContent = makeArmed ? iv >= 0 ? "정말 새로 바꿀까요?" : "지금 질문을 지우고 만들까요?" : iv >= 0 ? "링크와 번호 새로 바꾸기" : "초대 링크와 가입 번호 만들기"; $("jnMake").className = iv >= 0 ? "ghost" : "pri";
+    if (iv >= 0) { $("jnUrl").value = jnA?.a[iv] ? HOME + "?i=" + jnA.a[iv] : ""; setHtml($("jnNum"), qs.map(([q, a]) => `${q === NUMQ ? "가입 번호" : esc(q)} <b style="font-size:20px;letter-spacing:.1em">${esc(a)}</b>`).join("<br>")); $("jnSend").hidden = !navigator.share; }
     if (!jnEdit) {
-      setHtml($("jnRows"), [0, 1, 2].map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
-      $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = jnQ && jnQ.q[i] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = jnQ && jnA?.a[i] || "");
+      setHtml($("jnRows"), (iv >= 0 ? [0, 1] : [0, 1, 2]).map(i => `<div style="display:grid;gap:6px"><label>질문 ${i + 1}${i ? " (없으면 비워 두세요)" : ""}<input data-q maxlength="60" autocomplete="off"></label><label>답 (숫자)<input data-a inputmode="numeric" pattern="[0-9]{4,8}" title="숫자 4자리에서 8자리까지 넣어 주세요" maxlength="8" autocomplete="off"></label></div>`).join(""));
+      $("jnRows").querySelectorAll("[data-q]").forEach((e, i) => e.value = qs[i]?.[0] || ""); $("jnRows").querySelectorAll("[data-a]").forEach((e, i) => e.value = qs[i]?.[1] || "");
       $("jnForm").elements.jnAll.value = jnQ?.all ? "1" : "";
     }
     const at = u => joins[u]?.n && !joins[u].x && joins[u].at?.toMillis?.() || 0, day = t => dText(new Date(t + 9 * 36e5)).replace(/ \S+$/, "");
@@ -1502,25 +1528,39 @@ async function start() {
     $("jnOutW").hidden = !out.length;
     setHtml($("jnOut"), out.map(u => `<li><b>${esc(joins[u].n || "이름 없음")}</b>${owner ? `<button type="button" class="ghost" data-jb="${esc(u)}" style="min-height:40px">다시 가입할 수 있게</button>` : ""}</li>`).join(""));
   }
-  var wipeArmed = 0;
+  var wipeArmed = 0, makeArmed = 0;
+  const HOME = location.origin + location.pathname.replace(/[^/]*$/, ""), jnInvAt = () => jnQ ? jnQ.q.indexOf(INVQ) : -1;
+  // 초대 링크와 가입 번호 만들기, 새로 바꾸기. 있던 것이 지워질 때는 한 번 더 눌러야 해요
+  $("jnMake").onclick = () => {
+    if (jnQ && !makeArmed) { makeArmed = Date.now(); return drawJoins(); }
+    if (Date.now() - makeArmed < 500) return; makeArmed = 0;
+    const b = F.writeBatch(db), w = { by: me.uid, at: serverTimestamp() };
+    b.set(doc(db, "settings", "joinAsk"), { q: [NUMQ, INVQ], all: false, ...w }); b.set(doc(db, "settings", "joinCode"), { a: [dice(6), dice(8)], ...w });
+    commit(b).then(() => { jnEdit = false; alertBox("✓ 초대 링크와 가입 번호를 만들었어요", true); drawJoins(); }).catch(er => { drawJoins(); fail(er); });
+  };
+  const inviteText = () => { const i = jnQ.q.indexOf(NUMQ); return `이음에 초대해요! 아래 링크를 누르고 구글로 로그인하면 가입할 수 있어요.\n${$("jnUrl").value}` + (i >= 0 ? `\n\n번호를 넣으라고 나오면 가입 번호 ${jnA.a[i]}을 넣어 주세요.` : ""); };
+  $("jnUrl").onclick = e => e.target.select();
+  $("jnCopy").onclick = () => navigator.clipboard.writeText(inviteText()).then(() => alertBox("✓ 초대 글을 복사했어요. 단톡방에 붙여 넣어 주세요", true)).catch(() => { $("jnUrl").select(); alertBox("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요."); });
+  $("jnSend").onclick = () => navigator.share({ text: inviteText() }).catch(() => {});
   $("jnWipe").onclick = () => { // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (!wipeArmed) { wipeArmed = Date.now(); return drawJoins(); }
     if (Date.now() - wipeArmed < 500) return; wipeArmed = 0;
-    const b = F.writeBatch(db), w = { by: me.uid, at: serverTimestamp() }, k = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, "0");
+    const b = F.writeBatch(db), w = { by: me.uid, at: serverTimestamp() }, k = dice(8);
     b.set(doc(db, "settings", "joinAsk"), { q: ["-" + k], all: true, ...w }); b.set(doc(db, "settings", "joinCode"), { a: [k], ...w });
     commit(b).then(() => { jnEdit = false; alertBox("✓ 저장된 질문과 답을 모두 지웠어요. 이제 질문 없이 가입할 수 있어요", true); drawJoins(); }).catch(er => { drawJoins(); fail(er); });
   };
   $("jnForm").oninput = () => { jnEdit = true; };
   $("jnForm").onsubmit = e => {
-    e.preventDefault(); const v = s => [...$("jnRows").querySelectorAll(s)].map(i => i.value.trim()), qs = v("[data-q]"), as = v("[data-a]"), rows = qs.map((q, i) => [q, as[i]]).filter(r => r[0] || r[1]);
+    e.preventDefault(); const v = s => [...$("jnRows").querySelectorAll(s)].map(i => i.value.trim()), qs = v("[data-q]"), as = v("[data-a]"), rows = qs.map((q, i) => [q, as[i]]).filter(r => r[0] || r[1]), iv = jnInvAt();
     if (!rows.length) { // 칸을 모두 비우고 저장하면 질문 지우기와 같아요
       if (jnQ === false) return alertBox("이미 질문 없이 열려 있어요", true);
       if (!wipeArmed) alertBox("칸이 모두 비어 있어요. 저장된 질문을 지우고 누구나 가입하게 하려면 한 번 더 눌러 주세요.");
       return $("jnWipe").onclick();
     }
     wipeArmed = 0; if (rows.some(r => !r[0] || !r[1])) return alertBox("질문과 답을 함께 적어 주세요.");
+    if (iv >= 0) rows.push([INVQ, jnA.a[iv]]); // 만들어 둔 초대 링크는 그대로 둬요
     const b = F.writeBatch(db), w = { by: me.uid, at: serverTimestamp() };
-    b.set(doc(db, "settings", "joinAsk"), { q: rows.map(r => r[0]), all: !!$("jnForm").elements.jnAll.value, ...w }); b.set(doc(db, "settings", "joinCode"), { a: rows.map(r => r[1]), ...w });
+    b.set(doc(db, "settings", "joinAsk"), { q: rows.map(r => r[0]), all: iv < 0 && !!$("jnForm").elements.jnAll.value, ...w }); b.set(doc(db, "settings", "joinCode"), { a: rows.map(r => r[1]), ...w });
     commit(b).then(() => { jnEdit = false; document.activeElement?.blur(); alertBox("✓ 가입 질문을 저장했어요", true); drawJoins(); }).catch(fail);
   };
   $("jnList").onclick = e => {
@@ -1528,9 +1568,9 @@ async function start() {
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
     const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
-    commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
+    commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnInvAt() >= 0 ? " 초대 링크와 가입 번호도 새로 바꾸는 게 좋아요" : jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
   };
-  $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 가입 질문에 답하면 다시 들어올 수 있어요", true)).catch(fail); };
+  $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 다시 가입할 수 있어요", true)).catch(fail); };
   function watchDays() {
     unDays = onSnapshot(collection(db, "months"), snap => {
       if (snap.metadata.fromCache) return;
@@ -1656,7 +1696,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, u => {
     leave();
-    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 닉네임(별명)만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } splashEnd(); return; }
+    if (!u) { setOkd(""); $("gateMsg").hidden = false; $("loginBtn").hidden = false; $("gateMsg").textContent = invite ? "이음에 초대받으셨네요! 구글 계정으로 들어와 주세요. 다른 사람에게는 닉네임(별명)만 보여요." : "모임 사람들과 함께 쓰려면 구글 계정으로 들어와 주세요. 다른 사람에게는 닉네임(별명)만 보여요."; if (left) { left = false; $("gateMsg").textContent = "탈퇴했어요. 그동안 이음과 함께해 주셔서 고마워요."; } splashEnd(); return; }
     if (okd(u)) enter(u); else checkMember(u);
   });
 
