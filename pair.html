@@ -375,7 +375,7 @@ const ACT = { solo: () => begin(0), duo: duoPick, duoFinal, next, home, pause, l
    방의 q 는 "게임 수|첫 게임 카드 16장/둘째 게임 카드…"(카드는 INST 번호). 뒤집을 때마다 몇 번째 차례인지(k)와 값을 서로 보내고,
    두 분의 기록을 k 순서로 처음부터 다시 놓아 보면 두 휴대폰의 판이 늘 똑같아요 (새로고침해도 이어져요).
    값 = 게임 번호 * 1000 + (첫 카드 + 1) * 20 + (둘째 카드 + 1, 아직이면 0). 끝 세 자리가 999 면 "상대 차례를 넘김"이고, 넘김이 늘 먼저예요 */
-const WAITS = 20, SOON = 5, LATE = 4, MOST = 44, SKIP = 999; // 카드 한 장에 20초, 두 번 넘어간 분은 5초. MOST: 한 게임에 한 분이 보낼 수 있는 기록 수
+const WAITS = 5, SOON = 3, LATE = 3, MOST = 44, SKIP = 999; // 카드 한 장에 5초(엘비나), 두 번 넘어간 분은 3초. LATE: 5초 안에 누른 카드가 느린 인터넷으로 늦게 와도 기다려 주는 시간. MOST: 한 게임에 한 분이 보낼 수 있는 기록 수
 let o = null;
 const games = room => +room.q.split('|')[0] || 3;
 function makeDuel(room) {
@@ -409,7 +409,8 @@ function moved() { // 어느 쪽이든 카드를 뒤집을 때마다
   if (P.length < 2) { o.done = 1; return duel.answer(180, { html: `${duelMarks({ ...o.got, [o.i]: 180 }, o.n)}<h2>상대가 나갔어요</h2><p>${o.i + 1}게임은 이긴 것으로 할게요.</p>` }); }
   const s = replay(P), now = performance.now(), step = s.k + ':' + s.open.length; Object.assign(o, { s, me, P });
   if (step !== o.step) {
-    const first = !o.step; o.step = step; o.since = now;
+    const first = !o.step; o.step = step; o.since = now + (first ? 3000 : s.miss && s.miss.key !== o.miss ? 1500 : 0); // 첫 카드는 판을 볼 틈을, 틀린 카드가 보이는 동안은 시간을 세지 않아요
+    o.late = 0;
     if (s.miss && s.miss.key !== o.miss) { o.miss = s.miss.key; if (!first) { o.until = now + 1500; clearTimeout(timer); timer = setTimeout(paintDuel, 1520); } }
     const f = s.wins[0] + s.wins[1], my = s.turn === me, name = P[1 - me].name, go = my ? '내 차례예요.' : `${name}님 차례예요.`;
     o.say = f > o.found ? `<span><b>${INST[o.ks[s.hit]].n}!</b> ${INST[o.ks[s.hit]].d}</span>` : s.skip === s.k - 1 && s.k ? `<span>시간이 지나서 차례가 넘어왔어요. ${go}</span>`
@@ -427,7 +428,7 @@ function paintDuel() {
     el.classList.toggle('up', !!up); el.classList.toggle('ok', !!s.own[i]); el.classList.toggle('no', miss.includes(i)); if (s.own[i]) el.classList.add('p' + s.own[i]); if (o.pop?.[i]) el.classList.add('pop');
     el.setAttribute('aria-disabled', !!s.own[i] || s.turn !== me); el.setAttribute('aria-label', `${i + 1}번 카드, ${up ? INST[o.ks[i]].n : '뒷면'}`);
   });
-  $('left').textContent = `(짝 ${o.found}/${o.ks.length / 2})`; $('say').innerHTML = o.say;
+  $('left').textContent = `(짝 ${o.found}/${o.ks.length / 2})`; if (!o.late) $('say').innerHTML = o.say;
   $('who').innerHTML = P.map((p, i) => `<div class="who ju ${s.turn === i && !s.over ? 'on' : ''}"><span class="n">${p.me ? s.turn === i && !s.over ? '내 차례' : '나' : p.name}</span><b>${s.wins[i]}</b></div>`).join('');
 }
 function touch(i) {
@@ -437,7 +438,9 @@ function touch(i) {
 }
 const spare = () => o.s.idle[o.s.turn] > 1 ? SOON : WAITS;
 function limit() {
-  if (!o?.s || o.done) return; const sec = (performance.now() - o.since) / 1000, all = spare(), el = $('limit'); if (el) el.style.transform = `scaleX(${Math.max(0, 1 - sec / all)})`;
+  if (!o?.s || o.done) return; const sec = (performance.now() - o.since) / 1000, all = spare(), el = $('limit'); if (el) el.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - sec / all))})`;
+  if (sec > all && !o.late && o.s.turn === o.me) { o.late = 1; $('say').textContent = '시간이 지났어요. 차례가 넘어가요.'; }
+  if (o.late === 1 && sec > all + LATE * 2) { o.late = 2; $('say').textContent = '아직 내 차례예요. 이어서 뒤집어 보세요.'; } // 상대도 연결이 끊겨 못 넘겼을 때
   if (o.s.turn !== o.me && sec > all + LATE) { duel.move(o.s.k, o.i * 1000 + SKIP); moved(); }
 }
 // 점수: 짝 하나에 10점, 게임을 이기면 100점, 비기면 50점. 점수만 보고도 몇 짝인지 알 수 있어요
