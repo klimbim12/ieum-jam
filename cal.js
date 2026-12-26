@@ -343,9 +343,16 @@ export function createCal(o) {
     const b = picked(), was = all[uid], ref = doc(o.db, "birthdays", uid);
     if (!b.m) { if (was) { await deleteDoc(ref); o.say("✓ 생일을 지웠어요", true); } return; }
     if (was && was.m === b.m && was.d === b.d && was.l === b.l) return;
-    await setDoc(ref, b); o.say("✓ 생일을 저장했어요", true);
+    // at: 적은 때. 생일 마일리지에 써요. 새 보안 규칙을 게시하기 전에는 받아 주지 않아서 빼고 다시 저장해요
+    await setDoc(ref, { ...b, at: o.F.serverTimestamp() }).catch(e => { if (e.code !== "permission-denied") throw e; return setDoc(ref, b); }); o.say("✓ 생일을 저장했어요", true);
+  }
+  // 내 생일이 오늘이거나 지난 7일 안이면 { y: 어느 해 생일인지, d: 날짜, at: 적은 때 }. 음력은 음력 해로 세서 해마다 꼭 한 번이에요
+  function myBirth() {
+    const b = all?.[uid], t = today(), Y = Number(t.slice(0, 4)); if (!b) return null;
+    const x = [Y - 1, Y].map(y => ({ y, d: b.l ? (d => d && iso(d))(lunarDate(y, b.m, b.d)) : birthDates(b, y)[0] })).find(x => x.d && x.d <= t && Date.parse(t) - Date.parse(x.d) <= 7 * DAY);
+    return x ? { ...x, at: b.at?.toMillis?.() ?? 0 } : null;
   }
   // 관리자 화면의 회원 정보에 보여 줄 생일. 보기만 해요
   const bday = u => all[u] ? `${all[u].l ? "음력 " : ""}${all[u].m}월 ${all[u].d}일` : "";
-  return { bday, start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today, births };
+  return { myBirth, bday, start, stop, draw, open, fill, check, save, watchDays, extra: () => extra, offs, wish, today, births };
 }

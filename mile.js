@@ -1,11 +1,13 @@
 // 이음마일리지와 내 캐릭터 꾸미기 (index.html 이 불러요. 그림과 물건 목록은 avatar.js)
-//   mile/{uid}    내 통장: b 잔액, own 산 물건, s 곡, r 후기, t 수다 글, q 수다 댓글, f 악보, w 자작시, j 악기 신청(이 다섯은 처음 받을 때 생겨요), g 게임한 날, c 댓글, e 반응한 후기, ed 오늘 반응 수, op 방금 한 일. 본인만 읽어요
+//   mile/{uid}    내 통장: b 잔액, own 산 물건, s 곡, r 후기, t 수다 글, q 수다 댓글, f 악보, w 자작시, j 악기 신청, gv 오늘 선물한 만큼, y 생일(이 일곱은 처음 쓸 때 생겨요), g 게임한 날, c 댓글, e 반응한 후기, ed 오늘 반응 수, op 방금 한 일. 본인만 읽어요
 //   avatars/{uid} 캐릭터 모양. 모두에게 보여요
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
+//   mileGifts/{id} 선물: u 준 사람, to 받는 사람, k m 회원끼리 또는 a 운영자가 준 것, n 얼마, w 고른 한마디 또는 x 까닭, at, g 0 기다리는 중, 1 받음, 2 거절, 3 돌려받음
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
 import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=4";
 
-export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3 };
+export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3, giveMax: 300, birth: 500 };
+const WORDS = ["고마워요", "축하해요", "응원해요", "함께 연주해서 즐거웠어요", "생일 축하해요", "그냥 주고 싶어서요"], WEEK = 7 * 864e5, GIVE_MIN = 10; // 한마디는 뒤에만 더해요(순서가 저장돼요). 규칙은 열 개까지 받아요
 const TALK_FROM = Date.parse("2026-12-26T00:00:00+09:00"), TALK_MIN = 20, REPLY_MIN = 5, POEM_MIN = 10; // 수다, 악보, 자작시, 악기 신청은 이날부터 한 것만, 글자 수가 이만큼은 돼야. 보안 규칙과 같은 값이에요
 const REVIEW_MIN = 20, PLAYED = "ieum-played";
 const kst = ms => new Date(ms + 9 * 36e5), monOf = ms => { const d = kst(ms); return d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1); }, dayOf = ms => monOf(ms) + "-" + kst(ms).getUTCDate();
@@ -35,21 +37,25 @@ const CSS = `
 #avDlg h3{font:400 24px/1.2 "Black Han Sans",sans-serif;margin:24px 0 10px}
 .av-earn{display:grid;gap:10px;margin-top:4px}.av-earn>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.av-earn strong{font-size:18px}.av-earn em{font:400 30px/1 "Black Han Sans",sans-serif;color:var(--acc)}.av-earn p{margin:0;color:var(--mute);font-size:15px;grid-column:1/-1}.av-earn button{grid-column:1/-1;margin-top:8px}
 .av-bar{height:8px;border-radius:9px;background:var(--line);grid-column:1/-1;margin-top:8px;overflow:hidden}.av-bar u{display:block;height:100%;background:var(--teal)}
+.av-gift{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}.av-gift summary{padding:14px 0;font-weight:700;font-size:18px;cursor:pointer}.av-gift form{display:grid;gap:12px;padding:0 0 16px}.av-gift label{display:grid;gap:4px;font-weight:700}.av-gift :is(select,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}.av-gift .qk{display:flex;flex-wrap:wrap;gap:6px}
+.av-got{background:var(--accbg);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}.av-got p{margin:0}.av-got small{color:var(--mute);font-size:14px}.av-got .row{margin-top:4px}.av-list small{display:block;color:var(--mute);font-size:14px}
 .av-list{list-style:none;margin:0;padding:0}.av-list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between}.av-list li span{overflow-wrap:anywhere}.av-list li strong{flex:none}.av-rule li{display:block}.av-rule b{display:block}
 .chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{position:absolute;inset:0;width:100%!important;height:100%!important}
 @media(min-width:860px){.av-dress{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}.av-left{position:sticky;top:76px}.av-room{margin:0;border-radius:22px;height:440px}.av-tabs{flex-wrap:wrap}.av-earn{grid-template-columns:repeat(3,1fr)}.av-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}`;
 
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
 // reviews 가 거짓이면 후기로 쌓는 칸(후기, 댓글, 반응)을 안 보여요. 이미 받은 것은 기록에 그대로 나와요
-export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go }) {
+// members(): 선물할 수 있는 회원 [[id, 보이는 이름]]
+export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go, members }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "pick", outfit = -1, wish = null, tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
+  let gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
   const C = () => ({ ...BASE, ...cfg }), ref = () => F.doc(db, "mile", uid), today = () => kst(Date.now()).getUTCDate();
 
   function stop() {
     un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
-    uid = M = cfg = posts = look = null; looks = {}; ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
+    uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -63,6 +69,10 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         M = s.data() || null; ready = true; sync(); draw(); changed();
       }, e => { quiet(e); ready = false; changed(); }),
       F.onSnapshot(F.doc(db, "settings", "mileage"), s => { cfg = s.data() || {}; bad.clear(); sync(); draw(); changed(); }, e => { quiet(e); }),
+      ...["to", "u"].map(k => F.onSnapshot(F.query(F.collection(db, "mileGifts"), F.where(k, "==", u)), s => {
+        const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
+        if (k === "to") gin = l; else gout = l.filter(g => g.k === "m"); if (!s.metadata.hasPendingWrites) sync(); draw(); changed();
+      }, e => { quiet(e); if (k === "to") gin = null; else gout = null; })),
       F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; s.forEach(d => looks[d.id] = d.data()); if (saveT) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
     ];
   }
@@ -101,6 +111,15 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       const m = (p.day ? dayOf : monOf)(p.at); if (bad.has(p.key) || gone.has(p.key) || find(p.f, p.key) || count(p.f, m) >= p.max) continue;
       return { id: p.key, amt: p.amt, make: now => p.key in (now[p.f]?.[m] || {}) ? null : { b: now.b + p.amt, [p.f]: { ...now[p.f], [m]: { ...now[p.f]?.[m], [p.key]: p.amt } }, op: p.op } };
     }
+    // 운영자가 준 것은 바로 받고, 거절됐거나 7일이 지난 선물은 돌려받아요
+    for (const g of [...(gin || []).filter(g => g.k === "a" && g.g === 0), ...(gout || []).filter(g => g.g === 2 || (g.g === 0 && Date.now() > g.at + WEEK + 6e4))]) {
+      const k = "@" + g.id, back = g.k === "m"; if (bad.has(k)) continue;
+      return { id: k, amt: g.n, msg: back ? `선물한 마일리지 ${num(g.n)}이 돌아왔어요` : `🎁 운영자가 이음마일리지 ${num(g.n)}을 주었어요: ${g.x}`, make: now => ({ b: now.b + g.n, op: { k: back ? "back" : "got", id: g.id } }), also: tx => tx.update(F.doc(db, "mileGifts", g.id), { g: back ? 3 : 1 }), done: () => { g.g = back ? 3 : 1; } };
+    }
+    // 생일: 7일 전까지 적어 둔 생일만, 한 해에 한 번
+    const bd = posts.birth;
+    if (bd && c.birth && gin && !M.y?.[bd.y] && !bad.has("birth") && (!bd.at || bd.at <= Date.parse(bd.d + "T00:00:00+09:00") - WEEK))
+      return { id: "birth", amt: c.birth, msg: `🎂 생일 축하해요! 이음마일리지 ${num(c.birth)}을 선물로 드려요`, make: now => now.y?.[bd.y] ? null : { b: now.b + c.birth, y: { ...now.y, [bd.y]: c.birth }, op: { k: "birth", y: bd.y } } };
     let played = null; try { played = localStorage.getItem(PLAYED); } catch (e) {}
     if (played && !bad.has("game")) {
       const m = monOf(Date.now()), d = today(), days = M.g[m] || [];
@@ -134,15 +153,35 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   const unplay = () => { try { localStorage.removeItem(PLAYED); } catch (e) {} };
   async function sync() {
     if (!ready || !cfg || !posts || busy) return;
-    busy = true; const u = uid; let sum = 0, gift = false;
+    busy = true; const u = uid, more = []; let sum = 0, gift = false;
     try {
       for (let e; uid === u && (e = nextEarn());) {
-        try { if (await write(e.make)) { sum += e.amt; if (e.id === "gift") gift = true; } e.done?.(); if (e.id === "gift" && !M) break; }
+        try { if (await write(e.make, e.also)) { if (e.msg) more.push(e.msg); else sum += e.amt; if (e.id === "gift") gift = true; } e.done?.(); if (e.id === "gift" && !M) break; }
         catch (er) { console.warn("mile", e.id, er); bad.add(e.id); } // 규칙이 안 받아 준 것은 다시 열 때까지 또 해 보지 않아요
       }
     } finally { if (uid === u) busy = false; }
     if (uid !== u) return;
-    if (sum) { say(gift ? `✓ 이음마일리지가 열렸어요! ${num(sum)}을 받았어요. 오른쪽 위 내 메뉴에서 캐릭터를 꾸며 보세요` : `✓ 이음마일리지 ${num(sum)}이 쌓였어요`, true); draw(); changed(); }
+    if (sum || more.length) { say([...more, !sum ? "" : gift ? `✓ 이음마일리지가 열렸어요! ${num(sum)}을 받았어요. 오른쪽 위 내 메뉴에서 캐릭터를 꾸며 보세요` : `✓ 이음마일리지 ${num(sum)}이 쌓였어요`].filter(Boolean).join("\n"), true); draw(); changed(); }
+  }
+
+  // ----- 선물 -----
+  const waiting = () => (gin || []).filter(g => g.k === "m" && g.g === 0 && Date.now() < g.at + WEEK), gaveToday = () => M.gv?.d === dayOf(Date.now()) ? M.gv.n : 0;
+  const canGive = () => Math.max(0, Math.min(C().giveMax - gaveToday(), M.b));
+  // 한 번 더 눌러야 하는 단추. 빠르게 두 번 눌린 것은 한 번으로 쳐요
+  const sure = k => { if (arm === k) { if (Date.now() - armAt < 500) return false; arm = ""; return true; } arm = k; armAt = Date.now(); return false; };
+  async function give(to, n, w) {
+    const r = F.doc(F.collection(db, "mileGifts")), d = dayOf(Date.now());
+    await write(now => { const sum = (now.gv?.d === d ? now.gv.n : 0) + n; if (now.b < n || sum > C().giveMax) throw { code: "short" }; return { b: now.b - n, gv: { d, n: sum }, op: { k: "give", id: r.id } }; },
+      tx => tx.set(r, { u: uid, to, k: "m", n, w, g: 0, at: F.serverTimestamp() }));
+  }
+  async function answer(id, yes) {
+    const g = waiting().find(g => g.id === id), r = F.doc(db, "mileGifts", id), u = uid; if (!g || giving) return;
+    giving = id; draw();
+    try {
+      if (yes) await write(now => ({ b: now.b + g.n, op: { k: "got", id } }), tx => tx.update(r, { g: 1 })); else await track(F.updateDoc)(r, { g: 2 });
+      if (uid !== u) return; g.g = yes ? 1 : 2; say(yes ? `✓ 이음마일리지 ${num(g.n)}을 받았어요` : "✓ 거절했어요. 마일리지는 준 분에게 돌아가요", true);
+    } catch (e) { console.error(e); if (uid === u) say("저장하지 못했어요. 잠시 뒤 다시 해 주세요."); }
+    if (uid === u) { giving = null; draw(); changed(); }
   }
 
   // 내 글을 내가 지울 때: 받은 마일리지를 빼는 것과 지우는 것을 한 번에 저장해요. 뺀 만큼을 돌려줘요
@@ -192,11 +231,40 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       <section class="av-dress" data-s="dress"><div class="av-left"><div class="av-room"></div>
         <div class="av-nm"><label for="avName">이름</label><input id="avName" maxlength="8" autocomplete="off" placeholder="8자까지"><button type="button" class="av-pill" data-sign>이름판</button></div></div>
         <div><div class="av-tabs"></div><div class="av-pick"></div><div class="av-sw"></div><p class="hint av-tip" style="margin:0 0 10px"></p><div class="av-grid"></div></div></section>
-      <section data-s="earn"></section></div>
+      <section data-s="earn"><div class="av-gin"></div><details class="av-gift" hidden><summary>🎁 마일리지 선물하기</summary><form>
+        <label>받는 분<select name="to" required></select></label>
+        <label>얼마나<input name="n" type="number" inputmode="numeric" min="${GIVE_MIN}" step="1" value="100" required></label><div class="qk">${[50, 100, 200, 300].map(n => `<button type="button" class="av-pill" data-gn="${n}">${n}</button>`).join("")}</div>
+        <label>한마디<select name="w">${WORDS.map((x, i) => `<option value="${i}">${x}</option>`).join("")}</select></label>
+        <p class="hint" data-gh style="margin:0"></p><button class="pri">선물하기</button></form></details><div class="av-eb"></div></section></div>
       <div class="av-buy" hidden><div><p></p><button type="button" class="ghost" data-undo>벗기</button><button type="button" class="ghost" data-want>♡ 찜</button><button type="button" class="pri" data-pay></button></div></div>`;
     $("#avName").value = mine().name;
     $("#avName").oninput = e => { mine().name = [...e.target.value].slice(0, 8).join(""); draw(); save(); };
+    const gf = $(".av-gift form"); gf.to.innerHTML = `<option value="">받는 분을 골라 주세요</option>` + (members?.() || []).map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join("");
+    gf.oninput = () => { arm = ""; drawGift(); };
+    gf.onsubmit = async e => {
+      e.preventDefault(); const to = gf.to.value, n = Number(gf.n.value), u = uid; if (!to || giving || n > canGive() || !Number.isInteger(n)) return;
+      if (!sure("give")) return drawGift();
+      giving = "give"; drawGift();
+      try { await give(to, n, Number(gf.w.value)); if (uid !== u) return; say(`✓ ${nm(to)} 님에게 이음마일리지 ${num(n)}을 선물했어요`, true); gf.to.value = ""; $(".av-gift").open = false; }
+      catch (er) { console.warn("give", er); if (uid === u) say(er.code === "permission-denied" ? "이분에게는 지금 선물할 수 없어요. 마일리지는 그대로예요." : "선물하지 못했어요. 마일리지는 그대로예요. 잠시 뒤 다시 해 주세요."); }
+      if (uid === u) { giving = null; draw(); changed(); }
+    };
     if (!dlg.open) dlg.showModal(); draw(); dlg.scrollTop = 0;
+  }
+  function drawGift() {
+    const box = $(".av-gift"), f = $(".av-gift form"), c = C(); box.hidden = !gin || !gout || !c.giveMax; if (!gin) return;
+    const max = canGive(), n = Number(f.n.value), over = n > max, b = f.querySelector(".pri"); f.n.max = Math.max(GIVE_MIN, max);
+    f.querySelectorAll("[data-gn]").forEach(x => { x.setAttribute("aria-pressed", +x.dataset.gn === n); x.disabled = +x.dataset.gn > max; });
+    $("[data-gh]").textContent = `${max < GIVE_MIN ? (M.b < GIVE_MIN ? "선물할 마일리지가 모자라요." : "오늘은 더 선물할 수 없어요. 내일 다시 해 주세요.") : `지금 ${num(max)}까지 선물할 수 있어요.`} 선물은 하루에 모두 합쳐 ${num(c.giveMax)}까지예요. 받는 분이 거절하거나 7일 안에 받지 않으면 돌아와요.`;
+    b.disabled = !!giving || max < GIVE_MIN || over; b.textContent = giving === "give" ? "선물하는 중…" : arm === "give" ? `${nm(f.to.value)} 님에게 ${num(n)}, 한 번 더 눌러요` : "선물하기";
+    const day = t => { const d = kst(t); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
+    $(".av-gin").innerHTML = waiting().map(g => `<div class="av-got"><p><b>🎁 ${esc(nm(g.u))} 님이 마일리지 ${num(g.n)}을 선물했어요</b></p><p>“${WORDS[g.w] || "선물이에요"}”</p><small>${day(g.at + WEEK)}까지 받을 수 있어요</small><div class="row"><button type="button" class="ghost" data-gno="${esc(g.id)}" ${giving ? "disabled" : ""}>${arm === "no" + g.id ? "정말 거절할까요?" : "거절"}</button><button type="button" class="pri" data-gok="${esc(g.id)}" ${giving ? "disabled" : ""}>수락</button></div></div>`).join("");
+  }
+  // 선물 기록: 준 것과 받은 것을 새것부터
+  function giftRows() {
+    const day = t => { const d = kst(t); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; }, w = g => WORDS[g.w] ? ` “${WORDS[g.w]}”` : "";
+    return [...(gin || []).filter(g => g.g === 1).map(g => ({ at: g.at, t: g.k === "a" ? `운영자가 준 마일리지<small>${day(g.at)} · ${esc(g.x)}</small>` : `${esc(nm(g.u))} 님에게 받음<small>${day(g.at)}${w(g)}</small>`, v: g.n })),
+      ...(gout || []).map(g => ({ at: g.at, t: `${esc(nm(g.to))} 님에게 선물<small>${day(g.at)} · ${g.g === 1 ? "받았어요" : g.g === 0 && Date.now() < g.at + WEEK ? "기다리는 중이에요" : "돌아왔어요"}</small>`, v: g.g === 1 || g.g === 0 ? -g.n : 0 }))].sort((a, b) => b.at - a.at);
   }
   const press = b => `aria-pressed="${!!b}"`;
   function draw() {
@@ -205,7 +273,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     pt.innerHTML = `<small>이음마일리지</small>${num(M.b)}`; pt.classList.toggle("minus", M.b < 0);
     dlg.querySelectorAll(".av-nav [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
     dlg.querySelectorAll("[data-s]").forEach(s => s.hidden = s.dataset.s !== view);
-    view === "dress" ? drawDress(o) : drawEarn();
+    view === "dress" ? drawDress(o) : (drawGift(), drawEarn());
     const t = Object.entries(tryOn), sum = t.reduce((a, [k, i]) => a + price(k, i), 0), lack = sum - M.b;
     $(".av-buy").hidden = !t.length || view !== "dress";
     $(".av-buy p").innerHTML = `${t.length > 2 ? `${item(...t[0]).n} 등 ${t.length}가지` : t.map(([k, i]) => item(k, i).n).join(", ")}<br><b>${num(sum)}</b>${lack > 0 ? ` (${num(lack)} 모자라요)` : ""}`;
@@ -308,8 +376,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       if (g) rows.push([`${w} · 게임한 날 ${g}일`, ""]);
     }
     const spent = M.own.map(x => { const [k, i, p] = x.split(":"); return [`산 물건 · ${CAT[k]?.[1][i]?.n || "없어진 물건"}`, -p]; }).reverse();
-    const li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
-    $("[data-s=earn]").innerHTML = `${wishCard(true)}<div class="av-earn">
+    Object.entries(M.y || {}).forEach(([y, v]) => rows.unshift([`${y}년 생일 선물`, v]));
+    const gifts = giftRows(), li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
+    $(".av-eb").innerHTML = `${wishCard(true)}<div class="av-earn">
       ${card("수다에 글 쓰기", c.talk, c.talkMax, "개", count("t", dayOf(Date.now())), `${esc(mn("l"))}에 ${TALK_MIN}자 이상 쓴 글이 하루에 ${c.talkMax}개까지 쌓여요.`, "글 쓰러 가기", "talk", "오늘")}
       ${card("수다에 댓글 달기", c.reply, c.replyMax, "개", count("q", dayOf(Date.now())), `다른 회원의 글에 ${REPLY_MIN}자 이상 단 댓글이 하루에 ${c.replyMax}개까지 쌓여요.`, "댓글 달러 가기", "talk", "오늘")}
       ${card("악보 올리기", c.sheet, c.sheetMax, "개", count("f", dayOf(Date.now())), `${esc(mn("libBtn"))}이나 2부 곡 카드에 올린 악보가 하루에 ${c.sheetMax}개까지 쌓여요.`, "악보 올리러 가기", "sheet", "오늘")}
@@ -319,8 +388,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       ${!reviews ? "" : card("후기 쓰기", c.review, c.reviewMax, "번", count("r", m), `한 달에 ${c.reviewMax}번, ${REVIEW_MIN}자 이상 쓴 후기에 쌓여요.`, "후기 쓰러 가기", "review")}
       ${card("게임하기", c.game, c.gameMax, "일", count("g", m), `아무 게임이나 하루에 한 번, 한 달에 ${c.gameMax}일까지 쌓여요.`, done ? "오늘은 받았어요. 그래도 한판?" : esc(mn("g")) + " 가기", "game")}
       ${!reviews ? "" : card("댓글 달기", c.comment, c.commentMax, "개", count("c", dayOf(Date.now())), `다른 회원의 후기에 단 댓글이 하루에 ${c.commentMax}개까지 쌓여요.`, "댓글 달러 가기", "review", "오늘")}
-      ${!reviews ? "" : card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}</div>
-      <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${esc(mn("l"))}에 한마디 남겨 보세요!</span></li>`}</ul></div>
+      ${!reviews ? "" : card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}
+      ${gin && c.birth ? `<div><strong>생일</strong><em>+${num(c.birth)}</em><p>생일에 이음을 열면 저절로 받아요. 그날 못 열었으면 7일 안에 열어도 돼요. 생일은 내 프로필 수정에서 적고, 7일 전까지는 적어 두어야 해요.</p></div>` : ""}</div>
+      <div class="av-two"><div>${gifts.length ? `<h3>선물 기록</h3><ul class="av-list">${gifts.map(g => li([g.t, g.v])).join("")}</ul>` : ""}<h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${esc(mn("l"))}에 한마디 남겨 보세요!</span></li>`}</ul></div>
       <div><h3>지우면 이렇게 돼요</h3><ul class="av-list av-rule">
         <li><b>내가 올린 곡이나 악보, 시, 글, 댓글을 지우거나 악기 신청을 취소하${reviews ? "거나 반응을 빼" : ""}면</b>받은 마일리지가 다시 사라져요.</li>
         <li><b>운영자가 내 수다 글이나 댓글, 시를 지워도</b>받은 마일리지가 사라져요.</li>
@@ -350,6 +420,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if ("x" in d) return dlg.close();
     if (d.goTo) { dlg.close(); return go(d.goTo); }
     if ("pay" in d) return pay();
+    if (d.gok) return answer(d.gok, true);
+    if (d.gno) { if (sure("no" + d.gno)) return answer(d.gno, false); drawGift(); return $(`[data-gno="${d.gno}"]`)?.focus(); }
+    if (d.gn) { $(".av-gift form").n.value = d.gn; arm = ""; return drawGift(); }
     if (d.v) { view = d.v; dlg.scrollTop = 0; }
     else if (d.tab) { tab = d.tab; if (matchMedia("(max-width:859px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" }); }
     else if ("want" in d) { const t = Object.entries(tryOn)[0]; setWish(wish?.[0] === t[0] && wish[1] === t[1] ? null : t); }
@@ -380,13 +453,16 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   watchFaces(u => looks[u], nm, wearSame); // 얼굴을 누르면 크게 보기
   return {
     start, stop, open, drop, reacted, unreact,
+    // 종에 보여 줄 것: 받을지 기다리는 선물과, 지난 7일 동안 운영자가 준 것 [{ id, t 글, at }]
+    alerts: () => !M ? [] : [...waiting().map(g => ({ id: g.id, at: g.at, t: `🎁 ${nm(g.u)} 님이 마일리지 ${num(g.n)}을 선물했어요. 받을지 골라 주세요` })), ...(gin || []).filter(g => g.k === "a" && g.g === 1 && Date.now() < g.at + WEEK).map(g => ({ id: g.id, at: g.at, t: `🎁 운영자가 마일리지 ${num(g.n)}을 주었어요: ${g.x}` }))].sort((a, b) => b.at - a.at),
+    giftsOn: () => !!gin,
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
     paid: (c, id, r) => !!find(F1(c), keyOf(c, id, r)), paidReact: id => !!M?.e[id],
     face: (u, size, plain) => looks[u] ? whoFace(faceImg(looks[u], size), u, nm(u), plain || u === uid) : "", // plain: 단추 안에 넣는 얼굴
-    // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), talks [{id, at, x}] 수다 글, replies [{id, r, at, x}] 다른 회원의 수다 글 r 에 단 댓글, talkOn 수다를 읽었는지, sheets [{id, r, at}] 곡 r 아래에 올린 악보, sheetOn 악보 목록을 읽었는지, poems [{id, at, x}] 자작시, poemOn 시를 읽었는지, joins [{id, r, at}] 다른 회원의 곡 r 에 악기를 신청한 기록, names {id: 제목}
+    // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), talks [{id, at, x}] 수다 글, replies [{id, r, at, x}] 다른 회원의 수다 글 r 에 단 댓글, talkOn 수다를 읽었는지, sheets [{id, r, at}] 곡 r 아래에 올린 악보, sheetOn 악보 목록을 읽었는지, poems [{id, at, x}] 자작시, poemOn 시를 읽었는지, joins [{id, r, at}] 다른 회원의 곡 r 에 악기를 신청한 기록, birth 지난 7일 안의 내 생일 {y, d, at}, names {id: 제목}
     posts(p) {
       posts = p; const has = new Set([...p.songs.map(s => s.c + ":" + s.id), ...p.reviews.map(r => r.id), ...p.comments.map(x => x.id), ...p.talks.map(x => x.id), ...p.replies.map(x => x.r + ":" + x.id), ...[...p.sheets, ...p.joins].map(x => x.r + ":" + x.id), ...p.poems.map(x => x.id)]);
-      for (const k of [...gone, ...bad]) if (!has.has(k) && k !== "gift" && k !== "game") { gone.delete(k); bad.delete(k); } // 목록에서 사라졌으면 되살아났을 때 다시 받아요
+      for (const k of [...gone, ...bad]) if (!has.has(k) && k !== "gift" && k !== "game" && k !== "birth" && k[0] !== "@") { gone.delete(k); bad.delete(k); } // 목록에서 사라졌으면 되살아났을 때 다시 받아요
       sync(); lookGone(""); lookGone("f"); lookGone("w");
     }
   };
