@@ -455,7 +455,7 @@ const duel = IeumMatch({
   net, game: 'pair', title: '악기 짝 맞추기', home, max: 2, idle: 60, moved, make: makeDuel, ask: askDuel, unit: '게임', doing: '하는 중',
   show: html => { if (mode === 'online') mode = 'duel'; show('duel', html); }, sec: () => 1500, halt() { clearTimeout(timer); if (mode === 'online') mode = 'duel'; o = null; },
   about: '둘이서 같은 카드를 각자 휴대폰으로 번갈아 뒤집어요. 짝을 찾으면 한 번 더 해요.', small: '각자 휴대폰으로 번갈아 뒤집어요',
-  room: room => `<div class="two">${[3, 5].map(n => `<button class="${games(room) === n ? 'go' : 'sub'}" style="min-height:56px" aria-pressed="${games(room) === n}" data-set="${n}">${n}게임</button>`).join('')}</div>`,
+  room: (room, host) => !host ? `<p>방장이 고른 대로 <b>${games(room)}게임</b>을 해요.</p>` : `<div class="two">${[3, 5].map(n => `<button class="${games(room) === n ? 'go' : 'sub'}" style="min-height:56px" aria-pressed="${games(room) === n}" data-set="${n}">${n}게임</button>`).join('')}</div>`,
   after: (room, got) => `<div class="sum">${Object.entries(got).map(([i, p]) => `<p><span>${+i + 1}게임 (내가 찾은 짝 ${pairsOf(p)}개)</span><b>${p >= 100 ? '이겼어요' : p >= 50 ? '비겼어요' : '졌어요'}</b></p>`).join('')}</div>`
 });
 
