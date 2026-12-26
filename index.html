@@ -639,7 +639,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <!-- 화면 모양 고르기. 태블릿에서만 보여요 -->
   <div id="view" role="group" aria-label="화면 모양" hidden><button type="button" data-view="ph">모바일 화면</button><button type="button" data-view="pc">PC 화면</button></div>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양. 나에게만 보여요"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
 <dialog id="bellDlg" aria-labelledby="bellT"><div class="dl"><h2 id="bellT">알림</h2><div id="bellL"></div><div class="row"><button type="button" class="ghost" id="bellPush" hidden>휴대폰 알림 켜기</button><button type="button" class="pri" data-close>닫기</button></div></div></dialog>
@@ -991,7 +991,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.232 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.233 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1134,7 +1134,7 @@ async function start() {
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
-    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
+    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0; usageText = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false; scrollTo(0, 0); // 안내가 맨 위에 있어요
   }
@@ -1238,8 +1238,8 @@ async function start() {
 
   function enter(u) {
     me = u; joinedNow = false; gotNames = aboutShown = false; aboutAcc = null;
-    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
-    $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
+    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
+    $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
     let sure = false; // 서버에서 확인한 내 이름을 본 적이 있는지
@@ -1304,7 +1304,7 @@ async function start() {
     $("ver").hidden = $("admBtn").hidden = !a; $("meBtn2").hidden = !a || !menu; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
     if (a) { watchOps(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
-    drawReports(); render(); visit(); showDrive();
+    drawReports(); render(); visit(); drawUsage(); showDrive();
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
@@ -2413,9 +2413,11 @@ async function start() {
     } catch (e) { console.warn("drive usage", e); }
     if (me === u && owner) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
   }
+  // 용량 두 줄은 이음을 처음 만든 운영자(owner)에게만 보여요. 계산은 사진·악보를 막는 기준(usedMB)과 정리에 쓰이니 누구에게서나 돌아요
+  var usageText = "";
+  function drawUsage() { $("usage").hidden = !me || !owner; $("usageT").textContent = me && owner ? usageText || "저장 공간 계산 중…" : ""; }
   async function showUsage() {
     if (!me) return;
-    $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
     const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
@@ -2428,7 +2430,7 @@ async function start() {
     if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
     if (ar.status === "fulfilled") b += ar.value || 0; else { full = false; console.warn("usage album", ar.reason); }
     const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
-    $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
+    usageText = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; drawUsage();
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
