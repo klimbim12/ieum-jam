@@ -28,8 +28,8 @@ export function count(l, base, k = "y") {
   return { all: heads(go, k), extra: heads(go, k) - go.length, rows, twice: go.filter(a => a.t.length > 1).length, no: l.filter(a => a[k] === "n"), may: l.filter(a => a[k] === "m") };
 }
 
-// note(u, 글): 쪽지 보내기, attach(id, 글): 공지 내용 끝에 붙이기. names(): 회원 이름들, myTeams(): 내 팀들, teamsOf(u): 회원의 팀들(운영자만 알 수 있어요), teams(): 고를 수 있는 팀, base: 늘 있는 팀, omDay(): 다가오는 오픈마이크 날, seen(id): 회원에게 보이는 공지인지, edit(id): 공지 고치기 열기, changed(): 새로 읽었을 때
-export function createSurvey({ F, db, esc, track, say, nm, note, attach, names, needName, isAdmin, myTeams, teamsOf, teams, base, omDay, seen, edit, changed }) {
+// note(u, 글): 쪽지 보내기, attach(id, 글): 공지 내용 끝에 붙이기, look(id, 글): 붙인 뒤의 공지 모습, linked(글): 링크를 누를 수 있게. names(): 회원 이름들, myTeams(): 내 팀들, teamsOf(u): 회원의 팀들(운영자만 알 수 있어요), teams(): 고를 수 있는 팀, base: 늘 있는 팀, omDay(): 다가오는 오픈마이크 날, seen(id): 회원에게 보이는 공지인지, edit(id): 공지 고치기 열기, changed(): 새로 읽었을 때
+export function createSurvey({ F, db, esc, track, say, nm, note, attach, look, linked, names, needName, isAdmin, myTeams, teamsOf, teams, base, omDay, seen, edit, changed }) {
   const { doc, collection, query, orderBy, limit, onSnapshot, serverTimestamp, Timestamp } = F, ALL = collection(db, "surveys");
   const save1 = track(F.setDoc), commit = track(b => b.commit()), upd = track(F.updateDoc);
   let tab = "g", me = null, un = null, list = null, cur = null, who = null, form = null, armed = false, busy = false, timer = 0; // tab: 창에서 보는 결과(g 공연, y 뒤풀이), list: 조사들(null 이면 못 읽음), cur: 창에서 보는 조사, who: 답을 적는 회원(나 또는 운영자가 대신 적어 줄 분), form: 적고 있는 답
@@ -38,8 +38,9 @@ export function createSurvey({ F, db, esc, track, say, nm, note, attach, names, 
   const box = document.createElement("div"); document.body.append(box);
   box.innerHTML = `<dialog class="svd" aria-labelledby="svT"><div class="dl"></div></dialog>
     <dialog class="svd" aria-labelledby="svAT"><form class="dl"></form></dialog>
-    <dialog class="svd" aria-labelledby="svMT"><form class="dl"></form></dialog>`;
-  const [vDlg, aDlg, mDlg] = box.querySelectorAll("dialog"), view = vDlg.querySelector(".dl"), af = aDlg.querySelector("form"), mf = mDlg.querySelector("form"), $ = i => document.getElementById(i);
+    <dialog class="svd" aria-labelledby="svMT"><form class="dl"></form></dialog>
+    <dialog class="svd" aria-labelledby="svPT"><div class="dl"></div></dialog>`;
+  const [vDlg, aDlg, mDlg, pDlg] = box.querySelectorAll("dialog"), pv = pDlg.querySelector(".dl"), view = vDlg.querySelector(".dl"), af = aDlg.querySelector("form"), mf = mDlg.querySelector("form"), $ = i => document.getElementById(i);
   const ms = t => t?.toMillis?.() ?? Date.now(), fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const open = s => !!s && !s.off && Date.now() < ms(s.c), byId = id => list?.find(s => s.id === id);
   // 내보낸 분이나 탈퇴한 분의 답은 이름이 없으니 세지 않아요
@@ -79,7 +80,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, attach, names, 
     stop(); me = uid;
     un = onSnapshot(query(ALL, orderBy("at", "desc"), limit(24)), s => { list = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); if (vDlg.open && !canSee(byId(cur))) vDlg.close(); list.filter(open).forEach(s => hear(s.id)); draw(); changed(); }, e => { if (e.code !== "permission-denied") console.warn(e); un = null; list = null; draw(); changed(); });
   }
-  function stop() { un?.(); subs.forEach(f => f.off()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = null; sending = null; kept.clear(); [vDlg, aDlg, mDlg].forEach(d => d.open && d.close()); }
+  function stop() { un?.(); subs.forEach(f => f.off()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = null; sending = null; kept.clear(); [vDlg, aDlg, mDlg, pDlg].forEach(d => d.open && d.close()); }
 
   // ----- 답 저장 -----
   const told = a => Object.keys(EV).filter(k => a[k]).map(k => `${EV[k]} "${SAY[a[k]]}"`).join(", ");
@@ -211,6 +212,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, attach, names, 
       <label class="svc"><input type="checkbox" name="all"> <span></span></label>
       <label class="svc" data-n><input type="checkbox" name="acct"> <span>계좌번호도 넣기 (회원 모두가 보게 돼요)</span></label>
       <p class="svw" role="status"></p>
+      <button type="button" class="ghost" data-p>👀 미리 보기</button>
       <button type="button" class="ghost" data-t>테스트 보내기 (나에게만)</button>
       <div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri"></button></div>`;
     for (const [k, v] of Object.entries(kept.get(id)?.v || {})) mf.elements[k].value = v;
@@ -222,15 +224,29 @@ export function createSurvey({ F, db, esc, track, say, nm, note, attach, names, 
     mf.querySelector(".svm").previousElementSibling.lastElementChild.textContent = mine ? "직접 고친 글이에요. 위 칸을 바꿔도 이 글은 그대로예요" : "예시예요. 마음대로 고쳐도 돼요"; mf.querySelector("[data-r]").hidden = !mine || !!sending; mf.querySelector(".svc").hidden = !had; mf.querySelector("[data-n]").hidden = !pin || mine || !val("b"); mf.querySelector("[data-t]").hidden = pin; mf.querySelector(".svc span").textContent = `이미 받은 ${had}명에게도 다시 보내기`;
     const why = no.length && !mine ? `${what} ${no.join("과 ")}${no[1] || no[0] === "장소" ? "가" : "이"} 비어 있어요. ${to === "g" ? "위 칸에 적어 주세요." : `"고치기"에서 적거나 위의 글에 직접 적어 주세요.`}` : !t ? "보낼 글을 적어 주세요." : t.length > 500 ? "글이 500자를 넘어요. 조금 줄여 주세요." : pin ? "" : !l.length ? (had ? `${whom}은 모두 받았어요.` : `${whom}이 아직 없어요.`) : "";
     if (!sending) mf.querySelector("[role=status]").textContent = why || (pin ? "이 공지의 내용 끝에 붙어요. 회원 모두가 볼 수 있어요. 다시 붙이면 앞서 붙인 안내와 바뀌어요." : `받는 분 ${l.length}명: ${l.map(nm).join(", ")}${l.length > 1 ? `. 한 분씩 보내서 ${l.length * 4 < 60 ? l.length * 4 + "초" : Math.ceil(l.length / 15) + "분"}쯤 걸려요.` : ""}`);
-    const b = mf.querySelector(".pri"); b.textContent = sending ? (pin ? "붙이는 중…" : "보내는 중…") : pin ? "공지에 붙이기" : `${l.length}명에게 보내기`; b.disabled = !!sending || !!why; mf.querySelector("[data-t]").disabled = !!sending || !t; mf.querySelector("[data-x]").textContent = sending ? "멈추기" : "취소"; for (const i of ["t", "h", "l", "f", "b", "x", "all", "acct"]) mf.elements[i].disabled = !!sending;
+    const b = mf.querySelector(".pri"); b.textContent = sending ? (pin ? "붙이는 중…" : "보내는 중…") : pin ? "공지에 붙이기" : `${l.length}명에게 보내기`; b.disabled = !!sending || !!why; mf.querySelector("[data-t]").disabled = mf.querySelector("[data-p]").disabled = !!sending || !t; mf.querySelector("[data-x]").textContent = sending ? "멈추기" : "취소"; for (const i of ["t", "h", "l", "f", "b", "x", "all", "acct"]) mf.elements[i].disabled = !!sending;
   }
   const keep = () => kept.set(sid, { v: Object.fromEntries(["t", "h", "l", "f", "b"].map(k => [k, mf.elements[k].value])), own: { ...own } });
   mf.addEventListener("input", e => { if (e.target.name === "x") own[to] = e.target.value; keep(); paintSure(); }); mf.addEventListener("change", paintSure);
-  mf.addEventListener("click", e => { const k = e.target.closest("[data-to]")?.dataset.to; if (k) { to = k; mf.elements.all.checked = false; return paintSure(); } if (e.target.closest("[data-r]")) { delete own[to]; keep(); return paintSure(); } if (e.target.closest("[data-t]")) return tryOut(); if (!e.target.closest("[data-x]")) return; if (sending) sending.stop = true; else mDlg.close(); });
+  mf.addEventListener("click", e => { const k = e.target.closest("[data-to]")?.dataset.to; if (k) { to = k; mf.elements.all.checked = false; return paintSure(); } if (e.target.closest("[data-r]")) { delete own[to]; keep(); return paintSure(); } if (e.target.closest("[data-p]")) return peek(true); if (e.target.closest("[data-t]")) return tryOut(); if (!e.target.closest("[data-x]")) return; if (sending) sending.stop = true; else mDlg.close(); });
   mDlg.addEventListener("cancel", e => { if (sending) { e.preventDefault(); sending.stop = true; } });
   mf.addEventListener("paste", e => {
     const n = e.target.name; if (n !== "h" && n !== "l") return; const p = split(e.clipboardData?.getData("text") || ""); if (!p) return; e.preventDefault();
     if (p.url.length > 200) return say(LONG); mf.elements.l.value = p.url; if (p.w || p.ad) mf.elements.h.value = (p.w || p.ad).slice(0, 60); keep(); paintSure();
+  });
+  // 미리 보기: 보내거나 붙이기 전에 받는 분의 쪽지함이나 공지에서 보일 모습. 저장하지 않아요
+  function peek(first) {
+    const s = byId(sid), pin = to === "n", x = val("x"), b = mf.querySelector(".pri"), why = b.disabled && mf.querySelector("[role=status]").textContent; if (!s) return;
+    const tabs = pin ? "" : `<div class="svb svx" role="group" aria-label="누가 받는 쪽지일까요?">${["y", "g"].map(k => `<button type="button" data-to="${k}" aria-pressed="${k === to}">${mf.querySelector(`[data-to=${k}]`).textContent}</button>`).join("")}</div>`;
+    pv.innerHTML = `<h2 id="svPT" tabindex="-1">👀 ${pin ? "공지에 붙인 모습" : "확정 쪽지 미리 보기"}</h2><p class="svw">${pin ? "아직 붙이지 않았어요. 붙이면 회원 모두에게 이렇게 보여요." : "아직 보내지 않았어요. 받는 분의 쪽지함에 이렇게 보여요."}</p>${tabs}
+      <div data-look>${!x ? `<p class="hint">보낼 글이 비어 있어요.</p>` : pin ? look(sid, x) : `<article class="nt new"><div class="who"><b>${esc(nm(me))}</b> · 방금 · <b style="color:var(--acc);font-size:14px">새 쪽지</b></div><p>${linked(x)}</p></article>`}</div>
+      ${pin ? `<p class="hint">이 아래에는 조사 칸이 그대로 이어져요.</p>` : ""}${why ? `<p class="svw" role="status">${esc(why)}</p>` : ""}
+      <div class="row"><button type="button" class="ghost" data-x>더 고치기</button><button type="button" class="pri" data-go${b.disabled ? " disabled" : ""}>${pin ? "이대로 붙이기" : `이대로 ${goers().length}명에게 보내기`}</button></div>`;
+    if (first) { pDlg.showModal(); pDlg.scrollTop = 0; pv.querySelector("h2").focus({ preventScroll: true }); }
+  }
+  pv.addEventListener("click", e => {
+    const k = e.target.closest("[data-to]")?.dataset.to; if (k) { mf.querySelector(`[data-to=${k}]`).click(); peek(); return pv.querySelector(`[data-to=${k}]`).focus(); }
+    if (e.target.closest("[data-x]")) pDlg.close(); else if (e.target.closest("[data-go]")) { pDlg.close(); mf.requestSubmit(); mf.querySelector(".pri").scrollIntoView({ block: "nearest" }); }
   });
   const store = id => upd(doc(db, "surveys", id), { h: hall() }).then(() => F.setDoc(doc(db, "surveys", id, "z", "sent"), { u: sent.y, g: sent.g, t: val("t"), f: val("f"), b: val("b") }, { merge: true })); // 다음에 다시 채워 줄 것
   async function pinUp() {

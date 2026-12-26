@@ -1536,14 +1536,17 @@ async function start() {
     const now = rx?.[me.uid] || [], next = now.includes(k) ? now.filter(x => x !== k) : [...now, k];
     updateDoc(ref, { ["rx." + me.uid]: next.length ? next : deleteField() }).catch(ntFail);
   }
+  // 게시판 글의 머리와 내용. 공지 미리 보기(drawTry)도 같은 것을 써요. sv: 붙인 뒤풀이 조사
+  const nbHead = (n, o, info) => `<button type="button" class="nbh" data-o="${esc(n.id)}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`;
+  const nbBody = (n, sv) => `${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${esc(n.id)}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${sv}${n.b || n.l || n.t || sv ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}`;
   function drawBoard() {
     if (part !== "n" || $("nb").hidden) return;
     $("nbNew").hidden = !admin;
     setHtml($("nbL"), board().map(n => {
       const o = nbOpen.has(n.id), st = noticeAt(n), id = esc(n.id);
       const info = [kText(n.at || Date.now()), admin && (st === "soon" ? `예약: ${kText(n.s)}부터 배너` : st === "on" ? `배너 ${n.e ? kText(n.e - 1) + "까지" : "내릴 때까지"}` : "게시판에만"), !o && nbInfo(n)].filter(Boolean).join(" · ");
-      return `<article class="rvc" data-id="${id}"><button type="button" class="nbh" data-o="${id}" aria-expanded="${o}"><b>${pinned(n) ? "📌 " : ""}${esc(n.x)}</b><small>${info}</small></button>`
-        + (o ? `<div class="nbb">${n.t ? `<img${bigOk.has(blobOf(n.t)) ? "" : ` data-p="${id}"`} src="${bigOk.get(blobOf(n.t)) || blobOf(n.t)}" alt="공지에 붙인 사진">` : ""}${n.b ? `<p>${linked(n.b)}</p>` : ""}${n.l ? `<a class="pri nbl" href="${esc(n.l)}" target="_blank" rel="noopener">${esc(n.n || "바로가기")} →</a>` : ""}${n.id && survey?.html(n.id) || ""}${n.b || n.l || n.t || survey?.html(n.id) ? "" : '<p class="hint">제목이 전부인 공지예요.</p>'}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id), nMore)}` : ""}</div>` : "")
+      return `<article class="rvc" data-id="${id}">${nbHead(n, o, info)}`
+        + (o ? `<div class="nbb">${nbBody(n, n.id && survey?.html(n.id) || "")}${nComs && n.id ? `<div class="act nbr">${pillsHtml(id, nReacts(n), true, nbPick === n.id)}</div>${nbPick === n.id ? pickHtml(id, n.rx[me.uid]) : ""}${comHtml(n, nComsOf(n.id), nMore)}` : ""}</div>` : "")
         + (admin ? `<div class="act"><button type="button" data-a="edit" data-id="${id}">고치기</button>${st === "over" ? "" : `<button type="button" data-a="off" data-id="${id}">배너 내리기</button>`}<button type="button" data-a="del" data-id="${id}" class="gap">${nbArmed === n.id ? "정말 지울까요?" : "지우기"}</button></div>` : "") + "</article>";
     }).join("") || '<p class="empty">아직 공지가 없어요.</p>');
     $("nbL").querySelectorAll("img[data-p]").forEach(bigPic);
@@ -3108,9 +3111,12 @@ async function start() {
   // ===== 뒤풀이 조사 (survey.js) =====
   // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 팀은 운영자만 읽을 수 있어요
   const teamList = m => (m || "").split(", ").filter(x => x && x !== "없음");
+  // 공지 내용 끝에 확정 안내를 붙인 모습. 이미 붙어 있으면 바꿔요
+  const nbAdd = (id, x) => { const n = allNotices().find(k => k.id === id), at = /📌 확정 안내\n[\s\S]*?\n―――/, put = "📌 확정 안내\n" + x + "\n―――"; if (!n) throw new Error("없는 공지"); return { ...n, b: at.test(n.b || "") ? n.b.replace(at, () => put) : [n.b, put].filter(Boolean).join("\n\n") }; };
   var svT, survey = SV && SV.createSurvey({ F, db, esc, track, say: alertBox, nm, note: (u, x) => postNote(u, x),
     // 확정 안내를 공지 내용 끝에 붙여요. 다시 붙이면 앞서 붙인 것과 바꿔요
-    attach: (id, x) => { const n = allNotices().find(k => k.id === id), old = n?.b || "", at = /📌 확정 안내\n[\s\S]*?\n―――/, put = "📌 확정 안내\n" + x + "\n―――", b = at.test(old) ? old.replace(at, () => put) : [old, put].filter(Boolean).join("\n\n"); if (!n) throw new Error("없는 공지"); if (b.length > 3000) throw { long: true }; return track(F.updateDoc)(doc(db, "notices", id), { b, by: me.uid }); }, names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
+    attach: (id, x) => { const n = nbAdd(id, x); if (n.b.length > 3000) throw { long: true }; return track(F.updateDoc)(doc(db, "notices", id), { b: n.b, by: me.uid }); },
+    look: (id, x) => { const n = nbAdd(id, x); return `<article class="rvc" style="padding:0;overflow:hidden;margin:0">${nbHead(n, true, kText(n.at || Date.now()))}<div class="nbb">${nbBody(n, "")}</div></article>`; }, linked, names: () => names, needName, isAdmin: () => admin, base: TEAMS, teams: () => [...new Set([...TEAMS, ...stage.filter(x => x.m >= defMonth()).map(x => x.team)])],
     myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), seen: id => allNotices().some(n => n.id === id && noticeAt(n) !== "soon"), edit: id => { const n = allNotices().find(x => x.id === id); if (n) writeNt(n); },
     omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
     changed: () => { clearTimeout(svT); svT = setTimeout(() => { if (me) { drawNotice(); render(); } }, 50); } });
