@@ -28,8 +28,8 @@ export function count(l, base, k = "y") {
   return { all: heads(go, k), extra: heads(go, k) - go.length, rows, twice: go.filter(a => a.t.length > 1).length, no: l.filter(a => a[k] === "n"), may: l.filter(a => a[k] === "m") };
 }
 
-// note(u, 글): 쪽지 보내기. names(): 회원 이름들, myTeams(): 내 팀들, teamsOf(u): 회원의 팀들(운영자만 알 수 있어요), teams(): 고를 수 있는 팀, base: 늘 있는 팀, omDay(): 다가오는 오픈마이크 날, seen(id): 회원에게 보이는 공지인지, edit(id): 공지 고치기 열기, changed(): 새로 읽었을 때
-export function createSurvey({ F, db, esc, track, say, nm, note, names, needName, isAdmin, myTeams, teamsOf, teams, base, omDay, seen, edit, changed }) {
+// note(u, 글): 쪽지 보내기, attach(id, 글): 공지 내용 끝에 붙이기, look(id, 글): 붙인 뒤의 공지 모습, linked(글): 링크를 누를 수 있게. names(): 회원 이름들, myTeams(): 내 팀들, teamsOf(u): 회원의 팀들(운영자만 알 수 있어요), teams(): 고를 수 있는 팀, base: 늘 있는 팀, omDay(): 다가오는 오픈마이크 날, seen(id): 회원에게 보이는 공지인지, edit(id): 공지 고치기 열기, changed(): 새로 읽었을 때
+export function createSurvey({ F, db, esc, track, say, nm, note, attach, look, linked, names, needName, isAdmin, myTeams, teamsOf, teams, base, omDay, seen, edit, changed }) {
   const { doc, collection, query, orderBy, limit, onSnapshot, serverTimestamp, Timestamp } = F, ALL = collection(db, "surveys");
   const save1 = track(F.setDoc), commit = track(b => b.commit()), upd = track(F.updateDoc);
   let tab = "g", me = null, un = null, list = null, cur = null, who = null, form = null, armed = false, busy = false, timer = 0; // tab: 창에서 보는 결과(g 공연, y 뒤풀이), list: 조사들(null 이면 못 읽음), cur: 창에서 보는 조사, who: 답을 적는 회원(나 또는 운영자가 대신 적어 줄 분), form: 적고 있는 답
@@ -38,8 +38,9 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
   const box = document.createElement("div"); document.body.append(box);
   box.innerHTML = `<dialog class="svd" aria-labelledby="svT"><div class="dl"></div></dialog>
     <dialog class="svd" aria-labelledby="svAT"><form class="dl"></form></dialog>
-    <dialog class="svd" aria-labelledby="svMT"><form class="dl"></form></dialog>`;
-  const [vDlg, aDlg, mDlg] = box.querySelectorAll("dialog"), view = vDlg.querySelector(".dl"), af = aDlg.querySelector("form"), mf = mDlg.querySelector("form"), $ = i => document.getElementById(i);
+    <dialog class="svd" aria-labelledby="svMT"><form class="dl"></form></dialog>
+    <dialog class="svd" aria-labelledby="svPT"><div class="dl"></div></dialog>`;
+  const [vDlg, aDlg, mDlg, pDlg] = box.querySelectorAll("dialog"), pv = pDlg.querySelector(".dl"), view = vDlg.querySelector(".dl"), af = aDlg.querySelector("form"), mf = mDlg.querySelector("form"), $ = i => document.getElementById(i);
   const ms = t => t?.toMillis?.() ?? Date.now(), fail = e => { console.error(e); say("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
   const open = s => !!s && !s.off && Date.now() < ms(s.c), byId = id => id === TRY ? tried?.s : list?.find(s => s.id === id);
   // 내보낸 분이나 탈퇴한 분의 답은 이름이 없으니 세지 않아요
@@ -82,7 +83,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
     stop(); me = uid;
     un = onSnapshot(query(ALL, orderBy("at", "desc"), limit(24)), s => { list = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); if (vDlg.open && !canSee(byId(cur))) vDlg.close(); list.filter(open).forEach(s => hear(s.id)); draw(); changed(); }, e => { if (e.code !== "permission-denied") console.warn(e); un = null; list = null; draw(); changed(); });
   }
-  function stop() { un?.(); subs.forEach(f => f.off()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = tried = null; sending = null; kept.clear(); [vDlg, aDlg, mDlg].forEach(d => d.open && d.close()); }
+  function stop() { un?.(); subs.forEach(f => f.off()); subs.clear(); ans.clear(); clearTimeout(timer); un = me = list = cur = tried = null; sending = null; kept.clear(); [vDlg, aDlg, mDlg, pDlg].forEach(d => d.open && d.close()); }
 
   // ----- 답 저장 -----
   const told = a => Object.keys(EV).filter(k => a[k]).map(k => `${EV[k]} "${SAY[a[k]]}"`).join(", ");
@@ -107,7 +108,7 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
   function html(id) {
     const s = byId(id); if (!s) return ""; hear(id); if (!ans.has(id)) return '<div class="svi"><p class="svw">불러오는 중…</p></div>';
     const a = mineOf(id), n = k => count(got(id), [], k).all, op = open(s);
-    return `<div class="svi" data-svi="${esc(id)}"><p>🍻 <b>뒤풀이 ${esc(place(s))}</b><br><span class="svw">${op ? until(s) + " 답해 주세요" : "마감됐어요"}</span></p>${mapHtml(s)}${op ? pick3(a) + who3(s) : a ? `<p>내 답: <b>${told(a)}</b></p>` : ""}${op ? `<button type="button" class="ghost" data-v="mine">${mineT(a)}</button>` : ""}${canSee(s) ? `<button type="button" class="ghost" data-v="see">공연 <b>${n("g")}명</b> · 뒤풀이 <b>${n("y")}명</b> · 팀별로 보기</button>` : ""}</div>`;
+    return `<div class="svi" data-svi="${esc(id)}"><p>🍻 <b>뒤풀이 ${esc(place(s))}</b><br><span class="svw">${op ? until(s) + " 답해 주세요" : "마감됐어요"}</span></p>${mapHtml(s)}${op ? pick3(a) + who3(s) : (a ? `<p>내 답: <b>${told(a)}</b></p>` : "") + (s.d >= kday() && names()[s.by] ? `<p class="hint">마음이 바뀌면 운영자 ${esc(nm(s.by))} 님에게 쪽지로 알려 주세요.</p>` : "")}${op ? `<button type="button" class="ghost" data-v="mine">${mineT(a)}</button>` : ""}${canSee(s) ? `<button type="button" class="ghost" data-v="see">공연 <b>${n("g")}명</b> · 뒤풀이 <b>${n("y")}명</b> · 팀별로 보기</button>` : ""}</div>`;
   }
   function click(e) { const b = e.target.closest(".svi button"), id = b?.closest(".svi").dataset.svi; if (!id) return false; if (b.dataset.y) quick(id, b.dataset.e, b.dataset.y); else if (b.dataset.v === "mine") { cur = id; needName(() => write(me)); } else openView(id); return true; }
 
@@ -189,20 +190,22 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
 
   // ----- 확정 쪽지: 운영자가 누르면 "갈게요"라고 한 분들에게 보내요. 뒤풀이에 오는 분에게는 공연, 뒤풀이, 회비 안내를, 공연만 오는 분에게는 공연 안내만 -----
   // 쪽지는 3초에 하나, 하루 50개까지라(보안 규칙) 한 분씩 보내고, 받은 분은 z/sent 에 적어서 이어 보내거나 새로 답한 분에게만 보낼 수 있어요
-  let sending = null, sent = {}, sid = null, to = "y", own = {}, ask = false; const kept = new Map(); // ask: 마감 전이라 한 번 물어봤는지, to: "y" 뒤풀이에 오는 분 | "g" 공연만 오는 분, sent: { y, g } 받은 분들, own: { y?, g? } 직접 고친 글, kept: 창을 닫아도 남겨 두는 적던 것 { v: { h, l, t, f, b }, own }
+  let sending = null, sent = {}, sid = null, to = "y", own = {}, ask = false; const kept = new Map(); // ask: 마감 전이라 한 번 물어봤는지, to: "y" 뒤풀이에 오는 분 | "g" 공연만 오는 분 | "n" 공지에 붙이기, sent: { y, g } 받은 분들, own: { y?, g?, n? } 직접 고친 글, kept: 창을 닫아도 남겨 두는 적던 것 { v: { h, l, t, f, b }, own }
   const val = n => mf.elements[n].value.trim(), hall = () => [val("h"), val("l").replace(/^http:/, "https:")].filter(Boolean).join("\n");
   const sureText = s => {
     const { ad, url } = spot({ h: hall() }, "h"), when = [val("t"), ad].filter(Boolean).join(" · "), show = when || url ? ["🎤 공연" + (when && ": " + when), url && "지도: " + url] : [], pay = [val("f") && "💰 회비: " + val("f"), val("b") && "계좌: " + val("b")].filter(Boolean);
     return (to === "g" ? ["🎤 공연 안내예요", dayT(s.d), "", ...show] : ["🍻 뒤풀이가 정해졌어요", dayT(s.d), "", ...show, "", `🍻 뒤풀이: ${[s.s, s.w].filter(Boolean).join(" · ")}`, ...mapText(s), "", ...pay]).filter((x, i, l) => x || (i && l[i - 1])).join("\n").trim();
   };
-  const all = k => got(sid).filter(a => a.u !== me && (k === "y" ? a.y === "y" : a.g === "y" && a.y !== "y")).map(a => a.u), goers = () => sort(all(to).filter(u => mf.elements.all.checked || !sent[to].includes(u)));
+  // 공지는 회원 모두가 봐요. 그래서 뒤풀이 쪽지에서 계좌번호가 있는 줄은 빼고 시작하고, 넣을지는 운영자가 골라요
+  const forAll = s => { const x = own.y ?? sureText(s), b = val("b"); return mf.elements.acct.checked ? x : x.split("\n").filter(l => !(b && l.includes(b)) && !/^\s*계좌/.test(l) && !/\d[\d -]{8,}\d/.test(l.replace(/https?:\S+/g, ""))).join("\n").trim(); };
+  const all = k => got(sid).filter(a => a.u !== me && (k === "n" ? false : k === "y" ? a.y === "y" : a.g === "y" && a.y !== "y")).map(a => a.u), goers = () => sort(all(to).filter(u => mf.elements.all.checked || !sent[to]?.includes(u)));
   async function sure(s) {
     const id = s.id, read = i => F.getDoc(doc(db, "surveys", i, "z", "sent")).then(d => d.data()), was = [...list].sort((a, b) => ms(b.at) - ms(a.at)).find(x => x.h && x.id !== id); // 공연장, 회비, 계좌번호는 지난번에 적은 것으로 시작해요
     const d = await read(id), o = d && "f" in d ? d : was && await read(was.id) || {}; if (cur !== id || !vDlg.open || mDlg.open) return; sid = id; sent = { y: d?.u || [], g: d?.g || [] }; own = { ...kept.get(id)?.own };
     to = !all("y").some(u => !sent.y.includes(u)) && all("g").some(u => !sent.g.includes(u)) ? "g" : "y";
     const p = spot("h" in s ? s : was || {}, "h");
     mf.innerHTML = `<h2 id="svMT" tabindex="-1">✉️ 확정 쪽지 보내기</h2>
-      <section style="display:grid;gap:6px"><b style="font-size:15px">누구에게 보낼까요?</b><div class="svb svx" role="group" aria-label="받는 분"><button type="button" data-to="y"></button><button type="button" data-to="g"></button></div></section>
+      <section style="display:grid;gap:6px"><b style="font-size:15px">누구에게 보낼까요?</b><div class="svb svx" role="group" aria-label="받는 분"><button type="button" data-to="y"></button><button type="button" data-to="g"></button><button type="button" data-to="n" style="grid-column:1/-1">공지에 붙이기 (회원 모두)</button></div></section>
       <label class="svl"><span>공연 시각</span><input name="t" type="time" value="${esc(o.t || "")}"></label>
       <label class="svl"><span>공연장</span><input name="h" maxlength="60" autocomplete="off" placeholder="예: 이음 연습실" value="${esc(p.ad)}"></label>
       <label class="svl"><span>공연장 지도 링크 <small>안 적어도 돼요</small></span><input name="l" type="url" maxlength="200" pattern="https?://.+" title="https:// 로 시작하는 주소를 넣어 주세요" autocomplete="off" placeholder="지도 앱의 공유에서 복사해 붙여 넣기" value="${esc(p.url)}"></label>
@@ -211,28 +214,50 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
       <label class="svl"><span>보낼 글 <small></small></span><textarea name="x" class="svm" maxlength="500" rows="11" required></textarea></label>
       <button type="button" class="ghost" data-r hidden>예시 글로 되돌리기</button>
       <label class="svc"><input type="checkbox" name="all"> <span></span></label>
+      <label class="svc" data-n><input type="checkbox" name="acct"> <span>계좌번호도 넣기 (회원 모두가 보게 돼요)</span></label>
       <p class="svw" role="status"></p>
+      <button type="button" class="ghost" data-p>👀 미리 보기</button>
       <button type="button" class="ghost" data-t>테스트 보내기 (나에게만)</button>
       <div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri"></button></div>`;
     for (const [k, v] of Object.entries(kept.get(id)?.v || {})) mf.elements[k].value = v;
     paintSure(); mDlg.showModal(); mDlg.scrollTop = 0; mf.querySelector("h2").focus({ preventScroll: true });
   }
   function paintSure() {
-    ask = false; const s = byId(sid); if (!s) return; const mine = own[to] != null; const tx = mine ? own[to] : sureText(s); if (mf.elements.x.value !== tx) mf.elements.x.value = tx; const t = val("x"), l = goers(), had = all(to).filter(u => sent[to].includes(u)).length, no = (to === "g" ? [!val("t") && "시각", !val("h") && "장소"] : [!s.s && "시각", !s.w && "장소"]).filter(Boolean), what = to === "g" ? "공연" : "뒤풀이", whom = to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분";
-    mf.querySelectorAll("[data-to]").forEach(b => { b.textContent = `${b.dataset.to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분"} ${all(b.dataset.to).length}명`; b.setAttribute("aria-pressed", b.dataset.to === to); b.disabled = !!sending; }); mf.querySelectorAll("label[data-y]").forEach(x => { x.hidden = to === "g"; });
-    mf.querySelector(".svm").previousElementSibling.lastElementChild.textContent = mine ? "직접 고친 글이에요. 위 칸을 바꿔도 이 글은 그대로예요" : "예시예요. 마음대로 고쳐도 돼요"; mf.querySelector("[data-r]").hidden = !mine || !!sending; mf.querySelector(".svc").hidden = !had; mf.querySelector(".svc span").textContent = `이미 받은 ${had}명에게도 다시 보내기`;
-    const why = no.length && !mine ? `${what} ${no.join("과 ")}${no[1] || no[0] === "장소" ? "가" : "이"} 비어 있어요. ${to === "g" ? "위 칸에 적어 주세요." : `"고치기"에서 적거나 위의 글에 직접 적어 주세요.`}` : !t ? "보낼 글을 적어 주세요." : t.length > 500 ? "글이 500자를 넘어요. 조금 줄여 주세요." : !l.length ? (had ? `${whom}은 모두 받았어요.` : `${whom}이 아직 없어요.`) : "";
-    if (!sending) mf.querySelector("[role=status]").textContent = why || `받는 분 ${l.length}명: ${l.map(nm).join(", ")}${l.length > 1 ? `. 한 분씩 보내서 ${l.length * 4 < 60 ? l.length * 4 + "초" : Math.ceil(l.length / 15) + "분"}쯤 걸려요.` : ""}`;
-    const b = mf.querySelector(".pri"); b.textContent = sending ? "보내는 중…" : `${l.length}명에게 보내기`; b.disabled = !!sending || !!why; mf.querySelector("[data-t]").disabled = !!sending || !t; mf.querySelector("[data-x]").textContent = sending ? "멈추기" : "취소"; for (const i of ["t", "h", "l", "f", "b", "x", "all"]) mf.elements[i].disabled = !!sending;
+    ask = false; const s = byId(sid); if (!s) return; const mine = own[to] != null; const pin = to === "n", tx = mine ? own[to] : pin ? forAll(s) : sureText(s); if (mf.elements.x.value !== tx) mf.elements.x.value = tx; const t = val("x"), l = goers(), had = all(to).filter(u => sent[to]?.includes(u)).length, no = (to === "g" ? [!val("t") && "시각", !val("h") && "장소"] : [!s.s && "시각", !s.w && "장소"]).filter(Boolean), what = to === "g" ? "공연" : "뒤풀이", whom = to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분";
+    mf.querySelectorAll("[data-to]").forEach(b => { if (b.dataset.to !== "n") b.textContent = `${b.dataset.to === "g" ? "공연만 오는 분" : "뒤풀이에 오는 분"} ${all(b.dataset.to).length}명`; b.setAttribute("aria-pressed", b.dataset.to === to); b.disabled = !!sending; }); mf.querySelectorAll("label[data-y]").forEach(x => { x.hidden = to === "g"; });
+    mf.querySelector(".svm").previousElementSibling.lastElementChild.textContent = mine ? "직접 고친 글이에요. 위 칸을 바꿔도 이 글은 그대로예요" : "예시예요. 마음대로 고쳐도 돼요"; mf.querySelector("[data-r]").hidden = !mine || !!sending; mf.querySelector(".svc").hidden = !had; mf.querySelector("[data-n]").hidden = !pin || mine || !val("b"); mf.querySelector("[data-t]").hidden = pin; mf.querySelector(".svc span").textContent = `이미 받은 ${had}명에게도 다시 보내기`;
+    const why = no.length && !mine ? `${what} ${no.join("과 ")}${no[1] || no[0] === "장소" ? "가" : "이"} 비어 있어요. ${to === "g" ? "위 칸에 적어 주세요." : `"고치기"에서 적거나 위의 글에 직접 적어 주세요.`}` : !t ? "보낼 글을 적어 주세요." : t.length > 500 ? "글이 500자를 넘어요. 조금 줄여 주세요." : pin ? "" : !l.length ? (had ? `${whom}은 모두 받았어요.` : `${whom}이 아직 없어요.`) : "";
+    if (!sending) mf.querySelector("[role=status]").textContent = why || (pin ? "이 공지의 내용 끝에 붙어요. 회원 모두가 볼 수 있어요. 다시 붙이면 앞서 붙인 안내와 바뀌어요." : `받는 분 ${l.length}명: ${l.map(nm).join(", ")}${l.length > 1 ? `. 한 분씩 보내서 ${l.length * 4 < 60 ? l.length * 4 + "초" : Math.ceil(l.length / 15) + "분"}쯤 걸려요.` : ""}`);
+    const b = mf.querySelector(".pri"); b.textContent = sending ? (pin ? "붙이는 중…" : "보내는 중…") : pin ? "공지에 붙이기" : `${l.length}명에게 보내기`; b.disabled = !!sending || !!why; mf.querySelector("[data-t]").disabled = mf.querySelector("[data-p]").disabled = !!sending || !t; mf.querySelector("[data-x]").textContent = sending ? "멈추기" : "취소"; for (const i of ["t", "h", "l", "f", "b", "x", "all", "acct"]) mf.elements[i].disabled = !!sending;
   }
   const keep = () => kept.set(sid, { v: Object.fromEntries(["t", "h", "l", "f", "b"].map(k => [k, mf.elements[k].value])), own: { ...own } });
   mf.addEventListener("input", e => { if (e.target.name === "x") own[to] = e.target.value; keep(); paintSure(); }); mf.addEventListener("change", paintSure);
-  mf.addEventListener("click", e => { const k = e.target.closest("[data-to]")?.dataset.to; if (k) { to = k; mf.elements.all.checked = false; return paintSure(); } if (e.target.closest("[data-r]")) { delete own[to]; keep(); return paintSure(); } if (e.target.closest("[data-t]")) return tryOut(); if (!e.target.closest("[data-x]")) return; if (sending) sending.stop = true; else mDlg.close(); });
+  mf.addEventListener("click", e => { const k = e.target.closest("[data-to]")?.dataset.to; if (k) { to = k; mf.elements.all.checked = false; return paintSure(); } if (e.target.closest("[data-r]")) { delete own[to]; keep(); return paintSure(); } if (e.target.closest("[data-p]")) return peek(true); if (e.target.closest("[data-t]")) return tryOut(); if (!e.target.closest("[data-x]")) return; if (sending) sending.stop = true; else mDlg.close(); });
   mDlg.addEventListener("cancel", e => { if (sending) { e.preventDefault(); sending.stop = true; } });
   mf.addEventListener("paste", e => {
     const n = e.target.name; if (n !== "h" && n !== "l") return; const p = split(e.clipboardData?.getData("text") || ""); if (!p) return; e.preventDefault();
     if (p.url.length > 200) return say(LONG); mf.elements.l.value = p.url; if (p.w || p.ad) mf.elements.h.value = (p.w || p.ad).slice(0, 60); keep(); paintSure();
   });
+  // 미리 보기: 보내거나 붙이기 전에 받는 분의 쪽지함이나 공지에서 보일 모습. 저장하지 않아요
+  function peek(first) {
+    const s = byId(sid), pin = to === "n", x = val("x"), b = mf.querySelector(".pri"), why = b.disabled && mf.querySelector("[role=status]").textContent; if (!s) return;
+    const tabs = pin ? "" : `<div class="svb svx" role="group" aria-label="누가 받는 쪽지일까요?">${["y", "g"].map(k => `<button type="button" data-to="${k}" aria-pressed="${k === to}">${mf.querySelector(`[data-to=${k}]`).textContent}</button>`).join("")}</div>`;
+    pv.innerHTML = `<h2 id="svPT" tabindex="-1">👀 ${pin ? "공지에 붙인 모습" : "확정 쪽지 미리 보기"}</h2><p class="svw">${pin ? "아직 붙이지 않았어요. 붙이면 회원 모두에게 이렇게 보여요." : "아직 보내지 않았어요. 받는 분의 쪽지함에 이렇게 보여요."}</p>${tabs}
+      <div data-look>${!x ? `<p class="hint">보낼 글이 비어 있어요.</p>` : pin ? look(sid, x) : `<article class="nt new"><div class="who"><b>${esc(nm(me))}</b> · 방금 · <b style="color:var(--acc);font-size:14px">새 쪽지</b></div><p>${linked(x)}</p></article>`}</div>
+      ${pin ? `<p class="hint">이 아래에는 조사 칸이 그대로 이어져요.</p>` : ""}${why ? `<p class="svw" role="status">${esc(why)}</p>` : ""}
+      <div class="row"><button type="button" class="ghost" data-x>더 고치기</button><button type="button" class="pri" data-go${b.disabled ? " disabled" : ""}>${pin ? "이대로 붙이기" : `이대로 ${goers().length}명에게 보내기`}</button></div>`;
+    if (first) { pDlg.showModal(); pDlg.scrollTop = 0; pv.querySelector("h2").focus({ preventScroll: true }); }
+  }
+  pv.addEventListener("click", e => {
+    const k = e.target.closest("[data-to]")?.dataset.to; if (k) { mf.querySelector(`[data-to=${k}]`).click(); peek(); return pv.querySelector(`[data-to=${k}]`).focus(); }
+    if (e.target.closest("[data-x]")) pDlg.close(); else if (e.target.closest("[data-go]")) { pDlg.close(); mf.requestSubmit(); mf.querySelector(".pri").scrollIntoView({ block: "nearest" }); }
+  });
+  const store = id => upd(doc(db, "surveys", id), { h: hall() }).then(() => F.setDoc(doc(db, "surveys", id, "z", "sent"), { u: sent.y, g: sent.g, t: val("t"), f: val("f"), b: val("b") }, { merge: true })); // 다음에 다시 채워 줄 것
+  async function pinUp() {
+    const run = sending = {}, id = sid, x = val("x"), st = mf.querySelector("[role=status]"); let r; paintSure(); st.textContent = "공지에 붙이는 중…";
+    try { await store(id); await attach(id, x); } catch (er) { console.error(er); r = er.long ? "공지 내용이 3000자를 넘어서 붙이지 못했어요. 공지를 조금 줄여 주세요." : "공지에 붙이지 못했어요. 끝난 공지이면 끝나는 날을 먼저 늘려 주세요."; }
+    if (sending !== run) return; sending = null; paintSure(); if (r) st.textContent = r; else { mDlg.close(); vDlg.close(); say("✓ 공지에 확정 안내를 붙였어요", true); }
+  }
   // 나에게만 보내 봐요. 받은 분으로 적지 않아요
   async function tryOut() {
     if (sending || !mf.reportValidity()) return; const run = sending = {}, st = mf.querySelector("[role=status]"); let r; paintSure(); st.textContent = "나에게 보내는 중…";
@@ -241,12 +266,12 @@ export function createSurvey({ F, db, esc, track, say, nm, note, names, needName
     if (sending !== run) return; sending = null; paintSure(); st.textContent = r;
   }
   mf.onsubmit = async e => {
-    e.preventDefault(); if (sending) return; const s = byId(sid), l = goers(), t = s && val("x"), id = sid, k = to, key = k === "g" ? "g" : "u", run = sending = {}, st = mf.querySelector("[role=status]"), bad = []; let n = 0, end = "", lock;
+    e.preventDefault(); if (sending) return; if (to === "n") return val("x") && pinUp(); const s = byId(sid), l = goers(), t = s && val("x"), id = sid, k = to, key = k === "g" ? "g" : "u", run = sending = {}, st = mf.querySelector("[role=status]"), bad = []; let n = 0, end = "", lock;
     if (!s || !l.length) { sending = null; return; }
     if (open(s) && !ask) { sending = null; ask = true; st.textContent = `아직 답을 받는 중이에요(${until(s)}). 지금 ${l.length}명에게 보낼까요?`; mf.querySelector(".pri").textContent = "네, 지금 보내기"; return; } // 마감 전에는 한 번 물어봐요
     try {
       paintSure(); st.textContent = `0 / ${l.length}명 보냈어요. 이 창을 열어 두세요.`; navigator.wakeLock?.request("screen").then(k => { if (sending === run) lock = k; else k.release(); }, () => {});
-      await upd(doc(db, "surveys", id), { h: hall() }); await F.setDoc(doc(db, "surveys", id, "z", "sent"), { u: sent.y, g: sent.g, t: val("t"), f: val("f"), b: val("b") }, { merge: true });
+      await store(id);
       for (const u of l) {
         if (sending !== run || run.stop) break;
         try { await note(u, t); } catch (er) { if (er.day) { end = "쪽지는 하루에 50개까지라 여기서 멈췄어요. 내일 다시 누르면 남은 분에게 보내요."; break; } if (er.code !== "permission-denied") throw er; bad.push(nm(u)); continue; }
