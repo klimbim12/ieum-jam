@@ -39,7 +39,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
       poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent], blocks, bd, real, surveys, photos, wishes: wish.flat(),
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, photos, wishes: wish.flat(),
       gifts: [...giftG.filter(g => g.k === "m"), ...giftT.filter(g => g.k === "a" || g.g === 1 || g.g === 3)] // 아직 안 받은 선물은 준 분에게 돌아가게 남겨요. 운영자로서 준 기록도 남아요
     };
   }
@@ -104,7 +104,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       [n(x.photos, esc(mn("a")) + "에 올린 사진 #장"), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat.filter(m => !m.p), "대화방 글 #개"), n([...x.files, ...x.songs.filter(s => s.m === "0-lib")], "내가 올린 악보 #개")), ""],
-      [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지${x.gifts.length ? "와 선물 기록" : ""}, 게임 기록${x.surveys.length ? ", " + esc(mn("v")) + " 답" : ""}`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
+      [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지${x.gifts.length ? "와 선물 기록" : ""}, 게임 기록${x.surveys.length ? ", " + "뒤풀이 조사 답" : ""}`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
     show(`${warn(msg)}${owner() ? warn("이음의 주인 계정이에요. 시험 삼아 누르지 마세요.") : ""}
       <p style="margin:0">탈퇴하면 아래 내용이 모두 지워지고, <b>다시 되살릴 수 없어요.</b></p>
