@@ -12,8 +12,8 @@ const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 �
 const FIRST = Date.UTC(2026, 11, 23) / 864e5; // 오늘의 시가 처음 나온 날 (1970년부터 센 날수, 한국 날짜)
 export const SIRAK = "시락";
 
-// root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }
-export function createSirak({ mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {} }) {
+// mile(): 이음마일리지(없을 수 있어요), root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }
+export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {} }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), put = track(F.setDoc), commit = track(b => b.commit());
@@ -61,7 +61,7 @@ export function createSirak({ mn, F, db, root, esc, track, say, nm, face, needNa
     const n = lim, old = unPoems, u = me;
     unPoems = onSnapshot(query(POEMS, orderBy("at", "desc"), limit(n)), s => {
       if (me !== u || n !== lim) return;
-      full = s.size === n; poems = s.docs.map(row);
+      full = s.size === n; poems = s.docs.map(d => ({ ...row(d), wait: d.metadata.hasPendingWrites }));
       if (want && full && !poems.some(p => p.id === want)) return grow(n + 200); // 내가 쓴 글이나 찾기에서 온 옛 시까지 읽어요
       draw(); changed();
     }, e => { console.warn(e); if (me !== u) return; unPoems = null; poems = null; changed(); });
@@ -239,7 +239,13 @@ export function createSirak({ mn, F, db, root, esc, track, say, nm, face, needNa
   };
   async function wipe(p) { // 시와 댓글을 함께 지워요
     const refs = [doc(POEMS, p.id), ...(await F.getDocs(query(COMS, where("r", "==", p.id)))).docs.map(d => d.ref)];
-    for (let i = 0; i < refs.length; i += 400) { const b = F.writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await commit(b); }
+    let left = 0; const M = mile?.();
+    for (let i = 0; i < refs.length; i += 400) {
+      const cut = b => { refs.slice(i, i + 400).forEach(r => b.delete(r)); return b; };
+      if (!i && p.u === me && M?.paid("poems", p.id)) left = await M.drop("poems", p.id, cut); // 시로 받은 마일리지는 함께 빼야 지워져요
+      else await commit(cut(F.writeBatch(db)));
+    }
+    return left;
   }
 
   // ----- 낭송 신청과 고치기 -----
@@ -276,7 +282,7 @@ export function createSirak({ mn, F, db, root, esc, track, say, nm, face, needNa
     if (k === "redit" && r) return openRead(r);
     if (k === "rdel") dropRead(key);
     if (k === "edit") return openPoem(p);
-    if (k === "del") wipe(p).then(() => say("✓ 시를 지웠어요", true)).catch(fail);
+    if (k === "del") wipe(p).then(n => say("✓ 시를 지웠어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""), true)).catch(fail);
     if (k === "cdel") del(doc(isDay ? DCOM : COMS, key)).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
     if (k === "heart") { const had = (p.h || []).includes(me); upd(doc(POEMS, p.id), { h: had ? F.arrayRemove(me) : F.arrayUnion(me) }).then(() => { if (!had) kept(); }).catch(fail); }
     if (k === "allc") all.add(isDay ? day.key : p.id);
@@ -313,6 +319,8 @@ export function createSirak({ mn, F, db, root, esc, track, say, nm, face, needNa
       if (!v && day) { day.un(); day = null; }
       on = v; root.hidden = !v; draw();
     },
+    // 마일리지에 알려 줄 내 자작시. 서버에 저장된 것만
+    earns: () => ({ poemOn: !!poems, poems: (poems || []).filter(p => p.u === me && !p.a && !p.wait).map(p => ({ id: p.id, at: ms(p.at), x: p.x })) }),
     openMarks, // 내 메뉴의 시 책갈피
     go(id, isDay) { // isDay: id 는 오늘의 시 이름. 그 시가 나온 날로 가요
       if (isDay) { wantDay = id; loadDaily().then(() => { draw(); $(".srday").scrollIntoView({ block: "start" }); }, e => console.warn(e)); return; }
