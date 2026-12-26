@@ -27,7 +27,7 @@ const CSS = `
 .av-it{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:center;font-size:14px;line-height:1.35}
 .av-it .th{display:block;background:#fff1c9;height:104px;overflow:hidden;margin-bottom:7px}.av-it .th svg{display:block;width:100%;height:100%}.av-it b{font-weight:500;padding:0 4px}.av-it i{font-style:normal;font-weight:700;color:var(--acc)}.av-it i.own{color:var(--teal)}
 .av-it[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.av-it{position:relative}.av-it .nw{position:absolute;right:7px;top:7px;z-index:1;background:#ff5a36;color:#fff;font:700 11px/1 "Noto Sans KR",sans-serif;padding:4px 7px;border-radius:99px}
+.av-it{position:relative;isolation:isolate}.av-it .off{font-size:12px;font-weight:700;line-height:1.3;background:var(--teal);color:#fff;border-radius:99px;padding:4px 10px;margin:4px auto 0}.av-it .nw{position:absolute;right:7px;top:7px;z-index:1;background:#ff5a36;color:#fff;font:700 11px/1 "Noto Sans KR",sans-serif;padding:4px 7px;border-radius:99px}
 .av-it.g1 .th{background:linear-gradient(160deg,#e3f3ff,#f3e6ff)}.av-it.g2{border-color:#e0b23c}.av-it.g2 .th{background:linear-gradient(160deg,#3a2c6e,#8a4f9e 60%,#ffb86b);position:relative;overflow:hidden}.av-it.g2 .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffff70,#fff0);transform:rotate(18deg)}.av-it.g3{border-color:#ff9a3c;box-shadow:0 0 0 1px #ffc933,0 4px 16px #ffb03c55}.av-it.g3 .th{background:radial-gradient(circle at 50% 40%,#fff6cf,#ffc94d 55%,#ff8fc0);position:relative;overflow:hidden}.av-it.g3 .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);transform:rotate(18deg)}.av-it .wn{display:block;font-size:12px;line-height:1.35;color:var(--soft,inherit);opacity:.85}.av-it .gr{font-style:normal;font-size:12px;font-weight:700;color:#a36a00}
 .av-it:is(.g4,.g5){border-color:#0000;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#ff7ac8,#ffd86b,#6ff0c0,#5fb8ff,#a878ff) border-box;box-shadow:0 0 0 1px #a878ff66,0 6px 18px #a878ff55}.av-it:is(.g2,.g3,.g4,.g5)[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}.av-it.g5{box-shadow:0 0 0 2px #ffd84a,0 8px 24px #ff7ac877}
 .av-it:is(.g4,.g5) .th{background:radial-gradient(circle at 50% 40%,#6a3fd0,#1d1358 75%);position:relative;overflow:hidden}.av-it:is(.g4,.g5) .th:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,#fff0,#ffffff70,#fff0);transform:rotate(18deg)}
@@ -43,6 +43,9 @@ const CSS = `
 .av-got{background:var(--accbg);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}.av-got p{margin:0}.av-got small{color:var(--mute);font-size:14px}.av-got .row{margin-top:4px}.av-list small{display:block;color:var(--mute);font-size:14px}
 .av-list{list-style:none;margin:0;padding:0}.av-list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between}.av-list li span{overflow-wrap:anywhere}.av-list li strong{flex:none}.av-rule li{display:block}.av-rule b{display:block}
 .chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{position:absolute;inset:0;width:100%!important;height:100%!important}
+/* 휴대폰: 아래로 내려도 내 캐릭터와 칸 고르기가 위에 남아요. 내린 만큼(--avc) 줄어들고, 줄어든 만큼 아래를 비워서 화면이 튀지 않아요 (shrink) */
+@media(max-width:859px){.av-left{display:contents}.av-room{position:sticky;top:var(--avt,60px);z-index:1;height:calc(var(--avh) - var(--avc,0px));min-height:0;margin-bottom:var(--avc,0px);--avh:max(280px,min(44vh,400px))}.av-tabs{position:sticky;top:calc(var(--avt,60px) + var(--avs,200px));z-index:1;background:var(--bg);margin:0 -16px;padding:8px 16px}.av-dress>div:last-child{min-height:70vh}}
+@media(max-width:859px) and (max-height:500px){.av-dress{display:grid;grid-template-columns:38vw minmax(0,1fr);gap:0 16px;align-items:start}.av-left{display:block;position:sticky;top:var(--avt,60px)}.av-room{position:relative;top:0;margin:0;border-radius:18px;--avh:calc(100vh - var(--avt,60px) - 76px)}.av-tabs{top:var(--avt,60px);margin:0;padding:8px 0}}
 @media(min-width:860px){.av-dress{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}.av-left{position:sticky;top:76px}.av-room{margin:0;border-radius:22px;height:440px}.av-tabs{flex-wrap:wrap}.av-earn{grid-template-columns:repeat(3,1fr)}.av-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}`;
 
 // F: firestore 함수들, track: 저장이 늦으면 알려 주는 포장, say(글, 잘됐는지), myName(), changed(): 화면 다시 그리기, go(어디): 이음 화면으로
@@ -75,7 +78,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
         if (k === "to") gin = l; else gout = l.filter(g => g.k === "m"); if (!s.metadata.hasPendingWrites) sync(); draw(); changed();
       }, e => { quiet(e); if (k === "to") gin = null; else gout = null; })),
-      F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; s.forEach(d => looks[d.id] = d.data()); if (saveT) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
+      F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; s.forEach(d => looks[d.id] = d.data()); if (saveT || paying) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
     ];
   }
 
@@ -251,7 +254,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       catch (er) { console.warn("give", er); if (uid === u) say(er.code === "permission-denied" ? "이분에게는 지금 선물할 수 없어요. 마일리지는 그대로예요." : "선물하지 못했어요. 마일리지는 그대로예요. 잠시 뒤 다시 해 주세요."); }
       if (uid === u) { giving = null; draw(); changed(); }
     };
-    if (!dlg.open) dlg.showModal(); draw(); dlg.scrollTop = 0;
+    if (!dlg.open) dlg.showModal(); draw(); dlg.scrollTop = 0; shrink(true);
   }
   function drawGift() {
     const box = $(".av-gift"), f = $(".av-gift form"), c = C(); box.hidden = !gin || !gout || !c.giveMax; if (!gin) return;
@@ -268,6 +271,26 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     return [...(gin || []).filter(g => g.g === 1).map(g => ({ at: g.at, t: g.k === "a" ? `운영자가 준 마일리지<small>${day(g.at)} · ${esc(g.x)}</small>` : `${esc(nm(g.u))} 님에게 받음<small>${day(g.at)}${w(g)}</small>`, v: g.n })),
       ...(gout || []).map(g => ({ at: g.at, t: `${esc(nm(g.to))} 님에게 선물<small>${day(g.at)} · ${g.g === 1 ? "받았어요" : g.g === 0 && Date.now() < g.at + WEEK ? "기다리는 중이에요" : "돌아왔어요"}</small>`, v: g.g === 1 || g.g === 0 ? -g.n : 0 }))].sort((a, b) => b.at - a.at);
   }
+  // 휴대폰에서 아래로 내리면 캐릭터 자리를 줄여요. 끝까지 줄면 화면의 4분의 1쯤이라 입은 모습과 물건이 함께 보여요
+  let size = null; // { full, small, nav }: 화면 크기가 바뀔 때만 다시 재요
+  function shrink(again) {
+    const r = $(".av-room"), s = dlg.style; if (!r || view !== "dress") return;
+    if (!size || again === true) {
+      s.setProperty("--avt", $(".admbar").offsetHeight + "px"); s.setProperty("--avc", "0px");
+      const full = r.offsetHeight, small = Math.min(full, Math.max(140, Math.round(innerHeight * .25)));
+      size = { full, small, nav: $(".av-nav").offsetHeight }; s.setProperty("--avs", small + "px");
+    }
+    s.setProperty("--avc", Math.max(0, Math.min(size.full - size.small, dlg.scrollTop - size.nav)) + "px");
+  }
+  // 칸을 바꾸면 그 칸의 처음부터 보여요. 내 캐릭터는 줄어든 채로 위에 남아요
+  function toTop() {
+    const t = $(".av-tabs"); if (getComputedStyle(t).position !== "sticky") return;
+    const y = t.parentElement.getBoundingClientRect().top - dlg.getBoundingClientRect().top + dlg.scrollTop - parseFloat(getComputedStyle(t).top);
+    if (dlg.scrollTop > y) dlg.scrollTop = y;
+  }
+  // 산 물건을 벗으면 처음 모습으로 (모자나 안경은 없음, 옷은 후드티)
+  const bare = k => CAT[k][1].no ? "no" : FIRST[k];
+  const mineOf = k => Object.keys(CAT[k][1]).filter(i => price(k, i) && owned(M.own, k, i));
   const press = b => `aria-pressed="${!!b}"`;
   function draw() {
     if (!dlg.open || !M) return;
@@ -287,11 +310,12 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     $(".av-room").innerHTML = backdrop(o.stage) + avatar(o, { label: "내 캐릭터" });
     $("[data-sign]").setAttribute("aria-pressed", !!o.sign);
     const tabs = $(".av-tabs"), sx = tabs.scrollLeft;
-    tabs.innerHTML = `<button type="button" class="av-pill" data-tab="pick" ${press(tab === "pick")}>✨ 추천</button>` + Object.entries(CAT).map(([k, c]) => `<button type="button" class="av-pill" data-tab="${k}" ${press(k === tab)}>${c[0]}</button>`).join(""); tabs.scrollLeft = sx;
+    tabs.innerHTML = `<button type="button" class="av-pill" data-tab="pick" ${press(tab === "pick")}>✨ 추천</button><button type="button" class="av-pill" data-tab="own" ${press(tab === "own")}>🎒 내 물건</button>` + Object.entries(CAT).map(([k, c]) => `<button type="button" class="av-pill" data-tab="${k}" ${press(k === tab)}>${c[0]}</button>`).join(""); tabs.scrollLeft = sx;
     const sw = tab === "hair" ? "hc" : ["face", "shape", "ear", "nose"].includes(tab) ? "skin" : tab === "top" && item("top", o.top).c ? "tc" : "";
     $(".av-sw").hidden = !sw;
     $(".av-sw").innerHTML = sw ? COLOR[sw][1].map((c, i) => `<button type="button" style="--c:${c}" data-c="${sw}:${i}" aria-label="${COLOR[sw][0]} ${i + 1}" ${press(o[sw] === i)}></button>`).join("") : "";
     $(".av-pick").innerHTML = ""; if (tab === "pick") { $(".av-tip").hidden = true; return drawPick(o); }
+    if (tab === "own") { $(".av-tip").hidden = true; return drawOwn(o); }
     const shut = ["joy", "sing", "star"].includes(o.face), skirt = item("top", o.top).skirt;
     const tip = tab === "bot" && skirt ? "지금 입은 옷은 치마까지 한 벌이라 바지가 안 보여요. 다른 옷으로 갈아입으면 보여요."
       : tab === "ey" && shut ? "지금 표정은 눈을 감거나 별눈이에요. 눈을 고르면 표정이 '방긋'으로 바뀌어요."
@@ -334,7 +358,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   }
   function cell(tab, k, o) {
     const m = item(tab, k), own = owned(M.own, tab, k), g = grade(m.p);
-    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g >= 3 ? `<span class="gr">${MARK[title(m.p)]} ${title(m.p)}</span>` : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? "내 것" : num(m.p)}</i></button>`;
+    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g >= 3 ? `<span class="gr">${MARK[title(m.p)]} ${title(m.p)}</span>` : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? "내 것" : num(m.p)}</i>${m.p && own && o[tab] === k ? '<span class="off">벗기</span>' : ""}</button>`;
   }
   // 갖고 싶은 것까지 얼마나 남았는지
   function wishCard(btn) {
@@ -351,6 +375,14 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const h = hot(), lg = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).map(i => [k, i])).filter(([k, i]) => price(k, i) >= LEGEND).sort((a, b) => price(...a) - price(...b));
     const shelf = (n, say) => { const l = lg.filter(x => title(price(...x)) === n && !owned(M.own, ...x)); return l.length ? `<h3>${MARK[n]} ${n} 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 ${say} 테두리가 빛나요.</p><div class="av-grid av-grid2">${l.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""; };
     $(".av-pick").insertAdjacentHTML("beforeend", (h.length ? `<h3>다른 회원이 걸친 멋진 물건</h3><div class="av-grid av-grid2">${h.map(([k, i]) => cell(k, i, o)).join("")}</div>` : "") + shelf("태초", "무지갯빛에 금빛을 두른") + shelf("신화", "무지갯빛") + shelf("전설", "금빛"));
+    $(".av-dress .av-grid:not(.av-grid2)").innerHTML = "";
+  }
+  // 내 물건: 산 것만 종류별로. 누르면 입고, 입은 것을 누르면 벗어요
+  function drawOwn(o) {
+    const l = Object.keys(CAT).map(k => [k, mineOf(k)]).filter(([, x]) => x.length), n = l.reduce((a, [, x]) => a + x.length, 0), on = l.some(([k]) => price(k, mine()[k]));
+    $(".av-pick").innerHTML = n ? `<div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:4px 0">내가 산 물건 ${n}개</h3><button type="button" class="ghost" data-bare style="flex:none" ${on ? "" : "disabled"}>모두 벗기</button></div><p class="hint" style="margin:0">누르면 바로 입고, 입은 것을 한 번 더 누르면 벗어요. 벗어도 내 물건이에요.</p>`
+      + l.map(([k, x]) => `<h3>${CAT[k][0]} ${x.length}</h3><div class="av-grid av-grid2">${x.map(i => cell(k, i, o)).join("")}</div>`).join("")
+      : `<h3 style="margin-top:4px">아직 산 물건이 없어요</h3><p class="hint">마음에 드는 것을 사면 여기에 종류별로 모여요.</p><button type="button" class="ghost" data-tab="pick">추천 물건 보기</button>`;
     $(".av-dress .av-grid:not(.av-grid2)").innerHTML = "";
   }
   function setWish(w) { wish = w; try { w ? localStorage.setItem("ieum-wish-" + uid, w.join(":")) : localStorage.removeItem("ieum-wish-" + uid); } catch (e) {} }
@@ -424,7 +456,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     paying = false; if (got) save(true); draw(); if (got) party();
   }
   dlg.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || paying) return; const d = b.dataset;
+    const b = e.target.closest("button"); if (!b || paying) return; const d = b.dataset; let moved = false;
     if ("x" in d) return dlg.close();
     if (d.goTo) { dlg.close(); return go(d.goTo); }
     if ("pay" in d) return pay();
@@ -432,7 +464,8 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if (d.gno) { if (sure("no" + d.gno)) return answer(d.gno, false); drawGift(); return $(`[data-gno="${d.gno}"]`)?.focus(); }
     if (d.gn) { $(".av-gift form").n.value = d.gn; arm = ""; return drawGift(); }
     if (d.v) { view = d.v; dlg.scrollTop = 0; }
-    else if (d.tab) { tab = d.tab; if (matchMedia("(max-width:859px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" }); }
+    else if ("bare" in d) { for (const k of Object.keys(CAT)) if (price(k, mine()[k])) mine()[k] = bare(k); tryOn = {}; outfit = -1; save(); }
+    else if (d.tab) { tab = d.tab; moved = true; if (matchMedia("(max-width:859px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" }); }
     else if ("want" in d) { const t = Object.entries(tryOn)[0]; setWish(wish?.[0] === t[0] && wish[1] === t[1] ? null : t); }
     else if ("nowant" in d) setWish(null);
     else if ("wear" in d) { tryOn = { [wish[0]]: wish[1] }; outfit = -1; view = "dress"; dlg.scrollTop = 0; }
@@ -446,13 +479,15 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     else if (d.i) {
       const k = d.k;
       if (k === "ey" && ["joy", "sing", "star"].includes(mine().face)) { mine().face = "smile"; save(); }
-      if (owned(M.own, k, d.i)) { mine()[k] = d.i; delete tryOn[k]; save(); }
+      if (price(k, d.i) && !tryOn[k] && mine()[k] === d.i) { mine()[k] = bare(k); save(); }
+      else if (owned(M.own, k, d.i)) { mine()[k] = d.i; delete tryOn[k]; save(); }
       else if (tryOn[k] === d.i) delete tryOn[k]; else tryOn[k] = d.i;
     } else return;
-    draw();
+    draw(); if (moved) toTop(); shrink(d.v === "dress");
     const sel = d.i ? `[data-k="${d.k}"][data-i="${d.i}"]` : d.set ? `[data-set="${d.set}"]` : d.tab ? `[data-tab="${d.tab}"]` : d.c ? `[data-c="${d.c}"]` : "";
     if (sel) $(sel)?.focus({ preventScroll: true });
   });
+  dlg.addEventListener("scroll", () => shrink(), { passive: true }); addEventListener("resize", () => { if (dlg.open) { size = null; shrink(true); } });
   dlg.addEventListener("close", () => { if (uid && saveT) save(true); });
   // 게임 화면(같은 주소의 다른 창이나 안쪽 창)에서 한 판 끝냈다고 적어 두면 여기서 받아요
   addEventListener("storage", e => { if (e.key === PLAYED && e.newValue) sync(); });
