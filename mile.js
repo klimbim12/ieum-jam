@@ -373,10 +373,14 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       if (by[k]?.j[0]) rows.push([`${w} · 희망곡 악기 신청 ${by[k].j[0]}번`, by[k].j[1]]);
       if (by[k]?.c[0]) rows.push([`${w} · 후기 댓글 ${by[k].c[0]}개`, by[k].c[1]]);
       if (by[k]?.e[0]) rows.push([`${w} · 반응 ${by[k].e[0]}번`, by[k].e[1]]);
-      if (g) rows.push([`${w} · 게임한 날 ${g}일`, ""]);
     }
     const spent = M.own.map(x => { const [k, i, p] = x.split(":"); return [`산 물건 · ${CAT[k]?.[1][i]?.n || "없어진 물건"}`, -p]; }).reverse();
     Object.entries(M.y || {}).forEach(([y, v]) => rows.unshift([`${y}년 생일 선물`, v]));
+    // 게임은 날짜만 적혀 있어서, 잔액에서 다른 것을 모두 뺀 나머지로 얼마 받았는지 세요. 하루 10이던 때와 지금 값으로 딱 맞을 때만 따로 적고, 아니면 첫 선물과 묶어서 적어요
+    const days = Object.values(M.g).reduce((a, x) => a + x.length, 0), vals = f => Object.values(M[f] || {}).flatMap(x => Object.values(x)), all = l => l.reduce((a, v) => a + v, 0);
+    const rest = M.b - all([..."srctqfwj"].flatMap(vals)) - all(Object.values(M.e).map(x => x[1])) - all(Object.values(M.y || {})) - all(M.own.map(x => -x.split(":")[2])) - all((gin || []).filter(x => x.g === 1).map(x => x.n)) + all((gout || []).filter(x => x.g !== 3).map(x => x.n));
+    const won = rest - c.gift, fits = days ? Array.from({ length: days + 1 }, (_, i) => i * 10 + (days - i) * c.game).includes(won) : !won;
+    if (fits) { if (days) rows.push([`게임한 날 모두 ${days}일`, won]); if (c.gift) rows.push(["첫 선물", c.gift]); } else rows.push([days ? `첫 선물과 게임한 날 ${days}일` : "첫 선물", rest]);
     const gifts = giftRows(), li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
     $(".av-eb").innerHTML = `${wishCard(true)}<div class="av-earn">
       ${card("수다에 글 쓰기", c.talk, c.talkMax, "개", count("t", dayOf(Date.now())), `${esc(mn("l"))}에 ${TALK_MIN}자 이상 쓴 글이 하루에 ${c.talkMax}개까지 쌓여요.`, "글 쓰러 가기", "talk", "오늘")}
