@@ -103,6 +103,7 @@ ol{list-style:none;margin:0;padding:0;background:var(--sand);color:var(--ink);bo
 </head>
 <body>
 <main id="app"></main>
+<script src="snd.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -301,12 +302,11 @@ function win() {
   setTimeout(() => { if (last === mine && screen === 'play' && g.end === 'win') final(); }, 1900);
 }
 /* ── 소리 ── 처음에는 꺼져 있고 첫 화면에서 켜요 */
-let sound = store.get('sound', false), ac = null;
+let sound = store.get('sound', false); const wake = ieumSound();
 function tone(at, len, type, vol, ...hz) {
   if (!sound) return;
   try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + at;
+    const ac = wake(), o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + at;
     o.type = type; o.frequency.setValueAtTime(hz[0], t); hz.slice(1).forEach((f, i) => o.frequency.linearRampToValueAtTime(f, t + len * (i + 1) / (hz.length - 1)));
     v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .02); v.gain.setValueAtTime(vol, t + len * .7); v.gain.linearRampToValueAtTime(0, t + len);
     o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02);

@@ -105,6 +105,7 @@ footer{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--rose)
 </head>
 <body>
 <main id="app"></main>
+<script src="snd.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
@@ -237,16 +238,12 @@ function paper(part, mode) {
 
 /* ══ 소리 ══ 녹음 없이 이 자리에서 만들어 내요 (줄 튕기기는 Karplus-Strong 방식) */
 let ac = null, out, now = null; const made = {};
-function audio() {
-  if (navigator.audioSession) try { navigator.audioSession.type = 'playback' } catch {} // 아이폰 무음 스위치가 켜져 있어도 들리게
-  if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    const comp = ac.createDynamicsCompressor(), wet = ac.createGain(), room = ac.createConvolver(), n = ac.sampleRate * .8, ir = ac.createBuffer(2, n, ac.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4; }
-    room.buffer = ir; wet.gain.value = .1; out = ac.createGain(); out.gain.value = .8; out.connect(comp); out.connect(room); room.connect(wet); wet.connect(comp); comp.connect(ac.destination);
-  }
-  return ac.state === 'running' ? Promise.resolve() : ac.resume();
-}
+const wake = ieumSound(ac => { // 소리 장치를 새로 만들 때마다 볼륨과 울림을 이어요 (snd.js)
+  const comp = ac.createDynamicsCompressor(), wet = ac.createGain(), room = ac.createConvolver(), n = ac.sampleRate * .8, ir = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4; }
+  room.buffer = ir; wet.gain.value = .1; out = ac.createGain(); out.gain.value = .8; out.connect(comp); out.connect(room); room.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+});
+function audio() { ac = wake(); return ac.state === 'running' ? Promise.resolve() : ac.resume(); }
 function buffer(key, sec, fill) {
   if (made[key]) return made[key];
   const sr = ac.sampleRate, b = ac.createBuffer(1, Math.round(sr * sec), sr), d = b.getChannelData(0); fill(d, sr);
@@ -611,7 +608,7 @@ const ACT = {
   next: () => { if (S.review || S.i === 9) return result(); S.i++; show(true); },
   grid() { grid = !grid; store.set('grid', grid); draw(); },
   hint() { const q = S.qs[S.i]; if (!q.open || q.cut.length || q.pick != null) return; q.cut = mixed([0, 1, 2, 3].filter(i => i !== q.a)).slice(0, 2); draw(); },
-  test() { const b = app.querySelector('[data-a=test]'); sound(() => { const ev = []; strum(ev, 'guitar', 'C', 0, 1.6); strum(ev, 'keys', 'C', 1.2, 1.6); [0, .3, .6].forEach((t, i) => ev.push({ t: 2.4 + t, b: HIT[['kick', 'snare', 'kick'][i]](), v: .8 })); return { ev, at: [[0, '들리나요?']], len: 3.4 }; }, (p, w) => { b.textContent = w.length > 6 ? '다시 누르기' : w; }, () => { b.textContent = '소리 확인'; }); } };
+  test() { const b = app.querySelector('[data-a=test]'); sound(() => { const ev = []; strum(ev, 'guitar', 'C', 0, 1.6); strum(ev, 'keys', 'C', 1.2, 1.6); [0, .3, .6].forEach((t, i) => ev.push({ t: 2.4 + t, b: HIT[['kick', 'snare', 'kick'][i]](), v: .8 })); return { ev, at: [[0, '들리나요?']], len: 3.4 }; }, (p, w) => { b.textContent = w.length > 6 ? '다시 누르기' : w; }, () => { b.textContent = '소리 확인'; const p = b.previousElementSibling; if (p) p.innerHTML = '<b>안 들렸나요?</b> 볼륨을 올려 보고, 그래도 안 들리면 이음을 완전히 닫았다가 다시 열어 주세요.'; }); } };
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mode) { mode = d.mode; store.set('mode', mode); const y = scrollY; home(); scrollTo(0, y); app.querySelector('.seg [aria-pressed=true]').focus({ preventScroll: true }); return; }
