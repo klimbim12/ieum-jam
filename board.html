@@ -27,6 +27,8 @@ textarea{display:block;width:100%;min-height:84px;resize:vertical;border-radius:
 .pal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .pal label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 8px 0 15px;border-radius:12px;background:#2c2638;font-weight:700;cursor:pointer}
 .pal input{width:56px;height:38px;padding:0;border:2px solid #fff;border-radius:9px;background:none;cursor:pointer;overflow:hidden}.pal input::-webkit-color-swatch-wrapper{padding:0}.pal input::-webkit-color-swatch{border:0;border-radius:0}
+#dice{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:8px;border-radius:12px;background:#2c2638;color:inherit;font-weight:700;cursor:pointer}
+#dice svg{width:28px;height:28px;fill:#fff}#dice circle{fill:#16111c}
 .cols input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .cols label:has(:checked){border-color:#fff;box-shadow:0 0 0 2px #fff}
 .go{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#121017}
@@ -60,7 +62,7 @@ textarea{display:block;width:100%;min-height:84px;resize:vertical;border-radius:
 <div><label class="lb" for="msg">응원 글</label><textarea id="msg" rows="2" maxlength="60" placeholder="여기에 쓰면 바로 보여요"></textarea><div class="chips quick" id="team" role="group" aria-label="팀 이름"></div><div class="chips quick" id="quick" role="group" aria-label="응원 말"></div></div>
 <fieldset><legend>움직임</legend><div class="chips" id="mv"></div></fieldset>
 <fieldset><legend>빠르기</legend><div class="chips" id="sp"></div></fieldset>
-<fieldset><legend>색</legend><div class="cols" id="co"></div><div class="pal"><label>글자 색<input type="color" id="cf"></label><label>바탕 색<input type="color" id="cb"></label></div><p class="note" id="dim" role="status" hidden>글자와 바탕이 비슷해서 멀리서는 잘 안 보여요.</p></fieldset>
+<fieldset><legend>색</legend><div class="cols" id="co"></div><div class="pal"><label>글자 색<input type="color" id="cf"></label><label>바탕 색<input type="color" id="cb"></label></div><button type="button" id="dice"><svg viewBox="0 0 24 24" aria-hidden="true"></svg>주사위로 추천 색 뽑기</button><p class="note" id="dim" role="status" hidden>글자와 바탕이 비슷해서 멀리서는 잘 안 보여요.</p></fieldset>
 <fieldset><legend>화면</legend><div class="chips" id="di"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="led">전광판 무늬</label></div><p class="note" id="ios" hidden>아이폰 사파리는 주소 줄을 없앨 수 없어요. 홈 화면에 추가한 이음에서 열면 화면이 더 꽉 차요.</p></fieldset>
 </div></main>
 <div class="go"><button type="button" id="go">전광판 켜기</button></div>
@@ -86,7 +88,17 @@ $("co").innerHTML=CO.map(([n,f,b],i)=>`<label style="color:${f};background:${b}"
 // 팔레트: 지금 색에서 시작하고, 하나라도 바꾸면 "내 색"이 돼요
 const lum=h=>[1,3,5].reduce((a,i,n)=>{const c=parseInt(h.substr(i,2),16)/255;return a+[.2126,.7152,.0722][n]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},.05);
 const pal=()=>{const [,f,b]=CO[st.co],p=lum(f),q=lum(b);$("cf").value=f;$("cb").value=b;$("dim").hidden=Math.max(p,q)/Math.min(p,q)>=3};
-$("cf").oninput=$("cb").oninput=()=>{CO[MY][1]=st.cf=$("cf").value;CO[MY][2]=st.cb=$("cb").value;st.co=MY;const i=$("co").querySelector(`[value="${MY}"]`);i.checked=true;i.parentNode.style.cssText=`color:${st.cf};background:${st.cb}`;pal();draw()};pal();
+const mine=(f,b)=>{CO[MY][1]=st.cf=f;CO[MY][2]=st.cb=b;st.co=MY;const i=$("co").querySelector(`[value="${MY}"]`);i.checked=true;i.parentNode.style.cssText=`color:${f};background:${b}`;pal();draw()};
+$("cf").oninput=$("cb").oninput=()=>mine($("cf").value,$("cb").value);pal();
+// 주사위: 멀리서도 잘 보이는 [글자, 바탕] 짝. 모두 한 번씩 나온 뒤에 다시 섞어요
+const PAIRS="ffe600 1b2fbf,ffffff e0218a,1a0b3d ffb000,00f5d4 2b0a57,c4123a fff3d6,ffffff 0077b6,143d2b b8f34a,ffd1e8 7a0f4a,ff9f1c 10233f,3b0a0a ff8fa3,ffffff 6a1fd0,0b2a5b 7fe3ff,ffe45c a3142e,c8ff3e 1d1d1f,ffffff 0b7a4b,4a148c ffd6f5,fff04a 0a6b5e,ff7ad9 1a1446,5a1a00 ffc93c,8ef6ff 0f2f6b,ffffff c2410c,2a0f5e c9b6ff,ffc2a1 4b1238,00331f 5ff0a8".split(",").map(p=>p.split(" ").map(c=>"#"+c));
+const DOT={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};let bag=[],eye=0;
+const face=n=>{eye=n;$("dice").firstChild.innerHTML='<rect x="1" y="1" width="22" height="22" rx="5"/>'+DOT[n].map(k=>`<circle cx="${6+(k-1)%3*6}" cy="${6+Math.floor((k-1)/3)*6}" r="2.1"/>`).join("")};face(5);
+$("dice").onclick=()=>{
+ if(!bag.length)bag=PAIRS.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).filter(p=>p[0]!==st.cf||p[1]!==st.cb);
+ mine(...bag.pop());face([1,2,3,4,5,6].filter(n=>n!==eye)[Math.floor(Math.random()*5)]);
+ if(!calm.matches)$("dice").firstChild.animate([{transform:"rotate(-360deg) scale(.7)"},{transform:"none"}],{duration:450,easing:"ease-out"})};
+
 // 팀 이름은 첫 줄, 응원 말은 그 아래 줄. 고른 팀을 한 번 더 누르면 빠져요
 const team=()=>TEAMS.find(t=>st.x===t||st.x.startsWith(t+"\n"))||"",rest=()=>team()?st.x.slice(team().length+1):st.x;
 const mark=()=>$("team").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===team()));
