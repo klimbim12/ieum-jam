@@ -100,7 +100,7 @@ export function createBye({ F, A, auth, db, dlg, esc, track, standalone, busy, p
       [line(n(x.dayComs, "오늘의 시 댓글 #개"), n(x.dayReacts, "반응한 오늘의 시 #편")), ""],
       [n(x.photos, "이음갤러리에 올린 사진 #장"), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
-      [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n(x.files, "내가 올린 악보 #개")), ""],
+      [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat, "대화방 글 #개"), n([...x.files, ...x.songs.filter(s => s.m === "0-lib")], "내가 올린 악보 #개")), ""],
       [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지, 게임 기록`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
     show(`${warn(msg)}${owner() ? warn("이음의 주인 계정이에요. 시험 삼아 누르지 마세요.") : ""}
