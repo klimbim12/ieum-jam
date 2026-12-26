@@ -73,6 +73,7 @@ input{font:inherit;color:inherit;border:3px solid var(--ink);border-radius:16px;
 </head>
 <body>
 <main id="app"></main>
+<script src="snd.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app');
@@ -100,14 +101,10 @@ let tone = TONES.some(t => t[0] === store.get('tone')) ? store.get('tone') : 'pi
 
 /* ══ 소리 ══ 녹음 없이 이 자리에서 만들어 내요 */
 let ac = null, out, bus = null, turn = 0; const made = {};
-function audio() {
-  if (navigator.audioSession) try { navigator.audioSession.type = 'playback' } catch {} // 아이폰 무음 스위치가 켜져 있어도 들리게
-  if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    const comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = .6; out.connect(comp); comp.connect(ac.destination);
-  }
-  return ac.state === 'running' ? Promise.resolve() : ac.resume();
-}
+const wake = ieumSound(ac => { // 소리 장치를 새로 만들 때마다 볼륨을 이어요 (snd.js)
+  const comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = .6; out.connect(comp); comp.connect(ac.destination);
+});
+function audio() { ac = wake(); return ac.state === 'running' ? Promise.resolve() : ac.resume(); }
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function buffer(key, sec, fill) {
   if (made[key]) return made[key];
