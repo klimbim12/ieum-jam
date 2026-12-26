@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=6", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=2", bye: "./bye.js?v=9", album: "./album.js?v=6", menu: "./menu.js?v=1", push: "./push.js?v=4" };
+  mile: "./mile.js?v=6", cal: "./cal.js?v=13", lounge: "./lounge.js?v=14", sirak: "./sirak.js?v=3", bye: "./bye.js?v=9", album: "./album.js?v=7", menu: "./menu.js?v=1", push: "./push.js?v=4" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -213,7 +213,7 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .lgz{width:min(900px,100vw - 24px);max-width:none}.lgz img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px}.lgz .lgq{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7em;overflow:auto}.lgz button:disabled{opacity:.35}
 /* 이음갤러리 (album.js). 바둑판과 크게 보기는 라운지 갤러리와 같은 모양 */
 #al{max-width:760px;margin:18px auto 28px}.alt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.alt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}.alt h2:focus{outline:none}.alt .pri{flex:none;min-height:48px;font-size:16px}
-.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.lgf{display:flex;align-items:center;justify-content:space-between;gap:10px}.lgf .fav{flex:none}#al .lgg .fv::before{content:"♥";position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:#0008;color:#fff;font:15px/26px sans-serif;text-align:center}.ala{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}#al .lgg h4{grid-column:1/-1;margin:10px 0 0;font-size:16px}#al .lgg h4:first-child{margin-top:0}.alk p{word-break:keep-all}.alg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alg[hidden]{display:none}.alg a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
 .aly{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.aly button{width:48px;height:48px;padding:0;font-size:26px;line-height:1}.aly .alY{display:flex;align-items:center;justify-content:center;gap:12px;width:auto;min-width:150px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:20px;font-weight:700}.alY::after{content:"";flex:none;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.alY[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.aly button:disabled{opacity:.3}
 .alm:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(.ala,.alm) button{min-height:54px;padding:4px 0;display:grid;align-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font-size:16px;font-weight:700;line-height:1.3}:is(.ala,.alm) small{font-size:12px;font-weight:400;color:var(--t-cmute,var(--mute))}.alm button:disabled{opacity:.4}:is(.ala,.alm) [aria-pressed=true],.aly .alY[aria-current]{border-color:var(--t-cacc,var(--acc));box-shadow:inset 0 0 0 1px var(--t-cacc,var(--acc));color:var(--t-cacc,var(--acc))}.ald{display:block;margin:12px 0 0 auto;min-height:44px;font-size:15px}.ald[hidden]{display:none}.alr{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);font-size:15px;word-break:keep-all}.alh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:14px}.aln{margin:0;font-size:19px}.alh .ghost{flex:none;min-height:44px;font-size:15px}
 .alv{position:sticky;top:var(--nt,0px);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:8px 0;background:var(--bg)}.alv[hidden]{display:none}.alv span{flex:1 0 100%;font-size:16px;font-weight:700}.alv select{flex:1;min-width:90px;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--t-cink,var(--ink));font:inherit;font-size:16px}.alv button{flex:none;min-height:48px}.alv button:disabled{opacity:.4}.alv :is([data-a=all],[data-a=kill]){flex:1 0 45%}
@@ -224,7 +224,9 @@ footer.wrap{padding-bottom:28px;text-align:center;font-size:13px;color:var(--mut
 .srm ol{list-style:none;margin:0 0 10px;padding:0}.srm li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}.srm li>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}.srm li small{color:var(--mute)}.srm .none{color:var(--mute);font-size:16px}.srm .mv button{min-height:40px;padding:0 10px;font-size:14px;color:var(--mute)}
 .srk{display:flex;gap:6px;margin-bottom:12px}.srk .tab2{min-height:44px;font-size:15px}#sr .rvc{padding:22px 20px 14px;scroll-margin-top:calc(var(--nt,0px) + 14px)}#sr .rvc h3{margin:0 0 14px;font:700 23px/1.4 "Gowun Batang",serif;overflow-wrap:anywhere}#sr .rvc h3 small{font-weight:400;font-size:16px;color:var(--mute);margin-left:4px}
 #sr .srx{margin:0 0 18px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all}#sr .love .srx{font:inherit;font-size:17px;line-height:1.7}.sro{margin:-8px 0 14px;padding:0;min-height:44px;font-weight:700;font-size:15px;color:var(--acc)}#sr .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}#sr .rcs .who{margin:0}.srd{width:min(640px,100vw - 24px);max-width:none}.srd textarea{font:400 17px/1.8 "Gowun Batang",serif;resize:vertical}
-.srdh{margin-bottom:12px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srdh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:-8px 0 8px;font-size:15px;color:var(--mute)}.srdh b{color:var(--acc);margin-right:4px}.srsrc{display:flex;align-items:center;justify-content:flex-end;width:fit-content;min-height:40px;margin:-10px 0 6px auto;font-size:13px;color:var(--mute)}
+.srnv{display:flex;gap:4px;margin-right:-8px}.srnv button{min-height:44px;padding:0 8px;font-weight:700;font-size:15px;color:var(--acc)}.srpast{display:block;width:100%;margin:-4px 0 22px;min-height:48px;font-size:16px}.srpast[hidden]{display:none}
+.srbl{max-height:60vh;overflow:auto;overscroll-behavior:contain}.srbl h3{font-size:16px;margin:16px 0 4px}.srbl h3 small{color:var(--mute);font-weight:400}.srbl .hint{margin:0 0 8px;word-break:keep-all}.srb h2{overflow-wrap:anywhere}.srbl .srx{margin:0 0 14px;font:400 18px/1.95 "Gowun Batang",serif;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}.srbl .feel{font:inherit;font-size:17px;line-height:1.7}.srb .wr span{font-size:17px}.srb .wr{padding:10px 2px}.srb .row{flex-wrap:wrap}
 .team .srn{flex:1;min-width:0;overflow-wrap:anywhere}.team .srn small{color:var(--mute);font-size:.88em}
 #rvPeek{max-width:760px;margin:28px auto 0}
 .pkh{display:flex;align-items:center;justify-content:space-between;gap:10px}.pkh h2{font:400 20px/1.2 "Black Han Sans",sans-serif;margin:0}.pkh button{color:var(--acc);font-weight:700;font-size:15px;padding:0 6px}
@@ -399,7 +401,8 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .mewho{padding:10px 18px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}.mewho b{display:block;font-size:18px}.mewho small{display:block;font-size:13px;line-height:1.45;color:var(--mute)}
 #meMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border-radius:0;text-align:left;font-size:16px;font-weight:500}#meMenu button:focus-visible{outline-offset:-3px}#meMenu button i{font-style:normal;width:1.4em;text-align:center}
 @media(hover:hover){#meMenu button:hover{background:var(--bg)}}#meMenu #meOut{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;min-height:54px}
-.wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
+.wr{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);border-radius:0;padding:8px 2px}.wr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.wr small{color:var(--mute);font-size:13px}.fav{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}.fav[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}.fvs{display:flex;flex:none;gap:6px;align-items:center;margin-left:auto}#files .my li,#lib .my li{align-items:center;flex-wrap:nowrap}#files .my li>span:first-child,#lib .my li>span:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere;container-type:inline-size}.fnm{display:block;line-height:1.45;font-size:16px;font-size:clamp(13px,calc(100cqi / var(--n)),16px)}.fnm+small,.fnm+.fnm{margin-top:2px}#files .my li small,#lib .my li small{display:block;font-size:13px}#files .fvs button,#lib .fvs :is(button,a){flex:none;min-height:44px!important}@media(max-width:480px){#files .my li{flex-wrap:wrap}#files .my li>span:first-child{flex-basis:100%}}
+#hist h3{font-size:15px;margin:14px 0 4px}#hist h3 small{color:var(--mute);font-weight:400}
 /* 회원끼리 주고받는 쪽지 */
 .nbar{display:flex;gap:8px;flex-wrap:wrap}.nbar .pri{margin-left:auto}.nbar .tab2{min-height:44px;font-size:15px}
 #noteList{max-height:52vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}
@@ -512,6 +515,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button type="button" data-me="note" id="noteBtn" hidden><i><svg class="pln" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700"/></svg></i>쪽지<span id="noteN" class="tag" hidden></span></button>
     <button type="button" data-me="push" id="pushBtn" hidden><i aria-hidden="true">🔔</i>휴대폰 알림<span id="pushN" class="tag"></span></button>
     <button type="button" data-me="wrote"><i aria-hidden="true">📝</i>내가 쓴 글</button>
+    <button type="button" data-me="mark" id="markBtn" hidden><i aria-hidden="true">🔖</i>시 책갈피</button>
+    <button type="button" data-me="fav" id="favBtn" hidden><i aria-hidden="true">🎼</i>즐겨찾는 악보</button>
+    <button type="button" data-me="favPic" id="favPicBtn" hidden><i aria-hidden="true">🖼️</i>즐겨찾는 사진</button>
     <button type="button" data-me="joined"><i aria-hidden="true">🎵</i>내가 참여한 곡</button>
     <button type="button" data-me="out" id="meOut"><i aria-hidden="true">↪</i>로그아웃</button>
     <button type="button" data-me="bye" id="byeBtn" hidden><i aria-hidden="true">🚪</i>계정 탈퇴</button>
@@ -614,7 +620,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 이용 안내</h2>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름은 가입 절차에 필요해서 여쭤봐요.</span></p></section>
   <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글은 이음에 로그인한 사람 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.</span><span id="abTmSee" hidden> 팀 이름도 본인과 운영자만 볼 수 있어요.</span> 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
@@ -638,7 +644,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <section class="mng" data-in><button type="button" class="mnt" id="admBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg>관리자<em id="admN"></em></button></section>
   <!-- 화면 모양 고르기. 태블릿에서만 보여요 -->
   <div id="view" role="group" aria-label="화면 모양" hidden><button type="button" data-view="ph">모바일 화면</button><button type="button" data-view="pc">PC 화면</button></div>
-  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
+  <p class="hint" id="usage" hidden><span id="usageT" title="Firebase 무료 저장 공간(1GB) 중 대략 쓴 양. 나에게만 보여요"></span><span id="driveT" style="display:block;margin-top:4px" title="이음갤러리를 저장하는 구글 드라이브. 나에게만 보여요" hidden></span></p><button type="button" id="meBtn2" hidden>관리자 모드</button>
 </nav></dialog>
 <!-- 알림(종): 넓은 화면의 오른쪽 새 소식과 같은 내용을 창으로 보여 줘요 (drawInfo) -->
 <dialog id="memDlg" aria-labelledby="memT"><form class="dl" id="memF">
@@ -930,10 +936,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 </form></dialog>
 
 <dialog id="libDlg"><div class="dl">
-  <h2>이음악보실 <small style="font-size:14px;color:var(--mute);font-weight:400">곡별 폴더</small></h2>
-  <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순 보기</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별 보기</button></div>
+  <h2 id="libT">이음악보실</h2>
+  <p class="hint" id="libH" hidden>악보 옆의 ♡를 누르면 여기에 모여요. 나에게만 보여요.</p>
+  <div class="pick" id="libSort" style="gap:6px"><button type="button" class="tab2" data-sort="abc" aria-pressed="true">가나다순</button><button type="button" class="tab2" data-sort="artist" aria-pressed="false">아티스트별</button><button type="button" class="tab2" data-sort="month" aria-pressed="false">월별</button></div>
   <div id="lib"><p class="hint">불러오는 중…</p></div>
-  <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
+  <div class="row"><button type="button" class="ghost" id="libSwap"></button><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
 <dialog id="fileDlg"><div class="dl">
@@ -1016,7 +1023,7 @@ const PUSH_URL = "https://script.google.com/macros/s/AKfycbw2Ogev50pjkLvPZH0A3gX
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.229 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.235 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1164,7 +1171,7 @@ async function start() {
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = null; nMore = undefined; $("rcX").value = "";
     revs = null; revErr = false; songs = []; allSongs = []; stage = []; trash = { songs: [], stage1: [] }; orders = {}; names = {}; loaded = false;
     ["appBar", "meBtn", "outRow", "stats", "creed", "rv", "rvPeek", "p1", "p2top", "usage", "loginBtn", "admBtn", "meBtn2", "notice", "byeBtn", "abOut", "roll", "ban", "nb", "findBtn", "noteTop", "bellBtn", "games", "info", "ver", "tabs", "joinForm", "joinOut", "admJoin"].forEach(i => $(i).hidden = true); visitEnd(); gateEnd();
-    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0;
+    meOpen(false); drawMenu(); $("usageT").textContent = $("driveT").textContent = ""; $("driveT").hidden = true; driveAt = 0; usageText = "";
     closeShow(); document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "guideDlg" && d.id !== "installDlg") d.close(); });
     $("list").innerHTML = ""; $("gate").hidden = false; scrollTo(0, 0); // 안내가 맨 위에 있어요
   }
@@ -1174,6 +1181,7 @@ async function start() {
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
   const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
+  const FAV_PIC = "fav-photo~", FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고). 갤러리 사진은 "fav-photo~사진" (favPics 참고)
   const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
   const aboutHere = () => { try { return (localStorage.getItem(aboutKey()) || "").split(",").filter(Boolean); } catch (e) { return []; } };
   const aboutDue = () => { const seen = [...aboutHere(), ...(aboutAcc || [])]; return aboutNew().some(k => !seen.includes(k)); };
@@ -1296,8 +1304,8 @@ async function start() {
 
   function enter(u) {
     me = u; joinedNow = false; if (invite) setInvite(""); gotNames = aboutShown = false; aboutAcc = null;
-    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed", "usage"].forEach(i => $(i).hidden = false);
-    $("usageT").textContent = "저장 공간 계산 중…"; $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
+    ["appBar", "meBtn", "findBtn", "outRow", "stats", "creed"].forEach(i => $(i).hidden = false);
+    $("meMail").textContent = u.email ? u.email + " (나에게만 보여요)" : "";
     $("gate").hidden = true;
     $("adminTag").textContent = ""; checkAdmin();
     let sure = false; // 서버에서 확인한 내 이름을 본 적이 있는지
@@ -1362,7 +1370,7 @@ async function start() {
     $("ver").hidden = $("admBtn").hidden = !a; $("meBtn2").hidden = !a || !menu; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
     if (a) { watchOps(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
-    drawReports(); render(); visit(); showDrive(); push?.admin(a);
+    drawReports(); render(); visit(); drawUsage(); showDrive(); push?.admin(a);
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
   function watchAdmin() {
@@ -2354,10 +2362,10 @@ async function start() {
   // ===== 쪽지: 회원끼리 둘만 주고받는 글 =====
   // notes/{id} = { from, to, x: 글, at, r: 받은 사람이 읽었는지, hid: 자기 쪽지함에서 지운 사람들 }
   // 누가 읽고 보낼 수 있는지는 보안 규칙이 정해요. 규칙을 게시하기 전에는 읽히지 않아서 내 메뉴의 쪽지 줄(#noteBtn)이 안 보여요
-  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, myReports, reports, stops, unReports;
+  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, favPics = null, myReports, reports, stops, unReports;
   function stopNotes() {
     [...(unNotes || []), ...(unReports || [])].forEach(f => f());
-    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
+    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; favs = null; paintFav(); myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
     $("noteX").value = ""; ["noteList", "noteBlL", "noteTo", "nrList"].forEach(i => { $(i).innerHTML = ""; $(i)._h = null; }); $("admNote").hidden = true;
     drawNoteBtn();
   }
@@ -2370,7 +2378,7 @@ async function start() {
     unNotes = [
       onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
-      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT)); drawNotes(); if (!snap.metadata.fromCache) { push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); }),
+      onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT) && !k.startsWith(FAV)); favs = new Set(ids.filter(k => k.startsWith(FAV))); paintFav(); drawNotes(); if (!snap.metadata.fromCache) { push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); favs = null; paintFav(); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
     ];
   }
@@ -2534,9 +2542,11 @@ async function start() {
     } catch (e) { console.warn("drive usage", e); }
     if (me === u && owner) { el.textContent = t; el.hidden = false; album?.foot(DRIVE_DIR, t); }
   }
+  // 용량 두 줄은 이음을 처음 만든 운영자(owner)에게만 보여요. 계산은 사진·악보를 막는 기준(usedMB)과 정리에 쓰이니 누구에게서나 돌아요
+  var usageText = "";
+  function drawUsage() { $("usage").hidden = !me || !owner; $("usageT").textContent = me && owner ? usageText || "저장 공간 계산 중…" : ""; }
   async function showUsage() {
     if (!me) return;
-    $("usage").hidden = false; if (!$("usageT").textContent) $("usageT").textContent = "저장 공간 계산 중…";
     const [fr, cr, lr, ar] = await Promise.allSettled([(async () => getDocs(collectionGroup(db, "files")))(), (async () => getDocs(collectionGroup(db, "chat")))(), lounge?.bytes(), album?.bytes()]);
     if (!me) return;
     const kept = [...allSongs, ...trash.songs]; // 되살릴 수 있게 남겨 둔 곡의 악보·대화는 정리하면 안 돼요
@@ -2549,7 +2559,7 @@ async function start() {
     if (lr.status === "fulfilled") b += lr.value || 0; else { full = false; console.warn("usage lounge", lr.reason); }
     if (ar.status === "fulfilled") b += ar.value || 0; else { full = false; console.warn("usage album", ar.reason); }
     const mb = usedMB = b / 1048576, t = mb < 0.1 ? "0.1MB 미만" : mb < 10 ? mb.toFixed(1) + "MB" : Math.round(mb) + "MB";
-    $("usageT").textContent = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; $("usage").hidden = false;
+    usageText = `저장 공간 ${full ? "" : "약 "}${t} / 1GB`; drawUsage();
   }
 
   // 참여 횟수는 곡 수로 세요 (한 곡에서 두 역할도 1곡)
@@ -2595,7 +2605,7 @@ async function start() {
     drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
-    drawMenu();
+    drawMenu(); $("markBtn").hidden = !sirak?.ready();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -2732,7 +2742,7 @@ async function start() {
     const b = e.target.closest("[data-go-p]"); if (!b) return;
     const { goP, m, id } = b.dataset; b.closest("dialog")?.close();
     if (goP === "l") { goPart("l"); return lounge.go(id); }
-    if (goP === "s") { land("s"); return sirak.go(id); }
+    if (goP === "s") { land("s"); return sirak.go(id, "day" in b.dataset); }
     if (goP === "n") return openNb(id);
     if (goP === "2") filter = "all";
     if (m !== month) goMonth(m);
@@ -2889,11 +2899,11 @@ async function start() {
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음갤러리 (album.js) =====
   var alT, album = AL && LG && AL.createAlbum({ F, db, squeeze: LG.squeeze, swipe, root: $("al"), esc, track, say: alertBox, nm, needName, isAdmin: () => admin, room: b => usedMB + b / 1048576 < 800, stored: () => usageSoon(),
-    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when),
-    changed: () => { usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
+    canAsk: () => noteOn, asked: id => picAsked(id), ask: (id, to, when) => askPic(id, to, when), favs: () => favPics, fav: (id, on) => favPic(id, on),
+    changed: () => { paintFav(); usageSoon(); clearTimeout(alT); alT = setTimeout(render, 50); } });
   // ===== 시락실과 시 낭송 신청 (sirak.js) =====
   var srT, sirak = SR && SR.createSirak({ F, db, reacts: REACTS, root: $("sr"), esc, track, say: alertBox, nm, face, needName, isAdmin: () => admin, month: () => month, over: () => ended(month), head: () => monLine(month, ""),
-    ask: go => needName(() => songMonth(go)), late: () => tooLate(), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
+    ask: go => needName(() => songMonth(go)), late: () => tooLate(), land: () => land("s"), changed: () => { clearTimeout(srT); srT = setTimeout(render, 50); } });
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ F, db, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
@@ -2933,7 +2943,7 @@ async function start() {
   }
   // 오른쪽 위 내 메뉴
   function meOpen(on) { $("meMenu").hidden = !on; $("meBtn").setAttribute("aria-expanded", on); }
-  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), joined: () => showHistory("joined"), out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
+  const meGo = { name: () => askName(), look: () => mile.open("dress"), mile: () => mile.open("earn"), note: openNotes, wrote: () => showHistory("wrote"), mark: () => sirak.openMarks(), joined: () => showHistory("joined"), fav: () => openLib(true), favPic: () => { album.openFavs(); land("a"); }, out: () => signOut(), push: () => push.open(), bye: () => bye.open() };
   $("meBtn").onclick = () => meOpen($("meMenu").hidden);
   $("meMenu").addEventListener("click", e => { const b = e.target.closest("[data-me]"); if (b) { meOpen(false); $("meBtn").focus(); meGo[b.dataset.me](); } });
   document.addEventListener("click", e => { if (!e.target.closest(".acct")) meOpen(false); });
@@ -2997,7 +3007,7 @@ async function start() {
   function openFiles(s) { fileSong = s.id; $("fileTitle").textContent = `${s.t} - ${s.a} 악보`; drawFiles(); $("fileDlg").showModal(); }
   function drawFiles() {
     const s = songs.find(x => x.id === fileSong), fs = fileList[fileSong] || [];
-    $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span style="display:flex;gap:6px"><button class="ghost fopen" data-fid="${esc(f.id)}" style="min-height:36px">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="min-height:36px;color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
+    $("files").innerHTML = fs.length ? `<ul class="my" style="margin:0">${fs.map(f => `<li><span>${fitName("📄 " + f.name)}<small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span class="fvs">${favBtn(fileSong, f.id)}<button class="ghost fopen" data-fid="${esc(f.id)}">열기</button>${f.u === me.uid || admin || (s && s.by === me.uid) ? `<button class="ghost fdel" data-fid="${esc(f.id)}" style="color:var(--acc)">지우기</button>` : ""}</span></li>`).join("")}</ul>` : '<p class="hint">아직 올라온 악보가 없어요.</p>';
   }
   $("files").addEventListener("click", async e => {
     const o = e.target.closest(".fopen"), d = e.target.closest(".fdel"); const sid = fileSong;
@@ -3022,30 +3032,60 @@ async function start() {
         o.replaceWith(a);
       } catch (er) { console.error(er); o.textContent = "다시 시도"; o.disabled = false; }
   }
-  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요
-  let libFiles = [];
-  $("libBtn").onclick = async () => {
-    $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; $("libDlg").showModal();
+  // 즐겨찾는 악보: 나만 읽고 쓰는 noteBlocks/{나}/who 에 "fav-곡~파일"로 담아요. 악보가 지워지면 목록에서도 사라져요. favs 가 null 이면 아직 못 읽은 것이라 단추를 숨겨요
+  const favKey = (sid, fid) => `${FAV}${sid}~${fid}`;
+  const favBtn = (sid, fid) => { const k = favKey(sid, fid), on = !!favs?.has(k); return `<button type="button" class="ghost fav" data-fav="${esc(k)}" aria-label="즐겨찾기" aria-pressed="${on}"${favs ? "" : " hidden"}>${on ? "♥" : "♡"}</button>`; };
+  // 악보 이름: 길면 한 줄에 들어가게 글씨를 줄여요(16px 에서 13px 까지). 그래도 넘치면 자르지 않고 다음 줄로 넘겨요. --n 은 글자 크기의 몇 배 너비인지 어림한 값
+  const fitName = (t, bold) => { const n = [...t].reduce((a, c) => a + (c === " " ? .3 : /[\u0020-\u024f]/.test(c) ? .62 : 1), .3) * (bold ? 1.04 : 1); return `<span class="fnm" style="--n:${n.toFixed(1)}${bold ? ";font-weight:700" : ""}">${esc(t)}</span>`; };
+  // 즐겨찾는 사진(album.js): 같은 자리에 "fav-photo~사진"으로 담아요. 규칙이 고쳐 쓰기는 막아서 담기와 빼기만 해요
+  const favPic = (id, on) => { const ref = doc(db, "noteBlocks", me.uid, "who", FAV_PIC + id); return on ? setDoc(ref, { at: serverTimestamp() }) : deleteDoc(ref); };
+  // 불러 둔 "PDF 보기"가 사라지지 않게 목록은 그대로 두고 하트만 바꿔요
+  function paintFav() {
+    $("favBtn").hidden = !favs; $("favPicBtn").hidden = !favs || !album?.ready();
+    favPics = favs && new Set([...favs].filter(k => k.startsWith(FAV_PIC)).map(k => k.slice(FAV_PIC.length))); album?.paintFavs();
+    document.querySelectorAll("[data-fav]").forEach(b => { const on = !!favs?.has(b.dataset.fav); b.hidden = !favs; b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; });
+  }
+  function favGo(e) {
+    const k = e.target.closest("[data-fav]")?.dataset.fav; if (!k || !favs) return;
+    const on = favs.has(k), ref = doc(db, "noteBlocks", me.uid, "who", k);
+    (on ? deleteDoc(ref) : setDoc(ref, { at: serverTimestamp() })).then(() => alertBox(on ? "✓ 즐겨찾는 악보에서 뺐어요" : "✓ 즐겨찾는 악보에 담았어요. 내 메뉴에서 모아 볼 수 있어요", true)).catch(fail);
+  }
+  ["files", "lib"].forEach(i => $(i).addEventListener("click", favGo));
+  // 📁 이음악보실: 모든 달의 악보를 곡별 폴더로 모아 보여 줘요. fav 면 내가 담은 악보만 보여요
+  let libFiles = [], libFav = false, libPick = null; const libSort = { all: "abc", fav: "abc" };
+  async function openLib(fav) {
+    const u = me.uid; libFav = fav; libPick = null;
+    $("libT").textContent = fav ? "즐겨찾는 악보" : "이음악보실"; $("libH").hidden = !fav; $("libSort").hidden = true;
+    $("libSwap").textContent = fav ? "이음악보실 보기" : "즐겨찾는 악보 보기"; $("libSwap").hidden = !favs;
+    $("lib").innerHTML = '<p class="hint">불러오는 중…</p>'; if (!$("libDlg").open) $("libDlg").showModal();
+    let list;
     try {
       const snap = await getDocs(collectionGroup(db, "files"));
-      libFiles = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
-    } catch (er) { console.error(er); $("lib").innerHTML = '<p class="hint">불러오지 못했어요. Firestore 규칙을 최신으로 게시했는지 확인해 주세요.</p>'; return; }
+      list = snap.docs.map(d => ({ sid: d.ref.parent.parent.id, id: d.id, ...d.data() }));
+    } catch (er) { console.error(er); if (libFav === fav) $("lib").innerHTML = '<p class="hint">불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; return; }
+    if (me?.uid !== u || libFav !== fav) return; // 기다리는 동안 다른 목록으로 바꿨어요
+    libFiles = list; libPick = new Set(favs); // 여기서 ♥를 빼도 창을 닫을 때까지는 줄을 남겨서, 잘못 눌렀으면 다시 담을 수 있어요
     drawLib();
-  };
-  let libSort = "abc";
-  $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort = b.dataset.sort; drawLib(); });
+  }
+  $("libBtn").onclick = () => openLib(false); $("libSwap").onclick = () => openLib(!libFav);
+  $("libSort").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (!b) return; libSort[libFav ? "fav" : "all"] = b.dataset.sort; drawLib(); });
   function drawLib() {
-    document.querySelectorAll("#libSort [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === libSort));
-    const by = {}; libFiles.forEach(f => (by[f.sid] = by[f.sid] || []).push(f));
-    const ttl = s => `${s.t} - ${s.a}`;
-    const list = allSongs.filter(s => by[s.id]).sort((a, b) => libSort === "abc" ? ttl(a).localeCompare(ttl(b), "ko") : (b.m.localeCompare(a.m) || ttl(a).localeCompare(ttl(b), "ko")));
+    const sort = libSort[libFav ? "fav" : "all"], by = {}, ko = (a, b) => a.localeCompare(b, "ko");
+    libFiles.forEach(f => { if (!libFav || libPick.has(favKey(f.sid, f.id))) (by[f.sid] = by[f.sid] || []).push(f); });
+    document.querySelectorAll("#libSort [data-sort]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.sort === sort); b.hidden = libFav && b.dataset.sort === "month"; });
+    const ttl = s => `${s.t} - ${s.a}`, art = s => flat(s.a); // 띄어쓰기와 대소문자만 다른 가수는 한 묶음으로
+    const list = allSongs.filter(s => by[s.id]).sort((a, b) => (sort === "month" ? b.m.localeCompare(a.m) : sort === "artist" ? ko(art(a), art(b)) : 0) || ko(ttl(a), ttl(b)));
     const ym = m => { const [y, mo] = m.split("-").map(Number); return `${y}년 ${mo}월`; };
+    const row = (s, f, name) => `<li><span>${name}<small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><span class="fvs">${favBtn(s.id, f.id)}<button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}">열기</button></span></li>`;
     const fold = s => { const fs = by[s.id].sort((a, b) => (a.at?.toMillis?.() ?? 0) - (b.at?.toMillis?.() ?? 0));
-      return `<details class="fold"><summary><span class="fi"></span> ${esc(s.t)} - ${esc(s.a)} <small>${libSort === "abc" ? ym(s.m) + " · " : ""}${fs.length}개</small></summary>
-      <ul class="my" style="margin:0 0 6px">${fs.map(f => `<li><span>📄 ${esc(f.name)} <small style="color:var(--mute)">${kb(f.size)} · ${esc(nm(f.u))}</small></span><button class="ghost lopen" data-sid="${esc(s.id)}" data-fid="${esc(f.id)}" style="min-height:36px">열기</button></li>`).join("")}</ul></details>`; };
-    let h = "", last = "";
-    list.forEach(s => { if (libSort === "month" && s.m !== last) { last = s.m; h += `<h3 style="font-size:15px;margin:14px 0 2px;color:var(--acc)">${ym(s.m)}</h3>`; } h += fold(s); });
-    $("lib").innerHTML = list.length ? h : '<p class="hint">아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.</p>';
+      if (libFav) return `<ul class="my" style="margin:0 0 6px">${fs.map(f => row(s, f, fitName(sort === "artist" ? s.t : ttl(s), true) + fitName("📄 " + f.name))).join("")}</ul>`;
+      return `<details class="fold"><summary><span class="fi"></span> ${esc(sort === "artist" ? s.t : ttl(s))} <small>${sort === "month" ? "" : ym(s.m) + " · "}${fs.length}개</small></summary>
+      <ul class="my" style="margin:0 0 6px">${fs.map(f => row(s, f, fitName("📄 " + f.name))).join("")}</ul></details>`; };
+    const group = sort === "month" ? s => s.m : sort === "artist" ? art : null;
+    let h = "", last = null;
+    list.forEach(s => { if (group && group(s) !== last) { last = group(s); h += `<h3 style="font-size:15px;margin:14px 0 2px;color:var(--acc)">${sort === "month" ? ym(s.m) : `${esc(s.a)} <small style="color:var(--mute);font-weight:400">${list.filter(x => art(x) === last).length}곡</small>`}</h3>`; } h += fold(s); });
+    $("libSort").hidden = !list.length;
+    $("lib").innerHTML = list.length ? h : `<p class="hint">${libFav ? "아직 담은 악보가 없어요. 이음악보실이나 곡 카드의 악보에서 ♡를 눌러 보세요." : '아직 올라온 악보가 없어요. 곡 카드의 "악보 올리기"로 올려 보세요.'}</p>`;
   }
   $("lib").addEventListener("click", e => {
     const o = e.target.closest(".lopen"); if (!o || o.tagName === "A") return;
