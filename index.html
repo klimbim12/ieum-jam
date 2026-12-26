@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=7", cal: "./cal.js?v=14", lounge: "./lounge.js?v=15", sirak: "./sirak.js?v=4", bye: "./bye.js?v=12", album: "./album.js?v=8", menu: "./menu.js?v=2", push: "./push.js?v=7" };
+  mile: "./mile.js?v=8", cal: "./cal.js?v=14", lounge: "./lounge.js?v=16", sirak: "./sirak.js?v=4", bye: "./bye.js?v=12", album: "./album.js?v=8", menu: "./menu.js?v=2", push: "./push.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -889,8 +889,10 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <div id="trash"></div>
   </div></details>
   <details class="adm" id="admMile" hidden><summary><b>🪙 이음마일리지 적립표</b><span id="mlS"></span></summary><form id="mlForm">
-    <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요.</p>
+    <p class="hint">바꾼 뒤에 새로 쌓이는 것부터 달라져요. 이미 받은 마일리지는 그대로예요. 하루 한도를 넘어도 글과 댓글은 더 쓸 수 있고, 0을 적으면 쌓이지 않아요.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
+      <label>수다 글 하나<input type="number" data-r="talk" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="talkMax" min="0" max="31" required></label>
+      <label>수다 댓글 하나<input type="number" data-r="reply" min="0" max="1000" required></label><label>하루에 몇 개까지<input type="number" data-r="replyMax" min="0" max="31" required></label>
       <label>곡 하나<input type="number" data-r="song" min="0" max="1000" required></label><label>한 달에 몇 곡까지<input type="number" data-r="songMax" min="0" max="31" required></label>
       <label data-rvm>후기 하나<input type="number" data-r="review" min="0" max="1000" required></label><label data-rvm>한 달에 몇 번까지<input type="number" data-r="reviewMax" min="0" max="31" required></label>
       <label>게임한 날<input type="number" data-r="game" min="0" max="1000" required></label><label>한 달에 며칠까지<input type="number" data-r="gameMax" min="0" max="31" required></label>
@@ -1037,7 +1039,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.240 (2026-12-26)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.241 (2026-12-26)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1731,7 +1733,7 @@ async function start() {
     setHtml($("hoList"), ed.map(d => `<li><span>${dl(d)} <b>${esc(ex[d])}</b></span><button type="button" class="ghost" data-ho="${esc(d)}" style="min-height:40px;color:var(--acc)">빼기</button></li>`).join(""));
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
-    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
+    if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     // 운영자
     $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
@@ -1805,7 +1807,7 @@ async function start() {
   $("mlForm").oninput = () => { mlEdit = true; };
   $("mlForm").onsubmit = e => {
     e.preventDefault(); const v = Object.fromEntries([...$("mlForm").querySelectorAll("[data-r]")].map(i => [i.dataset.r, Math.round(Number(i.value))]));
-    setDoc(doc(db, "settings", "mileage"), { ...v, by: me.uid, at: serverTimestamp() }).then(() => { mlEdit = false; document.activeElement?.blur(); alertBox("✓ 적립표를 바꿨어요", true); drawAdmin(); }).catch(fail);
+    setDoc(doc(db, "settings", "mileage"), { ...v, by: me.uid, at: serverTimestamp() }).then(() => { mlEdit = false; document.activeElement?.blur(); alertBox("✓ 적립표를 바꿨어요", true); drawAdmin(); }).catch(e => e.code === "permission-denied" ? alertBox("새 보안 규칙을 게시한 뒤에 바꿀 수 있어요.") : fail(e));
   };
   $("dayM").onchange = fillDay; $("dayIn").oninput = $("dayIn").onchange = drawDay;
   $("dayForm").onsubmit = e => { e.preventDefault(); const d = pickedDay(); if (d) saveDay($("dayM").value, d); };
@@ -2954,7 +2956,7 @@ async function start() {
   if (cal) { $("calBtn").hidden = false; $("calBtn").onclick = () => cal.open(month); }
   // ===== 라운지: 달과 상관없이 아무 때나 쓰는 자유게시판 (lounge.js) =====
   // 사진과 악보는 저장 공간을 많이 쓰니, 전체(1GB)가 800MB 를 넘으면 글만 받아요
-  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ mn, F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), called: (k, id, to) => push?.tell(k, id, to),
+  var usedMB = 0, lgT, lounge = LG && LG.createLounge({ mn, F, db, swipe, root: $("lg"), bar: $("lgBar"), esc, track, say: alertBox, nm, names: () => names, face, needName, isAdmin: () => admin, room: () => usedMB < 800, stored: () => usageSoon(), mile: () => mile, called: (k, id, to) => push?.tell(k, id, to),
     changed: () => { if (!lounge.ready() && home === "l") lgFirst = false; clearTimeout(lgT); lgT = setTimeout(render, 50); } });
   $("lgBar").onclick = () => { land("l", true); $("lgT").focus({ preventScroll: true }); };
   // ===== 이음갤러리 (album.js) =====
@@ -2967,15 +2969,15 @@ async function start() {
   // ===== 이음마일리지와 내 캐릭터 (mile.js) =====
   // 보안 규칙을 게시하기 전에는 통장이 읽히지 않아서 메뉴 줄도 캐릭터도 안 보여요
   var mile = ML && ML.createMile({ mn, F, db, reviews: REVIEWS, dlg: $("avDlg"), esc, track, say: alertBox, myName, nm, changed: () => { clearTimeout(mileT); mileT = setTimeout(render, 50); },
-    go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : "1"); } }), mileT;
+    go: to => { land(to === "review" ? "r" : to === "song" ? "2" : to === "game" ? "g" : to === "talk" ? "l" : "1"); } }), mileT;
   function face(u, size, plain) { return mile?.face(u, size, plain) || ""; }
-  // 지금 올라와 있는 내 곡과 후기를 알려 주면 아직 안 받은 마일리지를 받아요
+  // 지금 올라와 있는 내 곡과 글을 알려 주면 아직 안 받은 마일리지를 받아요
   function tellMile() {
     if (!mile) return;
     document.querySelectorAll("[data-mile]").forEach(b => b.hidden = !mile.ready()); $("mileN").textContent = mile.balance();
     const at = x => x.at?.toMillis?.() ?? 0, my = (c, l) => l.filter(s => s.by === me.uid && /^\d{4}-\d{2}$/.test(s.m)).map(s => ({ c, id: s.id, at: at(s) }));
     const names = {}; [...allSongs, ...stage, ...trash.songs, ...trash.stage1].forEach(s => { if (s.by === me.uid) names[s.id] = s.t; });
-    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), names });
+    mile.posts({ songs: [...my("songs", allSongs), ...my("stage1", stage)], reviews: (revs || []).filter(r => r.u === me.uid).map(r => ({ id: r.id, at: at(r), x: r.x })), comments: (coms || []).filter(c => c.u === me.uid && revs?.some(r => r.id === c.r && r.u !== me.uid)).map(c => ({ id: c.id, at: at(c) })), ...(lounge?.earns() || { talkOn: false, talks: [], replies: [] }), names });
   }
   // ===== 계정 탈퇴 (bye.js) =====
   // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요

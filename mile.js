@@ -1,11 +1,12 @@
 // 이음마일리지와 내 캐릭터 꾸미기 (index.html 이 불러요. 그림과 물건 목록은 avatar.js)
-//   mile/{uid}    내 통장: b 잔액, own 산 물건, s 곡, r 후기, g 게임한 날, c 댓글, e 반응한 후기, ed 오늘 반응 수, op 방금 한 일. 본인만 읽어요
+//   mile/{uid}    내 통장: b 잔액, own 산 물건, s 곡, r 후기, t 수다 글, q 수다 댓글(이 둘은 처음 받을 때 생겨요), g 게임한 날, c 댓글, e 반응한 후기, ed 오늘 반응 수, op 방금 한 일. 본인만 읽어요
 //   avatars/{uid} 캐릭터 모양. 모두에게 보여요
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
 import { CAT, COLOR, FIRST, DEFS, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=3";
 
-export const BASE = { song: 100, review: 100, game: 10, comment: 20, react: 5, gift: 200, songMax: 3, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2 };
+export const BASE = { song: 100, review: 100, game: 10, comment: 20, react: 5, talk: 100, reply: 30, gift: 200, songMax: 3, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10 };
+const TALK_FROM = Date.parse("2026-12-26T00:00:00+09:00"), TALK_MIN = 20, REPLY_MIN = 5; // 수다는 이날부터 쓴 것만, 글자 수가 이만큼은 돼야. 보안 규칙과 같은 값이에요
 const REVIEW_MIN = 20, PLAYED = "ieum-played";
 const kst = ms => new Date(ms + 9 * 36e5), monOf = ms => { const d = kst(ms); return d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1); }, dayOf = ms => monOf(ms) + "-" + kst(ms).getUTCDate();
 const num = n => Number(n).toLocaleString("ko-KR");
@@ -42,7 +43,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
 
   function stop() {
     un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0;
-    uid = M = cfg = posts = look = null; looks = {}; ready = busy = paying = named = false; bad = new Set(); gone = new Set(); tryOn = {};
+    uid = M = cfg = posts = look = null; looks = {}; ready = busy = paying = named = looked = false; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -70,9 +71,10 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if (next && uid === u) M = next;
     return next;
   }
-  const F1 = c => c === "reviews" ? "r" : c === "reviewComments" ? "c" : "s"; // 모아 둔 곳 → 통장 칸
-  const find = (f, key) => M && Object.keys(M[f]).find(m => key in M[f][m]);
-  const count = (f, m) => { const x = M[f][m]; return Array.isArray(x) ? x.length : Object.keys(x || {}).length; };
+  const F1 = c => ({ reviews: "r", reviewComments: "c", lounge: "t", loungeComments: "q" })[c] || "s"; // 모아 둔 곳 → 통장 칸
+  const keyOf = (c, id, r) => F1(c) === "s" ? c + ":" + id : r ? r + ":" + id : id; // r: 수다 댓글이면 어느 글에 달았는지
+  const find = (f, key) => M && Object.keys(M[f] || {}).find(m => key in M[f][m]);
+  const count = (f, m) => { const x = M[f]?.[m]; return Array.isArray(x) ? x.length : Object.keys(x || {}).length; };
 
   // 아직 안 받은 것을 찾아 하나씩 받아요: 첫 선물, 내가 올린 곡과 후기, 오늘 한 게임
   function nextEarn() {
@@ -81,11 +83,13 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const list = [
       ...posts.songs.map(p => ({ ...p, f: "s", key: p.c + ":" + p.id, amt: c.song, max: c.songMax, op: { k: "song", c: p.c, id: p.id } })),
       ...posts.comments.map(p => ({ ...p, f: "c", day: 1, key: p.id, amt: c.comment, max: c.commentMax, op: { k: "comment", id: p.id } })),
+      ...posts.talks.filter(p => p.at >= TALK_FROM && [...p.x].length >= TALK_MIN).map(p => ({ ...p, f: "t", day: 1, key: p.id, amt: c.talk, max: c.talkMax, op: { k: "talk", id: p.id } })),
+      ...posts.replies.filter(p => p.at >= TALK_FROM && [...p.x].length >= REPLY_MIN).map(p => ({ ...p, f: "q", day: 1, key: p.r + ":" + p.id, amt: c.reply, max: c.replyMax, op: { k: "reply", id: p.id } })),
       ...posts.reviews.filter(p => [...p.x].length >= REVIEW_MIN).map(p => ({ ...p, f: "r", key: p.id, amt: c.review, max: c.reviewMax, op: { k: "review", id: p.id } }))
     ].filter(p => p.at && p.amt > 0).sort((a, b) => a.at - b.at);
     for (const p of list) {
       const m = (p.day ? dayOf : monOf)(p.at); if (bad.has(p.key) || gone.has(p.key) || find(p.f, p.key) || count(p.f, m) >= p.max) continue;
-      return { id: p.key, amt: p.amt, make: now => p.key in (now[p.f][m] || {}) ? null : { b: now.b + p.amt, [p.f]: { ...now[p.f], [m]: { ...now[p.f][m], [p.key]: p.amt } }, op: p.op } };
+      return { id: p.key, amt: p.amt, make: now => p.key in (now[p.f]?.[m] || {}) ? null : { b: now.b + p.amt, [p.f]: { ...now[p.f], [m]: { ...now[p.f]?.[m], [p.key]: p.amt } }, op: p.op } };
     }
     let played = null; try { played = localStorage.getItem(PLAYED); } catch (e) {}
     if (played && !bad.has("game")) {
@@ -132,15 +136,32 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   }
 
   // 내 글을 내가 지울 때: 받은 마일리지를 빼는 것과 지우는 것을 한 번에 저장해요. 뺀 만큼을 돌려줘요
-  async function drop(c, id, del) {
-    const f = F1(c), key = f === "s" ? c + ":" + id : id; let amt = 0;
+  async function drop(c, id, del, r) {
+    const f = F1(c), key = keyOf(c, id, r); let amt = 0;
     gone.add(key);
     await write(now => {
       const m = Object.keys(now?.[f] || {}).find(m => key in now[f][m]); amt = 0; if (!m) return null;
       const { [key]: v, ...rest } = now[f][m]; amt = v;
-      return { b: now.b - v, [f]: { ...now[f], [m]: rest }, op: f === "s" ? { k: "nosong", c, id, m } : { k: f === "r" ? "noreview" : "nocomment", id, m } };
+      return { b: now.b - v, [f]: { ...now[f], [m]: rest }, op: f === "s" ? { k: "nosong", c, id, m } : { k: { r: "noreview", c: "nocomment", t: "notalk", q: "noreply" }[f], id, m, ...(r && { r }) } };
     }, del).catch(e => { gone.delete(key); throw e; });
     draw(); changed(); return amt;
+  }
+  // 운영자가 지운 내 수다 글과 댓글: 이음을 열 때 하루 한 번, 최근 14일 것 가운데 화면에 없는 것이 정말 지워졌는지 보고 받은 마일리지를 빼요
+  // 글이 통째로 지워져서 함께 사라진 댓글은 그대로 둬요
+  let looked = false;
+  async function lookGone() {
+    if (looked || !ready || !M || !posts?.talkOn) return; looked = true;
+    const u = uid, box = "ieum-mile-look-" + u, day = dayOf(Date.now()), from = Date.now() - 14 * 864e5; let sum = 0;
+    try { if (localStorage.getItem(box) === day) return; } catch (e) {}
+    const here = new Set([...posts.talks.map(p => p.id), ...posts.replies.map(p => p.r + ":" + p.id)]), old = d => { const [y, m, n] = d.split("-"); return Date.UTC(y, m - 1, n) < from; };
+    const keys = f => Object.entries(M[f] || {}).filter(([d]) => !old(d)).flatMap(([, x]) => Object.keys(x)).filter(k => !here.has(k)).slice(-60);
+    const none = async (c, id) => !(await F.getDocFromServer(F.doc(db, c, id))).exists();
+    try {
+      for (const id of keys("t")) if (await none("lounge", id)) { if (uid !== u) return; sum += await drop("lounge", id); }
+      for (const k of keys("q")) { const [r, id] = k.split(":"); if (await none("loungeComments", id) && !await none("lounge", r)) { if (uid !== u) return; sum += await drop("loungeComments", id, null, r); } }
+      if (uid === u) localStorage.setItem(box, day);
+    } catch (e) { console.warn("mile look", e); }
+    if (sum && uid === u) say(`${mn("l")}에서 지워진 글로 받은 이음마일리지 ${num(sum)}이 빠졌어요`, true);
   }
 
   // ----- 꾸미기 화면 -----
@@ -207,29 +228,34 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const card = (n, amt, max, unit, used, d, b, to, w = mo + "월에") => amt && max ? `<div><strong>${n}</strong><em>+${num(amt)}</em><p>${d}</p><div class="av-bar"><u style="width:${Math.min(100, used / max * 100)}%"></u></div><p>${w} ${used} / ${max}${unit}</p><button type="button" class="ghost" data-go-to="${to}">${b}</button></div>` : "";
     const title = key => { const [a, b] = key.split(":"), s = posts?.names?.[b || a]; return s ? esc(s) : "지워진 곡"; };
     // 댓글과 반응은 날마다 적혀 있어서 달마다 모아 보여요
-    const rows = [], by = {}, add = (d, f, v) => { const k = d.split("-").slice(0, 2).join("-"), x = by[k] = by[k] || { c: [0, 0], e: [0, 0] }; x[f][0]++; x[f][1] += v; };
-    Object.entries(M.c).forEach(([d, x]) => Object.values(x).forEach(v => add(d, "c", v))); Object.values(M.e).forEach(([d, v]) => add(d, "e", v));
+    const rows = [], by = {}, add = (d, f, v) => { const k = d.split("-").slice(0, 2).join("-"), x = by[k] = by[k] || { c: [0, 0], e: [0, 0], t: [0, 0], q: [0, 0] }; x[f][0]++; x[f][1] += v; };
+    for (const f of ["c", "t", "q"]) Object.entries(M[f] || {}).forEach(([d, x]) => Object.values(x).forEach(v => add(d, f, v))); Object.values(M.e).forEach(([d, v]) => add(d, "e", v));
     for (const k of [...new Set([...Object.keys(M.s), ...Object.keys(M.r), ...Object.keys(M.g), ...Object.keys(by)])].sort((a, b) => { const [y, n] = a.split("-"), [z, k] = b.split("-"); return z - y || k - n; })) {
       const [y, n] = k.split("-"), g = (M.g[k] || []).length, w = `${y}년 ${n}월`;
       Object.entries(M.s[k] || {}).forEach(([key, v]) => rows.push([`${w} · 곡 ${title(key)}`, v]));
       Object.values(M.r[k] || {}).forEach(v => rows.push([`${w} · 후기`, v]));
-      if (by[k]?.c[0]) rows.push([`${w} · 댓글 ${by[k].c[0]}개`, by[k].c[1]]);
+      if (by[k]?.t[0]) rows.push([`${w} · 수다 글 ${by[k].t[0]}개`, by[k].t[1]]);
+      if (by[k]?.q[0]) rows.push([`${w} · 수다 댓글 ${by[k].q[0]}개`, by[k].q[1]]);
+      if (by[k]?.c[0]) rows.push([`${w} · 후기 댓글 ${by[k].c[0]}개`, by[k].c[1]]);
       if (by[k]?.e[0]) rows.push([`${w} · 반응 ${by[k].e[0]}번`, by[k].e[1]]);
       if (g) rows.push([`${w} · 게임한 날 ${g}일`, ""]);
     }
     const spent = M.own.map(x => { const [k, i, p] = x.split(":"); return [`산 물건 · ${CAT[k]?.[1][i]?.n || "없어진 물건"}`, -p]; }).reverse();
     const li = ([t, v]) => `<li><span>${t}</span><strong>${v === "" ? "" : (v > 0 ? "+" : "") + num(v)}</strong></li>`;
     $("[data-s=earn]").innerHTML = `<div class="av-earn">
+      ${card("수다에 글 쓰기", c.talk, c.talkMax, "개", count("t", dayOf(Date.now())), `${esc(mn("l"))}에 ${TALK_MIN}자 이상 쓴 글이 하루에 ${c.talkMax}개까지 쌓여요.`, "글 쓰러 가기", "talk", "오늘")}
+      ${card("수다에 댓글 달기", c.reply, c.replyMax, "개", count("q", dayOf(Date.now())), `다른 회원의 글에 ${REPLY_MIN}자 이상 단 댓글이 하루에 ${c.replyMax}개까지 쌓여요.`, "댓글 달러 가기", "talk", "오늘")}
       ${card("곡 올리기", c.song, c.songMax, "곡", count("s", m), `1부와 2부를 합쳐 한 달에 ${c.songMax}곡까지 쌓여요.`, "곡 올리러 가기", "song")}
       ${!reviews ? "" : card("후기 쓰기", c.review, c.reviewMax, "번", count("r", m), `한 달에 ${c.reviewMax}번, ${REVIEW_MIN}자 이상 쓴 후기에 쌓여요.`, "후기 쓰러 가기", "review")}
       ${card("게임하기", c.game, c.gameMax, "일", count("g", m), `아무 게임이나 하루에 한 번, 한 달에 ${c.gameMax}일까지 쌓여요.`, done ? "오늘은 받았어요. 그래도 한판?" : esc(mn("g")) + " 가기", "game")}
       ${!reviews ? "" : card("댓글 달기", c.comment, c.commentMax, "개", count("c", dayOf(Date.now())), `다른 회원의 후기에 단 댓글이 하루에 ${c.commentMax}개까지 쌓여요.`, "댓글 달러 가기", "review", "오늘")}
       ${!reviews ? "" : card("반응 남기기", c.react, c.reactMax, "번", M.ed.d === dayOf(Date.now()) ? M.ed.n : 0, `다른 회원의 후기에 한 번씩, 하루에 ${c.reactMax}번까지 쌓여요.`, "반응하러 가기", "review", "오늘")}</div>
-      <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${reviews ? "곡이나 후기를" : "곡을"} 올려 보세요!</span></li>`}</ul></div>
+      <div class="av-two"><div><h3>내 기록</h3><ul class="av-list">${[...rows, ...spent].map(li).join("") || `<li><span>아직 기록이 없어요. ${esc(mn("l"))}에 한마디 남겨 보세요!</span></li>`}</ul></div>
       <div><h3>지우면 이렇게 돼요</h3><ul class="av-list av-rule">
-        <li><b>${reviews ? "내가 올린 글이나 댓글을 지우거나 반응을 빼면" : "내가 올린 곡을 지우면"}</b>받은 마일리지가 다시 사라져요.</li>
+        <li><b>내가 올린 곡이나 글, 댓글을 지우${reviews ? "거나 반응을 빼" : ""}면</b>받은 마일리지가 다시 사라져요.</li>
+        <li><b>운영자가 내 수다 글이나 댓글을 지워도</b>받은 마일리지가 사라져요.</li>
         <li><b>이미 다 썼다면</b>산 물건은 그대로 두고 마일리지가 마이너스가 돼요. 다시 모을 때까지 새로 살 수 없어요.</li>
-        <li><b>다른 회원이 내 곡${reviews ? "이나, 내가 댓글 단 후기" : ""}${reviews ? "를" : "을"} 지우면</b>마일리지는 그대로예요.</li>
+        <li><b>다른 회원이 내 곡이나, 내가 댓글 단 글을 지우면</b>마일리지는 그대로예요.</li>
         <li><b>지운 곡을 운영자가 되살리면</b>사라졌던 마일리지도 돌아와요.</li></ul></div></div>`;
   }
   // 입어 본 것을 하나씩 사요. 중간에 끊겨도 산 것까지는 남아요
@@ -276,13 +302,13 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   return {
     start, stop, open, drop, reacted, unreact,
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
-    paid: (c, id) => !!find(F1(c), F1(c) === "s" ? c + ":" + id : id), paidReact: id => !!M?.e[id],
+    paid: (c, id, r) => !!find(F1(c), keyOf(c, id, r)), paidReact: id => !!M?.e[id],
     face: (u, size, plain) => looks[u] ? whoFace(faceImg(looks[u], size), u, nm(u), plain || u === uid) : "", // plain: 단추 안에 넣는 얼굴
-    // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), names {id: 제목}
+    // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), talks [{id, at, x}] 수다 글, replies [{id, r, at, x}] 다른 회원의 수다 글 r 에 단 댓글, talkOn 수다를 읽었는지, names {id: 제목}
     posts(p) {
-      posts = p; const has = new Set([...p.songs.map(s => s.c + ":" + s.id), ...p.reviews.map(r => r.id), ...p.comments.map(x => x.id)]);
+      posts = p; const has = new Set([...p.songs.map(s => s.c + ":" + s.id), ...p.reviews.map(r => r.id), ...p.comments.map(x => x.id), ...p.talks.map(x => x.id), ...p.replies.map(x => x.r + ":" + x.id)]);
       for (const k of [...gone, ...bad]) if (!has.has(k) && k !== "gift" && k !== "game") { gone.delete(k); bad.delete(k); } // 목록에서 사라졌으면 되살아났을 때 다시 받아요
-      sync();
+      sync(); lookGone();
     }
   };
 }

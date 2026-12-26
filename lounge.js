@@ -43,7 +43,7 @@ export function paper(x) {
 }
 
 // root: 라운지 화면, bar: 입구 단추, track: 저장이 늦으면 알려 주는 포장, room(): 사진과 악보를 더 받아도 되는지, stored(): 저장 공간을 쓰거나 비웠을 때, called(k, id, to): 새 글(post)이나 댓글(com)에서 @로 부른 회원들, changed(): 바깥도 다시 그려야 할 때
-export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed }) {
+export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm, names, face, needName, isAdmin, room, stored, called, changed, mile }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
   const POSTS = collection(db, "lounge"), COMS = collection(db, "loungeComments"), PICS = collection(db, "loungePics"), THUMBS = collection(db, "loungeThumbs"), FILES = collection(db, "loungeFiles"), COMPICS = collection(db, "loungeComPics");
   const commit = track(b => b.commit()), upd = track(F.updateDoc), add = track(F.addDoc), put = track(F.setDoc), del = track(F.deleteDoc);
@@ -51,7 +51,7 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
   const coms = new Map(), subs = new Map(), els = new Map(), pics = new Map(), urls = new Map(), all = new Set(); // 글 id 마다: 댓글, 댓글 듣기, 화면 조각, 사진, 댓글을 다 펼친 글
 
   const $ = s => root.querySelector(s), set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
-  const ms = t => t?.toMillis?.() ?? Date.now(), row = d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
+  const ms = t => t?.toMillis?.() ?? Date.now(), row = d => ({ id: d.id, wait: !d.data().at, ...d.data({ serverTimestamps: "estimate" }) }); // wait: 아직 서버에 저장되는 중
   const when = t => { const d = new Date(ms(t)), n = new Date(); return (d.getFullYear() === n.getFullYear() ? "" : d.getFullYear() + "/") + `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
   // 하루가 안 지난 글은 "13분 전", 그 뒤에는 날짜로. 1분마다 다시 그려요
   const ago = t => { const m = Math.floor((Date.now() - ms(t)) / 6e4), s = m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : when(t); return `<time title="${when(t)}">${s}</time>`; };
@@ -373,11 +373,15 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
       finally { send.disabled = false; send.textContent = "도란도란"; }
     });
   };
+  // 한 번에 지우기. 이 글이나 댓글로 받은 이음마일리지가 있으면 함께 빼야 보안 규칙이 받아 줘요. 뺀 만큼을 돌려줘요
+  const erase = (refs, c, id, r) => { const m = mile?.(); if (m?.paid(c, id, r)) return m.drop(c, id, tx => refs.forEach(d => tx.delete(d)), r); const b = F.writeBatch(db); refs.forEach(d => b.delete(d)); return commit(b).then(() => 0); };
+  const lost = n => n ? `. 이음마일리지 ${n}도 사라졌어요` : "";
   async function wipe(x) { // 글, 사진, 악보, 댓글을 함께 지워요
     const more = (await F.getDocs(query(COMS, where("r", "==", x.id)))).docs.flatMap(d => d.data().p ? [d.ref, doc(COMPICS, d.id)] : [d.ref]); for (let i = 0; i < (x.f?.n || 0); i++) more.unshift(doc(FILES, x.id + "-" + i));
-    let b = F.writeBatch(db); b.delete(doc(POSTS, x.id)); b.delete(doc(PICS, x.id)); b.delete(doc(THUMBS, x.id)); more.slice(0, 400).forEach(r => b.delete(r)); await commit(b);
-    for (let i = 400; i < more.length; i += 400) { b = F.writeBatch(db); more.slice(i, i + 400).forEach(r => b.delete(r)); await commit(b); }
+    const n = await erase([doc(POSTS, x.id), doc(PICS, x.id), doc(THUMBS, x.id), ...more.slice(0, 400)], "lounge", x.id);
+    for (let i = 400; i < more.length; i += 400) { const b = F.writeBatch(db); more.slice(i, i + 400).forEach(r => b.delete(r)); await commit(b); }
     if (x.p || x.f) stored();
+    return n;
   }
   list.addEventListener("submit", e => {
     e.preventDefault(); const a = e.target.closest("article"), id = a.dataset.id, btn = e.target.querySelector(".pri");
@@ -407,8 +411,8 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     if (k === "play") { b.outerHTML = `<iframe src="https://www.youtube.com/embed/${b.dataset.v}?autoplay=1&playsinline=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
     if (k === "app") { const y = q(".lgy"); if (y.querySelector("iframe")) { y._h = null; draw(); } return; } // 여기서 틀던 영상은 멈춰요
     armed = null;
-    if (k === "del") wipe(x).then(() => say("✓ 글을 지웠어요", true)).catch(fail);
-    if (k === "cdel") (() => { const w = F.writeBatch(db); w.delete(doc(COMS, key)); if (com?.p) w.delete(doc(COMPICS, key)); return commit(w); })().then(() => { if (com?.p) stored(); }).then(() => say("✓ 댓글을 지웠어요", true)).catch(fail);
+    if (k === "del") wipe(x).then(n => say("✓ 글을 지웠어요" + lost(n), true)).catch(fail);
+    if (k === "cdel") erase([doc(COMS, key), ...(com?.p ? [doc(COMPICS, key)] : [])], "loungeComments", key, x.id).then(n => { if (com?.p) stored(); say("✓ 댓글을 지웠어요" + lost(n), true); }).catch(fail);
     if (k === "heart") upd(doc(POSTS, x.id), { h: (x.h || []).includes(me) ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(fail);
     if (k === "cheart" && com) upd(doc(COMS, com.id), { h: (com.h || []).includes(me) ? F.arrayRemove(me) : F.arrayUnion(me) }).catch(fail);
     if (k === "reply" && com) {
@@ -470,6 +474,9 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
       on = v; root.hidden = !v; draw();
     },
     go(id) { want = id || null; if (id) all.add(id); tab = "new"; clearFind(); draw(); if (id && posts && !posts.some(p => p.id === id) && full) grow(lim + 200); },
+    // 이음마일리지를 받을 내 글과, 다른 회원의 글에 단 내 댓글. 지금 읽어 둔 것만이면 돼요 (쓰면 바로 받아서요)
+    earns: () => ({ talkOn: !!posts, talks: (posts || []).filter(p => p.u === me && !p.wait).map(p => ({ id: p.id, at: ms(p.at), x: p.x })),
+      replies: newComs.filter(c => c.u === me && !c.wait && posts?.some(p => p.id === c.r && p.u !== me)).map(c => ({ id: c.id, r: c.r, at: ms(c.at), x: c.x })) }),
     // 내가 쓴 글 창에 넣을 것. 창을 열 때 한 번 읽어요
     loadMine() {
       if (!posts) return; const u = me, my = c => F.getDocs(query(c, where("u", "==", u))).then(s => s.docs.map(row).sort((a, b) => ms(b.at) - ms(a.at)));
