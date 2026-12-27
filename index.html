@@ -292,6 +292,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 :is(#info,#bellL) .none{margin:0;padding:7px 6px;font-size:15px;color:var(--mute)}:is(#info,#bellL) [data-ntw]{margin:4px 6px;font-size:15px}
 #p1List{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px}#p1List .team{margin:0}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mute);font-weight:700;padding:4px 8px;margin-left:-6px;border-radius:8px}.grip:hover{background:var(--bg)}
+:is(#p1List,#list) .grip{touch-action:pan-y;-webkit-touch-callout:none}
 #p1{margin-top:18px}.p1tip{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.p1tip b{color:var(--acc);font-size:20px;margin-right:2px}
 .ord{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;margin-right:8px}
 #list.sorting{grid-template-columns:minmax(0,1fr)}.sorting .song{padding:8px 16px}.sorting :is(.song>:not(.head),.head>:not(:first-child),.by,.ref){display:none}
@@ -579,11 +580,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
-  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 끌어 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
       <div id="p1List"></div>
     </div>
   </section>
@@ -1100,7 +1101,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.286 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.287 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2334,9 +2335,9 @@ async function start() {
     $("p1List").innerHTML = overNote() + teams.map(({ k, rs }, ti2) => { const fin = over || (rs.length && doneT.includes(k)), pm = poemOn() && k === SIRAK;
       const btn = over ? "" : rs.length ? `<button class="tbtn${fin ? "" : " ok"}" data-p1="${fin ? "reopen" : "finish"}" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : `<button class="tbtn" data-p1="rmteam" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>`;
       const rest = over || !inTeam(me.uid, k) ? "" : `<button class="join" data-p1="rest" data-team="${esc(k)}" style="color:var(--mute);border-color:var(--line)">${rests(me.uid, k) ? "무대에 다시 서기" : "이번 달은 쉬어요"}</button>`;
-      return `<article class="team" data-team="${esc(k)}">${castBox(...castTeam(k, rs), `<h3${[...k].length > 8 ? ' class="lg"' : ""}>${over ? "" : `<span class="grip" title="끌어서 순서 바꾸기">≡</span>`}<span class="ord"${over ? ' style="margin-left:8px"' : ""}>${ti2 + 1}</span>${esc(k)}<small>${pm ? "詩樂" + (rs.length ? ` · ${rs.length}편` : "") : rs.length ? rs.length + "곡" : ""}</small></h3>`, mile?.scene(k) || "")}
+      return `<article class="team" data-team="${esc(k)}">${castBox(...castTeam(k, rs), `<h3${[...k].length > 8 ? ' class="lg"' : ""}>${over ? "" : `<span class="grip" title="꾹 눌러서 순서 바꾸기">≡</span>`}<span class="ord"${over ? ' style="margin-left:8px"' : ""}>${ti2 + 1}</span>${esc(k)}<small>${pm ? "詩樂" + (rs.length ? ` · ${rs.length}편` : "") : rs.length ? rs.length + "곡" : ""}</small></h3>`, mile?.scene(k) || "")}
       ${fin && !rest ? '<div class="trow">' : ""}<ol class="sl">${rs.map(r => { const mine = !fin && (!r.n || sirak.can(r)); // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요). 낭송 신청은 신청한 분과 운영자만
-        return `<li data-sid="${esc(r.id)}">${fin ? `<span style="color:var(--teal);font-weight:700;width:1.6em;text-align:center">${rs.indexOf(r) + 1}</span>` : `<span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span>`}${r.n ? `<span class="srn">${sirak.line(r)}</span>` : `<span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>`}${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
+        return `<li data-sid="${esc(r.id)}">${fin ? `<span style="color:var(--teal);font-weight:700;width:1.6em;text-align:center">${rs.indexOf(r) + 1}</span>` : `<span class="grip sg" title="꾹 눌러서 순서 바꾸기">⋮⋮</span>`}${r.n ? `<span class="srn">${sirak.line(r)}</span>` : `<span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>`}${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
       ${fin && !rest ? btn + "</div>" : `<div class="tfoot">${fin ? "" : `<button class="join" data-p1="${pm ? "read" : "add"}" data-team="${esc(k)}" style="--pc:var(--acc)">+ ${pm ? "시 낭송 신청" : "곡 추가"}</button>`}${rest}${btn}</div>`}</article>`; }).join("")
       + (off.length ? `<p class="note" style="margin:0">이번 달 빠진 팀: ${off.map(t => `<b>${esc(t)}</b> ${over ? "" : `<button class="mdel" data-p1="backteam" data-team="${esc(t)}">다시 넣기</button>`}`).join(" · ")}</p>` : "")
       + (over ? "" : `<div class="bar p1end"><button class="join" data-p1="addteam" style="--pc:var(--mute);min-height:44px;padding:0 18px">+ 이번 달 팀 추가</button><button type="button" class="add" id="p1Add" data-p1="add">+ 공연 곡 올리기</button></div>`);
@@ -2407,6 +2408,7 @@ async function start() {
     const clear = () => list().querySelectorAll(".drop-b,.drop-a").forEach(x => x.classList.remove("drop-b", "drop-a"));
     return {
       move(y) {
+        if (!tgt && Math.abs(y - y0) < 10) return; // 누른 채 조금 떨린 것은 옮긴 것이 아니에요
         if (y < 70) scrollBy(0, -10); else if (y > innerHeight - 70) scrollBy(0, 10);
         item.style.transform = `translateY(${y - y0 + scrollY - s0}px)`;
         const sib = [...list().children].filter(x => x !== item && x.tagName === item.tagName); tgt = null;
@@ -2422,22 +2424,30 @@ async function start() {
       }
     };
   }
+  const HOLD = 400;
   ["p1List", "list"].forEach(id => {
+  // 꾹(0.4초) 눌러야 잡혀요. 그 전에 움직이거나 손을 떼면 순서는 그대로예요
   // 마우스
   $(id).addEventListener("pointerdown", e => {
-    const g = e.target.closest(".grip"); if (!g || e.pointerType === "touch") return;
-    e.preventDefault(); const d = dragStart(g, e.clientY);
-    const mv = ev => d.move(ev.clientY), up = ev => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); d.end(ev.type === "pointerup"); };
+    const g = e.target.closest(".grip"); if (!g || e.pointerType !== "mouse" || e.button) return;
+    e.preventDefault(); const x0 = e.clientX, y0 = e.clientY; let d = null;
+    const t = setTimeout(() => { if (g.isConnected && !dragging) d = dragStart(g, y0); }, HOLD);
+    const off = () => { clearTimeout(t); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+    const mv = ev => { if (d) d.move(ev.clientY); else if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) off(); };
+    const up = ev => { off(); d?.end(ev.type === "pointerup"); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   });
-  // 휴대폰(손가락)
+  // 휴대폰(손가락). 꾹 누르기 전에 움직이면 평소처럼 화면이 넘어가요
   $(id).addEventListener("touchstart", e => {
     const g = e.target.closest(".grip"); if (!g || e.touches.length > 1) return;
-    e.preventDefault(); const d = dragStart(g, e.touches[0].clientY);
-    const mv = ev => { ev.preventDefault(); d.move(ev.touches[0].clientY); };
-    const up = ev => { g.removeEventListener("touchmove", mv); g.removeEventListener("touchend", up); g.removeEventListener("touchcancel", up); d.end(ev.type === "touchend"); };
+    const x0 = e.touches[0].clientX, y0 = e.touches[0].clientY; let d = null;
+    const t = setTimeout(() => { if (g.isConnected && !dragging) { d = dragStart(g, y0); navigator.vibrate?.(20); } }, HOLD);
+    const off = () => { clearTimeout(t); g.removeEventListener("touchmove", mv); g.removeEventListener("touchend", up); g.removeEventListener("touchcancel", up); };
+    const mv = ev => { const p = ev.touches[0]; if (d) { ev.preventDefault(); d.move(p.clientY); } else if (Math.hypot(p.clientX - x0, p.clientY - y0) > 8) off(); };
+    const up = ev => { off(); if (d) { ev.cancelable && ev.preventDefault(); d.end(ev.type === "touchend"); } };
     g.addEventListener("touchmove", mv, { passive: false }); g.addEventListener("touchend", up); g.addEventListener("touchcancel", up);
-  }, { passive: false });
+  }, { passive: true });
+  $(id).addEventListener("contextmenu", e => { if (e.target.closest(".grip")) e.preventDefault(); }); // 꾹 누를 때 메뉴가 뜨지 않게
   });
 
   function openP1(r, team) {
@@ -2910,7 +2920,7 @@ async function start() {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const own = !over, inS = own, tidy = over || tidySet().has(s.id), canDel = own && !tidy;
       return `<article class="song${d ? " done" : ""}" data-sid="${esc(s.id)}">${castSong(s, !d && !over)}
-      <div class="head"><div><div class="title">${over ? "" : `<span class="grip" title="끌어서 순서 바꾸기">≡</span>`}<span class="ord">${i + 1}</span>${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
+      <div class="head"><div><div class="title">${over ? "" : `<span class="grip" title="꾹 눌러서 순서 바꾸기">≡</span>`}<span class="ord">${i + 1}</span>${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 고치기 보이기</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" >고치기 숨기기</button>`}</div>` : ""}
       ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m > START && !ended(shift(s.m, -1)) ? "" : "disabled"}>${armed === "prev:" + s.id ? `${Number(shift(s.m, -1).slice(5))}월로 옮길까요?` : "‹ 이전 달"}</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">${armed === "next:" + s.id ? `${Number(shift(s.m, 1).slice(5))}월로 옮길까요?` : "다음 달 ›"}</button></div>`:""}
       <span class="badge">${d ? "오픈마이크 확정" : `모집 중 ${full}/${ks.length}`}</span></div>
