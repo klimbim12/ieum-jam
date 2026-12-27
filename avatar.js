@@ -526,6 +526,40 @@ function stand(o,dim){
 export const standImg=(d,part="")=>{const o=unpack(d);return stand({...o,sign:0,pal:"no",spk:"no",fx:"no",inst:part?plays(part,o.inst):o.inst})};
 export const shadeImg=part=>stand({...FIRST,inst:plays(part,"no")},1);
 
+// ----- 1부 팀 카드의 배경: 팀의 뜻과 상징(엘비나가 알려 준 것)을 그렸어요 -----
+// [바탕, 상징]. 바탕은 칸을 채우고(위쪽은 잘릴 수 있어요), 상징은 오른쪽에 잘리지 않게 따로 놓아요. 왼쪽 위에 흰 글씨로 팀명이 오니까 바탕은 짙게 해요
+const W=600,H2=190,NS='stroke="none"',soft=(g,o)=>`<g opacity="${o}">${g}</g>`, sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`+R(0,0,W,H2,0,"url(#sk)",NS), dots=(n,c)=>many(n,i=>C((rnd(i,12.9)*W).toFixed(),(rnd(i,78.2)*H2).toFixed(),(.8+rnd(i,5.1)*1.4).toFixed(1),c,NS));
+// 상징은 너비 130, 높이 90 안에 그려요
+const SCENE={
+ // 바라: 바다와 소망의 별, 오카리나
+ 바라:()=>[sky("#0d3f74","#1f86b4")+dots(40,"#d9f2ff")+P("M0 142Q75 124 150 142T300 142T450 142T600 142V190H0Z","#176f9c",NS)+P("M0 164Q75 148 150 164T300 164T450 164T600 164V190H0Z","#115a84",NS), soft(C(96,30,29,"#ffe27a",NS),.22)+P(starD(96,30,19,.42),"#ffe27a",NS)+at(50,60,1,ocaD("#8fd0f2"))],
+ // 한새: 숲 위로 날개를 편 큰 새
+ 한새:()=>[sky("#134436","#3d8a62")+P("M0 138Q110 100 230 134T440 130T600 118V190H0Z","#1d5b45",NS)+P("M0 164Q160 134 320 160T600 152V190H0Z","#123f31",NS), soft(C(66,44,42,"#ffe9a3",NS),.3)+at(65,46,1,birdD("#f4f8ee"))],
+ // 뮤스: 옛 음반이 도는 노을빛 방
+ 뮤스:()=>[sky("#5e1a3a","#a63a30")+[["#ff8a3c",190],["#e2344c",140],["#7d2147",92]].map(([c,r])=>soft(C(0,190,r,c,NS),.3)).join(""), at(86,48,1.35,lpD())+soft(L("M22 34V70M22 34L44 28V64","#ffd9a8",5)+EL(15,71,8,6,"#ffd9a8",NS)+EL(37,65,8,6,"#ffd9a8",NS),.85)],
+ // 달의이름: 차고 기우는 달
+ 달의이름:()=>[sky("#1f1648","#584a9c")+dots(60,"#efe8ff")+P("M0 164Q150 136 300 160T600 150V190H0Z","#2a2060",NS), moonD(22,52,15,"#e9deff")+soft(C(64,44,32,"#ffeeb0",NS),.25)+C(64,44,23,"#ffeeb0",NS)+`<g transform="translate(130 0) scale(-1 1)">${moonD(22,52,15,"#e9deff")}</g>`],
+ // 밴드 병아리: 위스키의 호박빛과 병아리
+ "밴드 병아리":()=>[sky("#5b2c0c","#b5661a")+many(18,i=>soft(C((rnd(i,7.7)*W).toFixed(),(rnd(i,21.3)*H2).toFixed(),(5+rnd(i,3.1)*13).toFixed(),"#ffcf6b",NS),.18))+R(0,166,W,24,0,"#4a240b",NS)+R(0,166,W,4,0,"#8a4c1a",NS), at(84,52,1.08,chickD())+at(28,64,.68,chickD())],
+ // 자아실현: 검은 바탕의 흰 주먹과 번개, 노을빛
+ 자아실현:()=>[sky("#121015","#33202a")+soft(P("M600 20L430 190H600Z","#ff5a36",NS),.75)+soft(P("M600 90L500 190H600Z","#ffb52e",NS),.8), P("M30 6L6 50H25L13 86L52 38H30L46 6Z","#ffd24d",NS)+C(88,46,37,"#121015",'stroke="#fff" stroke-width="3.5"')+fist(88,46,1.12,"#fff")],
+ // 시락: 달빛 아래 꽃잎이 날리는 시 읽는 밤
+ 시락:()=>[sky("#4a1f3d","#8c4866")+many(22,i=>{const x=(rnd(i,4.7)*W).toFixed(),y=(rnd(i,9.1)*H2).toFixed();return `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ffc4d6" opacity=".5" stroke="none" transform="rotate(${i*37} ${x} ${y})"/>`}), soft(C(76,44,40,"#ffeccb",NS),.2)+C(76,44,29,"#ffeccb",NS)+L("M130 22Q92 34 66 28T14 54","#2e1326",6)+[[108,27],[78,32],[48,34],[20,50]].map(([x,y])=>petals(x,y,6.5,"#ffc4d6")).join("")]
+};
+// 이번 달에 더한 팀: 이름에 따라 색이 정해지는 조명 무대
+const LIVE=[["#143f4a","#2b7f88"],["#4a1d5e","#8a4aa6"],["#5a2530","#a8505a"],["#24405e","#4a78a8"],["#3f4a1c","#6f7d34"]];
+const live=k=>{const [a,b]=LIVE[[...k].reduce((n,c)=>n+c.charCodeAt(0),0)%LIVE.length];return [sky(a,b)+soft(P("M150 0L60 190H240ZM330 0L230 190H430ZM510 0L400 190H620Z","#fff",NS),.12)+R(0,166,W,24,0,"#0003",NS),""]};
+// 배경 그림 주소들: "url(상징),url(바탕)" 순서로 써요
+export function sceneUrl(team){
+  const key="b"+team;
+  if(!made.has(key)){
+    const url=(w,h,g,x="")=>URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" ${x}><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${g}</g></svg>`],{type:"image/svg+xml"}));
+    const [a,b]=Object.prototype.hasOwnProperty.call(SCENE,team)?SCENE[team]():live(team);
+    made.set(key,`url(${url(130,90,b)}),url(${url(W,H2,a)})`);
+  }
+  return made.get(key);
+}
+
 // ----- 다른 회원의 캐릭터를 누르면 크게 보기 (이음 화면과 게임 랭킹이 함께 써요) -----
 // 동그란 얼굴 그림에 누구 것인지(data-who) 적어 둬요. plain 이면 단추 안에 들어가는 얼굴이라 따로 누르지 않아요
 const attr=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
