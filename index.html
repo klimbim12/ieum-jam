@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=18", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=15", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
+  mile: "./mile.js?v=19", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=16", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -101,6 +101,11 @@ main{padding:18px 0 60px}
 .ghost{border:1.5px solid var(--line);padding:0 14px;font-size:15px}
 .chat{background:var(--teal);color:#fff;font-weight:700;padding:0 14px;font-size:15px}
 .kakao{display:inline-flex;align-items:center;background:#fee500;color:#191919;font-weight:700;padding:0 14px;border-radius:12px;min-height:44px;text-decoration:none;font-size:15px}
+/* 무대: 1부 팀 카드와 2부 곡 카드 위에 서는 회원들의 캐릭터 */
+.cast{margin:-16px -16px 10px;border-radius:17px 17px 0 0;background:radial-gradient(120% 95% at 50% 100%,#33417c,#1b2550 70%);color:#fff;overflow:hidden;text-align:center}.song.done .cast{border-radius:16px 16px 0 0}
+.castp{display:flex;justify-content:center;align-items:flex-end;padding:4px 12px 0}.castp i{flex:0 1 calc(var(--h)*.76);min-width:0;height:var(--h);display:flex;justify-content:center}.castp img{height:100%;width:auto;max-width:none;flex:none;pointer-events:none}.castp i:has([data-who]){cursor:pointer}.castp .dim{filter:brightness(0) invert(1);opacity:.24}
+.castb{width:100%;border-radius:0;background:#ffffff1f;color:#fff;font-size:15px;font-weight:700;padding:6px 14px}.castb:focus-visible{outline-color:#ffd24d;outline-offset:-4px}
+.dragging .cast,.sorting .cast{display:none}
 .empty{text-align:center;color:var(--mute);padding:40px 0;word-break:keep-all}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,100vw - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -108,7 +113,7 @@ dialog::backdrop{background:#0008}
 #aboutT:focus{outline:none}
 #aboutDlg h3{margin:0 0 4px;font-size:16px;color:var(--acc)}#aboutDlg p{margin:0;font-size:16px;line-height:1.6;word-break:keep-all}#aboutDlg p.hint{font-size:14px;margin-top:6px}
 .abl{margin:0;padding-left:1.1em;font-size:16px;line-height:1.6;word-break:keep-all}.abl li+li{margin-top:4px}#aboutDlg details{border-top:1px solid var(--line)}#aboutDlg summary{min-height:48px;padding:12px 0;font-size:16px;cursor:pointer;word-break:keep-all}#aboutDlg summary b{color:var(--acc);margin-right:4px}#aboutDlg details p{padding-bottom:14px}#aboutDlg details+details{margin-top:-14px}
-#abNote{border:2px solid var(--acc);border-radius:14px;padding:14px 16px}#abNote p b{font-size:17px}
+.abBox{border:2px solid var(--acc);border-radius:14px;padding:14px 16px}.abBox p b{font-size:17px}
 #aboutDlg .row{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px}#aboutDlg .row .pri{width:100%;min-height:48px;font-size:16px}
 #aboutBtn{border:0;background:none;padding:8px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .dl{padding:20px;display:grid;gap:12px}
@@ -551,7 +556,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
       <p id="joinWhy">이음 회원만 들어올 수 있게 여쭤봐요. 처음 한 번만 답하면 돼요.</p>
       <label id="joinRL" hidden>이름 <small>운영자만 볼 수 있어요</small><input id="joinR" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></label>
       <p class="hint" id="joinRH" hidden>이름은 가입 절차에 필요해서 여쭤봐요. 다른 회원에게 실제로 보이는 것은 닉네임(별명)이에요.</p>
-      <fieldset class="tmp" id="joinML" hidden><legend>팀 이름 <small>운영자만 볼 수 있어요. 여러 팀이면 모두 골라 주세요</small></legend><div id="joinM"></div></fieldset>
+      <fieldset class="tmp" id="joinML" hidden><legend>팀 이름 <small>1부 무대에 팀원으로 나와서 이음 회원에게 보여요. 여러 팀이면 모두 골라 주세요</small></legend><div id="joinM"></div></fieldset>
       <label><span id="joinNT">닉네임(별명)</span><input id="joinN" maxlength="12" required autocomplete="nickname" placeholder="예: 고뱅"></label>
       <p id="joinAny" hidden><b>아는 것 하나만 답해도 돼요.</b></p>
       <div id="joinQ"></div>
@@ -625,9 +630,10 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <h2 id="aboutT" tabindex="-1">이음 <span data-nm="about">이용 안내</span></h2>
   <section id="abJoin" hidden><h3>가입</h3><p>초대 링크로 오면 바로 들어와요. 그냥 오면 운영자가 가입 신청을 확인하고 승인해요.</p></section>
   <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 마일리지 선물 기록, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><span id="abSvGet" hidden>, 공연과 뒤풀이 조사의 답</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요. 응원 전광판에 쓴 글은 내 기기에만 남아요.</p></section>
-  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름<span id="abTmUse" hidden>과 팀 이름</span>은 회원인지 확인하려고 여쭤봐요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글, 게임 순위는 이음 회원 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abSv" hidden> 공연과 뒤풀이 조사에 답하면 답과 고른 팀 이름은 운영자와 운영자가 정한 분만 볼 수 있어요.</span><span id="abRnSee" hidden> 실제 이름<span id="abTmSee" hidden>과 팀 이름</span>은 본인과 운영자만 볼 수 있어요.</span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
-  <section id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
+  <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름<span id="abTmUse" hidden>과 팀 이름</span>은 회원인지 확인하려고 여쭤봐요. 고른 팀의 1부 무대에는 내 캐릭터가 서요.</span></p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글, 게임 순위는 이음 회원 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abSv" hidden> 공연과 뒤풀이 조사에 답하면 답과 고른 팀 이름은 운영자와 운영자가 정한 분만 볼 수 있어요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.<span id="abTmSee" hidden> 팀 이름은 1부 무대에 팀원의 캐릭터가 나와서 이음 회원 모두에게 보여요.</span></span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section class="abBox" id="abTeam" hidden><h3>🎸 1부 무대와 팀 이름</h3><p><b>이제 팀 이름이 이음 회원 모두에게 보여요.</b><br>1부 팀 카드에 팀원들의 캐릭터가 서기 때문이에요. 실제 이름은 그대로 본인과 운영자만 봐요.</p><p class="hint">못 나오는 달에는 1부의 내 팀 카드에서 "이번 달은 쉬어요"를 누르면 그달 무대에서 빠져요. 팀은 오른쪽 위 내 메뉴의 "내 프로필 수정"에서 바꿔요.</p></section>
+  <section class="abBox" id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section><h3>고치기와 지우기</h3><p>내가 쓴 글과 댓글은 언제든 고치고 지울 수 있어요. 운영자는 지울 수만 있고, 다른 분의 글을 고칠 수는 없어요.<br>곡 정보와 공연 순서는 함께 만드는 것이라 회원 누구나 고칠 수 있어요.</p></section>
   <details id="abOut" hidden><summary><b>지우는 때</b> 탈퇴하면 모두 지워요</summary><p>탈퇴하면 쓴 글까지 모두 지워요. 신고된 쪽지만 운영자가 확인할 때까지 남아요.<br>운영자가 가입을 거절하거나 내보낸 계정은 다시 들어오지 못하게 닉네임과 날짜를 남겨요.</p></details>
   <details><summary><b data-nm="l">무대 뒤 수다</b> 사진은 1년 뒤 지워져요</summary><p>글과 댓글에 올린 사진은 1년이 지나면 저절로 지워져요.<br>신문기사 주소를 적으면 제목과 사진을 가져오려고 그 주소를 Microlink에 보내요.<br>글칸 질문에 쓰는 <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">날씨 정보는 Open-Meteo</a>에서 가져와요.</p></details>
@@ -686,7 +692,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <h2 id="fillT">회원 정보를 채워 주세요</h2>
   <p class="hint" id="fillH"></p>
   <label id="fillNL" class="hint">실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="fillN" maxlength="20" autocomplete="name" placeholder="예: 홍길동" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
-  <fieldset class="tmp" id="fillTL"><legend class="hint">팀 이름 <small>나와 운영자만 볼 수 있어요. 여러 팀이면 모두 골라 주세요</small></legend><div id="fillM"></div></fieldset>
+  <fieldset class="tmp" id="fillTL"><legend class="hint">팀 이름 <small>1부 무대에 팀원으로 나와서 이음 회원에게 보여요. 여러 팀이면 모두 골라 주세요</small></legend><div id="fillM"></div></fieldset>
   <p class="over" id="fillE" role="alert" hidden></p>
   <div class="row"><button type="button" class="ghost" id="fillOut" style="margin-right:auto">로그아웃</button><button class="pri" id="fillOk">저장</button></div>
 </form></dialog>
@@ -698,7 +704,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <p class="over" id="nameErr" role="alert" hidden>이미 다른 분이 쓰고 있는 닉네임이에요. 다른 닉네임을 적어 주세요.</p>
   <!-- 실제 이름. 본인과 운영자만 읽어요 (realNames). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <label id="rnL" class="hint" hidden>실제 이름 <small>나와 운영자만 볼 수 있어요</small><input id="rnIn" maxlength="20" autocomplete="name" style="display:block;width:100%;margin-top:6px;color:var(--ink)"></label>
-  <fieldset class="tmp" id="tmL" hidden><legend class="hint">팀 이름 <small>나와 운영자만 볼 수 있어요</small></legend><div id="tmIn"></div></fieldset>
+  <fieldset class="tmp" id="tmL" hidden><legend class="hint">팀 이름 <small>1부 무대에 팀원으로 나와서 이음 회원에게 보여요</small></legend><div id="tmIn"></div></fieldset>
   <!-- 생일 칸. 속은 cal.js 가 채워요. 보안 규칙을 게시하기 전에는 안 보여요 -->
   <fieldset id="bdIn" hidden><legend>🎂 생일 <small>적고 싶은 분만 적어요</small></legend>
     <div class="pick"><label><input type="radio" name="bdK" id="bdS" checked>양력</label><label><input type="radio" name="bdK" id="bdL">음력</label></div>
@@ -1089,7 +1095,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.284 (2026-12-27)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.285 (2026-12-27)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1249,7 +1255,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
@@ -1264,7 +1270,7 @@ async function start() {
   // (보안 규칙을 다시 게시하지 않으려고 이 자리를 같이 써요. 차단한 회원을 읽을 때는 빼요). 계정에 적지 못할 때를 위해 기기에도 적어 둬요. 쪽지나 생일처럼 자료를 새로 다루는 칸이 나중에 열리면(aboutNew) 한 번 더 보여요
   var gotNames;
   const aboutKey = () => "om-about-" + me.uid;
-  const aboutNew = () => ["base", ...["abNote", "abBdGet"].filter(i => !$(i).hidden)];
+  const aboutNew = () => ["base", ...["abNote", "abBdGet", "abTeam"].filter(i => !$(i).hidden)];
   const FAV_PIC = "fav-photo~", FAV = "fav-"; // 즐겨찾는 악보도 같은 자리에 "fav-곡~파일"로 담아요 (openLib 참고). 갤러리 사진은 "fav-photo~사진" (favPics 참고)
   const ABOUT = "about-"; var aboutAcc = null; // 계정에 적힌 칸들. 아직 못 읽었으면 null
   // 나에게 온 소식에서 지운 것도 같은 자리에 "about-news~소식"으로 담아요("about-"로 시작해서 차단한 회원으로 읽히지 않아요). newsGone 이 null 이면 아직 못 읽은 것
@@ -1308,7 +1314,7 @@ async function start() {
     $("fillOk").disabled = true;
     try {
       await Promise.race([setDoc(doc(db, "realNames", u.uid), { n, m, at: serverTimestamp() }), new Promise((_, no) => setTimeout(no, 1e4, new Error("늦어요")))]);
-      if (me !== u) return; realMine = n; teamMine = m; $("fillDlg").close(); alertBox("✓ 저장했어요. 고맙습니다", true);
+      if (me !== u) return; realMine = n; teamMine = m; syncTeam(); $("fillDlg").close(); alertBox("✓ 저장했어요. 고맙습니다", true);
     } catch (er) { console.warn(er); if (me !== u) return; fillSkip = true; $("fillDlg").close(); alertBox("저장하지 못했어요. 다음에 이음을 열 때 다시 여쭤볼게요."); }
     finally { $("fillOk").disabled = false; }
   };
@@ -1437,8 +1443,8 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
-    watchMonth(); watchStage(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); lgWait();
-    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); askFill(); }, () => {});
+    watchMonth(); watchStage(); watchTeamOf(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); lgWait();
+    Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); syncTeam(); askFill(); }, () => {});
     F.getDoc(doc(db, "settings", "joinAsk")).then(d => { if (me === u) $("abJoin").hidden = !d.data()?.q?.includes(INVQ); }, () => {}); // 이용 안내의 "가입": 승인 방식을 켠 뒤에만 보여요
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
   }
@@ -1674,7 +1680,7 @@ async function start() {
     const q = onSnapshot(doc(db, "settings", "joinAsk"), d => { jnQ = openAsk(d.data()) ? false : d.data() || null; drawJoins(); }, off);
     const b = onSnapshot(collection(db, "joins"), s => { joins = {}; s.forEach(d => joins[d.id] = d.data()); drawJoins(); }, off);
     unJoins = () => { a(); q(); b(); };
-    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; teams = {}; realBy = {}; s.forEach(d => { reals[d.id] = d.data().n; teams[d.id] = d.data().m; realBy[d.id] = !!d.data().b; }); drawJoins(); }, () => { unReals = reals = null; });
+    unReals = unReals || onSnapshot(collection(db, "realNames"), s => { reals = {}; teams = {}; realBy = {}; s.forEach(d => { reals[d.id] = d.data().n; teams[d.id] = d.data().m; realBy[d.id] = !!d.data().b; }); syncTeam(); drawJoins(); }, () => { unReals = reals = null; });
   }
   const teamT = m => m ? ` · ${m === "없음" ? "팀 없음" : esc(m)}` : "";
   function drawJoins() {
@@ -1781,7 +1787,7 @@ async function start() {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
-    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
+    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); if (teamOf) b.delete(doc(db, "teamOf", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
     commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnInvAt() >= 0 ? " 초대 링크도 새로 바꾸는 게 좋아요" : jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 다시 가입할 수 있어요", true)).catch(fail); };
@@ -2127,6 +2133,44 @@ async function start() {
     if (unStage) return;
     unStage = onSnapshot(collection(db, "stage1"), snap => { stage = untrash("stage1", snap); render(); }, e => console.error(e));
   }
+  // ----- 무대에 서는 캐릭터 -----
+  // teamOf/{회원} { m 팀 이름(realNames 의 m 과 같은 것), off 쉬는 달 ["2027-01|바라"], at }. 회원 모두가 읽어요. 실제 이름이 든 realNames 는 그대로 가려 둬요
+  // 팀은 여기서 따로 고르지 않아요. 본인이 이음을 열 때, 그리고 운영자가 열 때 realNames 의 팀을 옮겨 적어요. 규칙을 게시하기 전에는 teamOf 가 null 이고 1부 무대가 안 보여요
+  var teamOf, unTeamOf;
+  function watchTeamOf() {
+    unTeamOf = unTeamOf || onSnapshot(collection(db, "teamOf"), s => {
+      const l = {}; s.forEach(d => l[d.id] = d.data()); teamOf = l; $("abTeam").hidden = !teamList(l[me?.uid]?.m).length;
+      if (!s.metadata.fromCache) syncTeam(); welcome(); render();
+    }, e => { if (e.code !== "permission-denied") console.error(e); unTeamOf = null; });
+  }
+  function syncTeam() {
+    if (!me || !teamOf || bye?.working()) return;
+    const want = { ...(admin && teams), ...(teamMine && { [me.uid]: teamMine }) };
+    Object.keys(want).filter(u => want[u] && names[u] && teamOf[u]?.m !== want[u]).slice(0, 200).forEach(u =>
+      setDoc(doc(db, "teamOf", u), { m: want[u], off: teamOf[u]?.off || [], at: serverTimestamp() }).catch(e => console.warn(e)));
+  }
+  const inTeam = (u, t) => teamList(teamOf?.[u]?.m).includes(t), rests = (u, t) => (teamOf?.[u]?.off || []).includes(month + "|" + t);
+  // 무대 한 줄. 화면이 길어지지 않게 낮게 두고, 여럿이면 줄을 바꾸지 않고 겹쳐 서요. 내가 섰는데 아직 안 꾸몄으면 꾸미기로 가는 단추를 보여 줘요
+  const castBox = (pics, mine) => { const n = pics.length; return !n ? "" : `<div class="cast"><div class="castp" aria-hidden="true" style="--h:${n < 7 ? 72 : 62}px">${pics.map(p => `<i>${p}</i>`).join("")}</div>${mine && mile.ready() && !mile.dressed(me.uid) ? `<button type="button" class="castb" data-dress>내 캐릭터를 꾸미고 무대에 서 보세요 ›</button>` : ""}</div>`; };
+  // 2부: 신청한 회원이 맡은 악기를 들고 서요. 두 파트를 맡으면 한 번만 서고, 보컬과 악기를 함께 맡으면 악기를 들어요. 빈 파트는 그림자로 서요
+  function castSong(s, open) {
+    if (!mile?.onStage()) return "";
+    const by = new Map(), ks = order(s); ks.forEach(k => (s.parts[k] || []).forEach(u => { if (!by.has(u) || /보컬|코러스/.test(by.get(u))) by.set(u, k); }));
+    if (!by.size) return "";
+    const pics = [], done = new Set();
+    ks.forEach(k => { const v = s.parts[k] || []; if (!v.length && open) pics.push(mile.shade(k)); v.forEach(u => { if (by.get(u) === k && !done.has(u)) { done.add(u); pics.push(mile.stand(u, k)); } }); });
+    return castBox(pics, by.has(me.uid));
+  }
+  // 1부: 팀원이 꾸민 모습 그대로 서요. 시락에는 낭송을 신청한 분이 마이크를 들고 서요 (다른 분 이름으로 신청했으면 처음 모습으로)
+  function castTeam(k, rs) {
+    if (!mile?.onStage()) return "";
+    if (poemOn() && k === SIRAK) { const l = [...new Map(rs.map(r => [r.n, r.n === nm(r.u) ? r.u : null]))]; return castBox(l.map(([, u]) => mile.stand(u, "보컬")), l.some(([, u]) => u === me.uid)); }
+    if (!teamOf) return "";
+    const l = Object.keys(teamOf).filter(u => names[u] && inTeam(u, k) && !rests(u, k)).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
+    return l.length ? castBox(l.map(u => mile.stand(u)), l.includes(me.uid)) : "";
+  }
+  document.addEventListener("click", e => { if (e.target.closest?.("[data-dress]")) mile.open("dress"); });
+
   // 로그인하면 무대 뒤 수다가 읽힐 때까지 잠깐 기다렸다가 펼쳐요. 못 읽거나, 곡이 다 읽히고도 6초가 넘거나, 다른 화면을 누르면 기다리지 않고 1부나 누른 화면을 보여요
   // 지나온 화면들 [{ p 화면, m 달, y 자리 }]. 화면을 오른쪽으로 밀면(goBack) 바로 전 것으로 돌아가요
   let trail = [];
@@ -2282,10 +2326,10 @@ async function start() {
     document.querySelector("#p1Main .p1tip").hidden = over;
     renderShow();
     $("p1List").innerHTML = overNote() + teams.map(({ k, rs }, ti2) => { const fin = over || (rs.length && doneT.includes(k)), pm = poemOn() && k === SIRAK;
-      return `<article class="team" data-team="${esc(k)}"><h3>${over ? "" : `<span class="grip" title="끌어서 순서 바꾸기">≡</span>`}<span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${pm ? "詩樂 · 시 낭송" + (rs.length ? ` ${rs.length}편` : "") : rs.length ? rs.length + "곡" : ""}</small>${rs.length && !over ? `<button class="mdel" data-p1="${fin ? "reopen" : "finish"}" style="margin-left:auto;border:1px solid ${fin ? "var(--line)" : "var(--teal)"};color:${fin ? "var(--mute)" : "var(--teal)"};border-radius:99px;padding:0 12px;min-height:30px;font-weight:700" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : ""}${!rs.length && !over ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
+      return `<article class="team" data-team="${esc(k)}">${castTeam(k, rs)}<h3>${over ? "" : `<span class="grip" title="끌어서 순서 바꾸기">≡</span>`}<span class="ord">${ti2 + 1}</span>${esc(k)} <small style="color:var(--mute);font-weight:400;font-size:14px">${pm ? "詩樂 · 시 낭송" + (rs.length ? ` ${rs.length}편` : "") : rs.length ? rs.length + "곡" : ""}</small>${rs.length && !over ? `<button class="mdel" data-p1="${fin ? "reopen" : "finish"}" style="margin-left:auto;border:1px solid ${fin ? "var(--line)" : "var(--teal)"};color:${fin ? "var(--mute)" : "var(--teal)"};border-radius:99px;padding:0 12px;min-height:30px;font-weight:700" data-team="${esc(k)}">${fin ? "✎ 수정" : "✓ 완료"}</button>` : ""}${!rs.length && !over ? `<button class="mdel" data-p1="rmteam" style="margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:0 10px;min-height:30px;font-weight:400" data-team="${esc(k)}" aria-label="${esc(k)} 팀 이번 달에서 빼기">이번 달 빼기</button>` : ""}</h3>
       <ol class="sl">${rs.map(r => { const mine = !fin && (!r.n || sirak.can(r)); // 1부는 로그인한 누구나 고치고 지울 수 있어요 (완료한 팀은 표시를 숨겨요). 낭송 신청은 신청한 분과 운영자만
         return `<li data-sid="${esc(r.id)}">${fin ? `<span style="color:var(--teal);font-weight:700;width:1.6em;text-align:center">${rs.indexOf(r) + 1}</span>` : `<span class="grip sg" title="끌어서 순서 바꾸기">⋮⋮</span>`}${r.n ? `<span class="srn">${sirak.line(r)}</span>` : `<span style="flex:1">${esc(r.t)} - ${esc(r.a)}</span>`}${mine ? `<span class="mv"><button data-p1="edit" data-id="${esc(r.id)}">✎</button><button data-p1="del" data-id="${esc(r.id)}" style="color:var(--acc)">${p1Armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`; }).join("")}</ol>
-      ${fin ? "" : `<button class="join" data-p1="${pm ? "read" : "add"}" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ ${pm ? "시 낭송 신청" : "곡 추가"}</button>`}</article>`; }).join("")
+      ${fin ? "" : `<button class="join" data-p1="${pm ? "read" : "add"}" data-team="${esc(k)}" style="--pc:var(--acc);margin-top:6px">+ ${pm ? "시 낭송 신청" : "곡 추가"}</button>`}${over || !inTeam(me.uid, k) ? "" : `<button class="join" data-p1="rest" data-team="${esc(k)}" style="--pc:var(--mute);margin:6px 0 0 6px;color:var(--mute);border-color:var(--line)">${rests(me.uid, k) ? "이번 달 무대에 다시 서기" : "이번 달은 쉬어요"}</button>`}</article>`; }).join("")
       + (off.length ? `<p class="note" style="margin:0">이번 달 빠진 팀: ${off.map(t => `<b>${esc(t)}</b> ${over ? "" : `<button class="mdel" data-p1="backteam" data-team="${esc(t)}">다시 넣기</button>`}`).join(" · ")}</p>` : "")
       + (over ? "" : `<div class="bar p1end"><button class="join" data-p1="addteam" style="--pc:var(--mute);min-height:44px;padding:0 18px">+ 이번 달 팀 추가</button><button type="button" class="add" id="p1Add" data-p1="add">+ 공연 곡 올리기</button></div>`);
   }
@@ -2411,6 +2455,10 @@ async function start() {
     if (b.dataset.p1 === "finish" || b.dataset.p1 === "reopen") {
       const t = b.dataset.team, d0 = orders[month]?.done || [];
       saveOrder({ done: b.dataset.p1 === "finish" ? [...new Set(d0.concat(t))] : d0.filter(x => x !== t) }); p1Armed = null; return render();
+    }
+    if (b.dataset.p1 === "rest") {
+      const t = b.dataset.team, x = month + "|" + t, on = rests(me.uid, t), o = (teamOf[me.uid].off || []).filter(v => v !== x && v.slice(0, 7) >= defMonth()); // 지나간 달은 지워요
+      return updateDoc(doc(db, "teamOf", me.uid), { off: on ? o : [...o, x], at: serverTimestamp() }).then(() => ok(on ? `${mName(month)} ${t} 무대에 다시 서요` : `${mName(month)} ${t} 무대에서 쉬어요`)).catch(fail);
     }
     if (b.dataset.p1 === "backteam") { const t = b.dataset.team; saveOrder({ off: (orders[month]?.off || []).filter(x => x !== t) }); ok(t + " 팀을 다시 넣었어요"); return render(); }
     const pr = sirak?.byId(b.dataset.id); // 시락의 낭송 신청
@@ -2853,7 +2901,7 @@ async function start() {
     $("list").innerHTML = overNote() + (list.length ? list.map((s, i) => {
       const ks = order(s), full = ks.filter(k => (s.parts[k] || []).length).length, d = isDone(s);
       const own = !over, inS = own, tidy = over || tidySet().has(s.id), canDel = own && !tidy;
-      return `<article class="song${d ? " done" : ""}" data-sid="${esc(s.id)}">
+      return `<article class="song${d ? " done" : ""}" data-sid="${esc(s.id)}">${castSong(s, !d && !over)}
       <div class="head"><div><div class="title">${over ? "" : `<span class="grip" title="끌어서 순서 바꾸기">≡</span>`}<span class="ord">${i + 1}</span>${esc(s.t)} - ${esc(s.a)}</div>${goodUrl(s.ref) ? `<a class="ref" href="${esc(s.ref)}" target="_blank" rel="noopener">▶ 참고: ${esc(host(s.ref))}</a>` : ""}<div class="by">${esc(nm(s.by))} 님이 올림</div></div>
       ${inS ? `<div class="mv">${tidy ? `<button data-act="untidy" data-id="${esc(s.id)}">✎ 고치기 보이기</button>` : `<button data-act="tidy" data-id="${esc(s.id)}" >고치기 숨기기</button>`}</div>` : ""}
       ${canDel?`<div class="mv" style="margin-left:0"><button data-act="prev" data-id="${esc(s.id)}" aria-label="이전 달로 옮기기" ${s.m > START && !ended(shift(s.m, -1)) ? "" : "disabled"}>${armed === "prev:" + s.id ? `${Number(shift(s.m, -1).slice(5))}월로 옮길까요?` : "‹ 이전 달"}</button><button data-act="next" data-id="${esc(s.id)}" aria-label="다음 달로 옮기기">${armed === "next:" + s.id ? `${Number(shift(s.m, 1).slice(5))}월로 옮길까요?` : "다음 달 ›"}</button></div>`:""}
@@ -3160,7 +3208,7 @@ async function start() {
       joins: allSongs.filter(s => s.by !== me.uid).flatMap(s => (chatMsgs[s.id] || []).filter(m => m.p && m.u === me.uid && m.ts?.toMillis && (s.parts[m.p] || []).includes(me.uid)).map(m => ({ id: m.id, r: s.id, at: m.ts.toMillis() }))), birth: cal?.myBirth(), names });
   }
   // ===== 뒤풀이 조사 (survey.js) =====
-  // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 팀은 운영자만 읽을 수 있어요
+  // 팀은 가입할 때 고른 것(realNames)을 써요. 다른 회원의 realNames 는 운영자만 읽을 수 있어요 (1부 무대는 teamOf)
   const teamList = m => (m || "").split(", ").filter(x => x && x !== "없음");
   // 공지 내용 끝에 확정 안내를 붙인 모습. 이미 붙어 있으면 바꿔요
   const nbAdd = (id, x) => { const n = allNotices().find(k => k.id === id), at = /📌 확정 안내\n[\s\S]*?\n―――/, put = "📌 확정 안내\n" + x + "\n―――"; if (!n) throw new Error("없는 공지"); return { ...n, b: at.test(n.b || "") ? n.b.replace(at, () => put) : [n.b, put].filter(Boolean).join("\n\n") }; };
@@ -3233,7 +3281,7 @@ async function start() {
     try { if (v !== names[me.uid]) await setDoc(doc(db, "users", me.uid), { name: v }); await cal?.save(); } catch (er) { if (er.code === "permission-denied" && !okd(me)) return gateBack(me); return fail(er); }
     const rn = $("rnIn").value.trim(), tm = teamOk ? pickGet("tmIn") : "";
     if (tm && !rn) { alertBox("실제 이름도 함께 적어 주세요."); return $("rnIn").focus(); }
-    if (realOk && rn && (rn !== realMine || tm !== teamMine && teamOk)) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, ...(tm && { m: tm }), at: serverTimestamp() }); realMine = rn; teamMine = tm; } catch (er) { return fail(er); }
+    if (realOk && rn && (rn !== realMine || tm !== teamMine && teamOk)) try { await setDoc(doc(db, "realNames", me.uid), { n: rn, ...(tm && { m: tm }), at: serverTimestamp() }); realMine = rn; teamMine = tm; syncTeam(); } catch (er) { return fail(er); }
     names[me.uid] = v; dupName = null; $("nameDlg").close(); render();
     if (pending) { const f = pending; pending = null; f(); }
   };
