@@ -111,12 +111,15 @@ main{padding:18px 0 60px}
 .tb h3 small{flex:none;color:#fff;font:700 14px/1.3 "Noto Sans KR",sans-serif;margin:4px 0 0 9px!important}.tb .grip{color:#fff;margin:0;flex:none}.tb .grip:hover{background:#fff3}.tb .ord{flex:none;background:#fff;color:#16171c;font:700 15px/1 "Noto Sans KR",sans-serif;text-shadow:none}
 .tb .castp{padding:0 8px;margin-top:-4px}.tb .castb{background:#000a;text-align:center;position:relative}
 .tfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.tfoot .tbtn{margin-left:auto}@media(max-width:480px){.tfoot{gap:5px}.tfoot :is(.join,.tbtn){padding:0 7px;font-size:14px}}.tbtn{flex:none;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:0 12px;min-height:36px;font-size:14px;font-weight:700}.tbtn.ok{border-color:var(--teal);color:var(--teal)}.trow{display:flex;align-items:center;gap:8px}.trow .sl{flex:1;min-width:0}
-/* 넓은 화면(컴퓨터): 배경이 옆으로 늘어나지 않게 왼쪽에 무대, 오른쪽에 곡을 놓아요 */
+/* 넓은 화면(컴퓨터): 윈도우에서는 Black Han Sans 의 획 사이가 뭉개져서 팀명을 Noto Sans KR 로 써요. 배경이 옆으로 늘어나지 않게 왼쪽에 무대, 오른쪽에 곡을 놓아요 */
 #p1List{container-type:inline-size}
+@container (max-width:639.9px){.tmain .tfoot{margin-top:10px}.team .tb h3:not(.lg){font-size:30px}.tb h3 small{font-size:16px}.castp b{font-size:13px;line-height:18px}.tmain .sl{gap:8px}.tmain .sl li{font-size:19px;font-weight:500;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.tmain .sl .grip{padding:8px 8px 8px 6px}.tmain .sl .mv button{min-height:34px;font-size:13px}}
 @container (min-width:640px){.team:has(.tb){display:flex;gap:20px}.tmain{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}.tmain .tfoot{margin-top:10px}
 .cast.tb{flex:none;width:clamp(320px,46%,520px);min-height:150px;margin:-16px 0 -16px -16px;border-radius:17px 0 0 17px;display:flex;flex-direction:column;background-size:auto 62px,cover}.tb .castp{--k:1.25;margin-top:auto}.castp b{font-size:13px;line-height:19px}.tb .castp i{max-width:112px}
-.team .tb h3{font-size:30px;text-shadow:0 2px 0 #0008}.team .tb h3.lg{font-size:22px}.team .tb h3 small{font-size:15px}}
-@container (min-width:900px){.cast.tb{background-size:auto 92px,cover}.team .tb h3{font-size:34px}.team .tb h3.lg{font-size:24px;padding-right:130px}}
+.team .tb h3{font:700 27px/1.3 "Noto Sans KR",sans-serif;text-shadow:none;letter-spacing:-.02em}.team .tb h3.lg{font-size:20px}.team .tb h3 small{font-size:15px}}
+@container (min-width:900px){.cast.tb{background-size:auto 92px,cover}.team .tb h3{font-size:36px}.team .tb h3.lg{font-size:24px;padding-right:130px}
+.tmain .sl{gap:8px}.tmain .sl li{font-size:24px;font-weight:500;line-height:1.4;gap:10px}.tmain .sl .grip{font-size:20px}.tmain .sl .mv button{min-height:36px;padding:0 12px;font-size:15px}.tmain :is(.join,.tbtn){font-size:16px;min-height:40px;padding:0 16px}}
+@container (min-width:640px) and (max-width:899.9px){.tmain .sl li{font-size:18px;font-weight:500}}
 .empty{text-align:center;color:var(--mute);padding:40px 0;word-break:keep-all}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,100vw - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -1107,7 +1110,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.289 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.290 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
