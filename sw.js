@@ -1,4 +1,4 @@
-// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v6)
+// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v7)
 // 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 그대로 인터넷에서 가져오고,
 // 인터넷이 끊겼을 때만 짧은 안내를 보여 줘요. (예전 안드로이드 Chrome은 fetch 처리기가 있어야 설치 가능)
 self.addEventListener("install", () => self.skipWaiting());
@@ -23,7 +23,7 @@ self.addEventListener("push", e => {
     part: ["🎸 희망곡에 새 신청이 왔어요", `${n}님이 ${d.s}에 ${d.p} 신청하셨습니다.`],
     test: ["🎶 알림이 이어졌어요", "새 소식이 오면 이렇게 알려 드려요."]
   }[d.k] || ["🎵 이음", "새 소식이 있어요. 눌러서 확인해 보세요."];
-  e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png", tag: [d.k, d.u, d.id, d.p].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
+  e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png?v=2", tag: [d.k, d.u, d.id, d.p].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
 });
 // 누르면 열려 있는 이음으로, 없으면 새로 열어요. 게임을 하는 창은 건드리지 않아요
 self.addEventListener("notificationclick", e => {
