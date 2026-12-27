@@ -4,7 +4,7 @@
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
 //   mileGifts/{id} 선물: u 준 사람, to 받는 사람, k m 회원끼리 또는 a 운영자가 준 것, n 얼마, w 고른 한마디 또는 x 까닭, at, g 0 기다리는 중, 1 받음, 2 거절, 3 돌려받음
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
-import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, MYTH, GENESIS, title, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces } from "./avatar.js?v=5";
+import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, MYTH, GENESIS, title, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces, standImg, shadeImg, troupe } from "./avatar.js?v=6";
 
 export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3, giveMax: 300, birth: 500 };
 const WORDS = ["고마워요", "축하해요", "응원해요", "함께 연주해서 즐거웠어요", "생일 축하해요", "그냥 주고 싶어서요"], WEEK = 7 * 864e5, GIVE_MIN = 10; // 한마디는 뒤에만 더해요(순서가 저장돼요). 규칙은 열 개까지 받아요
@@ -52,7 +52,7 @@ const CSS = `
 // reviews 가 거짓이면 후기로 쌓는 칸(후기, 댓글, 반응)을 안 보여요. 이미 받은 것은 기록에 그대로 나와요
 // members(): 선물할 수 있는 회원 [[id, 보이는 이름]]
 export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go, members }) {
-  let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
+  let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, seen = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "pick", outfit = -1, wish = null, tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
   let gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
@@ -60,7 +60,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
 
   function stop() {
     un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
-    uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
+    uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -78,7 +78,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
         if (k === "to") gin = l; else gout = l.filter(g => g.k === "m"); if (!s.metadata.hasPendingWrites) sync(); draw(); changed();
       }, e => { quiet(e); if (k === "to") gin = null; else gout = null; })),
-      F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; s.forEach(d => looks[d.id] = d.data()); if (saveT || paying) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
+      F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; seen = true; s.forEach(d => looks[d.id] = d.data()); if (saveT || paying) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
     ];
   }
 
@@ -502,6 +502,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
     paid: (c, id, r) => !!find(F1(c), keyOf(c, id, r)), paidReact: id => !!M?.e[id],
     face: (u, size, plain) => looks[u] ? whoFace(faceImg(looks[u], size), u, nm(u), plain || u === uid) : "", // plain: 단추 안에 넣는 얼굴
+    // 1부와 2부 무대에 서는 온몸 그림. 캐릭터들을 읽기 전에는 onStage 가 false 예요. 안 꾸민 회원은 처음 모습으로 서요
+    onStage: () => seen, dressed: u => !!looks[u], shade: shadeImg, troupe,
+    stand: (u, part) => looks[u] ? whoFace(standImg(looks[u], part), u, nm(u), true) : standImg(null, part),
     // 지금 올라와 있는 내 글: songs [{c, id, at}], reviews [{id, at, x}], comments [{id, at}] (다른 회원의 후기에 쓴 것), talks [{id, at, x}] 수다 글, replies [{id, r, at, x}] 다른 회원의 수다 글 r 에 단 댓글, talkOn 수다를 읽었는지, sheets [{id, r, at}] 곡 r 아래에 올린 악보, sheetOn 악보 목록을 읽었는지, poems [{id, at, x}] 자작시, poemOn 시를 읽었는지, joins [{id, r, at}] 다른 회원의 곡 r 에 악기를 신청한 기록, birth 지난 7일 안의 내 생일 {y, d, at}, names {id: 제목}
     posts(p) {
       posts = p; const has = new Set([...p.songs.map(s => s.c + ":" + s.id), ...p.reviews.map(r => r.id), ...p.comments.map(x => x.id), ...p.talks.map(x => x.id), ...p.replies.map(x => x.r + ":" + x.id), ...[...p.sheets, ...p.joins].map(x => x.r + ":" + x.id), ...p.poems.map(x => x.id)]);
