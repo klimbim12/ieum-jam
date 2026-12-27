@@ -517,8 +517,6 @@ export function faceImg(d,size=26){
 // 맡은 파트에 맞는 악기. 첫 번째가 기본이고, 그 파트의 다른 악기(불꽃 기타, 황금 마이크처럼 산 것)를 이미 들고 있으면 그대로 둬요
 const PLAYS=[[/보컬|노래|코러스|랩|vocal/i,["mic","gold"]],[/베이스|bass/i,["bass"]],[/일렉|elec/i,["elec","fire","laser"]],[/기타|guitar/i,["guitar","elec","fire","laser"]],[/드럼|drum/i,["drum"]],[/멜로디언/,["melo"]],[/건반|피아노|키보드|신디|오르간|piano|key/i,["keys","keytar","grand"]],[/오카리나/,["oca"]],[/카혼/,["cajon"]],[/바이올린/,["violin"]],[/색소폰/,["sax"]],[/트라이앵글/,["tri"]],[/탬버린|퍼커션/,["tamb"]]];
 const plays=(part,now)=>{const l=PLAYS.find(([r])=>r.test(part))?.[1];return l?l.includes(now)?now:l[0]:now};
-// 팀원이 아직 없는 팀의 그림자: 팀 의상과 악기
-const TROUPE={바라:["barawish","oca","guitar","oca"],한새:["hansaeknit","mic","guitar","oca"],뮤스:["musejacket","mic","guitar","guitar"],달의이름:["mooncardi","guitar","mic","guitar"],"밴드 병아리":["chickvest","elec","mic","drum","bass"],자아실현:["jaafist","elec","mic","drum","bass"]}, HAIRS=["bob","neat","long","bowl"];
 // 온몸 그림. d 는 저장된 캐릭터(없으면 처음 모습), part 는 맡은 파트. 옆 사람을 가리는 스피커·친구·효과는 빼요
 function stand(o,dim){
   const key="s"+JSON.stringify(o);
@@ -527,7 +525,6 @@ function stand(o,dim){
 }
 export const standImg=(d,part="")=>{const o=unpack(d);return stand({...o,sign:0,pal:"no",spk:"no",fx:"no",inst:part?plays(part,o.inst):o.inst})};
 export const shadeImg=part=>stand({...FIRST,inst:plays(part,"no")},1);
-export const troupe=team=>{const [top,...l]=TROUPE[team]||[];return l.map((inst,i)=>stand({...FIRST,top,inst,hair:HAIRS[i]},1))};
 
 // ----- 다른 회원의 캐릭터를 누르면 크게 보기 (이음 화면과 게임 랭킹이 함께 써요) -----
 // 동그란 얼굴 그림에 누구 것인지(data-who) 적어 둬요. plain 이면 단추 안에 들어가는 얼굴이라 따로 누르지 않아요
