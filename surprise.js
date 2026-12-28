@@ -174,7 +174,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     fix = inp.value = ""; dlg.querySelector(".pri").textContent = "보내기";
   });
 
-  // ----- 2부 카드: 내 익명 대화방(box)은 맨 위, 추천곡 상자와 예고(low)는 곡 목록 아래 -----
+  // ----- 2부 카드: 내 익명 대화방(box)은 맨 위, 추천곡 상자(low)는 곡 목록 아래 -----
   // w 가 없으면 아직 비밀이라 파트만 보여요
   const chips = (s, w) => `<div class="sjw">${(w ? on(s) : s.need).map((k, i) => { const n = !s.f[k] ? "빈자리" : my(s) === k ? "나" : w ? esc(nm(w[i])) : "?"; return `<span style="--pc:${pc(k)}">${n} <b>${esc(full(s, k))}</b></span>`; }).join("")}</div>`;
   const pick = (l, on, k, one) => `<div class="pick" role="${one ? "radiogroup" : "group"}" aria-label="${k === "need" ? "이 곡에 필요한 파트" : "내가 맡을 파트"}">${l.map(x => `<label style="--pc:${pc(x)}"><input type="${one ? "radio" : "checkbox"}" name="sj-${k}" data-sjp="${k}" value="${esc(x)}"${on.includes(x) ? " checked" : ""}>${esc(x)}</label>`).join("")}</div>`;
@@ -187,8 +187,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     if (s.s) return `<section class="sj">${head("누구인지 밝혀졌어요!", `${n} 분이 깜짝 합주를 함께해요.`, s.id)}${body}${w ? `<button type="button" class="chat" data-sj="chat" data-k="${esc(s.id)}" style="min-height:50px;font-size:17px">팀 대화방에서 대화하기</button>` : ""}<button type="button" class="ghost" data-sj="talk" data-k="${esc(s.id)}">지난 익명 대화 보기</button>${over(s) ? `<div class="sjg"><p class="sjq">공연 잘 마치셨나요?</p><button type="button" class="pri" data-sj="part" data-k="${esc(s.id)}">${armed === s.id ? "정말 해체할까요?" : "공연했어요. 해체하기"}</button>${w && nextM(s) ? `<button type="button" class="ghost" data-sj="next" data-k="${esc(s.id)}">못 했어요. ${openOn(nextM(s))}로 옮기기</button>` : ""}<p class="hint">한 분만 답하면 돼요. 해체하면 2부의 곡은 그대로 남고, 익명 대화는 지워져요. 추천곡 상자에서 새로 모일 수 있어요.</p></div>` : `<p class="hint"><b>${openOn(s.m)} 오픈마이크</b>에서 함께해요.</p>`}</section>`;
     return `<section class="sj">${head(done(s) ? "깜짝 합주가 이루어졌어요!" : "깜짝 합주가 모이고 있어요", `${n} 분의 익명 대화방이에요. 이름 대신 파트로 불러요.`, s.id)}${body}<p class="hint">${empty(s)}${empty(s) ? "<br>" : ""}${(s.m && !past(s) ? `<b>${openOn(s.m)} 오픈마이크</b>에서 함께해요. 그날 저녁 ${SHOW - 12}시에 누구인지 밝혀져요.` : "언제 발표할지 대화방에서 의논해서 정해 주세요. 2주 동안 대화가 없으면 저절로 해체돼요.")}</p><button type="button" class="chat${c ? " unread" : ""}" data-sj="talk" data-k="${esc(s.id)}" style="min-height:50px;font-size:17px">익명 대화방에서 대화하기${c ? ` · 새 글 ${c}` : ""}</button></section>`;
   }
-  // 함께하지 않는 분에게: 그달에 깜짝 합주가 있다고만 알려요. 밝혀지면 2부 목록에 곡이 나와요
-  const teaser = m => real.filter(s => s.m === m && !s.s && done(s) && !mine[s.id]).map(s => `<section class="sj">${head("깜짝 합주, 누구일까요?", `<b>${clock(m)}</b>에 누구인지 밝혀져요.`)}${veil(labs(s))}<p class="sjs">${esc(s.t)}<small>${esc(s.a)}</small></p></section>`).join("");
+  // 함께하지 않는 분에게는 언제 발표하는지 미리 보여 주지 않아요. 그날 저녁에 밝혀지면 2부 목록에 곡이 나와요
   const need = s => { const l = gap(s); return s.o && l.length && on(s).length > 1 ? `<p class="one">지금 ${cnt(on(s).length)} 분이 이야기 중이에요. ${l.map(esc).join(", ")} 자리가 비었어요.</p>` : !l.length ? "<p>파트가 다 모였어요. 악기를 더해서 함께할 수 있어요.</p>" : l.length === s.need.length ? "<p>아직 아무도 채우지 않았어요. 첫 파트를 채워 주세요!</p>" : l.length === 1 ? `<p class="one">${esc(l[0])}만 있으면 돼요!</p>` : `<p>${l.map(esc).join(", ")} 자리가 비었어요.</p>`; };
   // 새 곡: 지난번에 본 뒤에 들어왔고 내가 넣지 않은 곡
   const isNew = s => !my(s) && since > 0 && ms(s.at) > since;
@@ -220,7 +219,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     const show = more ? l : l.filter((s, i) => i < FEW || s.id === form?.id);
     return `<section class="sj">${head("추천곡 상자", "빈 파트를 채워 주세요. 두 분만 모여도 익명 대화방이 열려요.", "box")}${l.length ? "" : shades(["보컬", "기타", "건반"])}${show.map(one).join("")}${l.length > show.length ? `<button type="button" class="ghost" data-sj="more">${l.length}곡 모두 보기</button>` : ""}<button type="button" class="${l.length ? "ghost" : "pri"}" data-sj="put">새 추천곡 넣기</button></section>`;
   }
-  function html(m) { if (!me || !ready()) return ["", ""]; watchShow(); const now = m === month(); return [now ? rooms().map(roomHtml).join("") : "", teaser(m) + (now ? boxHtml() : "")]; }
+  function html(m) { if (!me || !ready()) return ["", ""]; watchShow(); const now = m === month(); return [now ? rooms().map(roomHtml).join("") : "", now ? boxHtml() : ""]; }
   function draw(m) {
     const a = document.activeElement;
     // 곡을 적는 중에는 다른 분이 상자를 바꿔도 화면을 다시 그리지 않아요
