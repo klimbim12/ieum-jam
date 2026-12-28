@@ -529,33 +529,77 @@ export const shadeImg=part=>stand({...FIRST,inst:plays(part,"no")},1);
 // ----- 1부 팀 카드의 배경: 팀의 뜻과 상징(엘비나가 알려 준 것)을 그렸어요 -----
 // [바탕, 상징]. 바탕은 칸을 채우고(위쪽은 잘릴 수 있어요), 상징은 오른쪽에 잘리지 않게 따로 놓아요. 왼쪽 위에 흰 글씨로 팀명이 오니까 바탕은 짙게 해요
 const W=600,H2=190,NS='stroke="none"',soft=(g,o)=>`<g opacity="${o}">${g}</g>`, sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`+R(0,0,W,H2,0,"url(#sk)",NS), dots=(n,c)=>many(n,i=>C((rnd(i,12.9)*W).toFixed(),(rnd(i,78.2)*H2).toFixed(),(.8+rnd(i,5.1)*1.4).toFixed(1),c,NS));
-// 상징은 너비 130, 높이 90 안에 그려요
+// 일곱 팀이 고르게 보이도록 상징은 모두 너비 180, 높이 110 이고, 뒤에 같은 크기의 둥근 빛(disc)이 같은 자리에 있어요. 테두리는 2 안팎으로 가늘게
+const disc=soft(C(112,54,43,"#ffeccb",NS),.12)+soft(C(112,54,36,"#ffeccb",NS),.2)+C(112,54,29,"#ffe8c0",NS);
+// 시락의 상징: 오른쪽 위 가장자리에서 뻗어 나온 꽃가지와 그 뒤의 달. 이것만 칸의 모서리에 딱 붙여요
+const bloom=(x,y,r,turn,c="#ffc9da")=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${r/10})">`+[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0 0C-7 -3 -7.5 -10 -3 -12.5L0 -10.6L3 -12.5C7.5 -10 7 -3 0 0Z" fill="${c}" stroke="#f08fb0" stroke-width=".9"/>`).join("")+C(0,0,2.9,"#e0587f",NS)+[36,108,180,252,324].map(a=>`<circle transform="rotate(${a})" cx="0" cy="-5" r="1.1" fill="#ffd24d" stroke="none"/>`).join("")+"</g>";
+const bud=(x,y,r,turn)=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${r/10})"><path d="M0 2C-7 -1 -6 -10 0 -13C6 -10 7 -1 0 2Z" fill="#ff9dbd" stroke="none"/><path d="M-4 -1Q0 5 4 -1L0 -4Z" fill="#5d2436" stroke="none"/></g>`;
+const sirakD=()=>{const wood="#2b111d",tw=(d,w)=>L(d,wood,w);return disc
+ +P("M182 -2L182 13Q160 21 141 26Q114 30 94 38Q66 50 47 73Q63 46 92 33Q113 24 139 19Q160 12 172 -2Z",wood,NS)
+ +tw("M147 23Q137 36 134 54Q133 60 129 66",2.6)+tw("M135 48Q142 53 144 60",1.6)+tw("M104 31Q91 19 72 17",2.4)+tw("M86 17Q79 11 77 5",1.5)+tw("M168 14Q170 29 164 42",2.2)+tw("M68 50Q55 49 44 53",1.8)
+ +bud(128,68,6,200)+bud(145,62,5,165)+bud(77,5,5,-15)+bud(43,53,5.5,-100)+bud(46,75,6,215)+bud(118,27,5,-10)
+ +bloom(151,27,6.6,12,"#ffb3cb")+bloom(141,19,8.4,-14)+bloom(135,47,6.4,30)+bloom(164,43,6,50,"#ffb3cb")+bloom(97,31,6,40,"#ffb3cb")+bloom(87,39,8,8)+bloom(70,17,6.6,-24)+bloom(59,57,6.2,20)};
+// 밴드 병아리의 상징: 기타, 노래, 드럼을 맡은 병아리 세 마리
+const piyoD=()=>{const S='stroke-width="2.2"',wing=(x,y,t)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" transform="rotate(${t} ${x} ${y})" fill="#ffc93c" ${S}/>`;
+ const chick=(x,y,k,sing,wink,over)=>at(x,y,k,L("M-6 24V31M-10 31.500H-3M6 24V31M3 31.500H10","#f08a24",2.6)+P("M-3 -21C-7 -29 -1 -32 1 -27C3 -33 9 -30 4 -21Z","#ffc93c",S)+P("M0 -22C13 -22 19 -12 19 -1C22 14 15 26 0 26C-15 26 -22 14 -19 -1C-19 -12 -13 -22 0 -22Z","#ffe066",S)+soft(EL(0,15,11,8.5,"#fff6cf",NS),.8)
+  +(wink?L("M-11 -5Q-7.500 -9 -4 -5M4 -5Q7.500 -9 11 -5","#16171c",2.2):C(-7.5,-5,2.7,"#16171c",NS)+C(7.5,-5,2.7,"#16171c",NS)+C(-6.6,-6,.9,"#fff",NS)+C(8.4,-6,.9,"#fff",NS))+EL(-13,1,3.4,2.2,"#ff9f8a",NS)+EL(13,1,3.4,2.2,"#ff9f8a",NS)
+  +(sing?P("M-5 -1.500Q0 -5 5 -1.500Q4 6.500 0 6.500Q-4 6.500 -5 -1.500Z","#f08a24",'stroke-width="1.8"')+EL(0,2.600,2.300,2,"#a23a1c",NS):P("M-4.500 -1Q0 -4 4.500 -1L0 4Z","#f08a24",'stroke-width="1.8"'))+over);
+ const gtr=`<g transform="translate(-1 14) rotate(-28)">${R(8,-2,21,4,1,"#6b3a1e",'stroke-width="1.6"')}${R(28,-3.5,7,7,2,"#3a2a3a",'stroke-width="1.6"')}${P("M-14 0C-14 -8 -6 -9 -1 -6C4 -8 11 -7 11 0C11 7 4 8 -1 6C-6 9 -14 8 -14 0Z","#e2432f",'stroke-width="2"')}${C(-3,0,2.6,"#fff1d6",NS)}${L("M-9 0H29","#fff6e0",.9)}</g>`+wing(-4,15,-20)+wing(17,5,-50);
+ const mic=`<g transform="translate(6 11) rotate(-24)">${R(-1.800,-2,3.600,13,1.600,"#3a3d49",'stroke-width="1.6"')}${C(0,-5,4.400,"#d9dee6",'stroke-width="1.8"')}</g>`+wing(9,17,-35)+wing(-20,3,42);
+ const kit=L("M-26 -8L-16 5M26 -8L16 5","#c98a4b",2.4)+wing(-17,7,40)+wing(17,7,-40)+EL(-27,3,10,2.600,"#ffd24d",'stroke-width="1.6"')+EL(27,3,10,2.600,"#ffd24d",'stroke-width="1.6"')+L("M-27 5V30M27 5V30","#3a2a3a",1.8)+C(0,20,12.500,"#3f7fc0",S)+C(0,20,9,"#fff6e0",'stroke-width="1.6"')+P(starD(0,20,5.5,.45),"#f08a24",NS);
+ return disc+EL(112,91,60,4.5,"#3b1c08",'stroke="none" opacity=".4"')
+  +chick(71,68,.68,0,1,gtr)+chick(153,68,.68,0,0,kit)+chick(112,60,.92,1,0,mic)+tune(66,31,.75,-10,1)+tune(150,27,.75,12)};
+// 바라의 상징: 도자기 오카리나에서 흘러나온 소리가 소망의 별로 이어져요
+const baraD=()=>{const hole=(x,y,a,b)=>EL(x,y,a,b,"#123a5c",NS)+`<path d="M${x-a} ${y+.4}A${a} ${b} 0 0 0 ${x+a} ${y+.4}" fill="none" stroke="#ffffffb0" stroke-width=".8"/>`;
+ return `<defs><linearGradient id="oc" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#bfe6ee"/><stop offset="1" stop-color="#4f9fc4"/></linearGradient><linearGradient id="om" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9f1f4"/><stop offset="1" stop-color="#5aa6c8"/></linearGradient></defs>`
+ +disc+`<path d="M40 52C46 34 62 42 74 27" fill="none" stroke="#ffe9a0" stroke-opacity=".6" stroke-width="1.6"/>`+[[42,44,1.4],[56,34,1.6]].map(([x,y,q])=>C(x,y,q,"#fff3c4",NS)).join("")
+ +P(starD(80,20,9.5,.45),"#ffe27a",'stroke="#fff3c4" stroke-width="1"')
+ +`<g transform="translate(110 57) rotate(-12) scale(.84)">${P("M-31 14L-41 31Q-40 37 -32 37.500L-26 36L-13 18Z","url(#om)",'stroke-width="2"')}${P("M-37 31.500L-29.500 34.500","none",'stroke="#123a5c" stroke-width="1.6"')}${P("M-54 1C-55 -14 -39 -23 -17 -22C11 -21 38 -10 60 1C64 4 62 8 57 9C36 14 13 23 -13 23C-37 23 -53 16 -54 1Z","url(#oc)",'stroke-width="2"')}
+  <path d="M-46 -5C-40 -15 -26 -18 -12 -17C8 -16 26 -9 42 -3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.6"/><path d="M-48 9C-38 18 -24 19.500 -12 19C10 18 30 12 50 7" fill="none" stroke="#2f7ea8" stroke-opacity=".55" stroke-width="1.3"/>
+  ${hole(-34,-3,3.4,2.700)+hole(-22,-6,3.4,2.700)+hole(-10,-6.500,3.200,2.600)+hole(1.500,-5,2.800,2.300)+hole(12,5,3,2.400)+hole(23,3.500,2.800,2.200)+hole(33,3,2.500,2)+hole(42,3,2,1.600)}${P("M-29 8Q-24 5.500 -19 8L-20 12Q-24 10.500 -28 12Z","#123a5c",NS)}</g>`};
+// 한새의 상징: 목과 다리를 길게 뻗고 날아가는 흰 두루미
+const craneD=()=>{const w="#fdfdf6",k='stroke-width="2.4"';return disc+`<g transform="translate(31 12) scale(.86)">`
+ +L("M116 62Q136 66 162 74M116 65Q136 71 158 81","#2c2f38",2.6)
+ +P("M88 54C78 38 68 20 46 7L56 7L44 2C70 0 98 16 108 50Z","#dfe6e2",k)
+ +P("M106 50L132 57L124 60L130 65L112 66Z","#2c2f38",k)
+ +P("M27 38C32 33 41 34 45 40C52 50 64 53 76 50C92 45 110 48 120 58C112 68 92 71 76 65C60 63 46 60 38 46C34 45 29 43 27 38Z",w,k)
+ +P("M39 45C46 57 58 62 74 64C62 55 52 52 45 41Z","#2c2f38",NS)
+ +P("M30 40L10 44L29 44Z","#e0b04a",k)+EL(36,35.6,5,2.6,"#e2432f",NS)+C(34.5,39.6,1.2,"#16171c",NS)
+ +P("M84 57C86 36 100 14 130 1L126 9L141 7L134 15L147 17L137 24L147 29L135 34L141 41C132 52 120 60 106 63C96 64 88 62 84 57Z",w,k)
+ +P("M106 63C120 60 132 52 141 41L135 34C126 46 116 53 101 56Z","#2c2f38",NS)
+ +L("M94 47Q104 31 122 20M99 51Q111 38 128 29","#c9d3cd",1.8)+"</g>"};
+// 뮤스의 상징
+const tune=(x,y,k,t,two)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${k})">${two?L("M-6 6V-10L8 -13V3","#ffe3b0",2.6)+L("M-6 -7L8 -10","#ffe3b0",3.4)+EL(-9.4,6.5,4.4,3.3,"#ffe3b0",NS)+EL(4.6,3.5,4.4,3.3,"#ffe3b0",NS):L("M3 6V-12Q5 -6 10 -4","#ffe3b0",2.6)+EL(-.6,6.5,4.4,3.3,"#ffe3b0",NS)}</g>`;
+const museD=()=>disc+L("M40 84Q60 92 74 76Q82 64 70 60Q62 60 64 69","#ffe3b080",1.8)+tune(68,33,.95,-8,1)+tune(50,52,.8,12)+tune(36,30,.7,-14,1)
+ +`<g transform="translate(106 65) rotate(38) scale(.88)">${R(-3.6,-62,7.2,48,1.5,"#6b3a1e",'stroke-width="2.4"')}${P("M-5 -62L-6 -79Q0 -82 6 -79L5 -62Z","#8a4d28",'stroke-width="2.4"')}${[-76,-70,-65].map(y=>C(-8,y,1.7,"#fff1d6",NS)+C(8,y,1.7,"#fff1d6",NS)).join("")}${P("M0 -20C10 -21 16 -15 15 -7C14.4 -2 14 1 17 6C24 18 17 34 0 34C-17 34 -24 18 -17 6C-14 1 -14.4 -2 -15 -7C-16 -15 -10 -21 0 -20Z","#d98a3d",'stroke-width="2.8"')}${P("M0 -16.5C7.500 -17 12 -13 11.400 -7C11 -2 10.500 2 13.500 7.500C18.500 18 13 30 0 30C-13 30 -18.500 18 -13.500 7.500C-10.500 2 -11 -2 -11.400 -7C-12 -13 -7.500 -17 0 -16.500Z","#efb063",NS)}${C(0,2,6.4,"#4a2413",'stroke="#8a4d28" stroke-width="2"')}${R(-8,17.5,16,4.4,1.6,"#6b3a1e",NS)}${[-2.1,-.7,.7,2.1].map(x=>`<path d="M${x} -74V19" stroke="#fff6e0" stroke-width=".55" fill="none"/>`).join("")}${[-56,-49,-42,-35,-28].map(y=>`<path d="M-3 ${y}H3" stroke="#d8b48a" stroke-width=".8"/>`).join("")}</g>`;
+// 바탕: 하늘과 언덕 두 겹. 모양은 모두 같고 색만 달라요 (밝기도 비슷하게). petal 이면 작은 점 대신 꽃잎이 날려요
+const ground=(a,b,h1,h2,c,petal)=>sky(a,b)+soft(many(26,i=>{const x=(rnd(i,12.9)*W).toFixed(),y=(rnd(i,78.2)*H2*.8).toFixed();return petal?`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" fill="${c}" stroke="none" transform="rotate(${i*37} ${x} ${y})"/>`:C(x,y,(.9+rnd(i,5.1)*1.1).toFixed(1),c,NS)}),.5)+P("M0 146Q90 122 190 140T390 134T600 142V190H0Z",h1,NS)+P("M0 166Q140 144 290 162T600 158V190H0Z",h2,NS);
 const SCENE={
- // 바라: 바다와 소망의 별, 오카리나
- 바라:()=>[sky("#0d3f74","#1f86b4")+dots(40,"#d9f2ff")+P("M0 142Q75 124 150 142T300 142T450 142T600 142V190H0Z","#176f9c",NS)+P("M0 164Q75 148 150 164T300 164T450 164T600 164V190H0Z","#115a84",NS), soft(C(96,30,29,"#ffe27a",NS),.22)+P(starD(96,30,19,.42),"#ffe27a",NS)+at(50,60,1,ocaD("#8fd0f2"))],
- // 한새: 숲 위로 날개를 편 큰 새
- 한새:()=>[sky("#134436","#3d8a62")+P("M0 138Q110 100 230 134T440 130T600 118V190H0Z","#1d5b45",NS)+P("M0 164Q160 134 320 160T600 152V190H0Z","#123f31",NS), soft(C(66,44,42,"#ffe9a3",NS),.3)+at(65,46,1,birdD("#f4f8ee"))],
- // 뮤스: 옛 음반이 도는 노을빛 방
- 뮤스:()=>[sky("#5e1a3a","#a63a30")+[["#ff8a3c",190],["#e2344c",140],["#7d2147",92]].map(([c,r])=>soft(C(0,190,r,c,NS),.3)).join(""), at(86,48,1.35,lpD())+soft(L("M22 34V70M22 34L44 28V64","#ffd9a8",5)+EL(15,71,8,6,"#ffd9a8",NS)+EL(37,65,8,6,"#ffd9a8",NS),.85)],
- // 달의이름: 차고 기우는 달
- 달의이름:()=>[sky("#1f1648","#584a9c")+dots(60,"#efe8ff")+P("M0 164Q150 136 300 160T600 150V190H0Z","#2a2060",NS), moonD(22,52,15,"#e9deff")+soft(C(64,44,32,"#ffeeb0",NS),.25)+C(64,44,23,"#ffeeb0",NS)+`<g transform="translate(130 0) scale(-1 1)">${moonD(22,52,15,"#e9deff")}</g>`],
- // 밴드 병아리: 위스키의 호박빛과 병아리
- "밴드 병아리":()=>[sky("#5b2c0c","#b5661a")+many(18,i=>soft(C((rnd(i,7.7)*W).toFixed(),(rnd(i,21.3)*H2).toFixed(),(5+rnd(i,3.1)*13).toFixed(),"#ffcf6b",NS),.18))+R(0,166,W,24,0,"#4a240b",NS)+R(0,166,W,4,0,"#8a4c1a",NS), at(84,52,1.08,chickD())+at(28,64,.68,chickD())],
- // 자아실현: 검은 바탕의 흰 주먹과 번개, 노을빛
- 자아실현:()=>[sky("#121015","#33202a")+soft(P("M600 20L430 190H600Z","#ff5a36",NS),.75)+soft(P("M600 90L500 190H600Z","#ffb52e",NS),.8), P("M30 6L6 50H25L13 86L52 38H30L46 6Z","#ffd24d",NS)+C(88,46,37,"#121015",'stroke="#fff" stroke-width="3.5"')+fist(88,46,1.12,"#fff")],
+ // 바라: 바다와 소망의 별, 도자기 오카리나
+ 바라:()=>[ground("#143a66","#2b7299","#1d5a80","#16476a","#d9f2ff"), baraD()],
+ // 한새(한새오카리나, 큰 새): 숲 위를 나는 흰 두루미
+ 한새:()=>[ground("#174a3c","#3b8066","#245f4c","#17463a","#dff2df"), craneD()],
+ // 뮤스(뮤스텔지아 = 뮤직 + 노스텔지아): 노을 지는 들판, 저무는 해 앞의 통기타와 바람에 날아가는 음표
+ 뮤스:()=>[ground("#47295a","#b0605a","#7a3b58","#512a47","#ffd9a8"), museD()],
+ // 달의이름: 차고 기우는 달과 그 앞을 지나는 구름
+ 달의이름:()=>[ground("#2a2257","#5c4f97","#3f3574","#2c2459","#efe8ff"), disc+soft(C(102,45,5,"#e2b980",NS)+C(121,60,7,"#e2b980",NS)+C(119,40,3,"#e2b980",NS)+C(101,65,3.4,"#e2b980",NS),.45)+at(56,54,.95,moonD(0,0,15,"#ffe8c0"))+`<g transform="translate(163 54) scale(-.8 .8)">${moonD(0,0,15,"#ffe8c0")}</g>`+P("M66 78Q70 70 79 73Q84 64 94 69Q102 63 109 71Q119 69 122 78Z","#8d80c4",'stroke-width="2"')+P("M118 40Q121 33 129 35Q135 29 142 35Q151 34 153 40Z","#a79bd8",'stroke-width="2"')+[[36,30,4],[72,24,5],[150,82,4]].map(([x,y,q])=>P(starD(x,y,q,.4),"#ffe8c0",NS)).join("")],
+ // 밴드 병아리: 위스키의 호박빛 무대에서 연주하는 병아리들
+ "밴드 병아리":()=>[ground("#5b3418","#a8692f","#7c4a20","#553013","#ffdf9c"), piyoD()],
+ // 자아실현: 노을빛 앞에 치켜든 검은 주먹과 번개
+ 자아실현:()=>[ground("#2f2733","#74474f","#523440","#38242e","#ffc08a"), disc+at(112,55,1.14,fist(0,0,1,"#2a2029"))+at(48,26,.62,P("M30 6L6 50H25L13 86L52 38H30L46 6Z","#ffd27a",'stroke-width="3.4"'))+at(144,58,.36,P("M30 6L6 50H25L13 86L52 38H30L46 6Z","#ffd27a",'stroke-width="5"'))],
  // 시락: 달빛 아래 꽃잎이 날리는 시 읽는 밤
- 시락:()=>[sky("#4a1f3d","#8c4866")+many(22,i=>{const x=(rnd(i,4.7)*W).toFixed(),y=(rnd(i,9.1)*H2).toFixed();return `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ffc4d6" opacity=".5" stroke="none" transform="rotate(${i*37} ${x} ${y})"/>`}), soft(C(76,44,40,"#ffeccb",NS),.2)+C(76,44,29,"#ffeccb",NS)+L("M130 22Q92 34 66 28T14 54","#2e1326",6)+[[108,27],[78,32],[48,34],[20,50]].map(([x,y])=>petals(x,y,6.5,"#ffc4d6")).join("")]
+ 시락:()=>[ground("#4a2342","#8c4f6c","#6b3856","#4c2540","#ffc4d6",1), sirakD()]
 };
-// 이번 달에 더한 팀: 이름에 따라 색이 정해지는 조명 무대
-const LIVE=[["#143f4a","#2b7f88"],["#4a1d5e","#8a4aa6"],["#5a2530","#a8505a"],["#24405e","#4a78a8"],["#3f4a1c","#6f7d34"]];
-const live=k=>{const [a,b]=LIVE[[...k].reduce((n,c)=>n+c.charCodeAt(0),0)%LIVE.length];return [sky(a,b)+soft(P("M150 0L60 190H240ZM330 0L230 190H430ZM510 0L400 190H620Z","#fff",NS),.12)+R(0,166,W,24,0,"#0003",NS),""]};
+// 이번 달에 더한 팀: 이름에 따라 색이 정해지고, 상징은 음표예요
+const LIVE=[["#17424b","#3a7d84","#235a62","#17424b"],["#47255a","#83549a","#603a74","#42254f"],["#55303a","#9a5c62","#713f49","#4e2a34"],["#28415c","#54799f","#365674","#263e57"],["#404a24","#75804a","#566032","#3b4421"]];
+const live=k=>[ground(...LIVE[[...k].reduce((n,c)=>n+c.charCodeAt(0),0)%LIVE.length],"#ffffff"), disc+at(114,58,1.9,tune(0,0,1,-6,1).replaceAll("#ffe3b0","#3a3040"))+tune(66,36,.95,-10,1)+tune(50,62,.8,10)];
 // 배경 그림 주소들: "url(상징),url(바탕)" 순서로 써요
 export function sceneUrl(team){
   const key="b"+team;
   if(!made.has(key)){
     const url=(w,h,g,x="")=>URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" ${x}><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${g}</g></svg>`],{type:"image/svg+xml"}));
     const [a,b]=Object.prototype.hasOwnProperty.call(SCENE,team)?SCENE[team]():live(team);
-    made.set(key,`url(${url(130,90,b)}),url(${url(W,H2,a)})`);
+    made.set(key,`url(${url(180,110,b)}),url(${url(W,H2,a)})`);
   }
   return made.get(key);
 }
