@@ -557,17 +557,19 @@ const baraD=()=>{const hole=(x,y,a,b)=>EL(x,y,a,b,"#123a5c",NS)+`<path d="M${x-a
  +`<g transform="translate(110 57) rotate(-12) scale(.84)">${P("M-31 14L-41 31Q-40 37 -32 37.500L-26 36L-13 18Z","url(#om)",'stroke-width="2"')}${P("M-37 31.500L-29.500 34.500","none",'stroke="#123a5c" stroke-width="1.6"')}${P("M-54 1C-55 -14 -39 -23 -17 -22C11 -21 38 -10 60 1C64 4 62 8 57 9C36 14 13 23 -13 23C-37 23 -53 16 -54 1Z","url(#oc)",'stroke-width="2"')}
   <path d="M-46 -5C-40 -15 -26 -18 -12 -17C8 -16 26 -9 42 -3" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.6"/><path d="M-48 9C-38 18 -24 19.500 -12 19C10 18 30 12 50 7" fill="none" stroke="#2f7ea8" stroke-opacity=".55" stroke-width="1.3"/>
   ${hole(-34,-3,3.4,2.700)+hole(-22,-6,3.4,2.700)+hole(-10,-6.500,3.200,2.600)+hole(1.500,-5,2.800,2.300)+hole(12,5,3,2.400)+hole(23,3.500,2.800,2.200)+hole(33,3,2.500,2)+hole(42,3,2,1.600)}${P("M-29 8Q-24 5.500 -19 8L-20 12Q-24 10.500 -28 12Z","#123a5c",NS)}</g>`};
-// 한새의 상징: 목과 다리를 길게 뻗고 날아가는 흰 두루미
-const craneD=()=>{const w="#fdfdf6",k='stroke-width="2.4"';return disc+`<g transform="translate(31 12) scale(.86)">`
- +L("M116 62Q136 66 162 74M116 65Q136 71 158 81","#2c2f38",2.6)
- +P("M88 54C78 38 68 20 46 7L56 7L44 2C70 0 98 16 108 50Z","#dfe6e2",k)
- +P("M106 50L132 57L124 60L130 65L112 66Z","#2c2f38",k)
- +P("M27 38C32 33 41 34 45 40C52 50 64 53 76 50C92 45 110 48 120 58C112 68 92 71 76 65C60 63 46 60 38 46C34 45 29 43 27 38Z",w,k)
- +P("M39 45C46 57 58 62 74 64C62 55 52 52 45 41Z","#2c2f38",NS)
- +P("M30 40L10 44L29 44Z","#e0b04a",k)+EL(36,35.6,5,2.6,"#e2432f",NS)+C(34.5,39.6,1.2,"#16171c",NS)
- +P("M84 57C86 36 100 14 130 1L126 9L141 7L134 15L147 17L137 24L147 29L135 34L141 41C132 52 120 60 106 63C96 64 88 62 84 57Z",w,k)
- +P("M106 63C120 60 132 52 141 41L135 34C126 46 116 53 101 56Z","#2c2f38",NS)
- +L("M94 47Q104 31 122 20M99 51Q111 38 128 29","#c9d3cd",1.8)+"</g>"};
+// 한새의 상징: 팀 이름이 나온 부산교대 한새탑. 층진 깃의 돌 날개, 은빛 봉새, 둥근 공 (좌표는 사진에서 잰 것이라 줄여서 놓아요)
+const bongD=()=>{const st='stroke="#2c3a3a" stroke-width="5"',thin='stroke="#4a5f5b" stroke-width="3.6"',
+  up=[[350,176],[348,146],[336,117],[316,93],[289,74]], low=[[348,214],[351,234],[352,254],[351,274]];
+ return `<defs><linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c9d2"/><stop offset=".6" stop-color="#f4f8fa"/><stop offset="1" stop-color="#7f95a3"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf8ee"/><stop offset="1" stop-color="#cfd3c6"/></linearGradient><radialGradient id="sb" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcdccf"/><stop offset="1" stop-color="#a3a99d"/></radialGradient></defs>`
+ +disc+`<g transform="translate(6 -10.500) scale(.32)">`
+ +P("M156 316L172 302H494L510 316V326H156Z","#c3cabd",st)+L("M160 316H506","#8b9a90",3)
+ +P("M252 302L256 200L320 190L340 220V302Z","#dfe0d4",NS)
+ +low.map(([x,y],k)=>P(`M262 302V${y+8}C278 ${y-6} 312 ${y-26} ${x-9} ${y-17}Q${x+3} ${y-12} ${x} ${y+4}L${x-6} 302Z`,k%2?"#e6e7db":"#f8f5ea",thin)).join("")
+ +up.map(([x,y],k)=>P(`M262 226C${270+k*2} ${y+62} ${x-26} ${y+34} ${x} ${y}C${x+7} ${y+30} ${x-2} ${y+66} ${326-k*6} 212Q292 204 262 226Z`,k%2?"#f8f5ea":"#e6e7db",thin)).join("")
+ +P("M250 302C262 262 248 236 252 202C270 176 274 128 254 60C282 104 290 152 279 200C271 240 280 270 278 302Z","url(#st)",st)
+ +C(198,268,33,"url(#sb)",st)
+ +C(461,276,33,"url(#sv)",st)+L("M434 270Q460 288 490 266","#7f95a3",4)
+ +P("M308 306C330 288 348 268 366 260C382 254 388 266 380 278C370 294 368 302 375 303C386 303 391 284 396 260C403 224 424 194 508 166C464 200 446 222 434 252C421 292 402 318 376 317C351 315 349 295 360 280C346 284 328 298 308 306Z","url(#sv)",st)+L("M404 262C412 228 430 204 470 186","#ffffff",4)+"</g>"};
 // 뮤스의 상징
 const tune=(x,y,k,t,two)=>`<g transform="translate(${x} ${y}) rotate(${t}) scale(${k})">${two?L("M-6 6V-10L8 -13V3","#ffe3b0",2.6)+L("M-6 -7L8 -10","#ffe3b0",3.4)+EL(-9.4,6.5,4.4,3.3,"#ffe3b0",NS)+EL(4.6,3.5,4.4,3.3,"#ffe3b0",NS):L("M3 6V-12Q5 -6 10 -4","#ffe3b0",2.6)+EL(-.6,6.5,4.4,3.3,"#ffe3b0",NS)}</g>`;
 const museD=()=>disc+L("M40 84Q60 92 74 76Q82 64 70 60Q62 60 64 69","#ffe3b080",1.8)+tune(68,33,.95,-8,1)+tune(50,52,.8,12)+tune(36,30,.7,-14,1)
@@ -577,8 +579,8 @@ const ground=(a,b,h1,h2,c,petal)=>sky(a,b)+soft(many(26,i=>{const x=(rnd(i,12.9)
 const SCENE={
  // 바라: 바다와 소망의 별, 도자기 오카리나
  바라:()=>[ground("#143a66","#2b7299","#1d5a80","#16476a","#d9f2ff"), baraD()],
- // 한새(한새오카리나, 큰 새): 숲 위를 나는 흰 두루미
- 한새:()=>[ground("#174a3c","#3b8066","#245f4c","#17463a","#dff2df"), craneD()],
+ // 한새(한새오카리나, 큰 새): 부산교대 한새탑의 날개와 은빛 봉새
+ 한새:()=>[ground("#174a3c","#3b8066","#245f4c","#17463a","#dff2df"), bongD()],
  // 뮤스(뮤스텔지아 = 뮤직 + 노스텔지아): 노을 지는 들판, 저무는 해 앞의 통기타와 바람에 날아가는 음표
  뮤스:()=>[ground("#47295a","#b0605a","#7a3b58","#512a47","#ffd9a8"), museD()],
  // 달의이름: 차고 기우는 달과 그 앞을 지나는 구름
