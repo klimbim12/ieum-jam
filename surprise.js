@@ -5,12 +5,12 @@
 // 누가 거절했는지 아무도 모르게: 앱은 남의 답을 읽지 않고, 좋아요를 누른 분이 곡 올리기(finish)를 해 봐요. 모두 좋아요일 때만 보안 규칙이 받아 줘요
 
 const KST = 9 * 36e5, DAY = 864e5, SING = ["보컬", "오카리나"], CHORD = ["기타", "건반"];
-// 추천곡 [제목, 가수, band]. band 가 1 이면 드럼과 베이스가 모두 있을 때만 골라요. 곡을 더하려면 한 줄 더 적어요
+// 추천곡 [제목, 가수, band]. band 가 1 이면 드럼과 베이스가 모두 있을 때만, 2 이면 언제나 골라요. 곡을 더하려면 한 줄 더 적어요
 export const SONGS = [
-  ["걱정말아요 그대", "전인권"], ["너의 의미", "산울림"], ["제주도의 푸른 밤", "최성원"], ["Stand by Me", "Ben E. King"],
+  ["걱정말아요 그대", "전인권"], ["너의 의미", "아이유"], ["스물다섯, 스물하나", "자우림", 2], ["제주도의 푸른 밤", "최성원"], ["Stand by Me", "Ben E. King"],
   ["나는 나비", "YB", 1], ["붉은 노을", "이문세", 1], ["여행을 떠나요", "조용필", 1]
 ];
-export const fits = p => { const band = p.includes("드럼") && p.includes("베이스"); return SONGS.filter(s => !!s[2] === band); };
+export const fits = p => { const band = p.includes("드럼") && p.includes("베이스"); return SONGS.filter(s => s[2] === 2 || !!s[2] === band); };
 const shuffle = (l, rnd) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 // 모두 다른 파트를 맡게 나눠요. full 이면 노래(보컬, 오카리나)와 반주(기타, 건반)가 꼭 있어야 해요. 못 나누면 null
 function assign(g, full, rnd) {
