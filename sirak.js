@@ -1,7 +1,8 @@
 // 시락실: 시를 나누는 방과, 1부 중간의 시 낭송 순서 "시락(詩樂)" 신청 (index.html 이 불러요)
 // poems/{id} = { t: 제목, a: 시인(빈칸이면 자작시), x: 자작시는 시, 다른 시인의 시는 느낌, u: 올린 사람, h: 하트 누른 회원들, at: 올린 때, ed: 고쳤는지 }
 // poemComments/{id} = { r: 어느 시, u: 쓴 사람, x: 글, at, ed: 고쳤는지 }
-// readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, u: 신청한 회원, at }
+// readings/{id} = { m: 어느 달, n: 낭송하는 사람 이름, t: 시 제목, u: 신청한 회원, at, f: 낭송할 때 틀 음악 { k: 파일 이름표, n: 파일 이름, s: 크기, c: 조각 수, d: 길이(초) } }
+// readingFiles/{이름표-번호} = { r: 어느 신청, u, d: 음악 파일 조각, at }. 조각을 다 올린 뒤에 신청에 f 를 적어요. 바꾸면 이름표도 새로 만들고 옛 조각은 지워요
 // dayReacts/{시~회원} = { r: 오늘의 시의 key, u: 회원, k: [고른 반응들], at }, dayComments/{id} = { r, u, x, at, ed }: 오늘의 시에 단 반응과 댓글. 시에 붙어서 그 시가 다시 나오는 날에도 보여요
 // 1부에서 시락이 몇 번째인지와 낭송 순서는 다른 팀처럼 stageOrder 에 저장해요 (index.html 의 p1Order)
 // 오늘의 시는 poems.js 에 들어 있어요. 저작권 보호 기간이 끝난 시만 넣고, 한국 날짜로 하루에 한 편씩, 그 철에 어울리는 시를 차례로 보여 줘요
@@ -10,12 +11,13 @@
 // 보안 규칙을 게시하기 전에는 읽히지 않아서(ready 가 false) 메뉴에도 1부에도 안 보여요
 const STEP = 20, LONG = 24; // 한 번에 보여 주는 시, 이보다 줄이 많은 시는 접어 둬요
 const FIRST = Date.UTC(2026, 11, 23) / 864e5; // 오늘의 시가 처음 나온 날 (1970년부터 센 날수, 한국 날짜)
+const TUNE = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav" }, TMAX = 10 * 1048576, TCUT = 9e5; // 올릴 수 있는 음악 파일과 크기, 조각 하나의 크기. 아이폰에서도 틀 수 있는 것만
 export const SIRAK = "시락";
 
-// mile(): 이음마일리지(없을 수 있어요), root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }, canFix(): 댓글을 고칠 수 있는 규칙인지, fixCom(ref, x): 댓글 고치는 창 열기
-export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {}, canFix, fixCom }) {
+// room(b): b 바이트를 더 올릴 자리가 있는지, mile(): 이음마일리지(없을 수 있어요), root: 시락실 화면, month(): 보고 있는 달, over(): 끝난 달인지, head(): "1월 22일 금요일 오픈마이크", ask(go): 이름과 달을 확인하고 이어서 하기, late(): 그 사이 달이 끝났을 때, land(): 시락실 화면으로 가기, changed(): 바깥도 다시 그려야 할 때, reacts: 고를 수 있는 반응 { 그림: 뜻 }, canFix(): 댓글을 고칠 수 있는 규칙인지, fixCom(ref, x): 댓글 고치는 창 열기
+export function createSirak({ room, mile, mn, F, db, root, esc, track, say, nm, face, needName, isAdmin, month, over, head, ask, late, land, changed, reacts = {}, canFix, fixCom }) {
   const { doc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } = F;
-  const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments");
+  const POEMS = collection(db, "poems"), COMS = collection(db, "poemComments"), READS = collection(db, "readings"), DREA = collection(db, "dayReacts"), DCOM = collection(db, "dayComments"), RFILES = collection(db, "readingFiles");
   const upd = track(F.updateDoc), add = track(F.addDoc), del = track(F.deleteDoc), put = track(F.setDoc), commit = track(b => b.commit());
   let me = null, poems = null, reads = null, unPoems = null, unReads = null, lim = STEP, full = false, on = false, tab = "all", armed = null, want = null, mine = null, poemId = null, readId = null, readM = "", font = false, daily = null, loading = null, past = null, wantDay = null, marks = null, sort = "t", pastSort = "d", reading = null, day = null; // past: 넘겨 보는 지난 날(null 이면 오늘), wantDay: 찾아갈 오늘의 시, marks: 책갈피에 담긴 시, reading: 그 가운데 펼친 시 // day: 오늘의 시에 달린 것 { key, un: 듣기 끄기, re: 반응, co: 댓글, pick: 반응 고르는 칸 }
   const coms = new Map(), subs = new Map(), els = new Map(), all = new Set(), wide = new Set(); // 시 id 마다: 댓글, 댓글 듣기, 화면 조각, 댓글을 다 펼친 시, 접지 않고 펼친 시
@@ -42,6 +44,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
       <textarea name="x" rows="10"></textarea><p class="hint"></p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">올리기</button></div></form></dialog>
     <dialog aria-labelledby="srRH"><form class="dl"><p class="monl"></p><h2 id="srRH"></h2><input name="n" placeholder="낭송하는 분 이름" aria-label="낭송하는 분 이름" required maxlength="20" autocomplete="off">
       <input name="t" placeholder="시 제목" aria-label="시 제목" required maxlength="60" autocomplete="off">
+      <div class="srf" hidden></div><input type="file" hidden accept="audio/*,.mp3,.m4a,.aac,.wav">
       <p class="hint">1부 공연 순서의 "시락" 자리에 바로 보여요.</p><div class="row"><button type="button" class="ghost" data-x>취소</button><button class="pri">신청</button></div></form></dialog>
     <dialog aria-labelledby="srLH" class="srb"><div class="dl"><h2 id="srLH">지난 오늘의 시</h2><div class="pick" role="group" aria-label="정렬"><button type="button" class="tab2" data-b="d">날짜순</button><button type="button" class="tab2" data-b="t">가나다순</button><button type="button" class="tab2" data-b="a">작가별</button></div>
       <div class="srbl"></div><div class="row"><button type="button" class="ghost" data-x>닫기</button></div></div></dialog>
@@ -184,7 +187,7 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
     drawDay(); const m = month(), end = over(), l = api.reads(m);
     set($(".srm h3"), `${Number(m.slice(5))}월의 시락 <small lang="zh-Hant">詩樂</small>`);
     set($(".srm .hint"), `${esc(head())} 1부에서 시를 낭송하는 시간이에요. ${end ? "이 달은 끝났어요." : "내가 쓴 시도, 좋아하는 시도 좋아요. 누구나 할 수 있어요."}`);
-    set($(".srm ol"), l.map(r => `<li>${line(r)}${can(r) && !end ? `<span class="mv"><button type="button" data-s="redit" data-r="${esc(r.id)}" aria-label="낭송 신청 고치기">✎</button><button type="button" data-s="rdel" data-r="${esc(r.id)}" style="color:var(--acc)">${armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`).join("") || `<li class="none">${end ? "낭송 신청이 없었어요." : "아직 신청한 분이 없어요. 첫 낭송을 맡아 보세요!"}</li>`);
+    set($(".srm ol"), l.map(r => `<li>${line(r)}${tune(r)}${can(r) && !end ? `<span class="mv"><button type="button" data-s="redit" data-r="${esc(r.id)}" aria-label="낭송 신청 고치기">✎</button><button type="button" data-s="rdel" data-r="${esc(r.id)}" style="color:var(--acc)">${armed === r.id ? "정말 지울까요?" : "지우기"}</button></span>` : ""}</li>`).join("") || `<li class="none">${end ? "낭송 신청이 없었어요." : "아직 신청한 분이 없어요. 첫 낭송을 맡아 보세요!"}</li>`);
     $(".srm .join").hidden = end;
     root.querySelectorAll(".srk [data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === tab));
     const cut = poems.filter(p => tab === "all" || (tab === "own") === !p.a);
@@ -249,20 +252,99 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
   }
 
   // ----- 낭송 신청과 고치기 -----
+  let tuneOn = false, pick, job = null; // tuneOn: 음악 자리의 보안 규칙이 게시됐는지, pick: 새로 고른 음악 { file, url, d } (null 이면 빼기, undefined 면 그대로), job: 지금 올리는 일
+  const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`, mb = b => b < 104858 ? "0.1MB" : (b / 1048576).toFixed(1) + "MB", ext = n => n.split(".").pop().toLowerCase();
+  const file = rf.querySelector("[type=file]");
+  function setPick(v) { if (pick) URL.revokeObjectURL(pick.url); pick = v; drawPick(); }
+  function drawPick() {
+    const el = rf.querySelector(".srf"), old = api.byId(readId)?.f, f = pick ? { n: pick.file.name, s: pick.file.size, d: pick.d } : pick === null ? null : old; el.hidden = !tuneOn;
+    set(el, f ? `<p><b>🎵 ${esc(f.n)}</b> <small>${f.d ? clock(f.d) + " · " : ""}${mb(f.s)}</small></p>${pick ? `<audio controls src="${pick.url}"></audio>` : ""}<div><button type="button" class="ghost" data-f="pick">다른 음악으로 바꾸기</button><button type="button" class="ghost" data-f="off">음악 빼기</button></div>`
+      : `<button type="button" class="ghost" data-f="pick">🎵 낭송할 때 틀 음악 올리기</button><p class="hint">없어도 돼요. mp3, m4a, wav 파일을 10MB까지 올릴 수 있고, 공연 때 진행자가 바로 틀어요.</p>`);
+  }
+  rf.addEventListener("click", e => { const k = e.target.closest("[data-f]")?.dataset.f; if (k && !job) k === "pick" ? file.click() : setPick(api.byId(readId)?.f ? null : undefined); });
+  const lengthOf = url => new Promise((yes, no) => { // 이 기기에서 틀 수 있는 파일인지 보고 길이를 재요
+    const a = new Audio(), t = setTimeout(() => yes(0), 6000); a.preload = "metadata";
+    a.onloadedmetadata = () => { clearTimeout(t); yes(Number.isFinite(a.duration) ? Math.round(a.duration) : 0); }; a.onerror = () => { clearTimeout(t); no(new Error("audio")); }; a.src = url;
+  });
+  file.onchange = async () => {
+    const f = file.files[0], id = readId; file.value = ""; if (!f || job) return;
+    if (!TUNE[ext(f.name)]) return say("mp3, m4a, wav 음악 파일을 골라 주세요.");
+    if (f.size > TMAX) return say(`이 파일은 ${mb(f.size)}예요. 10MB까지 올릴 수 있으니 mp3로 줄여서 올려 주세요.`);
+    if (!f.size) return say("빈 파일이에요. 다른 파일을 골라 주세요.");
+    if (!room(f.size)) return say("저장 공간이 거의 차서 지금은 음악을 올릴 수 없어요. 운영자에게 알려 주세요.");
+    const url = URL.createObjectURL(new Blob([f], { type: TUNE[ext(f.name)] }));
+    try { const d = await lengthOf(url); if (rDlg.open && readId === id && !job) return setPick({ file: f, url, d }); } catch (e) { say("이 파일은 틀 수 없어요. 다른 음악 파일을 골라 주세요."); }
+    URL.revokeObjectURL(url);
+  };
+  const cutFiles = f => { for (let i = 0; i < (f?.c || 0); i++) F.deleteDoc(doc(RFILES, `${f.k}-${i}`)).catch(e => console.warn(e)); };
+  async function sendTune(j, r, step) { // 조각을 하나씩 올려요. 그만두거나 실패하면 올린 것을 지워요
+    const b = new Uint8Array(await pick.file.arrayBuffer()), f = { k: doc(RFILES).id, n: pick.file.name.slice(-100), s: b.length, c: Math.ceil(b.length / TCUT), d: pick.d };
+    try {
+      for (let i = 0; i < f.c; i++) { step(Math.round(i / f.c * 100)); if (job !== j) throw j; await F.setDoc(doc(RFILES, `${f.k}-${i}`), { r, u: me, d: F.Bytes.fromUint8Array(b.slice(i * TCUT, (i + 1) * TCUT)), at: serverTimestamp() }); }
+      if (job !== j) throw j;
+    } catch (e) { cutFiles(f); throw e; }
+    return f;
+  }
   function openRead(r) {
-    readId = r?.id || null; readM = r?.m || month(); at(rf, "n").value = r?.n || nm(me); at(rf, "t").value = r?.t || "";
+    readId = r?.id || null; readM = r?.m || month(); at(rf, "n").value = r?.n || nm(me); at(rf, "t").value = r?.t || ""; setPick(undefined);
     rDlg.querySelector("h2").textContent = readId ? "시 낭송 신청 고치기" : "시 낭송 신청"; rDlg.querySelector(".monl").textContent = head() + " 1부"; rf.querySelector(".row .pri").textContent = readId ? "저장" : "신청";
     rDlg.showModal(); if (!r) at(rf, "t").focus();
   }
-  rf.onsubmit = e => {
+  rDlg.addEventListener("close", () => { job = null; setPick(undefined); }); // 올리는 중에 닫으면 그만둬요
+  rf.onsubmit = async e => {
     e.preventDefault(); const n = at(rf, "n").value.trim(), t = at(rf, "t").value.trim(), b = rf.querySelector(".row .pri");
-    if (!n || !t) return at(rf, !n ? "n" : "t").focus();
+    if (job) return; if (!n || !t) return at(rf, !n ? "n" : "t").focus();
     if (over()) { rDlg.close(); return late(); }
-    b.disabled = true; const id = readId;
-    (id ? upd(doc(READS, id), { n, t }) : add(READS, { m: readM, n, t, u: me, at: serverTimestamp() }))
-      .then(() => { rDlg.close(); say(id ? "✓ 낭송 신청을 고쳤어요" : "✓ 시 낭송을 신청했어요 · 1부 시락 자리에 보여요", true); }).catch(fail).finally(() => { b.disabled = false; });
+    const id = readId, ref = id ? doc(READS, id) : doc(READS), old = api.byId(id)?.f, was = b.textContent, j = job = {}, v = { n, t }; b.disabled = true; let f;
+    try {
+      if (pick) f = v.f = await sendTune(j, ref.id, p => { b.textContent = `음악 올리는 중 ${p}%`; }); else if (pick === null && old) v.f = F.deleteField();
+      await (id ? upd(ref, v) : put(ref, { m: readM, ...v, u: me, at: serverTimestamp() }));
+      if ("f" in v) cutFiles(old);
+      if (job === j) rDlg.close(); say(id ? "✓ 낭송 신청을 고쳤어요" : "✓ 시 낭송을 신청했어요 · 1부 시락 자리에 보여요", true);
+    } catch (er) { if (er !== j) { cutFiles(f); fail(er); } }
+    b.disabled = false; if (b.textContent.startsWith("음악")) b.textContent = was; if (job === j) job = null;
   };
-  const dropRead = id => del(doc(READS, id)).then(() => say("✓ 낭송 신청을 지웠어요", true)).catch(fail);
+  const dropRead = id => { const f = api.byId(id)?.f; return del(doc(READS, id)).then(() => { cutFiles(f); say("✓ 낭송 신청을 지웠어요", true); }).catch(fail); };
+
+  // ----- 낭송 음악 틀기: 1부와 시락실 목록의 작은 단추, 진행자 화면의 큰 단추. 한 번에 한 곡만 나와요 -----
+  const au = new Audio(), urls = new Map(); let cur = null, st = "", ready = false; // urls: 받아 둔 음악 { p: 받는 일, url }, cur: 고른 신청, st: load 받는 중, play 나오는 중, pause 멈춤, ready: 누른 적이 있어서 소리가 허락됐는지
+  const HUSH = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA=="; // 아주 짧은 빈 소리
+  function warm(r) { // 음악을 미리 받아 둬요. 공연장 인터넷이 느려도 바로 나오게
+    const f = r.f; if (!f) return null; if (urls.has(f.k)) return urls.get(f.k);
+    const w = {}; urls.set(f.k, w);
+    w.p = Promise.all(Array.from({ length: f.c }, (_, i) => F.getDoc(doc(RFILES, `${f.k}-${i}`)))).then(l => {
+      if (l.some(d => !d.exists())) throw new Error("tune");
+      const url = URL.createObjectURL(new Blob(l.map(d => d.data().d.toUint8Array()), { type: TUNE[ext(f.n)] })); if (urls.get(f.k) !== w) { URL.revokeObjectURL(url); throw new Error("gone"); } return w.url = url;
+    }); w.p.catch(e => { console.warn(e); if (urls.get(f.k) === w) urls.delete(f.k); }); return w;
+  }
+  const spot = r => `${clock(au.currentTime || 0)} / ${clock(r.f.d || (Number.isFinite(au.duration) ? au.duration : 0))}`;
+  function inner(r, big) {
+    const s = cur === r.id ? st : "", who = `${esc(r.n)} 님 낭송 음악`;
+    if (!big) return `<button type="button" data-tune="${esc(r.id)}" aria-label="${who} ${s === "play" ? "멈추기" : "틀기"}">${s === "load" ? "받는 중…" : s === "play" ? "❚❚ 멈추기" : "▶ 음악"}</button>`;
+    return `<button type="button" data-tune="${esc(r.id)}" aria-label="${who} ${s === "play" ? "멈추기" : "틀기"}">${s === "load" ? "음악 받는 중…" : s === "play" ? "❚❚ 음악 멈추기" : s === "pause" ? "▶ 이어서 틀기" : "▶ 음악 틀기"} <small>${s === "play" || s === "pause" ? spot(r) : r.f.d ? clock(r.f.d) : ""}</small></button>${s === "pause" ? `<button type="button" data-tune="${esc(r.id)}" data-top aria-label="${who} 처음부터 틀기">처음부터</button>` : ""}`;
+  }
+  const tune = (r, big) => r?.f ? `<span class="tune${big ? " big" : ""}" data-tn="${esc(r.id)}">${inner(r, big)}</span>` : "";
+  function paintTune(id) {
+    const r = api.byId(id); if (!r?.f) return;
+    document.querySelectorAll(`.tune[data-tn="${CSS.escape(id)}"]`).forEach(e => { const h = e.contains(document.activeElement); e.innerHTML = inner(r, e.classList.contains("big")); if (h) e.firstChild.focus({ preventScroll: true }); });
+  }
+  function turnTo(id, s) { const old = cur; cur = id; st = s; if (old && old !== id) paintTune(old); if (id) paintTune(id); }
+  function hush() { const id = cur; cur = null; st = ""; au.pause(); if (id) paintTune(id); }
+  async function play(r, top) {
+    if (cur === r.id && st === "play") return au.pause();
+    if (cur === r.id && st === "load") return hush();
+    if (cur === r.id && st === "pause" && au.src === urls.get(r.f.k)?.url) { if (top) au.currentTime = 0; return au.play().catch(e => { console.warn(e); say("음악을 틀지 못했어요. 한 번 더 눌러 주세요."); }); }
+    turnTo(r.id, "load"); au.pause(); const w = warm(r);
+    if (!w.url && !ready) { au.src = HUSH; au.play().then(() => { ready = true; }, () => {}); } // 아이폰은 누른 바로 그때 소리를 내야 나중에도 틀 수 있어요
+    let url; try { url = w.url || await w.p; } catch (e) { if (cur === r.id) { hush(); say("음악을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); } return; }
+    if (cur !== r.id || st !== "load") return;
+    au.src = url; try { await au.play(); ready = true; } catch (e) { if (cur === r.id && st === "load") { console.warn(e); turnTo(r.id, ""); say("음악을 틀지 못했어요. 한 번 더 눌러 주세요."); } }
+  }
+  au.addEventListener("playing", () => { if (cur && au.src.startsWith("blob:")) turnTo(cur, "play"); });
+  au.addEventListener("pause", () => { if (cur && st === "play" && !au.ended) turnTo(cur, "pause"); }); // 전화가 오거나 이어폰 단추로 멈춘 것도
+  au.addEventListener("ended", () => { if (cur && st === "play") hush(); });
+  au.addEventListener("timeupdate", () => { const r = cur && st === "play" && api.byId(cur); if (r) document.querySelectorAll(`.tune.big[data-tn="${CSS.escape(cur)}"] small`).forEach(x => { x.textContent = spot(r); }); });
+  document.addEventListener("click", e => { const b = e.target.closest?.("[data-tune]"), r = b && api.byId(b.dataset.tune); if (r?.f) play(r, "top" in b.dataset); });
 
   // ----- 누르기 -----
   root.addEventListener("click", e => {
@@ -304,11 +386,16 @@ export function createSirak({ mile, mn, F, db, root, esc, track, say, nm, face, 
   const api = {
     ready: () => !!(poems && reads), all: () => poems || [], reads: readsOf, line, can, openRead, dropRead, byId: id => (reads || []).find(r => r.id === id),
     deep() { if (poems && full && lim < 300) grow(300); }, // 맨 위 돋보기로 찾을 때는 옛 시까지 읽어 둬요
+    tune, warm: m => readsOf(m).forEach(warm), // tune(신청, 크게): 음악 틀기 단추, warm(달): 그 달 음악을 미리 받기
+    now: () => cur && st !== "pause" ? tune(api.byId(cur), true) : "", // 지금 나오는 음악의 단추
+    seen() { if (cur && ![...document.querySelectorAll(`.tune[data-tn="${CSS.escape(cur)}"]`)].some(e => e.getClientRects().length)) hush(); }, // 멈추기 단추가 안 보이는 화면으로 가면 음악도 멈춰요
+    bytes: () => (reads || []).reduce((a, r) => a + (r.f?.s || 0), 0),
     start(u) {
-      me = u; watch();
+      me = u; watch(); F.getDoc(doc(RFILES, "on")).then(() => { if (me === u) { tuneOn = true; drawPick(); } }, () => {}); // 늘 비어 있는 문서. 읽히면 규칙이 게시된 거예요
       unReads = onSnapshot(READS, s => { if (me !== u) return; reads = s.docs.map(row); draw(); changed(); }, e => { console.warn(e); if (me !== u) return; reads = null; changed(); });
     },
     stop() {
+      hush(); tuneOn = false; urls.forEach(w => w.url && URL.revokeObjectURL(w.url)); urls.clear(); au.removeAttribute("src");
       unPoems?.(); unReads?.(); day?.un(); day = null; [...subs.keys()].forEach(drop); [pDlg, rDlg, lDlg, bDlg].forEach(d => d.close()); pf.reset(); rf.reset();
       me = past = wantDay = marks = reading = poems = reads = unPoems = unReads = armed = want = mine = poemId = readId = null; on = full = false; lim = STEP; tab = "all"; els.clear(); all.clear(); wide.clear(); list.textContent = ""; $(".srday").hidden = $(".srpast").hidden = true; root.hidden = true;
     },

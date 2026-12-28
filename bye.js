@@ -82,6 +82,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
     }
     await each(await maybe(query(collection(db, "loungeComPics"), where("u", "==", u))), del); // 내가 댓글에 올린 사진
     await each(await maybe(query(collection(db, "loungeFiles"), where("u", "==", u))), del); // 글을 올리다 끊겨서 남은 악보 조각
+    await each(await maybe(query(collection(db, "readingFiles"), where("u", "==", u))), del, null, 8); // 시 낭송 신청에 올린 음악
     await each(x.photos, (b, p) => { del(b, p); b.delete(doc(db, "photoPics", p.id)); }, null, 8); // 작은 사진과 큰 사진은 함께 지워야 규칙이 받아 줘요. 규칙이 한 묶음에서 확인할 수 있는 문서가 스무 개라서 여덟 장씩
     step("올린 곡을 지우는 중");
     await each([...x.songs, ...x.stage], del, noMile);

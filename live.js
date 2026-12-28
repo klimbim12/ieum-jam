@@ -22,8 +22,8 @@ export function stageOf(r, esc) {
 }
 export const stageBg = (r, esc) => r.bg ? ` style="--bg2:${esc(r.bg.replace(/"/g, "'"))}"` : "";
 
-// rows(): 지금 부의 순서 [{ key, name, lines: [곡 줄 html], pics: [[그림, 별명, 나인지]], bg }], held(): 공연 날이 됐는지, from(): 공연 날 0시(밀리초), draw(): 바깥 목록 다시 그리기
-export function createLive({ F, db, root, esc, track, rows, part, month, round, held, from, nm, lounge, mn, needName, draw }) {
+// rows(): 지금 부의 순서 [{ key, name, lines: [곡 줄 html], play: [줄마다 음악 틀기 단추 html](시락만), pics: [[그림, 별명, 나인지]], bg }], tuneNow(): 지금 나오는 음악의 단추 html, held(): 공연 날이 됐는지, from(): 공연 날 0시(밀리초), draw(): 바깥 목록 다시 그리기
+export function createLive({ F, db, root, esc, track, rows, part, month, round, held, from, nm, lounge, mn, needName, draw, tuneNow }) {
   const { doc, onSnapshot, serverTimestamp } = F, save = track(F.setDoc);
   let me = null, host = false, aud = false, key = null, open = "", saveT, state = "", unHost, unAll, mates = [], last = "";
   const drafts = {}; let revs = null, revFor = "", sending = false, msg = "";
@@ -96,7 +96,8 @@ export function createLive({ F, db, root, esc, track, rows, part, month, round, 
   // ----- 화면 -----
   const now = () => rows().find(r => r.key === key);
   const can = () => !!me && (host && !aud || held() && !!lounge()?.ready()); // 목록에서 팀을 누를 수 있는지
-  const stage = r => stageOf(r, esc), bg = r => stageBg(r, esc);
+  // solo: 진행자용. 낭송마다 음악 단추를 붙이고, 음악이 나오는 채로 다른 팀으로 넘겼으면 거기서도 멈출 수 있게 해요
+  const stage = r => stageOf(r, esc), solo = r => { const t = r.play ? "" : tuneNow(), l = r.lines.map((x, i) => x + (r.play?.[i] || "")); return stage({ ...r, lines: t ? [...l, t] : l }); }, bg = r => stageBg(r, esc);
   const HEAD = { me: ["내 대본", "나만 볼 수 있어요", "소개할 말이나 챙길 것을 적어요. 나만 볼 수 있어요."], us: ["함께 대본", "", "진행자들이 함께 쓰는 대본이에요. 누가 어떤 말을 할지 적어 보세요."] };
   function drawer(w, r) {
     const on = open === w, [t, sub, ph] = HEAD[w];
@@ -116,7 +117,7 @@ export function createLive({ F, db, root, esc, track, rows, part, month, round, 
         <div class="lvl">${list.map(p => `<article><b>${esc(nm(p.u))}</b><p>${esc(body(p.x))}</p></article>`).join("")}</div></div>`;
     } else {
       const p = l[i - 1], n = l[i + 1];
-      h = `<div class="lvst"${bg(r)}><div class="lvb"><span>${i + 1} / ${l.length}</span><button type="button" data-v="list">전체 순서</button></div>${stage(r)}
+      h = `<div class="lvst"${bg(r)}><div class="lvb"><span>${i + 1} / ${l.length}</span><button type="button" data-v="list">전체 순서</button></div>${solo(r)}
         ${SIDES.filter(w => w === "me" || mates.length).map(w => drawer(w, r)).join("")}</div>
         <div class="lvf"><button type="button" class="lvq" data-to="${p ? esc(p.key) : ""}"${p ? "" : " disabled"}>이전</button><button type="button" class="lvn" ${n ? `data-to="${esc(n.key)}"` : 'data-v="list"'}>${n ? `<span>다음: ${esc(n.name)}</span><small>${n.lines.join(", ")}</small>` : "마지막 순서예요<small>전체 순서 보기</small>"}</button></div>`;
     }
