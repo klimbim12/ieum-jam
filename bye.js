@@ -4,6 +4,11 @@
 // 회원마다 문서 하나씩 있는 자리. 새 기능이 회원 자료를 저장하면 여기에 더하고, 보안 규칙에서 본인이 지울 수 있게 해 주세요
 const MINE = ["avatars", "birthdays", "gameScores", "rhythmScores", "emojiScores", "chosungScores", "pairScores", "pitchScores", "ppikScores", "quizScores", "noteSent", "noteStops", "admins"];
 const LATER = ["scoreKey", "joins", "realNames", "teamOf", "hostNotes", "hosts"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록, 실제 이름, 1부 무대의 팀, 나만 보는 진행 대본과 진행자 표시). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
+// 추천곡 상자에서 내 파트를 빼요. 상자의 수와 내 기록은 함께 바뀌어야 규칙이 받아 줘요. 아무 파트도 안 남으면 곡도 지워요 (surprise.js 도 써요)
+export const outBox = (F, db, w) => F.runTransaction(db, async tx => {
+  const b = F.doc(db, "box", w.b), d = (await tx.get(b)).data(), n = {}; if (d) for (const k in d.n) { const v = d.n[k] - (w.p.includes(k) ? 1 : 0); if (v > 0) n[k] = v; }
+  if (d) Object.keys(n).length ? tx.update(b, { n }) : tx.delete(b); tx.delete(F.doc(db, "boxWho", w.id));
+});
 const FRESH = 4 * 6e4; // 구글은 로그인한 지 5분이 안 됐을 때만 계정을 지워 줘요
 
 // track: 저장이 늦으면 알려 주는 포장, busy(on): 지우기 시작하거나 멈출 때, purgeSong(id): 지운 곡의 악보와 대화 정리, now(): 지금 모집하는 달, owner(): 주인 계정인지, done(): 다 끝났을 때
@@ -17,7 +22,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
   async function gather(u) {
     // 이름까지 지운 뒤에 끊겼으면 이제 회원이 아니라서 다른 자리는 읽을 수 없어요. 그 글들은 이름보다 먼저 지웠으니 비었다고 보고, 쪽지와 내 정보만 마저 지워요
     const member = (await F.getDocFromServer(doc(db, "users", u))).exists(), rows2 = member ? rows : maybe;
-    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, photos, real, surveys, giftG, giftT, ...wish] = await Promise.all([Promise.all([
+    const [[songs, stage, revs, coms, chat, files, got, sent, blocks], bd, lounge, talk, poems, poemC, notices, noticeC, reads, dayC, dayR, photos, real, surveys, jams, boxed, giftG, giftT, ...wish] = await Promise.all([Promise.all([
       collection(db, "songs"), collection(db, "stage1"), collection(db, "reviews"), collection(db, "reviewComments"), F.collectionGroup(db, "chat"), F.collectionGroup(db, "files"),
       query(collection(db, "notes"), where("to", "==", u)), query(collection(db, "notes"), where("from", "==", u)), collection(db, "noteBlocks", u, "who")
     ].map(rows2)), F.getDocFromServer(doc(db, "birthdays", u)).then(d => d.exists()).catch(e => { if (!member && e.code === "permission-denied") return false; throw e; }),
@@ -27,6 +32,8 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       maybe(query(collection(db, "photos"), where("u", "==", u))), // 이음갤러리
       F.getDocFromServer(doc(db, "realNames", u)).then(d => d.exists(), () => false), // 실제 이름. 안내에 적기만 하고, 지우는 것은 LATER 가 해요
       maybe(collection(db, "surveys")).then(l => Promise.all(l.map(s => F.getDocFromServer(doc(s.ref, "a", u))))).then(l => l.filter(d => d.exists())), // 뒤풀이 조사에 한 내 답
+      maybe(query(collection(db, "jamSeat"), where("u", "==", u))).then(l => Promise.all(l.map(async t => [t, (await maybe(query(collection(db, "jams", t.j, "say"), where("k", "==", t.k)))), await F.getDocFromServer(doc(db, "jams", t.j)).then(d => d.data())]))), // 깜짝 합주의 내 자리와 익명 대화방에 쓴 글
+      maybe(query(collection(db, "boxWho"), where("u", "==", u))), // 추천곡 상자에 넣은 내 파트
       ...["u", "to"].map(k => maybe(query(collection(db, "mileGifts"), where(k, "==", u)))), // 이음마일리지 선물: 준 것과 받은 것
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
@@ -39,7 +46,8 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
       poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, photos, wishes: wish.flat(),
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, boxed, jams: jams.flatMap(([t, l, j]) => [{ ref: doc(db, "jams", t.j, "a", u) }, ...l, ...(j ? [{ ref: doc(db, "jamWho", t.j) }] : []), ...(j && !j.s ? [{ ref: doc(db, "jams", t.j) }] : []), t]), // 내 답과 글, 아직 안 밝혀진 합주. 내 자리는 맨 뒤에 지워야 규칙이 받아 줘요
+      photos, wishes: wish.flat(),
       gifts: [...giftG.filter(g => g.k === "m"), ...giftT.filter(g => g.k === "a" || g.g === 1 || g.g === 3)] // 아직 안 받은 선물은 준 분에게 돌아가게 남겨요. 운영자로서 준 기록도 남아요
     };
   }
@@ -57,6 +65,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
     });
     await each(x.chat, del);
     await each(x.files, (b, f) => { for (let i = 0; i < (f.n || 0); i++) b.delete(doc(f.ref, "chunks", String(i))); del(b, f); }, null, 5);
+    for (const w of x.boxed) await track(outBox)(F, db, w); // 상자의 파트 수도 함께 줄여요
     step("후기, 수다 글, 시, 댓글을 지우는 중");
     await each(x.hearts, (b, r) => b.update(r.ref, { h: F.arrayRemove(u) }), noMile);
     await each(x.reacts, (b, r) => b.update(r.ref, new F.FieldPath("rx", u), F.deleteField()), noMile);
@@ -79,7 +88,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
     for (const s of x.songs) await purgeSong(s.id);
     step("내 정보를 지우는 중");
     const me = b => { noMile(b); b.delete(doc(db, "users", u)); };
-    await each([...x.surveys, ...x.gifts, ...x.notes, ...x.blocks], del, me); // 마감된 뒤풀이 조사의 답은 이름을 지우는 중일 때만 지울 수 있어요
+    await each([...x.surveys, ...x.jams, ...x.gifts, ...x.notes, ...x.blocks], del, me); // 마감된 뒤풀이 조사의 답은 이름을 지우는 중일 때만 지울 수 있어요
     await each(MINE.map(c => ({ ref: doc(db, c, u) })), del, me);
     for (const c of LATER) await F.deleteDoc(doc(db, c, u)).catch(e => { if (e.code !== "permission-denied") throw e; });
   }
