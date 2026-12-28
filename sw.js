@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
 });
 
 // ----- 휴대폰 알림 (push.js 에서 켜요) -----
-// 보내는 프로그램은 무엇(k), 보낸 분 이름(n), 글(id)만 보내요. 파트 신청이면 곡(s)과 "파트를"(p)도, 대화방 글이면 곡(s)도요. 아이폰은 받을 때마다 꼭 보여 줘야 해서, 모르는 것이 와도 짧게 보여 줘요
+// 보내는 프로그램은 무엇(k), 보낸 분 이름(n), 글(id)만 보내요. 파트 신청이면 곡(s)과 "파트를"(p)도, 대화방 글과 깜짝 합주면 곡(s)도요. 익명 대화방 글은 이름 자리에 파트가 와요. 아이폰은 받을 때마다 꼭 보여 줘야 해서, 모르는 것이 와도 짧게 보여 줘요
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json().data || {}; } catch (x) {}
   const n = d.n || "이음 회원";
@@ -22,6 +22,9 @@ self.addEventListener("push", e => {
     join: [`🙋 ${n} 님이 가입을 신청했어요`, "눌러서 확인하고 승인해 주세요."],
     part: ["🎸 희망곡에 새 신청이 왔어요", `${n}님이 ${d.s}에 ${d.p} 신청하셨습니다.`],
     chat: [`💬 ${n} 님이 글을 썼어요`, `${d.s} 대화방에 새 글이 있어요. 눌러서 읽어 보세요.`],
+    say: [`🎭 ${n} 님이 글을 썼어요`, `${d.s} 익명 대화방에 새 글이 있어요. 눌러서 읽어 보세요.`],
+    jam: ["🎉 깜짝 합주가 이루어졌어요!", `${d.s} · 익명 대화방에서 인사를 나눠 보세요.`],
+    open: ["🎭 누구인지 밝혀졌어요!", `${d.s} · 오늘 함께할 분들을 눌러서 확인해 보세요.`],
     test: ["🎶 알림이 이어졌어요", "새 소식이 오면 이렇게 알려 드려요."]
   }[d.k] || ["🎵 이음", "새 소식이 있어요. 눌러서 확인해 보세요."];
   e.waitUntil(self.registration.showNotification(title, { body, icon: "icons/icon-192.png?v=2", tag: [d.k, d.u, d.id, d.p].join("-"), renotify: true, data: { k: d.k, id: d.id } }));
@@ -33,6 +36,6 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil((async () => {
     const w = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => [home, home + "index.html"].includes(c.url.split(/[?#]/)[0]));
     if (w) { try { await w.focus(); w.postMessage({ go: k, id }); return; } catch (x) {} }
-    await self.clients.openWindow(home + (["note", "call", "join", "part", "chat"].includes(k) ? "?go=" + k + (id ? "&id=" + encodeURIComponent(id) : "") : ""));
+    await self.clients.openWindow(home + (["note", "call", "join", "part", "chat", "say", "jam", "open"].includes(k) ? "?go=" + k + (id ? "&id=" + encodeURIComponent(id) : "") : ""));
   })());
 });

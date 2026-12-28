@@ -7,10 +7,10 @@ const KEY = "om-push", DAY = 864e5;
 // url: 보내는 프로그램 주소, sdk: Firebase 알림 도구 주소, changed(): 켜짐이 바뀌었을 때
 export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, changed }) {
   const W = url.slice(-16, -5); // 프로그램 주소의 끝. 주소가 바뀌면 켜 둔 기기를 새 프로그램에 바로 다시 알려요
-  let me = null, admin = null, busy = false, blocks = null, msg = "";
+  let me = null, admin = null, busy = false, blocks = null, seats = null, msg = "";
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  // 이 기기에 적어 두는 것: { u 켠 회원, d 기기 번호, at 마지막으로 알린 때, b 그때 차단한 회원, a 운영자 알림까지 받는지, w 그때 알린 프로그램 }
+  // 이 기기에 적어 두는 것: { u 켠 회원, d 기기 번호, at 마지막으로 알린 때, b 그때 차단한 회원, j 그때 묶인 깜짝 합주, a 운영자 알림까지 받는지, w 그때 알린 프로그램 }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   const save = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
   const isOn = () => { const r = read(); return !!(can && me && r?.u === me && Notification.permission === "granted"); };
@@ -26,9 +26,9 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
   async function join() { // 기기 번호를 받아서 프로그램에 알려요. 번호는 가끔 바뀌어요
     const u = me, was = read(), [M, m] = await kit(), reg = await within(navigator.serviceWorker.ready, 10000);
     const d = await M.getToken(m, { serviceWorkerRegistration: reg }); if (!d) throw new Error("기기 번호를 받지 못했어요");
-    const b = blocks; if (me !== u) return;
-    const got = await ask("on", { d, ...(was?.u === u && was.d !== d && { old: was.d }), ...(b && { b }) });
-    if (me === u) save({ u, d, at: Date.now(), b: b ? b.join() : was?.b, a: !!got.a, w: W });
+    const b = blocks, j = seats; if (me !== u) return;
+    const got = await ask("on", { d, ...(was?.u === u && was.d !== d && { old: was.d }), ...(b && { b }), ...(j && { j }) });
+    if (me === u) save({ u, d, at: Date.now(), b: b ? b.join() : was?.b, j: j ? j.join() : was?.j, a: !!got.a, w: W });
   }
   async function quit(a = "off") { // 둘 가운데 하나만 되어도 이 기기에는 더 오지 않아요
     const r = read(); if (!r) return true;
@@ -53,8 +53,8 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     else { body = p("이음을 닫아 두어도 이 기기로 알려 드려요."); btns = btn("on", busy ? "켜는 중…" : "알림 켜기", "pri"); }
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
-      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>${mn("l")}에서 누가 @로 나를 불렀을 때</li><li>내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청했을 때</li><li>그 희망곡의 대화방에 다른 분이 글을 썼을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
-      ${p("알림에는 보낸 분의 닉네임만 나오고 쪽지나 글의 내용은 나오지 않아요. 파트 신청과 대화방 글은 곡 이름도 나와요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
+      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>${mn("l")}에서 누가 @로 나를 불렀을 때</li><li>내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청했을 때</li><li>그 희망곡의 대화방에 다른 분이 글을 썼을 때</li><li>깜짝 합주가 이루어지거나, 익명 대화방에 새 글이 왔거나, 누구인지 밝혀졌을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
+      ${p("알림에는 보낸 분의 닉네임만 나오고 쪽지나 글의 내용은 나오지 않아요. 파트 신청과 대화방 글은 곡 이름도 나와요. 익명 대화방 글은 닉네임 대신 파트 이름만 나와요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
       <p class="warn" role="status" style="margin:0"${msg ? "" : " hidden"}>${msg}</p>
       <div class="row"><button type="button" class="ghost" data-close>닫기</button>${btns}</div></div>`;
   }
@@ -80,17 +80,18 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     if (r.u !== me) return void quit().catch(() => {}); // 이 기기를 전에 쓰던 다른 회원의 알림은 멈춰요
     if (Notification.permission !== "granted") return void quit().then(changed, () => {});
     const sub = await navigator.serviceWorker.ready.then(g => g.pushManager.getSubscription()).catch(() => null);
-    if (sub && r.w === W && (admin === null || admin === !!r.a) && Date.now() - r.at < DAY && (!blocks || blocks.join() === r.b)) return;
+    if (sub && r.w === W && (admin === null || admin === !!r.a) && Date.now() - r.at < DAY && (!blocks || blocks.join() === r.b) && (!seats || seats.join() === (r.j || ""))) return;
     await join().catch(e => console.warn("push", e));
   }
 
   return {
     isOn, open() { msg = ""; if (!dlg.open) dlg.showModal(); draw(); dlg.querySelector("#pushT").focus(); },
-    start(u) { me = u; blocks = null; changed(); renew(); }, stop() { me = blocks = admin = null; },
+    start(u) { me = u; blocks = seats = null; changed(); renew(); }, stop() { me = blocks = seats = admin = null; },
     admin(v) { if (admin === v) return; admin = v; if (isOn()) renew(); }, // 운영자는 가입 신청도 알려요. 프로그램이 정말 운영자인지 다시 확인해요
     want() { ask("want").catch(e => console.warn("push", e)); }, // 방금 가입을 신청했다고 운영자에게 알려요. 아직 회원이 아닌 분이 불러요
     blocks(l) { blocks = [...l].sort().slice(0, 100); if (isOn()) renew(); },
-    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글, part 파트 신청, chat 대화방 글(s: 곡). to: 부른 회원들 (쪽지, 파트 신청, 대화방 글은 프로그램이 받는 사람을 직접 읽어요)
+    seats(l) { seats = l.slice(-20); if (isOn()) renew(); }, // 내가 묶인 깜짝 합주들. 프로그램이 정말 묶였는지 확인하고, 그 합주의 소식을 이 기기로 보내요
+    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글, part 파트 신청, chat 대화방 글(s: 곡), say 익명 대화방 글, jam 깜짝 합주가 이루어짐, open 누구인지 밝혀짐(s: 합주). to: 부른 회원들 (쪽지, 파트 신청, 대화방 글은 프로그램이 받는 사람을 직접 읽어요)
     tell(k, id, to, s) { ask("tell", { k, id, ...(to && { to }), ...(s && { s }) }).catch(e => console.warn("push", e)); },
     // 로그아웃 전에: 다음에 이 기기를 쓰는 분에게 내 알림이 가지 않게 해요. 인터넷이 느려도 3초만 기다려요
     async out() { if (read()) await within(quit(), 3000).catch(() => {}); },

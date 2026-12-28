@@ -32,7 +32,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       maybe(query(collection(db, "photos"), where("u", "==", u))), // 이음갤러리
       F.getDocFromServer(doc(db, "realNames", u)).then(d => d.exists(), () => false), // 실제 이름. 안내에 적기만 하고, 지우는 것은 LATER 가 해요
       maybe(collection(db, "surveys")).then(l => Promise.all(l.map(s => F.getDocFromServer(doc(s.ref, "a", u))))).then(l => l.filter(d => d.exists())), // 뒤풀이 조사에 한 내 답
-      maybe(query(collection(db, "jams"), where("w", "array-contains", u))), // 깜짝 합주에 묶인 것
+      maybe(query(collection(db, "jamSeat"), where("u", "==", u))).then(l => Promise.all(l.map(async t => [t, (await maybe(query(collection(db, "jams", t.j, "say"), where("k", "==", t.k)))), await F.getDocFromServer(doc(db, "jams", t.j)).then(d => d.data())]))), // 깜짝 합주의 내 자리와 익명 대화방에 쓴 글
       maybe(query(collection(db, "boxWho"), where("u", "==", u))), // 추천곡 상자에 넣은 내 파트
       ...["u", "to"].map(k => maybe(query(collection(db, "mileGifts"), where(k, "==", u)))), // 이음마일리지 선물: 준 것과 받은 것
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
@@ -46,7 +46,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       revs: myRevs, coms: myComs, talk: myTalk, talkComs: myTalkComs, likes: liked(lounge), talkComLikes: liked(talk),
       poems: myPoems, poemComs: myPoemComs, poemLikes: liked(poems), reads, dayComs: dayC, dayReacts: dayR, noticeComs: noticeC.filter(c => c.u === u), noticeReacts: [...notices, ...noticeC.filter(c => c.u !== u)].filter(n => n.rx?.[u]), // 반응은 공지와 남의 댓글에 한 것
       hearts: revs.filter(r => r.u !== u && (r.h || []).includes(u)), reacts: revs.filter(r => r.u !== u && r.rx?.[u]),
-      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, boxed, jams: jams.flatMap(j => [{ ref: doc(j.ref, "a", u) }, j]), // 내 답과 묶음
+      chat: chat.filter(m => m.u === u && !inMine(m)), files: files.filter(f => f.u === u && !inMine(f)), notes: [...got, ...sent.filter(s => !got.some(g => g.id === s.id))], blocks, bd, real, surveys, boxed, jams: jams.flatMap(([t, l, j]) => [{ ref: doc(db, "jams", t.j, "a", u) }, ...l, ...(j ? [{ ref: doc(db, "jamWho", t.j) }] : []), ...(j && !j.s ? [{ ref: doc(db, "jams", t.j) }] : []), t]), // 내 답과 글, 아직 안 밝혀진 합주. 내 자리는 맨 뒤에 지워야 규칙이 받아 줘요
       photos, wishes: wish.flat(),
       gifts: [...giftG.filter(g => g.k === "m"), ...giftT.filter(g => g.k === "a" || g.g === 1 || g.g === 3)] // 아직 안 받은 선물은 준 분에게 돌아가게 남겨요. 운영자로서 준 기록도 남아요
     };
