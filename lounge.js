@@ -443,7 +443,11 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
   document.addEventListener("visibilitychange", () => { if (on && !document.hidden) draw(); });
 
   const api = {
-    ready: () => !!posts, draw, all: () => posts || [], 
+    ready: () => !!posts, draw, tagged,
+    // 오늘의 무대(live.js)의 후기: 글 올리기와, 그날부터 올라온 글 읽기
+    async write(x) { const id = doc(POSTS).id, b = F.writeBatch(db); b.set(doc(POSTS, id), { x, u: me, h: [], at: serverTimestamp() }); await commit(b); tell("post", id, x); },
+    since: t => F.getDocs(query(POSTS, where("at", ">=", F.Timestamp.fromMillis(t)), orderBy("at", "desc"), limit(400))).then(s => s.docs.map(row)),
+    all: () => posts || [], 
     // 나를 부른 글과 댓글, 새것부터 (종과 새 소식에서 써요). id 는 그 글이나 댓글이 달린 글
     alerts: () => posts ? [...posts.filter(p => Date.now() - ms(p.at) < CALL), ...newComs.map(c => ({ ...c, id: c.r }))].filter(calls).map(({ id, u, x, at }) => ({ id, u, x, at })).sort((a, b) => ms(b.at) - ms(a.at)) : [],
     hot: () => posts.filter(p => today(p) && p.h?.length).sort((a, b) => b.h.length - a.h.length || ms(b.at) - ms(a.at)),

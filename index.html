@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=16", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=7", bye: "./bye.js?v=17", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7", live: "./live.js?v=1" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -312,7 +312,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .part{grid-template-columns:96px minmax(0,1fr)}
 /* 공연 순서 전체화면: 진행하는 사람이 멀리서도 읽게 팀 순서와 곡만 크게. 글씨 크기는 화면에 맞춰 fitShow() 가 정하고, 안쪽은 모두 em */
 #p1Main{width:100%;max-width:760px}@media(max-width:1059px){#p1Main{margin-inline:auto}}.p1top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
-.p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
+.p1top .rvgo~.showgo{margin-left:0}.p1top .showgo{margin-left:auto;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;padding:0 18px}
 .show{position:fixed;inset:0;z-index:99;width:100%;height:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .showbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--stage);color:#fff}.showbar h2{margin:0;font:400 clamp(20px,3vw,32px)/1.2 "Black Han Sans",sans-serif}.showbar h2 span{white-space:nowrap}
 .showbar button{flex:none;background:#fff;color:#16171c;font-weight:700;padding:0 18px}
@@ -323,6 +323,28 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 #showList ol{list-style:none;margin:0;padding:0;display:grid;gap:.2em}#showList small{display:inline-block;font-size:.8em;color:var(--mute)}
 #showList b small{display:block;font-weight:400}#showList .sg1{grid-column:2/-1}#showList .sg1 small{display:inline-block}
 @media(max-width:719px) and (orientation:portrait){#showList{grid-template-columns:auto minmax(0,1fr)}#showList ol{grid-column:2}}
+/* 전체화면에서 한 팀씩 보기, 진행 대본, 관객 후기 (live.js) */
+.showtab{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0;max-width:760px;width:100%;margin:0 auto}.showtab>div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:14px;padding:4px;min-width:220px}.showtab>div button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}.showtab .pri{flex:1 0 auto}.showtab p{flex:1 0 100%;margin:0;color:var(--mute);font-size:15px;word-break:keep-all}
+#showList.tap>li{cursor:pointer}#showList .lvo1{min-height:0;padding:0;border-radius:6px;font-weight:700;text-align:left;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-color:var(--acc)}#showList .lvk{display:inline-block;font-size:max(13px,.5em);font-weight:700;background:#ffe9a8;color:#2b2230;border-radius:99px;padding:.1em .6em;margin-left:.4em;vertical-align:middle}
+.show.big{background:#11162e}.show.big>:not(#live){display:none}
+#live{flex:1;min-height:0;display:flex;flex-direction:column;background:#11162e;color:#fff;overflow:hidden auto;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:break-word}
+#live h2{font:400 26px/1.12 "Black Han Sans","Noto Sans KR",sans-serif;margin:0}#live h2:focus{outline:none}#live :focus-visible{outline-color:#ffd24d}
+.lvb{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;position:relative;z-index:2;font-weight:700}.lvb button{background:#0006;color:#fff;padding:0 16px;font-weight:500}
+.lvst{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;touch-action:pan-y;background:#1b2550;--em:none}
+.lvst::before{content:"";position:absolute;inset:0;background-image:var(--bg2,none);background-size:0 0,cover;background-position:center bottom;background-repeat:no-repeat}
+.lvst>*{position:relative}.lvt{padding:6px 20px 0;text-align:center;pointer-events:none;z-index:1}#live .lvt h2{font-size:clamp(44px,min(15vw,13vh),120px);text-wrap:balance}#live .lvt h2.lg{font-size:clamp(34px,min(10vw,11vh),96px)}#live .lvt h2.xl{font-size:clamp(26px,min(7vw,8vh),64px)}.lvt p{font-size:clamp(20px,min(6vw,5vh),42px);font-weight:500;line-height:1.35;margin:8px 0 0}.lvt p+p{margin-top:0}
+.lvm{flex:1;min-height:0;max-height:240px;margin:8px 0;background-image:var(--bg2,none);background-size:contain,0 0;background-position:center;background-repeat:no-repeat}
+.lvp{--p:min(31vh/var(--r),96vw/var(--k)/.74,300px);display:flex;flex-wrap:wrap;justify-content:center;margin-top:auto;padding:0 6px 6px}.lvp i{font-style:normal;width:calc(var(--p)*.72);display:flex;flex-direction:column;align-items:center}.lvp b{font-size:clamp(12px,calc(var(--p)*.16),24px);line-height:1.5;background:#000c;color:#fff;border-radius:99px;padding:0 .5em;font-weight:500;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative;z-index:1}.lvp b.me{background:#ffd24d;color:#16171c;font-weight:700}.lvp img{height:var(--p);width:var(--p);max-width:none;margin-top:-4px;display:block}
+.lvf{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 16px 14px;width:100%;max-width:900px;margin:0 auto}.lvf button{min-height:72px;border-radius:18px;padding:6px 16px}.lvq{background:#2a3157;font-weight:500}.lvq:disabled{opacity:.4;cursor:default}
+.lvn{background:#fff;color:#1b2550;font-weight:700;font-size:21px;line-height:1.25;overflow-wrap:anywhere}.lvn small{display:block;font-size:15px;font-weight:500;color:#4c557c}
+.lvst>.lvd{position:absolute;top:0;bottom:0;right:0;width:min(380px,84vw);z-index:5;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}.lvst>.lvd.us{right:auto;left:0;transform:translateX(-100%)}.lvst>.lvd.on{transform:none}.lvst>.lvd.drag{transition:none}
+.lvg{position:absolute;right:100%;top:42%;margin-top:-62px;width:44px;height:124px;padding:0;display:flex;justify-content:flex-end;touch-action:none}.lvg span{background:#ffe08a;color:#2b2230;width:32px;height:100%;border-radius:12px 0 0 12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;line-height:1.2;writing-mode:vertical-rl}.lvd.dim .lvg{visibility:hidden}.us .lvg{right:auto;left:100%;justify-content:flex-start}.us .lvg span{border-radius:0 12px 12px 0;background:#a9d8ff}.show .us .lvo{background:#d5ebff;box-shadow:10px 0 30px #0005}.show .us .lvo small{color:#3a5470}.show .us .lvo textarea::placeholder{color:#3a5470}.lvg i{width:8px;height:8px;border-radius:50%;background:#c2410c}
+.lvo{height:100%;background:#ffe9a8;color:#2b2230;display:flex;flex-direction:column;padding:10px 16px;box-shadow:-10px 0 30px #0005;visibility:hidden;transition:visibility 0s .28s}.lvd:is(.on,.drag) .lvo{visibility:visible;transition:none}.lvo>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.lvo strong{font-size:20px;min-width:0;overflow-wrap:anywhere}.lvo button{flex:none;font-weight:700;padding:0 10px;margin-right:-10px}.lvo textarea{flex:1;min-height:0;resize:none;border:0;border-radius:4px;background:none;color:inherit;padding:6px 0;font-size:21px;line-height:1.55;touch-action:pan-y}.lvo textarea::placeholder{color:#6f5b2a;opacity:1}.lvo small{color:#6f5b2a}.lvs{min-height:1.5em}#live .lvo :focus-visible{outline-color:#8f2d08}
+.lva{width:100%;max-width:760px;margin:0 auto;padding-bottom:32px}.lva .lvst{height:min(440px,62vh);min-height:360px}.lva .lvp{--p:min(130px/var(--r),96vw/var(--k)/.74)}#live .lva .lvt h2{font-size:48px}#live .lva .lvt h2.lg{font-size:34px}#live .lva .lvt h2.xl{font-size:26px}.lva .lvt p{font-size:20px}
+.lvw{padding:18px 16px 0;display:grid;gap:12px}.lvw textarea{min-height:120px;background:#fff;color:#1b2550;border:0;font-size:18px;line-height:1.55;resize:vertical}.lvw .lvn{background:#ffd24d;min-height:56px;font-size:19px}.lvw .lvn:disabled{opacity:.6}.lve{margin:0;color:#ffd24d;font-weight:700}.lve:empty{display:none}.lvh{margin:0;color:#aab4da;font-size:15px}.lvl{padding:16px;display:grid;gap:10px}.lvl article{background:#1d2446;border-radius:16px;padding:14px 16px}.lvl b{font-size:15px;color:#c9d2f2}.lvl p{margin:2px 0 0;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-aspect-ratio:11/10){#live>.lvst>.lvt{padding-top:0}#live>.lvst>.lvm{position:absolute;right:4%;top:68px;width:24%;height:30%;margin:0}}
+@media(max-height:620px){.lvf{padding:8px 16px}.lvf button{min-height:54px}.lvn small{display:inline;margin-left:8px}.lvp{--p:min(27vh/var(--r),96vw/var(--k)/.74,150px)}}@media(max-height:460px){#live>.lvst>.lvm{display:none}#live>.lvst>.lvb{margin-bottom:-46px}.lvo textarea{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.lvst>.lvd{transition:none}}
 /* 운영자가 띄운 한 줄 공지 (맨 위) 와 관리자 화면 */
 .notice{margin:0;padding:0;list-style:none;background:#ffe3d9;color:#16171c;text-align:center;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.notice li{padding:8px 16px;text-wrap:balance}
 /* 공지 배너. 여러 개면 한 자리에 겹쳐 두고 5초마다 오른쪽으로 넘겨요. 높이는 가장 긴 것에 맞춰서 화면이 들썩이지 않아요 */
@@ -589,11 +611,11 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
-  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="2" hidden>💬 후기 쓰기</button><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
-      <div class="p1top"><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
+      <div class="p1top"><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="1" hidden>💬 후기 쓰기</button><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
       <div id="p1List"></div>
     </div>
   </section>
@@ -636,7 +658,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 
 <section class="show" id="show" aria-labelledby="showT" hidden>
   <div class="showbar"><h2 id="showT"></h2><button type="button" id="showX">닫기</button></div>
+  <div class="showtab" id="showTab" hidden></div>
   <div class="showbox" id="showBox" tabindex="-1"><ol id="showList"></ol></div>
+  <div id="live" hidden></div>
 </section>
 
 <!-- 이용 안내: 로그인한 뒤 처음 한 번 보여요. 맨 아래 "이용 안내"로 다시 볼 수 있어요.
@@ -981,6 +1005,15 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
     <div id="nrList" style="display:grid;gap:10px"></div>
   </div></details>
+  <details class="adm" id="admHost" hidden><summary><b>🎤 진행자</b><span id="hsS"></span></summary><div>
+    <p class="hint">진행자는 공연순서 전체화면에서 한 팀씩 크게 보며 넘기고, 진행 대본을 적을 수 있어요. 보통은 한 명이고, 두 명 이상이면 함께 쓰는 대본도 생겨요. 나만 보는 대본은 적은 본인만, 함께 쓰는 대본은 진행자들만 볼 수 있어요.</p>
+    <ul class="my" id="hsList"></ul>
+    <form id="hsForm" style="display:grid;gap:10px">
+      <label>회원 목록에서 고르기<select id="hsIn" required></select></label>
+      <p class="hint" id="hsHint"></p>
+      <div class="row"><button class="pri" id="hsAdd">진행자로 추가</button></div>
+    </form>
+  </div></details>
   <details class="adm"><summary><b>👤 운영자</b><span id="opS"></span></summary><div>
     <p class="hint">운영자는 이 화면을 쓰고, 다른 사람의 글과 악보도 지울 수 있어요.</p>
     <ul class="my" id="opList"></ul>
@@ -1111,7 +1144,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.294 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.297 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1164,9 +1197,9 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU, SV] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU, SV, LV] = await Promise.all([
     import(MODS.app), import(MODS.auth), import(MODS.store),
-    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push", "survey"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
+    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push", "survey", "live"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1271,7 +1304,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); live?.stop(); unHosts?.(); unHosts = hosts = null; $("admHost").hidden = true; unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
@@ -1459,7 +1492,7 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
-    watchMonth(); watchStage(); watchTeamOf(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); lgWait();
+    watchMonth(); watchStage(); watchTeamOf(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); live?.start(u.uid); lgWait();
     Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); syncTeam(); askFill(); }, () => {});
     F.getDoc(doc(db, "settings", "joinAsk")).then(d => { if (me === u) $("abJoin").hidden = !d.data()?.q?.includes(INVQ); }, () => {}); // 이용 안내의 "가입": 승인 방식을 켠 뒤에만 보여요
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
@@ -1503,7 +1536,7 @@ async function start() {
     const first = a && !admin; admin = a; owner = o;
     $("ver").hidden = $("admBtn").hidden = !a; $("meBtn2").hidden = !a || !menu; $("adminTag").textContent = a ? "운영자로 들어왔어요." : "";
     if (first) { drawTrash(); sweepTrash(); }
-    if (a) { watchOps(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
+    if (a) { watchOps(); watchHosts(); watchReports(); watchJoins(); } else ["admDlg", "meDlg"].forEach(i => { if ($(i).open) $(i).close(); });
     drawReports(); render(); visit(); drawUsage(); showDrive(); push?.admin(a);
   }
   // 공지와 운영자 자리. 보안 규칙을 게시하기 전에는 읽히지 않아서, 관리자 화면을 열 때 다시 해 봐요
@@ -1686,6 +1719,9 @@ async function start() {
   function watchOps() {
     unOps = unOps || onSnapshot(collection(db, "admins"), snap => { ops = snap.docs.map(d => d.id); drawAdmin(); }, () => { unOps = null; ops = []; drawAdmin(); });
   }
+  // 진행자(오늘의 무대). 규칙을 게시하기 전에는 읽을 수 없어서 칸이 안 보여요
+  var hosts = null, unHosts;
+  function watchHosts() { unHosts = unHosts || onSnapshot(collection(db, "hosts"), s => { hosts = s.docs.map(d => d.id); drawAdmin(); }, () => { unHosts = hosts = null; drawAdmin(); }); }
   // 가입 질문과 가입한 기록. 규칙을 게시하기 전에는 읽을 수 없어서 칸이 안 보여요
   var jnCan = false, unJoins, joins, jnQ, jnA, jnArmed, jnAt, jnEdit = false; // jnQ 질문 문서, jnA 답 문서: undefined 아직 못 읽음, null 안 정함, false 질문을 지움. jnEdit: 고치는 중이면 칸을 다시 채우지 않아요
   function watchJoins() {
@@ -1803,7 +1839,7 @@ async function start() {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
-    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); if (teamOf) b.delete(doc(db, "teamOf", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
+    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); if (teamOf) b.delete(doc(db, "teamOf", u)); if (hosts) { b.delete(doc(db, "hosts", u)); b.delete(doc(db, "hostNotes", u)); } b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
     commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnInvAt() >= 0 ? " 초대 링크도 새로 바꾸는 게 좋아요" : jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 다시 가입할 수 있어요", true)).catch(fail); };
@@ -1842,18 +1878,28 @@ async function start() {
     $("admMile").hidden = !mile?.ratesReady();
     if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 악보 ${c.sheet} · 시 ${c.poem} · 신청 ${c.part} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
     drawGrants(); drawPurses();
-    // 운영자
-    $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
     const abc = (a, b) => nm(a).localeCompare(nm(b), "ko"), songN = u => allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length;
+    const opts = l => `<option value="">회원을 골라 주세요</option>` + l.sort(abc).map(u => `<option value="${esc(u)}">${esc(nm(u))}${same(u) ? ` (참여 ${songN(u)}곡)` : ""}</option>`).join("");
+    const pickHint = v => v && same(v) ? "닉네임이 같은 회원이 또 있어요. 그분께 닉네임을 잠깐 바꿔 달라고 한 뒤 고르면 확실해요." : "목록에 없는 분은 먼저 이음에 로그인해서 닉네임을 정해야 해요.";
+    // 진행자. 나도 고를 수 있어요
+    $("admHost").hidden = !hosts;
+    if (hosts) {
+      const l = hosts.filter(u => names[u]); $("hsS").textContent = l.length ? l.length > 1 ? `${l.length}명` : nm(l[0]) : "아직 없음";
+      setHtml($("hsList"), l.sort(abc).map(u => `<li><b>${esc(nm(u))}</b><button type="button" class="ghost" data-hs="${esc(u)}" style="min-height:40px;color:var(--acc)">${opArmed === "hdel:" + u ? "정말 뺄까요?" : "빼기"}</button></li>`).join(""));
+      setHtml($("hsIn"), opts(Object.keys(names).filter(u => !hosts.includes(u))));
+      const v = $("hsIn").value; $("hsHint").textContent = pickHint(v);
+      $("hsAdd").disabled = !v; $("hsAdd").textContent = v && opArmed === "host:" + v ? `${nm(v)} 님이 맞나요? 한 번 더 눌러요` : "진행자로 추가";
+    }
+    // 운영자
+    $("opS").textContent = wait ? "" : `${new Set(owner ? [...ops, me.uid] : ops).size + (owner ? 0 : 1)}명`;
     setHtml($("opList"), (owner ? `<li><span><b>${esc(nm(me.uid))}</b> <small style="color:var(--mute)">나 · 언제나 운영자예요</small></span></li>` : wait ? "" : "<li><b>이음을 처음 만든 운영자</b></li>")
       + ops.filter(u => !(owner && u === me.uid)).sort(abc).map(u => `<li><b>${esc(nm(u))}</b>${owner ? `<button type="button" class="ghost" data-op="${esc(u)}" style="min-height:40px;color:var(--acc)">${opArmed === "del:" + u ? "정말 뺄까요?" : "빼기"}</button>` : ""}</li>`).join(""));
     $("opForm").hidden = !owner || wait; $("opNo").hidden = owner || wait;
     if (!owner) return;
-    const list = Object.keys(names).filter(u => u !== me.uid && !ops.includes(u)).sort(abc);
-    setHtml($("opIn"), `<option value="">회원을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}">${esc(nm(u))}${same(u) ? ` (참여 ${songN(u)}곡)` : ""}</option>`).join(""));
+    setHtml($("opIn"), opts(Object.keys(names).filter(u => u !== me.uid && !ops.includes(u))));
     const v = $("opIn").value;
-    $("opHint").textContent = v && same(v) ? "닉네임이 같은 회원이 또 있어요. 그분께 닉네임을 잠깐 바꿔 달라고 한 뒤 고르면 확실해요." : "목록에 없는 분은 먼저 이음에 로그인해서 닉네임을 정해야 해요.";
+    $("opHint").textContent = pickHint(v);
     $("opAdd").disabled = !v; $("opAdd").textContent = v && opArmed === "add:" + v ? `${nm(v)} 님이 맞나요? 한 번 더 눌러요` : "운영자로 추가";
   }
   // 고른 날짜로 바꾸면 무엇이 달라지는지 미리 알려 줘요
@@ -1992,6 +2038,15 @@ async function start() {
     e.preventDefault(); const u = $("opIn").value; if (!u || !opSure("add:" + u)) return;
     setDoc(doc(db, "admins", u), { at: serverTimestamp() }).then(() => alertBox(`✓ ${nm(u)} 님을 운영자로 추가했어요`, true)).catch(fail);
   };
+  $("hsIn").onchange = () => { opArmed = null; drawAdmin(); };
+  $("hsForm").onsubmit = e => {
+    e.preventDefault(); const u = $("hsIn").value; if (!u || !opSure("host:" + u)) return;
+    setDoc(doc(db, "hosts", u), { at: serverTimestamp() }).then(() => alertBox(`✓ ${nm(u)} 님을 진행자로 추가했어요`, true)).catch(fail);
+  };
+  $("hsList").addEventListener("click", e => {
+    const u = e.target.closest("[data-hs]")?.dataset.hs; if (!u || !opSure("hdel:" + u)) return;
+    deleteDoc(doc(db, "hosts", u)).then(() => alertBox(`✓ ${nm(u)} 님을 진행자에서 뺐어요`, true)).catch(fail);
+  });
   $("opList").addEventListener("click", e => {
     const u = e.target.closest("[data-op]")?.dataset.op; if (!u || !opSure("del:" + u)) return;
     deleteDoc(doc(db, "admins", u)).then(() => alertBox(`✓ ${nm(u)} 님을 운영자에서 뺐어요`, true)).catch(fail);
@@ -2170,14 +2225,15 @@ async function start() {
   // head 는 팀 카드의 팀명 줄, bg 는 팀 배경. 이것이 있으면 설 사람이 없어도 나와요
   const castBox = (pics, mine, head = "", bg = "") => { const n = pics.length; return !n && !head ? "" : `<div class="cast${head ? " tb" : ""}"${bg ? ` style="background-image:${bg}"` : ""}>${head}${!n ? "" : `<div class="castp${n > 6 ? " many" : ""}" style="--h:${(n < 7 ? 72 : 62) - (head ? 6 : 0)}px">${pics.map(([p, n, my]) => `<i>${n ? `<b${my ? ' class="me"' : ""}>${esc(n)}</b>` : ""}${p}</i>`).join("")}</div>`}${mine && mile.ready() && !mile.dressed(me.uid) ? `<button type="button" class="castb" data-dress>내 캐릭터를 꾸미고 무대에 서 보세요 ›</button>` : ""}</div>`; };
   // 2부: 신청한 회원이 맡은 악기를 들고 서요. 두 파트를 맡으면 한 번만 서고, 보컬과 악기를 함께 맡으면 악기를 들어요. 빈 파트는 그림자로 서요
-  function castSong(s, open) {
-    if (!mile?.onStage()) return "";
+  function songPics(s, open) {
+    if (!mile?.onStage()) return [[], false];
     const by = new Map(), ks = order(s); ks.forEach(k => (s.parts[k] || []).forEach(u => { if (!by.has(u) || /보컬|코러스/.test(by.get(u))) by.set(u, k); }));
-    if (!by.size) return "";
+    if (!by.size) return [[], false];
     const pics = [], done = new Set();
     ks.forEach(k => { const v = s.parts[k] || []; if (!v.length && open) pics.push([mile.shade(k)]); v.forEach(u => { if (by.get(u) === k && !done.has(u)) { done.add(u); pics.push([mile.stand(u, k), nm(u), u === me.uid]); } }); });
-    return castBox(pics, by.has(me.uid));
+    return [pics, by.has(me.uid)];
   }
+  const castSong = (s, open) => { const [p, my] = songPics(s, open); return p.length ? castBox(p, my) : ""; };
   // 1부: 팀원이 꾸민 모습 그대로 서요. 시락에는 낭송을 신청한 분이 마이크를 들고 서요 (다른 분 이름으로 신청했으면 처음 모습으로)
   // 돌려주는 것은 [[그림, 별명, 나인지]들, 내가 섰는지]
   function castTeam(k, rs) {
@@ -2359,9 +2415,19 @@ async function start() {
     const p2 = part === "2", rows = p2 ? p2List().map(showSong) : p1Order().teams.map(showTeam);
     const what = p2 ? mn("2") + " " + ({ open: "모집 중인 곡", done: "확정 곡", mine: "내 곡" }[filter] || "공연 순서") : mn("1") + " 공연 순서";
     $("showT").innerHTML = `<span>${Number(month.slice(5))}월 오픈마이크(${rnd(month)}회)</span> <span>${what}</span>`;
-    $("showList").innerHTML = rows.map((x, i) => `<li><span class="n">${i + 1}</span>${x}</li>`).join("") || `<li><span></span><b>해당하는 곡이 없어요</b></li>`;
+    const tap = !!live?.can(), keys = tap ? liveRows() : [];
+    $("showList").className = tap ? "tap" : ""; $("showList").innerHTML = rows.map((x, i) => `<li${tap ? ` data-lv="${esc(keys[i].key)}"` : ""}><span class="n">${i + 1}</span>${x}</li>`).join("") || `<li><span></span><b>해당하는 곡이 없어요</b></li>`;
+    // 누르면 한 팀씩 크게. 키보드로도 갈 수 있게 이름을 단추로 만들어요
+    if (tap) $("showList").querySelectorAll(":scope>li[data-lv]").forEach((li, i) => { const b = li.querySelector("b"), go = document.createElement("button"); go.type = "button"; go.className = "lvo1"; go.textContent = keys[i].name; b.firstChild.replaceWith(go); if (live.noted(keys[i].key)) go.insertAdjacentHTML("afterend", '<span class="lvk">대본</span>'); });
+    const h = live?.isHost(), a = live?.aud(), rv = tap && a; $("showTab").hidden = !h && !rv;
+    setHtml($("showTab"), (h ? `<div role="group" aria-label="보는 방법"><button type="button" data-role="m" aria-pressed="${!a}">진행자용</button><button type="button" data-role="a" aria-pressed="${a}">관객용</button></div>` : "")
+      + (rv ? `<button type="button" class="pri" data-lvall>공연 전체 후기 쓰기</button><p>팀이나 곡을 누르면 그 무대의 후기를 쓸 수 있어요.</p>` : h && a ? `<p>후기는 공연 날인 ${dayText(month)}부터 쓸 수 있어요.</p>` : ""));
+    live?.paint();
     fitShow();
   }
+  // 오늘의 무대(live.js)에 넘기는 지금 부의 순서
+  const liveRows = () => part === "2" ? p2List().map(s => ({ key: s.id, name: s.t, lines: [esc(s.a)], pics: songPics(s)[0], bg: mile?.scene(s.t) || "" }))
+    : p1Order().teams.map(({ k, rs }) => ({ key: k, name: k, lines: rs.map(r => r.n ? sirak.line(r) : `${esc(r.t)} - ${esc(r.a)}`), pics: castTeam(k, rs)[0], bg: mile?.scene(k) || "" }));
   const showTeam = ({ k, rs }) => { const pm = poemOn() && k === SIRAK;
     return `<b>${esc(k)}${pm ? " <small>시 낭송</small>" : ""}</b><ol>${rs.map(r => r.n ? `<li>${sirak.line(r)}</li>` : `<li>${esc(r.t)} <small>- ${esc(r.a)}</small></li>`).join("") || `<li><small>${pm ? "아직 낭송 신청이 없어요" : "아직 올린 곡이 없어요"}</small></li>`}</ol>`; };
   // 2부는 곡과 아티스트만 한 줄로 (연주자와 모집 중인 파트는 곡 카드에서 봐요)
@@ -2381,19 +2447,22 @@ async function start() {
     try { const l = await navigator.wakeLock.request("screen"); if ($("show").hidden) l.release(); else showLock = l; } catch (e) {}
   };
   document.addEventListener("visibilitychange", keepOn);
-  async function openShow() {
-    const s = $("show"); s.hidden = false; s.classList.add("fix");
+  async function openShow(aud) {
+    const s = $("show"); s.hidden = false; s.classList.add("fix"); live?.opened(aud === true);
     renderShow(); $("showBox").scrollTop = 0; $("showX").focus(); keepOn();
     const go = s.requestFullscreen || s.webkitRequestFullscreen;
     if (go && !iPad) try { await go.call(s); } catch (e) {}
   }
   function closeShow() {
     const s = $("show"); if (s.hidden) return;
-    s.hidden = true; s.classList.remove("fix"); showLock?.release().catch(() => {}); showLock = null;
+    live?.close(); s.hidden = true; s.classList.remove("fix"); showLock?.release().catch(() => {}); showLock = null;
     if (fsEl() === s) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     $(part === "2" ? "showBtn2" : "showBtn").focus({ preventScroll: true });
   }
-  $("showBtn").onclick = $("showBtn2").onclick = openShow; $("showX").onclick = closeShow;
+  $("showBtn").onclick = $("showBtn2").onclick = () => openShow(); $("showX").onclick = closeShow;
+  document.querySelectorAll(".rvgo").forEach(b => b.onclick = () => openShow(true));
+  $("showList").addEventListener("click", e => { const k = e.target.closest("[data-lv]")?.dataset.lv; if (k) live.go(k); });
+  $("showTab").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.role) { live.role(b.dataset.role === "a"); $("showTab").querySelector(`[data-role=${b.dataset.role}]`)?.focus(); } else live.go(live.ALL); });
   ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => { if (!fsEl()) closeShow(); }));
   addEventListener("keydown", e => { if (e.key === "Escape") closeShow(); });
   // 손잡이(≡, ⋮⋮)를 끌어서 순서 바꾸기. 끄는 동안엔 따라 움직이기만 하고, 손을 떼면 그 자리로 옮겨요
@@ -2913,7 +2982,7 @@ async function start() {
     drawAdmin(); drawNotes(); cal?.draw();
     $("meName").textContent = myName() || "닉네임을 정해 주세요"; setHtml($("meBtn"), face(me.uid, 40) || esc([...(myName() || "나")][0].toUpperCase()));
     tellMile(); drawFind();
-    drawMenu(); $("markBtn").hidden = !sirak?.ready();
+    drawRvgo(); drawMenu(); $("markBtn").hidden = !sirak?.ready();
     $("meBtn").classList.toggle("new", loaded && !myName()); if ($("histDlg").open) drawHist();
     const [yy, mm] = month.split("-").map(Number);
     $("monT").innerHTML = `${yy}년 ${mm}월 오픈마이크 <span class="rnd">(${rnd(month)}회)</span>`;
@@ -3264,6 +3333,10 @@ async function start() {
     myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), seen: id => allNotices().some(n => n.id === id && noticeAt(n) !== "soon"), edit: id => { const n = allNotices().find(x => x.id === id); if (n) writeNt(n); },
     omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
     changed: () => { clearTimeout(svT); svT = setTimeout(() => { if (me) { drawNotice(); render(); } }, 50); } });
+  // ===== 오늘의 무대: 전체화면에서 한 팀씩, 진행 대본과 관객 후기 (live.js) =====
+  // 후기는 공연 날부터. 공연 중에 휴대폰을 보게 하지 않으려고 그전에는 안 보여요
+  var live = LV && LV.createLive({ F, db, root: $("live"), esc, track, nm, mn, needName, rows: liveRows, part: () => part, month: () => month, round: () => rnd(month), held: () => Date.now() + 9 * 36e5 >= openDay(month).getTime(), from: () => openDay(month).getTime() - 9 * 36e5, lounge: () => lounge, draw: () => { renderShow(); drawRvgo(); } });
+  function drawRvgo() { const on = !!live && !!me && !!lounge?.ready() && Date.now() + 9 * 36e5 >= openDay(month).getTime(); document.querySelectorAll(".rvgo").forEach(b => b.hidden = !on); }
   // ===== 계정 탈퇴 (bye.js) =====
   // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
   var left, bye = BY && BY.createBye({ mn, F, A, auth, db, dlg: $("byeDlg"), esc, track, standalone, purgeSong, now: () => defMonth(), owner: () => owner,
