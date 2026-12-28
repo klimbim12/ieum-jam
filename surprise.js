@@ -45,18 +45,18 @@ export function draw(songs, met, rnd = Math.random, tries = 60) {
 }
 
 const CSS = `
-#sj{margin:0 0 14px}#sj:empty{display:none}.sj{background:var(--card);border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:grid;gap:12px;max-width:640px;margin:0 auto}.sj>*{margin:0}.sj .cast{margin:0;border-radius:14px}
+#sj{margin:0 0 14px}#sjLow{margin:28px 0 14px}#sj:empty,#sjLow:empty{display:none}.sj{background:var(--card);border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:grid;gap:12px;margin:0}.sj>*{margin:0}.sj .cast{margin:0;border-radius:14px}
 .sjh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.sjh h3{margin:0;font:400 23px/1.25 "Black Han Sans","Noto Sans KR",sans-serif}.sjh p{margin:2px 0 0;font-size:15px;color:var(--mute)}.sjf{flex:none;padding:0 10px;font-size:14px;color:var(--mute);text-decoration:underline}
 .sjs{text-align:center;font-size:21px;font-weight:700;line-height:1.35}.sjs small{display:block;font-size:15px;font-weight:400;color:var(--mute)}.sjw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.sjw span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--pc);border-radius:99px;padding:4px 12px;font-size:15px}.sjw b{color:var(--pc)}
 .sj .hint{text-align:center;font-size:15px}.sj>.pri,.sj>.ghost{width:100%;min-height:50px;font-size:17px}.sj .pick label{position:relative;min-height:44px;font-size:16px}.sj .pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.sj .pick label:has(:checked)::before{content:"✓"}.sj .pick label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
-.sj1{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;font-size:15px;max-width:640px;margin:0 auto}.sj1 .ghost{flex:none;min-height:44px}.sj1 span{color:var(--mute)}.sj1 b{color:var(--ink)}
+.sj1{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;font-size:15px}.sj1 .ghost{flex:none;min-height:44px}.sj1 span{color:var(--mute)}.sj1 b{color:var(--ink)}
 .sj .fl{display:grid;gap:4px;font-weight:700}.sj .fl input{font-weight:400;width:100%}.sjq{font-weight:700}.sjhit{background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:8px}.sjhit:empty{display:none}.sjhit p{margin:0}.sjhit .ghost{min-height:44px;width:100%}.sjerr{font-weight:700;color:var(--acc)}
 .sjb{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}.sjb>*{margin:0}.sjb h4{font-size:19px;line-height:1.35}.sjb h4 small{font-weight:400;font-size:15px;color:var(--mute)}.sjb .ghost,.sjb .pri{min-height:46px;width:100%}.sjb p{font-size:16px}.sjb p.one{font-weight:700;font-size:17px}.sjnew{display:inline-block;background:var(--acc);color:var(--card);font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.sjp{display:flex;flex-wrap:wrap;gap:6px}.sjp i{font-style:normal;font-size:15px;font-weight:700;border:1.5px solid var(--pc);background:var(--pc);color:#fff;border-radius:99px;padding:2px 12px}.sjp i.no{background:none;border-style:dashed;color:var(--pc)}#sj>*+*{margin-top:10px}
+.sjp{display:flex;flex-wrap:wrap;gap:6px}.sjp i{font-style:normal;font-size:15px;font-weight:700;border:1.5px solid var(--pc);background:var(--pc);color:#fff;border-radius:99px;padding:2px 12px}.sjp i.no{background:none;border-style:dashed;color:var(--pc)}
 .sjwho{text-align:center;font-weight:700}#sjTalk .msgs p{margin:0}.sjg{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px}.sjg p{margin:0}`;
 
 // cast(회원들, 파트들): 캐릭터 무대, shades(파트들): 그림자 무대, met(u, v), note(u, 글): 쪽지, song(id): 2부에 있는 곡, chat(곡), month(): 지금 모집하는 달, last(): 그달 오픈마이크 날. 답은 그 전날까지 받아요, members(): 이름이 있는 회원들, box: 2부 자리, adm: { box, sum, body } 관리자 화면 자리
-export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, shades, veil, tell: ring, seats: told, met, note, song, chat, month, last, names, needName, isAdmin, outBox, box, adm, changed }) {
+export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, shades, veil, tell: ring, seats: told, met, note, song, chat, month, last, names, needName, isAdmin, outBox, box, low, adm, changed }) {
   const { doc, collection, query, where, onSnapshot, setDoc, serverTimestamp, Timestamp } = F, save = track(setDoc), upd = track(F.updateDoc), put = track(F.runTransaction);
   let me = null, un = [], mine, real, songs, jams = null, seats = null, open1 = null, unJam = {}, unSay = {}, says = {}, talk = null, whos = null, all = null, on = null, unAdm = null, ansId = null, unAns = null, ans, tried = new Set(), form = null, must = false, more = false, names2 = false, plan = null, sending = "", armed = "", armedAt = 0, busy = false, until = "";
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
@@ -69,15 +69,17 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
   const current = () => (jams || []).filter(j => j.m === month()).sort((a, b) => !!b.ok - !!a.ok || ms(b.at) - ms(a.at))[0];
   const folded = () => { try { return localStorage.getItem("om-sj-" + me); } catch (e) { return null; } }, fold = k => { try { localStorage.setItem("om-sj-" + me, k); } catch (e) {} };
 
-  const bfold = v => { const k = "om-sjb-" + me; try { if (v === undefined) return Number(localStorage.getItem(k)) || 0; localStorage.setItem(k, v); } catch (e) { return 0; } };
+  // 추천곡 상자는 깜짝 이벤트라서 늘 접힌 채로 시작해요. since: 지난번에 펼쳐 본 때. 그 뒤에 들어온 곡이 새 곡이에요
+  let opened = false, since = 0;
+  const seenBox = v => { const k = "om-sjb-" + me; try { if (v) localStorage.setItem(k, v); return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }, unfold = () => { if (!opened) { opened = true; seenBox(Date.now()); } };
   function start(u) {
-    stop(); me = u; const off = e => { if (e.code !== "permission-denied") console.error(e); };
+    stop(); me = u; since = seenBox() || seenBox(Date.now()); const off = e => { if (e.code !== "permission-denied") console.error(e); };
     un = [onSnapshot(collection(db, "box"), s => { real = rows(s); fillBox(); go(); }, off), // 규칙을 게시하기 전에는 songs 가 undefined 로 남아서 아무것도 안 보여요
       onSnapshot(query(collection(db, "boxWho"), where("u", "==", u)), s => { mine = Object.fromEntries(rows(s).map(x => [x.b, x])); go(); }, off),
       onSnapshot(query(collection(db, "jamSeat"), where("u", "==", u)), s => { seats = Object.fromEntries(rows(s).map(x => [x.j, x.k])); told?.(Object.keys(seats).sort()); watchJams(); go(); }, off),
       onSnapshot(query(collection(db, "jams"), where("ok", "==", true)), s => { open1 = rows(s); go(); }, off)];
   }
-  function stop() { un.forEach(f => f()); un = []; [unJam, unSay].forEach(o => { for (const k in o) { o[k](); delete o[k]; } }); if (talk) dlg.close(); says = {}; seats = open1 = whos = null; unAns?.(); unAdm?.forEach(f => f()); unAdm = unAns = ansId = null; me = null; mine = songs = ans = undefined; jams = all = on = form = plan = null; more = names2 = false; sending = ""; tried = new Set(); box.innerHTML = ""; box._h = null; adm.box.hidden = true; adm.body.innerHTML = ""; }
+  function stop() { un.forEach(f => f()); un = []; [unJam, unSay].forEach(o => { for (const k in o) { o[k](); delete o[k]; } }); if (talk) dlg.close(); says = {}; seats = open1 = whos = null; unAns?.(); unAdm?.forEach(f => f()); unAdm = unAns = ansId = null; me = null; mine = songs = ans = undefined; jams = all = on = form = plan = null; more = names2 = false; sending = ""; tried = new Set(); opened = false; [box, low].forEach(b => { b.innerHTML = ""; b._h = null; }); adm.box.hidden = true; adm.body.innerHTML = ""; }
   // 저장된 곡에, 아직 아무도 안 채운 미리 넣어 둔 추천곡을 더해요
   const fillBox = () => { songs = [...real, ...SONGS.map(([t, a, need]) => ({ id: songId(t, a), t, a, need, n: {}, seed: true, at: { toMillis: () => 0 } })).filter(x => !real.some(s => s.id === x.id))]; };
   const ready = () => !!mine && !!songs && !!jams && !!seats && !!open1, redo = () => { must = true; changed(); };
@@ -152,7 +154,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     fix = inp.value = ""; dlg.querySelector(".pri").textContent = "보내기";
   });
 
-  // ----- 2부 맨 위 카드 -----
+  // ----- 2부 카드: 나에게 온 합주(box)는 맨 위, 추천곡 상자와 예고(low)는 곡 목록 아래 -----
   // w 가 없으면 아직 비밀이라 파트만 보여요
   const chips = (j, w) => `<div class="sjw">${j.p.map((k, i) => { const mine = seats[j.id] === k, n = mine ? "나" : w ? esc(nm(w[i])) : "?"; return `<span style="--pc:${pc(k)}">${n} <b>${esc(k)}</b></span>`; }).join("")}</div>`;
   const when = j => `<b>${clock(j)}</b>에 누구인지 밝혀져요.`;
@@ -176,7 +178,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
   const teaser = m => open1.filter(j => j.m === m && !j.s && !seats[j.id]).map(j => `<section class="sj">${head("깜짝 합주, 누구일까요?", when(j))}${veil(j.p)}<p class="sjs">${esc(j.t)}<small>${esc(j.a)}</small></p></section>`).join("");
   const need = s => { const l = gap(s); return l.length === s.need.length ? "<p>아직 아무도 채우지 않았어요. 첫 파트를 채워 주세요!</p>" : !l.length ? "<p>파트가 다 모였어요. 함께할 분이 정해지면 쪽지로 알려 드려요.</p>" : l.length === 1 ? `<p class="one">${esc(l[0])}만 있으면 돼요!</p>` : `<p>${l.map(esc).join(", ")} 자리가 비었어요.</p>`; };
   // 새 곡: 접어 둔 뒤에 들어왔고 내가 넣지 않은 곡
-  const isNew = s => !own(s).length && ms(s.at) > bfold() && bfold() > 0;
+  const isNew = s => !own(s).length && since > 0 && ms(s.at) > since;
   const sorted = () => [...songs].sort((a, b) => !!a.seed - !!b.seed || !gap(a).length - !gap(b).length || isNew(b) - isNew(a) || gap(a).length - gap(b).length || ms(b.at) - ms(a.at));
   const err = () => form.msg ? `<p class="sjerr" role="alert">${form.msg}</p>` : "";
   function one(s) {
@@ -193,16 +195,18 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
   function boxHtml() {
     if (form?.put) return `<section class="sj">${head("추천곡 넣기", "내가 연주할 수 있는 곡을 넣어 주세요.")}<label class="fl">곡 제목<input data-sjf="t" maxlength="60" autocomplete="off" value="${esc(form.t)}"></label><label class="fl">가수<input data-sjf="a" maxlength="40" autocomplete="off" value="${esc(form.a)}"></label><div class="sjhit">${hint()}</div><p class="sjq">내가 할 수 있는 파트</p>${pick(parts, form.p, "p")}<p class="sjq">이 곡에 필요한 파트 (셋에서 다섯)</p>${pick(parts, form.need, "need")}${err()}<button type="button" class="pri" data-sj="save">상자에 넣기</button><p class="hint">누가 넣었는지는 다른 회원에게 보이지 않아요.</p><button type="button" class="ghost" data-sj="cancel">닫기</button></section>`;
     const l = sorted(), fresh = l.filter(isNew).length, empty = l.filter(s => gap(s).length).length;
-    if (bfold() && !form) return line(`<b>추천곡 상자</b> ${fresh ? `새 곡이 ${fresh}곡 들어왔어요` : !l.length ? "첫 곡을 넣어 주세요" : empty ? `${empty}곡이 파트를 기다려요` : `${l.length}곡`}`, "펼치기", "bopen");
+    if (!opened && !form) return line(`<b>추천곡 상자</b> ${fresh ? `새 곡이 ${fresh}곡 들어왔어요` : !l.length ? "첫 곡을 넣어 주세요" : empty ? `${empty}곡이 파트를 기다려요` : `${l.length}곡`}`, "펼치기", "bopen");
     if (!l.length) return `<section class="sj">${head("추천곡 상자", "연주할 수 있는 곡을 넣으면 함께할 분을 이어 드려요.", "box")}${shades(["보컬", "기타", "건반"])}<p class="hint">누가 넣었는지는 다른 회원에게 보이지 않아요.</p><button type="button" class="pri" data-sj="put">첫 추천곡 넣기</button></section>`;
     const show = more ? l : l.filter((s, i) => i < FEW || s.id === form?.id);
     return `<section class="sj">${head("추천곡 상자", "빈 파트를 채워 주세요. 누가 넣었는지는 다른 회원에게 보이지 않아요.", "box")}${show.map(one).join("")}${l.length > show.length ? `<button type="button" class="ghost" data-sj="more">${l.length}곡 모두 보기</button>` : ""}<button type="button" class="${l.some(s => gap(s).length && !own(s).length) ? "ghost" : "pri"}" data-sj="put">새 추천곡 넣기</button></section>`;
   }
-  function html(m) { if (!me || !ready() || m !== month()) return ""; const j = current(); watchShow(); return (j ? jamHtml(j) : "") + teaser(m) + boxHtml(); }
+  function html(m) { if (!me || !ready() || m !== month()) return ["", ""]; const j = current(); watchShow(); return [j ? jamHtml(j) : "", teaser(m) + boxHtml()]; }
   function draw2(m) {
-    const h = html(m), a = document.activeElement;
+    const a = document.activeElement;
     // 곡을 적는 중에는 다른 분이 상자를 바꿔도 화면을 다시 그리지 않아요
-    if (box._h !== h && (must || !h || !(form && box.contains(a) && a.matches("input")))) { const d = box.contains(a) && a.dataset, k = d && (d.sj ? `[data-sj="${d.sj}"]` : d.sjf ? `[data-sjf="${d.sjf}"]` : ""); box._h = h; box.innerHTML = h; if (d) ((k && box.querySelector(k)) || box.querySelector("button"))?.focus({ preventScroll: true }); }
+    html(m).forEach((h, i) => { const el = i ? low : box;
+      if (el._h !== h && (must || !h || !(form && el.contains(a) && a.matches("input")))) { const d = el.contains(a) && a.dataset, k = d && (d.sj ? `[data-sj="${d.sj}"]` : d.sjf ? `[data-sjf="${d.sjf}"]` : ""); el._h = h; el.innerHTML = h; if (d) ((k && el.querySelector(k)) || el.querySelector("button"))?.focus({ preventScroll: true }); }
+    });
     must = false; drawAdm();
   }
   // 상자의 수(n)와 내 기록을 함께 바꿔요. p 가 비면 빼기, 아무 파트도 안 남으면 곡도 없어져요. 그사이 다른 분이 같은 곡을 넣었으면 그 곡에 더해요
@@ -213,7 +217,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     if (!Object.keys(n).length) tx.delete(b); else if (o) tx.update(b, { n, pt }); else tx.set(b, { ...song, n, pt, at: serverTimestamp() });
     if (now.length) tx.set(w, { u: me, b: id, p: now, at: serverTimestamp() }); else tx.delete(w);
   });
-  const msg = x => { form.msg = x; redo(); }, scroll = q => setTimeout(() => (q && box.querySelector(q) || box).scrollIntoView({ block: "center" }), 80);
+  const msg = x => { form.msg = x; redo(); }, scroll = q => setTimeout(() => (q && low.querySelector(q) || low).scrollIntoView({ block: "center" }), 80);
   const join = id => { const s = songs.find(x => x.id === id); if (!s) return redo(); const g = gap(s), my = own(s); form = { id, p: my.length ? [...my] : g.length === 1 ? g : (form?.p || []).filter(k => s.need.includes(k)) }; redo(); scroll('[data-sj="save"]'); };
   function saveForm() {
     const f = form, p = parts.filter(k => f.p.includes(k));
@@ -235,13 +239,13 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
       form = null; say(p.length ? "✓ 상자에 넣었어요. 함께할 분이 정해지면 쪽지로 알려 드려요" : "✓ 내 파트를 뺐어요", true);
     }).catch(fail).finally(() => { busy = false; if (me) redo(); });
   }
-  box.addEventListener("input", e => { const k = e.target.dataset.sjf; if (!k || !form) return; form[k] = e.target.value; form.msg = ""; box.querySelector(".sjhit").innerHTML = hint(); box._h = null; });
-  box.addEventListener("change", e => { const k = e.target.dataset.sjp, v = e.target.value; if (k && form) { form[k] = e.target.checked ? [...form[k], v] : form[k].filter(x => x !== v); box._h = null; } });
-  box.addEventListener("click", e => {
+  low.addEventListener("input", e => { const k = e.target.dataset.sjf; if (!k || !form) return; form[k] = e.target.value; form.msg = ""; low.querySelector(".sjhit").innerHTML = hint(); low._h = null; });
+  low.addEventListener("change", e => { const k = e.target.dataset.sjp, v = e.target.value; if (k && form) { form[k] = e.target.checked ? [...form[k], v] : form[k].filter(x => x !== v); low._h = null; } });
+  [box, low].forEach(el => el.addEventListener("click", e => {
     const b = e.target.closest("[data-sj]"), k = b?.dataset.sj, id = b?.dataset.k, j = current(); if (!k || busy) return;
-    if (k === "fold") { if (id === "box") { bfold(Date.now()); form = null; more = false; } else fold(id); return redo(); }
+    if (k === "fold") { if (id === "box") { opened = false; since = seenBox(Date.now()); form = null; more = false; } else fold(id); return redo(); }
     if (k === "open") { fold(""); return redo(); }
-    if (k === "bopen") { bfold(0); return redo(); }
+    if (k === "bopen") { unfold(); return redo(); }
     if (k === "more") { more = true; return redo(); }
     if (k === "put") return needName(() => { form = { put: true, t: "", a: "", p: [], need: ["보컬", "기타", "베이스", "드럼"].filter(x => parts.includes(x)) }; redo(); scroll('[data-sjf="t"]'); });
 if (k === "other") { form.ok = key(form.t); form.msg = ""; return redo(); }
@@ -258,7 +262,7 @@ if (k === "other") { form.ok = key(form.t); form.msg = ""; return redo(); }
       busy = true; tried.add(j.id);
       return save(doc(db, "jams", j.id, "a", me), { y: k === "yes", at: serverTimestamp() }).then(() => { ans = k === "yes"; return ans && finish(j); }).catch(fail).finally(() => { busy = false; redo(); });
     }
-  });
+  }));
   // 종과 새 소식: 다른 분이 넣은 지 7일이 안 된 곡 가운데 빈 파트가 있는 것, 새것부터
   const fresh = () => ready() ? songs.filter(s => !s.seed && !own(s).length && gap(s).length && Date.now() - ms(s.at) < 7 * DAY).sort((a, b) => ms(b.at) - ms(a.at)).map(s => ({ id: s.id, t: s.t, a: s.a, at: s.at, gap: gap(s) })) : [];
   // 내가 파트를 넣은 곡에서, 그 뒤에 다른 분이 빈 파트를 채운 것. 누구인지는 앱도 몰라요
@@ -269,7 +273,7 @@ if (k === "other") { form.ok = key(form.t); form.msg = ""; return redo(); }
     return [...(l.length && talk !== j.id ? [{ id: j.id, k: "say", key: l[0].id, at: ms(l[0].ts), x: `${faces(j) ? nm(faces(j)[j.p.indexOf(l[0].k)]) : l[0].k} 님이 ${j.t} 익명 대화방에 글을 썼어요${l.length > 1 ? ` (새 글 ${l.length})` : ""}` }] : []),
       ...(j.s ? [{ id: j.id, k: "open", key: "o", at: ms(j.r), x: `${j.t}, 깜짝 합주를 함께할 분이 밝혀졌어요!` }] : !seenAt()[j.id] ? [{ id: j.id, k: "jam", key: "k", at: ms(z[0]?.ts || j.at), x: `${j.t}, 깜짝 합주가 이루어졌어요! 익명 대화방에서 인사해 보세요` }] : [])]; }).sort((a, b) => b.at - a.at);
   const visit = (k, id) => { if (k !== "open") openTalk(id); else { fold(""); redo(); } };
-  const open = id => { bfold(0); needName(() => join(id)); };
+  const open = id => { unfold(); needName(() => join(id)); };
   // 강제탈퇴한 회원의 파트를 상자에서 빼요
   const drop = async u => { for (const d of (await F.getDocs(query(collection(db, "boxWho"), where("u", "==", u)))).docs) await outBox(F, db, { ...d.data(), id: d.id });
     // 아직 밝혀지지 않은 합주는 통째로 없애요
