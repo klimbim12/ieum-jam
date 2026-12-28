@@ -15,6 +15,13 @@ export function merge(b, l, r) {
   return A[1] <= B[0] ? b.slice(0, A[0]) + A[2] + b.slice(A[1], B[0]) + B[2] + b.slice(B[1]) : l + (R[2].trim() ? "\n" + R[2] : "");
 }
 
+// 한 팀이 크게 선 무대. 1부 팀 카드의 그림을 누르면 나오는 창(index.html #teamBig)도 이것을 써요
+export function stageOf(r, esc) {
+  const n = r.pics.length, wide = innerWidth > innerHeight * 1.1, k = Math.min(n, wide ? 10 : 5) || 1;
+  return `<div class="lvt"><h2 class="${[...r.name].length > 6 ? "lg" : ""}${[...r.name].length > 14 ? " xl" : ""}" tabindex="-1">${esc(r.name)}</h2>${r.lines.map(l => `<p>${l}</p>`).join("")}</div><div class="lvm"></div>${n ? `<div class="lvp" style="--k:${k};--r:${Math.ceil(n / k)}">${r.pics.map(([p, m, my]) => `<i>${m ? `<b${my ? ' class="me"' : ""}>${esc(m)}</b>` : ""}${p}</i>`).join("")}</div>` : ""}`;
+}
+export const stageBg = (r, esc) => r.bg ? ` style="--bg2:${esc(r.bg.replace(/"/g, "'"))}"` : "";
+
 // rows(): 지금 부의 순서 [{ key, name, lines: [곡 줄 html], pics: [[그림, 별명, 나인지]], bg }], held(): 공연 날이 됐는지, from(): 공연 날 0시(밀리초), draw(): 바깥 목록 다시 그리기
 export function createLive({ F, db, root, esc, track, rows, part, month, round, held, from, nm, lounge, mn, needName, draw }) {
   const { doc, onSnapshot, serverTimestamp } = F, save = track(F.setDoc);
@@ -89,11 +96,7 @@ export function createLive({ F, db, root, esc, track, rows, part, month, round, 
   // ----- 화면 -----
   const now = () => rows().find(r => r.key === key);
   const can = () => !!me && (host && !aud || held() && !!lounge()?.ready()); // 목록에서 팀을 누를 수 있는지
-  function stage(r) {
-    const n = r.pics.length, wide = innerWidth > innerHeight * 1.1, k = Math.min(n, wide ? 10 : 5) || 1;
-    return `<div class="lvt"><h2 class="${[...r.name].length > 6 ? "lg" : ""}${[...r.name].length > 14 ? " xl" : ""}" tabindex="-1">${esc(r.name)}</h2>${r.lines.map(l => `<p>${l}</p>`).join("")}</div><div class="lvm"></div>${n ? `<div class="lvp" style="--k:${k};--r:${Math.ceil(n / k)}">${r.pics.map(([p, m, my]) => `<i>${m ? `<b${my ? ' class="me"' : ""}>${esc(m)}</b>` : ""}${p}</i>`).join("")}</div>` : ""}`;
-  }
-  const bg = r => r.bg ? ` style="--bg2:${esc(r.bg.replace(/"/g, "'"))}"` : "";
+  const stage = r => stageOf(r, esc), bg = r => stageBg(r, esc);
   const HEAD = { me: ["내 대본", "나만 볼 수 있어요", "소개할 말이나 챙길 것을 적어요. 나만 볼 수 있어요."], us: ["함께 대본", "", "진행자들이 함께 쓰는 대본이에요. 누가 어떤 말을 할지 적어 보세요."] };
   function drawer(w, r) {
     const on = open === w, [t, sub, ph] = HEAD[w];
