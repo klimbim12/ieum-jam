@@ -53,7 +53,7 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     else { body = p("이음을 닫아 두어도 이 기기로 알려 드려요."); btns = btn("on", busy ? "켜는 중…" : "알림 켜기", "pri"); }
     dlg.innerHTML = `<div class="dl"><h2 id="pushT" tabindex="-1">휴대폰 알림</h2>${body}
       ${p("이럴 때 알려 드려요")}
-      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>${mn("l")}에서 누가 @로 나를 불렀을 때</li><li>내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청했을 때</li><li>그 희망곡의 대화방에 다른 분이 글을 썼을 때</li><li>깜짝 합주가 이루어지거나, 익명 대화방에 새 글이 왔거나, 누구인지 밝혀졌을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
+      <ul style="margin:-8px 0 0;padding-left:1.2em;line-height:1.7"><li>나에게 쪽지가 왔을 때</li><li>${mn("l")}에서 누가 @로 나를 불렀을 때</li><li>내가 올렸거나 신청한 희망곡에 다른 분이 파트를 신청했을 때</li><li>그 희망곡의 대화방에 다른 분이 글을 썼을 때</li><li>깜짝 합주의 익명 대화방이 열리거나, 거기에 새 글이 왔거나, 누구인지 밝혀졌을 때</li>${admin ? "<li>새로 온 분이 가입을 신청했을 때 (운영자만)</li>" : ""}</ul>
       ${p("알림에는 보낸 분의 닉네임만 나오고 쪽지나 글의 내용은 나오지 않아요. 파트 신청과 대화방 글은 곡 이름도 나와요. 익명 대화방 글은 닉네임 대신 파트 이름만 나와요. 휴대폰과 컴퓨터를 함께 쓰면 기기마다 따로 켜 주세요.", "hint")}
       <p class="warn" role="status" style="margin:0"${msg ? "" : " hidden"}>${msg}</p>
       <div class="row"><button type="button" class="ghost" data-close>닫기</button>${btns}</div></div>`;
@@ -90,8 +90,8 @@ export function createPush({ mn, url, app, auth, sdk, standalone, dlg, say, chan
     admin(v) { if (admin === v) return; admin = v; if (isOn()) renew(); }, // 운영자는 가입 신청도 알려요. 프로그램이 정말 운영자인지 다시 확인해요
     want() { ask("want").catch(e => console.warn("push", e)); }, // 방금 가입을 신청했다고 운영자에게 알려요. 아직 회원이 아닌 분이 불러요
     blocks(l) { blocks = [...l].sort().slice(0, 100); if (isOn()) renew(); },
-    seats(l) { seats = l.slice(-20); if (isOn()) renew(); }, // 내가 묶인 깜짝 합주들. 프로그램이 정말 묶였는지 확인하고, 그 합주의 소식을 이 기기로 보내요
-    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글, part 파트 신청, chat 대화방 글(s: 곡), say 익명 대화방 글, jam 깜짝 합주가 이루어짐, open 누구인지 밝혀짐(s: 합주). to: 부른 회원들 (쪽지, 파트 신청, 대화방 글은 프로그램이 받는 사람을 직접 읽어요)
+    seats(l) { seats = l.slice(-12); if (isOn()) renew(); }, // 내가 묶인 깜짝 합주들. 프로그램이 정말 묶였는지 확인하고, 그 합주의 소식을 이 기기로 보내요
+    // 방금 저장한 것을 알려요. k: note 쪽지, post 수다 글, com 수다 댓글, part 파트 신청, chat 대화방 글(s: 곡), say 익명 대화방 글, jam 익명 대화방이 열림, open 누구인지 밝혀짐(s: 합주). to: 부른 회원들 (쪽지, 파트 신청, 대화방 글은 프로그램이 받는 사람을 직접 읽어요)
     tell(k, id, to, s) { ask("tell", { k, id, ...(to && { to }), ...(s && { s }) }).catch(e => console.warn("push", e)); },
     // 로그아웃 전에: 다음에 이 기기를 쓰는 분에게 내 알림이 가지 않게 해요. 인터넷이 느려도 3초만 기다려요
     async out() { if (read()) await within(quit(), 3000).catch(() => {}); },
