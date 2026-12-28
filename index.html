@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=16", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=21", sirak: "./sirak.js?v=7", bye: "./bye.js?v=17", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=7", survey: "./survey.js?v=7", surprise: "./surprise.js?v=1" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -590,6 +590,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
   <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
+  <div id="sj"></div>
   <div id="list"></div>
   <section id="p1" hidden>
     <div id="p1Main">
@@ -644,9 +645,9 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
 <dialog id="aboutDlg" aria-labelledby="aboutT"><div class="dl">
   <h2 id="aboutT" tabindex="-1">이음 <span data-nm="about">이용 안내</span></h2>
   <section id="abJoin" hidden><h3>가입</h3><p>초대 링크로 오면 바로 들어와요. 그냥 오면 운영자가 가입 신청을 확인하고 승인해요.</p></section>
-  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 마일리지 선물 기록, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><span id="abSvGet" hidden>, 공연과 뒤풀이 조사의 답</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요. 응원 전광판에 쓴 글은 내 기기에만 남아요.</p></section>
+  <section><h3>모으는 것</h3><p>구글 계정 정보(이름, 메일 주소, 프로필 사진 주소), 닉네임(별명)<span id="abRnGet" hidden>, 실제 이름</span><span id="abTmGet" hidden>, 팀 이름</span>, 가입한 날, 이음에 올린 곡·글·시·댓글·사진·악보, 내 캐릭터와 이음마일리지, 마일리지 선물 기록, 게임 기록, 즐겨찾는 악보와 사진<span id="abBdGet" hidden>, 생일(월일, 적고 싶은 분만)</span><span id="abSvGet" hidden>, 공연과 뒤풀이 조사의 답</span><span id="abSjGet" hidden>, 깜짝 합주에서 고른 파트와 답</span><br>방문 수는 들어온 횟수만 세고, 누가 왔는지는 남기지 않아요. 응원 전광판에 쓴 글은 내 기기에만 남아요.</p></section>
   <section><h3>쓰는 곳</h3><p>합주 모집과 모임 활동에만 써요.<span id="abBdUse" hidden> 생일은 축하할 때 써요.</span><span id="abRnUse" hidden> 실제 이름<span id="abTmUse" hidden>과 팀 이름</span>은 회원인지 확인하려고 여쭤봐요. 고른 팀의 1부 무대에는 내 캐릭터가 서요.</span></p></section>
-  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글, 게임 순위는 이음 회원 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abSv" hidden> 공연과 뒤풀이 조사에 답하면 답과 고른 팀 이름은 운영자와 운영자가 정한 분만 볼 수 있어요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.<span id="abTmSee" hidden> 팀 이름은 1부 무대에 팀원의 캐릭터가 나와서 이음 회원 모두에게 보여요.</span></span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
+  <section><h3>보는 사람</h3><p>닉네임(별명)과 올린 글, 게임 순위는 이음 회원 모두에게 보여요.<span id="abBdSee" hidden> 생일도 모두에게 보여요.</span><span id="abSv" hidden> 공연과 뒤풀이 조사에 답하면 답과 고른 팀 이름은 운영자와 운영자가 정한 분만 볼 수 있어요.</span><span id="abSj" hidden> 깜짝 합주를 켜면 고른 파트는 운영자가 보고, 묶인 분들은 서로의 닉네임과 맡은 파트를 봐요. 좋아요를 눌렀는지는 이음에서 본인만 볼 수 있어요.</span><span id="abRnSee" hidden> 실제 이름은 본인과 운영자만 볼 수 있어요.<span id="abTmSee" hidden> 팀 이름은 1부 무대에 팀원의 캐릭터가 나와서 이음 회원 모두에게 보여요.</span></span> 즐겨찾는 악보와 사진은 나에게만 보여요. 이음마일리지가 얼마인지는 본인과 운영자만 볼 수 있어요. 마일리지 선물은 주고받은 두 분만 보고, 운영자가 준 마일리지는 운영자들도 봐요. 메일 주소는 다른 회원에게 보이지 않아요.</p></section>
   <section class="abBox" id="abTeam" hidden><h3>🎸 1부 무대와 팀 이름</h3><p><b>이제 팀 이름이 이음 회원 모두에게 보여요.</b><br>1부 팀 카드에 팀원들의 캐릭터가 서기 때문이에요. 실제 이름은 그대로 본인과 운영자만 봐요.</p><p class="hint">못 나오는 달에는 1부의 내 팀 카드에서 "저는 이번 달 쉬어 갈게요"를 누르면 그달 무대에서 빠져요. 팀은 오른쪽 위 내 메뉴의 "내 프로필 수정"에서 바꿔요.</p></section>
   <section class="abBox" id="abNote" hidden><h3>✉️ 쪽지</h3><p><b>운영자도 이음에서 회원끼리 주고받은 쪽지를 볼 수 없어요.</b><br>받은 분이 <b>신고한 쪽지만</b> 운영자가 확인해요.</p><p class="hint">자료를 보관하는 관리자 한 명은 저장소에서 기술적으로 열어 볼 수 있어요.</p></section>
   <section><h3>고치기와 지우기</h3><p>내가 쓴 글과 댓글은 언제든 고치고 지울 수 있어요. 운영자는 지울 수만 있고, 다른 분의 글을 고칠 수는 없어요.<br>곡 정보와 공연 순서는 함께 만드는 것이라 회원 누구나 고칠 수 있어요.</p></section>
@@ -977,6 +978,8 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     </form>
     <ul class="my" id="gfList"></ul>
   </div></details>
+  <!-- 깜짝 합주 뽑기 (surprise.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
+  <details class="adm" id="admSj" hidden><summary><b>🎲 깜짝 합주</b><span id="sjS"></span></summary><div id="sjB"></div></details>
   <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
     <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
     <div id="nrList" style="display:grid;gap:10px"></div>
@@ -1110,7 +1113,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.293 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.295 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1163,9 +1166,9 @@ if (firebaseConfig.apiKey === "REPLACE_ME") {
 }
 
 async function start() {
-  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU, SV] = await Promise.all([
+  const [{ initializeApp }, A, F, ML, CL, LG, SR, BY, AL, MN, PU, SV, SJ] = await Promise.all([
     import(MODS.app), import(MODS.auth), import(MODS.store),
-    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push", "survey"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
+    ...["mile", "cal", "lounge", "sirak", "bye", "album", "menu", "push", "survey", "surprise"].map(k => import(MODS[k]).catch(e => { console.error(e); return null; })) // 못 불러와도 이음은 그대로 열려요. 주소는 맨 위 MODS 에
   ]);
   const app = initializeApp(firebaseConfig);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1270,7 +1273,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); surprise?.stop(); unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
@@ -1458,7 +1461,7 @@ async function start() {
       gotNames = gotNames || !snap.metadata.fromCache; welcome();
       render();
     }, e => { console.error(e); if (e.code === "permission-denied" && !bye?.working()) gateBack(u); });
-    watchMonth(); watchStage(); watchTeamOf(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); lgWait();
+    watchMonth(); watchStage(); watchTeamOf(); watchOrders(); watchReviews(); watchDays(); watchAdmin(); watchNotes(); mile?.start(u.uid); cal?.start(u.uid); lounge?.start(u.uid); sirak?.start(u.uid); album?.start(u.uid); push?.start(u.uid); survey?.start(u.uid); surprise?.start(u.uid); lgWait();
     Promise.all([F.getDoc(doc(db, "realNames", u.uid)), F.getDoc(doc(db, "settings", "joinTeam")).catch(() => null)]).then(([d, t]) => { if (me !== u) return; realOn(d, t); if ($("nameDlg").open && !$("rnIn").value) fillReal(); syncTeam(); askFill(); }, () => {});
     F.getDoc(doc(db, "settings", "joinAsk")).then(d => { if (me === u) $("abJoin").hidden = !d.data()?.q?.includes(INVQ); }, () => {}); // 이용 안내의 "가입": 승인 방식을 켠 뒤에만 보여요
     if (bye) F.getDoc(doc(db, "leaveCheck", u.uid)).then(() => { if (me === u) { $("byeBtn").hidden = $("abOut").hidden = false; bye.resume(u.uid); } }, () => {}); // 보안 규칙을 게시하기 전에는 메뉴 줄이 안 보여요
@@ -1802,7 +1805,7 @@ async function start() {
     const u = e.target.closest("[data-jn]")?.dataset.jn; if (!u) return;
     if (jnArmed !== u) { jnArmed = u; jnAt = Date.now(); return drawJoins(); } // 한 번 더 눌러야 해요. 빠르게 두 번 눌린 것은 한 번으로 쳐요
     if (Date.now() - jnAt < 500) return; jnArmed = null;
-    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); if (teamOf) b.delete(doc(db, "teamOf", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
+    const n = nm(u), b = F.writeBatch(db); b.delete(doc(db, "users", u)); b.delete(doc(db, "admins", u)); if (reals) b.delete(doc(db, "realNames", u)); if (teamOf) b.delete(doc(db, "teamOf", u)); if (surprise?.on()) b.delete(doc(db, "surprise", u)); b.set(doc(db, "joins", u), { n: (names[u] || "").slice(0, 12), at: serverTimestamp(), x: true });
     commit(b).then(() => alertBox(`✓ ${n} 님을 강제탈퇴했어요.${jnInvAt() >= 0 ? " 초대 링크도 새로 바꾸는 게 좋아요" : jnQ ? " 가입 질문의 답도 바꾸는 게 좋아요" : ""}`, true)).catch(fail);
   };
   $("jnOut").onclick = e => { const u = e.target.closest("[data-jb]")?.dataset.jb; if (u) deleteDoc(doc(db, "joins", u)).then(() => alertBox("✓ 이제 다시 가입할 수 있어요", true)).catch(fail); };
@@ -1820,6 +1823,7 @@ async function start() {
   }
   const setHtml = (el, h) => { if (el._h !== h) { const v = el.value; el._h = h; el.innerHTML = h; if (v !== undefined) { el.value = v; if (el.selectedIndex < 0) el.selectedIndex = 0; } } }; // 고르던 것은 그대로 둬요
   function drawAdmin() {
+    if (me) surprise?.draw(month);
     if (admin && $("meDlg").open) menu?.draw();
     if (!admin || !$("admDlg").open) return;
     drawJoins(); const wait = notices === null;
@@ -2912,7 +2916,7 @@ async function start() {
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = $("sj").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
@@ -2922,7 +2926,7 @@ async function start() {
     if (lg || gm || sr || al || nt) return;
     if (p1) return renderP1();
     if (dragging) return;
-    renderStats();
+    renderStats(); surprise?.draw(month);
     const over = ended(month); $("addBtn").hidden = document.querySelector("#p2top .p1tip").hidden = over; // 끝난 달은 고치는 단추를 모두 숨겨요
     const list = p2List(); $("p2top").hidden = !list.length; renderShow();
     $("list").innerHTML = overNote() + (list.length ? list.map((s, i) => {
@@ -3116,7 +3120,7 @@ async function start() {
     setPhone(); menu?.show(menuSet, !!me); if (syncNames() && me) setTimeout(render); // 이름이 바뀌면 다시 그려서 이름을 적은 곳을 모두 맞춰요
     const dock = !!me && wide() && !PAD; // 넓은 화면이면 메뉴를 왼쪽에 붙박아요.
     if (dock !== document.body.classList.contains("dock")) { if ($("menuDlg").open) $("menuDlg").close(); document.body.classList.toggle("dock", dock); (dock ? $("side") : $("menuDlg")).append(nav); }
-    $("abSv").hidden = $("abSvGet").hidden = !survey?.ready(); const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
+    $("abSv").hidden = $("abSvGet").hidden = !survey?.ready(); $("abSj").hidden = $("abSjGet").hidden = !surprise?.ready(); const see = { r: rvOpen(), cal: !!cal, l: !!lounge?.ready(), s: !!sirak?.ready(), a: !!album?.ready() };
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
@@ -3246,6 +3250,13 @@ async function start() {
     myTeams: () => teamList(teamMine), teamsOf: u => teamList(teams?.[u]), seen: id => allNotices().some(n => n.id === id && noticeAt(n) !== "soon"), edit: id => { const n = allNotices().find(x => x.id === id); if (n) writeNt(n); },
     omDay: () => { const t = SV.kday(); let k = START; while (openDay(k).toISOString().slice(0, 10) < t) k = shift(k, 1); return openDay(k).toISOString().slice(0, 10); },
     changed: () => { clearTimeout(svT); svT = setTimeout(() => { if (me) { drawNotice(); render(); } }, 50); } });
+  // ===== 깜짝 합주 (surprise.js) =====
+  // 같은 팀이거나 2부 곡을 함께한 사이면 묶지 않아요. 관리자 화면에서는 가입할 때 고른 팀까지 봐요
+  const sjTeams = u => teamList(teamOf?.[u]?.m || teams?.[u]), sjIn = (s, u) => order(s).some(k => (s.parts?.[k] || []).includes(u));
+  var sjT, surprise = SJ && SJ.createSurprise({ F, db, esc, track, say: alertBox, nm, parts: PARTS.concat(MORE), pc, needName, names: () => names, isAdmin: () => admin, note: (u, x) => postNote(u, x), month: () => defMonth(), last: () => openDay(defMonth()).toISOString().slice(0, 10),
+    cast: (w, p) => mile?.onStage() ? castBox(w.map((u, i) => [mile.stand(u, p[i]), nm(u), u === me.uid]), true) : "", shades: l => mile?.onStage() ? castBox(l.map(k => [mile.shade(k)])) : "",
+    met: (u, v) => sjTeams(u).some(t => sjTeams(v).includes(t)) || allSongs.some(s => sjIn(s, u) && sjIn(s, v)), song: id => allSongs.find(s => s.id === id), chat: s => openChat(s),
+    box: $("sj"), adm: { box: $("admSj"), sum: $("sjS"), body: $("sjB") }, changed: () => { clearTimeout(sjT); sjT = setTimeout(() => { if (me) { surprise.draw(month); render(); } }, 30); } });
   // ===== 계정 탈퇴 (bye.js) =====
   // 지우는 동안에는 마일리지를 멈춰요. 안 그러면 지운 통장을 다시 만들어요
   var left, bye = BY && BY.createBye({ mn, F, A, auth, db, dlg: $("byeDlg"), esc, track, standalone, purgeSong, now: () => defMonth(), owner: () => owner,
