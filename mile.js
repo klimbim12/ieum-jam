@@ -4,7 +4,7 @@
 //   settings/mileage 적립표. 관리자 화면에서 바꿔요
 //   mileGifts/{id} 선물: u 준 사람, to 받는 사람, k m 회원끼리 또는 a 운영자가 준 것, n 얼마, w 고른 한마디 또는 x 까닭, at, g 0 기다리는 중, 1 받음, 2 거절, 3 돌려받음
 // 한도와 잔액은 보안 규칙이 다시 확인해요. 규칙을 게시하기 전에는 통장이 읽히지 않아서 화면에 아무것도 안 보여요
-import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, MYTH, GENESIS, title, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces, standImg, shadeImg, sceneUrl } from "./avatar.js?v=9";
+import { CAT, COLOR, FIRST, DEFS, SETS, LEGEND, MYTH, GENESIS, title, special, avatar, backdrop, faceImg, item, price, tag, owned, pack, unpack, whoFace, watchFaces, standImg, shadeImg, sceneUrl } from "./avatar.js?v=10";
 
 export const BASE = { song: 100, review: 100, game: 50, comment: 20, react: 5, talk: 100, reply: 30, sheet: 100, poem: 100, part: 50, gift: 200, songMax: 6, reviewMax: 1, gameMax: 10, commentMax: 2, reactMax: 2, talkMax: 7, replyMax: 10, sheetMax: 5, poemMax: 1, partMax: 3, giveMax: 300, birth: 500 };
 const WORDS = ["고마워요", "축하해요", "응원해요", "함께 연주해서 즐거웠어요", "생일 축하해요", "그냥 주고 싶어서요"], WEEK = 7 * 864e5, GIVE_MIN = 10; // 한마디는 뒤에만 더해요(순서가 저장돼요). 규칙은 열 개까지 받아요
