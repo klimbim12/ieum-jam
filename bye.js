@@ -3,7 +3,7 @@
 // 신고된 쪽지(noteReports)는 운영자가 확인할 때까지 남겨 둬요
 // 회원마다 문서 하나씩 있는 자리. 새 기능이 회원 자료를 저장하면 여기에 더하고, 보안 규칙에서 본인이 지울 수 있게 해 주세요
 const MINE = ["avatars", "birthdays", "gameScores", "rhythmScores", "emojiScores", "chosungScores", "pairScores", "pitchScores", "ppikScores", "quizScores", "noteSent", "noteStops", "admins"];
-const LATER = ["scoreKey", "joins", "realNames", "teamOf"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록, 실제 이름, 1부 무대의 팀). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
+const LATER = ["scoreKey", "joins", "realNames", "teamOf", "hostNotes", "hosts"]; // 아직 규칙에 없을 수 있는 자리(악보 비밀번호, 가입 기록, 실제 이름, 1부 무대의 팀, 나만 보는 진행 대본과 진행자 표시). 규칙이 막으면 저장된 것도 없으니 건너뛰어요
 // 추천곡 상자에서 내 파트를 빼요. 상자의 수와 내 기록은 함께 바뀌어야 규칙이 받아 줘요. 아무 파트도 안 남으면 곡도 지워요 (surprise.js 도 써요)
 export const outBox = (F, db, w) => F.runTransaction(db, async tx => {
   const b = F.doc(db, "box", w.b), d = (await tx.get(b)).data(), n = {}; if (d) for (const k in d.n) { const v = d.n[k] - (w.p.includes(k) ? 1 : 0); if (v > 0) n[k] = v; }
