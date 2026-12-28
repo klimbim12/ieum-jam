@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=7", bye: "./bye.js?v=18", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=8", survey: "./survey.js?v=7", live: "./live.js?v=2", surprise: "./surprise.js?v=1" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=7", bye: "./bye.js?v=18", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=8", survey: "./survey.js?v=7", live: "./live.js?v=2", surprise: "./surprise.js?v=2" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -154,8 +154,8 @@ dialog::backdrop{background:#0008}
 .part .chip.mine{background:var(--pc);border-color:var(--pc);color:#fff}
 .part .join{border-color:var(--pc);color:var(--pc)}
 .pick label:has(input:checked){border-color:var(--pc);color:var(--pc);font-weight:700}
-#list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-@media(min-width:720px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#list,#sj,#sjLow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:720px){#list,#sj,#sjLow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #list .song{margin-bottom:0}
 #list .empty{grid-column:1/-1}
 #chatForm button,#linkForm button{flex:none;white-space:nowrap;padding:0 16px}
@@ -275,7 +275,7 @@ main.p1 #p1:not([hidden]){display:contents}main.p1 #rvPeek .pk~.pk{display:none}
 @media(min-width:1060px){body:not(.dock,.ph) main.p1{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:14px;align-items:start}body:not(.dock,.ph) main.p1>*{grid-column:1/-1}body:not(.dock,.ph) main.p1 #p1Main{grid-area:5/1/span 3}body:not(.dock,.ph) main.p1 #rvPeek{grid-area:5/2;width:100%;margin:0}body:not(.dock,.ph) main.p1 #creed{grid-area:6/2;margin:0 0 18px;padding-top:20px}body:not(.dock,.ph) main.p1 #creed .mb{display:inline}body:not(.dock,.ph) main.p1 #outRow{grid-row:8;margin-top:14px}}
 /* 넓은 컴퓨터 화면(body.dock): 왼쪽에 전체 메뉴가 늘 보이고, 오른쪽에 새 소식(#info)이 한 줄씩 보여요 */
 #side{display:none}.dock #side{display:block;position:fixed;z-index:5;left:0;top:0;bottom:0;width:232px;overflow:auto;overscroll-behavior:contain;border-right:1px solid color-mix(in oklab,var(--ink) 14%,transparent);background:var(--bg)}body.dock{padding-left:232px}.dock #menuBtn{display:none}.dock .top{padding-right:160px}.dock .seg span{font-size:22px;white-space:nowrap}
-body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:repeat(9,auto) 1fr;column-gap:26px;align-items:start}body.dock main.wrap>*,body.dock main.wrap #p1Main{grid-area:auto/1;min-width:0;width:100%}body.dock main.wrap #info{grid-area:1/2/-1/3}body.dock main.wrap #rvPeek{display:none}.dock #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}.dock :is(#p1Main,#p1List){max-width:none}
+body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:repeat(9,auto) 1fr;column-gap:26px;align-items:start}body.dock main.wrap>*,body.dock main.wrap #p1Main{grid-area:auto/1;min-width:0;width:100%}body.dock main.wrap #info{grid-area:1/2/-1/3}body.dock main.wrap #rvPeek{display:none}.dock :is(#list,#sj,#sjLow){grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}.dock :is(#p1Main,#p1List){max-width:none}
 #info{padding:18px 0 28px 22px;border-left:1px solid color-mix(in oklab,var(--ink) 14%,transparent)}body:not(.dock) #info{display:none}
 @media(min-width:1400px){body.dock{padding-right:330px}body.dock main.wrap{grid-template-columns:minmax(0,1fr)}body.dock main.wrap #info{position:fixed;z-index:5;right:0;top:0;bottom:0;width:330px;padding:20px 14px 28px 20px;overflow:auto;overscroll-behavior:contain;background:var(--bg)}}
 /* 양쪽 가리기(.noL 왼쪽 메뉴, .noR 오른쪽 새 소식). 가린 만큼 가운데가 넓어지고, 손잡이(.edge)는 다시 펼칠 수 있게 창 끝에 남아요 */
@@ -284,7 +284,7 @@ body.dock main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-
 .noL #edgeL{left:0;border-radius:0 14px 14px 0}.noL #edgeL svg,body:not(.noR) #edgeR svg{transform:scaleX(-1)}
 body.dock.noL{padding-left:0}.dock.noL #side{display:none}.dock.noL #menuBtn{display:grid}.dock.noL .top{padding-right:210px}
 body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minmax(0,1fr)}body.dock.noR main.wrap #info{display:none}
-.dock:is(.noL,.noR) :is(.wrap,.acct){max-width:none}.dock:is(.noL,.noR) main.wrap #p1Main{max-width:1240px;margin:0 auto}.dock:is(.noL,.noR) #list{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.dock:is(.noL,.noR) :is(.wrap,.acct){max-width:none}.dock:is(.noL,.noR) main.wrap #p1Main{max-width:1240px;margin:0 auto}.dock:is(.noL,.noR) :is(#list,#sj,#sjLow){grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .dock.noL :is(main,footer).wrap{padding-left:36px}.dock.noL header .wrap{padding-left:20px}.dock.noR :is(main,footer).wrap{padding-right:36px}.dock.noR header .wrap{padding-right:20px}.dock.noR .acts{right:36px}
 @media(max-width:1399px){.dock :is(main,footer).wrap{padding-right:36px}.dock header .wrap{padding-right:20px}.dock .acts{right:36px}}
 :is(#info,#bellL) h2{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-size:16px}:is(#info,#bellL) section:first-child h2{margin-top:0}:is(#info,#bellL) h2 svg,.mng h3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -426,7 +426,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .ph h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ph header .top{padding:0;justify-content:center}.ph .mon{margin-top:8px}.ph :is(#calBtn,#seg,#lgBar){display:none}
 #view:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 6px;padding:4px;border:1px solid var(--line);border-radius:14px}#view button{min-height:44px;padding:0 4px;border-radius:10px;background:none;color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}#view [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* 태블릿도 휴대폰과 같은 모습이에요. 글이 옆으로 너무 길어지지 않게 가운데로 모아요 */
-@media(min-width:720px){.ph main.wrap{max-width:792px}.ph #list{grid-template-columns:none}.ph main.p1{display:flex;flex-direction:column}.ph main.p1 #p1Main{margin-inline:auto}.ph main.p1 #outRow{order:1;margin:14px 0}.ph main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}.ph main.p1 #creed{order:3;margin:0 0 20px}
+@media(min-width:720px){.ph main.wrap{max-width:792px}.ph :is(#list,#sj,#sjLow){grid-template-columns:none}.ph main.p1{display:flex;flex-direction:column}.ph main.p1 #p1Main{margin-inline:auto}.ph main.p1 #outRow{order:1;margin:14px 0}.ph main.p1 #rvPeek{order:2;width:100%;margin:14px auto 0}.ph main.p1 #creed{order:3;margin:0 0 20px}
 .ph .acct{max-width:none;padding-inline:max(20px,50% - 376px)}.ph header .wrap{max-width:760px}.ph .act1,.ph #meBtn{width:48px;height:48px}.ph .acts{margin-right:-10px}.ph .act1 svg{width:27px;height:27px}.ph .acts{gap:6px}.ph .logo .ieum{height:58px}.ph #quick,.ph #quick.slim{padding-inline:max(8px,50% - 388px)}.ph #ban{max-width:792px}.ph #roll{max-width:760px;margin-inline:auto}}
 /* 휴대폰에서는 달 그림을 낮춰서 목록이 빨리 보이게. theme.css 보다 앞서도록 body 를 붙여요 */
 body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph header:has(#lights){padding-top:56px}body.ph #art{height:max(80px,12vw)}.ph .mon{margin-top:0}
@@ -619,6 +619,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="2" hidden>💬 후기 쓰기</button><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="sj"></div>
   <div id="list"></div>
+  <div id="sjLow"></div>
   <section id="p1" hidden>
     <div id="p1Main">
       <div class="p1top"><p class="p1tip">팀 그림을 누르면 크게 보여요. <b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="1" hidden>💬 후기 쓰기</button><button type="button" id="showBtn" class="showgo">⛶ 1부 공연순서 전체화면</button></div>
@@ -1154,7 +1155,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.299 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.300 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -3053,7 +3054,7 @@ async function start() {
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
-    $("tabs").hidden = $("stats").hidden = $("list").hidden = $("sj").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
+    $("tabs").hidden = $("stats").hidden = $("list").hidden = $("sj").hidden = $("sjLow").hidden = p1 || rv || lg || gm || sr || al || nt; $("nb").hidden = !nt; if (nt) { drawBoard(); drawNew(); } $("games").hidden = !gm; $("p1").hidden = !p1; document.querySelector("main").classList.toggle("p1", p1); $("p2intro").hidden = p1 || rv || lg || gm || sr || al || nt; $("p1intro").hidden = !p1; $("rv").hidden = $("rvintro").hidden = !rv; lounge?.open(lg); sirak?.open(sr); album?.open(al); setNt();
     if (rv) $("monT").innerHTML = `${yy}년 ${mm}월 <span style="white-space:nowrap">오픈마이크 후기</span> <span class="rnd">(${rnd(month)}회)</span>`;
     const ms = allSongs.filter(x => x.m === month), md = ms.filter(isDone).length;
     $("p1n").textContent = `${stage.filter(x => x.m === month).length}곡 · ${TEAMS.length}팀`;
@@ -3402,7 +3403,7 @@ async function start() {
     cast: (w, p) => mile?.onStage() ? castBox(w.map((u, i) => [mile.stand(u, p[i]), nm(u), u === me.uid]), true) : "", veil: (l, my) => mile?.onStage() ? castBox(l.map(k => k === my ? [mile.stand(me.uid, k), "나", true] : [mile.shade(k), "?"]), !!my) : "", tell: (k, id, j) => push?.tell(k, id, null, j || id), seats: l => push?.seats(l),
     shades: l => mile?.onStage() ? castBox(l.map(k => [mile.shade(k)])) : "",
     met: (u, v) => sjTeams(u).some(t => sjTeams(v).includes(t)) || allSongs.some(s => sjIn(s, u) && sjIn(s, v)), song: id => allSongs.find(s => s.id === id), chat: s => openChat(s), outBox: BY?.outBox,
-    box: $("sj"), adm: { box: $("admSj"), sum: $("sjS"), body: $("sjB") }, changed: () => { clearTimeout(sjT); sjT = setTimeout(() => { if (me) { surprise.draw(month); render(); } }, 30); } });
+    box: $("sj"), low: $("sjLow"), adm: { box: $("admSj"), sum: $("sjS"), body: $("sjB") }, changed: () => { clearTimeout(sjT); sjT = setTimeout(() => { if (me) { surprise.draw(month); render(); } }, 30); } });
   // ===== 오늘의 무대: 전체화면에서 한 팀씩, 진행 대본과 관객 후기 (live.js) =====
   // 후기는 공연 날부터. 공연 중에 휴대폰을 보게 하지 않으려고 그전에는 안 보여요
   var live = LV && LV.createLive({ F, db, root: $("live"), esc, track, nm, mn, needName, rows: liveRows, part: () => part, month: () => month, round: () => rnd(month), held: () => Date.now() + 9 * 36e5 >= openDay(month).getTime(), from: () => openDay(month).getTime() - 9 * 36e5, lounge: () => lounge, draw: () => { renderShow(); drawRvgo(); } });
