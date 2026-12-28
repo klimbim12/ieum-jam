@@ -1019,6 +1019,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <h2 id="noteWT">쪽지 쓰기</h2>
   <select id="noteTo" required aria-label="받는 사람"></select>
   <p id="noteQ" hidden></p>
+  <div class="pick" id="noteP" role="radiogroup" aria-label="함께하고 싶은 파트" hidden></div>
   <textarea id="noteX" maxlength="500" required aria-label="쪽지 내용" placeholder="500자까지 쓸 수 있어요"></textarea>
   <p class="hint" id="noteH" hidden>닉네임이 같은 회원이 또 있어요. 받는 사람이 맞는지 확인해 주세요.</p>
   <div class="row"><button type="button" class="ghost" data-close>취소</button><button class="pri" id="noteSend">보내기</button></div>
@@ -1110,7 +1111,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.293 (2026-12-28)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.294 (2026-12-28)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2667,7 +2668,7 @@ async function start() {
       return !(n.hid || []).includes(u);
     }).sort((a, b) => (b.at?.toMillis?.() ?? Infinity) - (a.at?.toMillis?.() ?? Infinity) || 0);
     unNotes = [
-      onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache) noteOn = true; notesIn = rows(snap); drawNotes(); welcome(); }, off),
+      onSnapshot(query(collection(db, "notes"), where("to", "==", u)), snap => { if (!snap.metadata.fromCache && !noteOn) { noteOn = true; setTimeout(render); } notesIn = rows(snap); drawNotes(); welcome(); }, off),
       onSnapshot(query(collection(db, "notes"), where("from", "==", u)), snap => { notesOut = rows(snap); drawNotes(); }, off),
       onSnapshot(collection(db, "noteBlocks", u, "who"), snap => { const ids = snap.docs.map(d => d.id); blocks = ids.filter(k => !k.startsWith(ABOUT) && !k.startsWith(FAV)); favs = new Set(ids.filter(k => k.startsWith(FAV))); newsGone = new Set(ids.filter(k => k.startsWith(NEWS))); paintFav(); drawNotes(); if (!snap.metadata.fromCache) { newsTidy(snap.docs); push?.blocks(blocks); aboutRead(ids); } }, e => { off(e); aboutRead(null); favs = null; newsGone = new Set(); paintFav(); drawInfo(); }),
       onSnapshot(query(collection(db, "noteReports"), where("by", "==", u)), snap => { myReports = snap.docs.map(d => d.id); drawNotes(); }, off)
@@ -2696,6 +2697,7 @@ async function start() {
       const u = inn ? n.from : n.to, id = esc(n.id), fresh = inn && noteFresh.has(n.id), b = (k, t, c) => `<button type="button" data-nt="${k}" data-id="${id}"${c ? ' style="color:var(--acc)"' : ""}>${t}</button>`;
       return `<article class="nt${fresh ? " new" : ""}"><div class="who"><b>${esc(noteName(u))}</b>${inn ? "" : " 님에게"} · ${hm(n.at) || "방금"}${inn ? (fresh ? ' · <b style="color:var(--acc);font-size:14px">새 쪽지</b>' : "") : n.r ? " · 읽음" : " · 아직 안 읽음"}</div><p>${linked(noteText(n.x))}</p><div class="act">`
         + (notePic(n.x) && album?.ready() ? b("pic", "사진 보기") : "")
+        + (songOf(n.x) ? b("song", "곡 보기", 1) : "")
         + (blocks.includes(u) ? "" : b("re", inn ? "답장" : "또 쓰기"))
         + (inn || n.r ? b("del", arm("del", n.id, "지우기", "정말 지울까요?"), 1) : b("del", arm("del", n.id, "보내기 취소", "상대에게서도 지울까요?"), 1))
         + (inn && !blocks.includes(u) ? b("block", arm("block", n.id, "차단", "이 회원을 차단할까요?")) : "")
@@ -2709,14 +2711,26 @@ async function start() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) drawNotes(); });
   document.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => { noteBox = b.dataset.nb; noteArm = null; drawNotes(); $("noteList").scrollTop = 0; });
   // to: 받는 사람, q: 답장할 때 위에 보여 줄 쪽지
-  function writeNote(to, q) {
-    const list = Object.keys(names).filter(u => u !== me.uid && !blocks.includes(u)).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
-    $("noteTo").innerHTML = `<option value="">받는 사람을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}">${esc(noteName(u))}</option>`).join("");
+  // s: 2부 곡에 함께하자고 권할 때의 그 곡. 이미 그 곡에 있는 분은 빼고, 내가 권했던 분은 다시 고를 수 없어요
+  function writeNote(to, q, s) {
+    const asked = s ? notesOut.filter(n => noteSong(n.x) === s.id).map(n => n.to) : [];
+    const list = Object.keys(names).filter(u => u !== me.uid && !blocks.includes(u) && !(s && inSong(s, u))).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
+    $("noteTo").innerHTML = `<option value="">받는 사람을 골라 주세요</option>` + list.map(u => `<option value="${esc(u)}"${asked.includes(u) ? " disabled" : ""}>${esc(noteName(u))}${asked.includes(u) ? " · 이미 권했어요" : ""}</option>`).join("");
     $("noteTo").value = to || ""; $("noteQ").hidden = !q; $("noteQ").textContent = q || ""; $("noteX").value = ""; $("noteTo").onchange();
+    noteFor = s || null; $("noteWT").textContent = s ? "이 곡 어때?" : "쪽지 쓰기"; $("noteX").maxLength = s ? 470 : 500; $("noteP").hidden = !s;
+    $("noteP").innerHTML = !s ? "" : ["", ...order(s).filter(k => !(s.parts[k] || []).length)].map(k => `<label style="--pc:${k ? pc(k) : "var(--acc)"}"><input type="radio" name="noteP" value="${esc(k)}"${k ? "" : " checked"}>${k ? ic(k) + " " + esc(k) : "아무 파트나"}</label>`).join("");
+    if (s) $("noteX").value = noteAsk = askText(s, "");
     $("noteWr").showModal(); $(to ? "noteX" : "noteTo").focus();
   }
+  // 2부 곡 권하기: 글 끝에 [곡 문서이름] 을 붙여 보내고, 화면에는 그 대신 "곡 보기" 단추가 나와요
+  var noteFor, noteAsk;
+  const askText = (s, k) => `${s.t} - ${s.a}, 이 곡 어때요?\n${k ? eul(k) + " 맡아 함께해 주시면 좋겠어요." : "함께해 주시면 좋겠어요."} 부담 갖지 말고 편하게 생각해 보세요 :)`;
+  const NOTE_SONG = /\n\[곡 ([A-Za-z0-9]{20})\]$/, noteSong = x => x.match(NOTE_SONG)?.[1];
+  const songOf = x => { const id = noteSong(x), s = id && allSongs.find(k => k.id === id); return s && !ended(s.m) ? s : null; }; // 지웠거나 끝난 달의 곡은 단추를 빼요
+  // 파트를 바꾸면 글도 맞춰요. 직접 고친 글은 그대로 둬요
+  $("noteP").addEventListener("change", e => { if (noteFor && $("noteX").value === noteAsk) $("noteX").value = noteAsk = askText(noteFor, e.target.value); });
   // 사진 삭제 요청은 글 끝에 [사진 문서이름] 을 붙여 보내요. 화면에는 그 대신 "사진 보기" 단추가 나와요
-  const NOTE_PIC = /\n\[사진 ([A-Za-z0-9]{20})\]$/, noteText = x => x.replace(NOTE_PIC, ""), notePic = x => x.match(NOTE_PIC)?.[1];
+  const NOTE_PIC = /\n\[사진 ([A-Za-z0-9]{20})\]$/, noteText = x => x.replace(NOTE_PIC, "").replace(NOTE_SONG, ""), notePic = x => x.match(NOTE_PIC)?.[1];
   const picAsked = id => !!notesOut?.some(n => notePic(n.x) === id);
   async function askPic(id, to, when) {
     if (picAsked(id)) return alertBox("이미 지워 달라고 한 사진이에요.");
@@ -2753,7 +2767,7 @@ async function start() {
     e.preventDefault(); const to = $("noteTo").value, x = $("noteX").value.trim(), u = me.uid; if (!to || !x || $("noteSend").disabled) return;
     $("noteSend").disabled = true;
     try {
-      await postNote(to, x);
+      await postNote(to, x + (noteFor ? `\n[곡 ${noteFor.id}]` : ""));
       if (me?.uid !== u) return;
       $("noteWr").close(); alertBox(`✓ ${nm(to)} 님에게 쪽지를 보냈어요`, true);
     } catch (er) { if (me?.uid === u) await noteFail(er);
@@ -2763,6 +2777,7 @@ async function start() {
     const b = e.target.closest("[data-nt]"), n = b && [...notesIn, ...notesOut].find(x => x.id === b.dataset.id); if (!n) return;
     const act = b.dataset.nt, ref = doc(db, "notes", n.id), inn = n.to === me.uid, u = inn ? n.from : n.to;
     if (act === "re") return writeNote(u, inn ? noteText(n.x) : "");
+    if (act === "song") { const s = songOf(n.x); if (!s) return drawNotes(); $("noteDlg").close(); filter = "all"; return goTo({ goP: "2", m: s.m, id: s.id }); }
     if (act === "pic") { $("noteDlg").close(); land("a"); return album.show(notePic(n.x)).catch(e => { console.warn(e); alertBox("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }); }
     if (noteArm !== act + n.id) { noteArm = act + n.id; noteArmAt = Date.now(); return drawNotes(); }
     if (Date.now() - noteArmAt < 500) return;
@@ -2939,6 +2954,7 @@ async function start() {
       <div class="foot">
         <button class="${d ? "chat" : "ghost"}${unread(s.id) ? " unread" : ""}" data-act="chat" data-id="${esc(s.id)}">${d ? "팀 대화방" : "대화방"}${unread(s.id) ? ` · 새 글 ${unread(s.id)}` : ""}</button>
         <button class="ghost" data-act="files" data-id="${esc(s.id)}">악보${(fileList[s.id] || []).length ? ` · ${fileList[s.id].length}` : " 올리기"}</button>
+        ${noteOn && !d && !over && inSong(s, me.uid) ? `<button class="ghost" data-act="ask" data-id="${esc(s.id)}" style="border-color:var(--acc);color:var(--acc);font-weight:700">💌 이 곡 어때? 쪽지</button>` : ""}
         ${/^https:\/\/open\.kakao\.com\//.test(s.link || "") ? `<a class="kakao" href="${esc(s.link)}" target="_blank" rel="noopener">카톡 오픈채팅</a>` : ""}
         ${canDel ? `<button class="ghost" data-act="close" data-id="${esc(s.id)}" style="${s.closed ? "" : "border-color:var(--teal);color:var(--teal);font-weight:700"}">${s.closed ? "모집 다시 열기" : armed === "close:" + s.id ? "모두에게 마감돼요. 한 번 더 눌러요" : "모집 완료"}</button>` : ""}
         ${canDel ? `<span class="fend"><button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button></span>` : ""}
@@ -3002,6 +3018,7 @@ async function start() {
       if (!paid.length) return commit(all(F.writeBatch(db))).then(() => 0);
       return mile.drop("chat", paid[0].id, all, s.id).then(async n => { for (const m of paid.slice(1)) n += await mile.drop("chat", m.id, tx => tx.delete(doc(db, "songs", s.id, "chat", m.id)), s.id); return n; });
     })().then(n => ok(k + "에서 이름을 뺐어요" + (n ? `. 이음마일리지 ${n}도 사라졌어요` : ""))).catch(fail);
+    if (act === "ask") needName(() => writeNote("", "", s));
     if (act === "chat") openChat(s);
     if (act === "files") openFiles(s);
     render();
@@ -3044,9 +3061,10 @@ async function start() {
     const b = e.target.closest("[data-go-p]"); if (!b) return;
     b.closest("dialog")?.close(); goTo(b.dataset);
   }
-  function goTo({ goP, m, id }) {
+  function goTo(to) {
+    const { goP, m, id } = to;
     if (goP === "l") { goPart("l"); return lounge.go(id); }
-    if (goP === "s") { land("s"); return sirak.go(id, "day" in b.dataset); }
+    if (goP === "s") { land("s"); return sirak.go(id, "day" in to); }
     if (goP === "n") return openNb(id);
     if (goP === "2") filter = "all";
     if (m !== month) goMonth(m);
@@ -3185,7 +3203,7 @@ async function start() {
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
     const nx = (x, r) => x.nk ? `<div class="nw">${r}<button type="button" class="nx" data-nx="${esc(x.nk)}" aria-label="이 소식 지우기" title="지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>` : r;
     newsKeys = [...mail, ...gf, ...pn, ...calls].map(x => x.nk).filter(Boolean);
-    const h = sec("mail", "나에게 온 소식", [...(sv ? [row("data-sv", `🍻 ${sv.x} · 답해 주세요`, ago(sv.at)).replace('"ir"', '"ir iw"')] : []), ...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
+    const h = sec("mail", "나에게 온 소식", [...(sv ? [row("data-sv", `🍻 ${sv.x} · 답해 주세요`, ago(sv.at)).replace('"ir"', '"ir iw"')] : []), ...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", songOf(x.x) ? `${nm(x.from)} 님이 ${songOf(x.x).t}, 이 곡 어때? 하고 물었어요` : `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
