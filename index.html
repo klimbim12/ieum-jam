@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=8", bye: "./bye.js?v=20", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=8" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=10", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=8" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -295,6 +295,9 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .ir{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:7px 6px;border-radius:8px;text-align:left;font-size:15px;line-height:1.45;color:var(--ink)}.ir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ir small{flex:none;font-size:13px;color:var(--mute)}.ir.iw span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.ir i{flex:none;font-style:normal;font-size:13px;color:var(--mute);min-width:1em}@media(hover:hover){.ir:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .nw{display:flex;align-items:flex-start}.nw .ir{flex:1;min-width:0}.nw .ir span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.nx{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-3px -8px 0 0;border-radius:8px;color:var(--mute)}.nx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.nxa{margin:4px 6px;font-size:15px}@media(hover:hover){.nx:hover{color:var(--ink);background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
+/* 오른쪽 칸에만 있는 것: 갤러리 새 사진(.ipx), 시 한 편(.ipo) */
+.ipx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 6px 0}.ipx .ir{padding:0;min-height:0;aspect-ratio:1;overflow:hidden}.ipx img{width:100%;height:100%;object-fit:cover;display:block}
+.ipo{display:block;margin-top:4px;padding:12px 14px;border-radius:12px;background:color-mix(in oklab,var(--ink) 5%,transparent);font-family:"Gowun Batang",serif;line-height:1.7}.ipo>*{display:block}.ipo b{margin-bottom:4px;font-size:16px}.ipo small{margin-top:6px}
 /* 공지사항 게시판 */
 #nb{max-width:760px;margin:18px auto 28px}.nbt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.nbt h2{margin:0;font:400 30px/1.2 "Black Han Sans",sans-serif}
 /* 뒤로는 글을 내려 읽어도 맨 위(중요한 공지 아래)에 떠 있어요 */
@@ -1165,7 +1168,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.312 (2026-12-29)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.314 (2026-12-29)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -3315,7 +3318,7 @@ async function start() {
   }, true);
   // ===== 새 소식 (넓은 화면의 오른쪽 칸) =====
   // 이미 읽어 둔 것만 써요. 따로 더 읽지 않아요
-  const INFO = { mail: "M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700", join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
+  const INFO = { mail: "M21 3.500 2.800 10.600 9 13.300 17.300 19.500ZM21 3.500 9 13.300v6.200l3.300-3.700", join: "M9 18V6l11-2v12M9 18a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0ZM20 16a2.750 2.750 0 1 1-5.500 0a2.750 2.750 0 0 1 5.500 0Z", say: "M4 10v4h3l8 4.500v-13L7 10ZM18 9.500a4 4 0 0 1 0 5M8 14.500 9.500 19.500", day: "M4 6h16v14H4ZM4 10.500h16M8.500 3.500v4M15.500 3.500v4", talk: "M4 5h16v11.500h-8.500L7 20.500v-4H4Z", hot: "M3.500 17 9.500 11l4 4 7-7M15.500 8h5v5", pic: "M4 5h16v14H4ZM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9h.010", poem: "M12 6.500C9.500 5 6.500 4.500 3.500 5v13.500c3-.5 6 0 8.500 1.500 2.500-1.500 5.500-2 8.500-1.500V5c-3-.5-6 0-8.500 1.500ZM12 6.500V20", heart: "M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1 4.300 4.300 0 0 1 8.500 1c0 3-1.500 6.500-8.500 11Z" };
   // 종을 마지막으로 열었을 때 본 가장 새 소식의 때. 이 기기에만 적어요
   let bellSeen = 0; try { bellSeen = Number(localStorage.getItem("om-bell")) || 0; } catch (e) {}
   const bellAt = t => { if (t > bellSeen) { bellSeen = t; try { localStorage.setItem("om-bell", t); } catch (e) {} } return bellSeen; };
@@ -3357,6 +3360,12 @@ async function start() {
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     const seek = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.m === defMonth() ? "" : mName(x.m) + " · "}빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small></span></button>`);
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
+    // 컴퓨터 오른쪽 칸에만: 갤러리 새 사진, 시 한 편. 휴대폰 종에는 길어져서 안 넣어요
+    const extra = () => {
+      const pics = album?.ready() ? album.peek() : [], p = sirak?.ready() ? sirak.peek() : null;
+      return sec("pic", esc(mn("a")) + " 새 사진", pics.length ? [`<div class="ipx">${pics.map(x => `<button type="button" class="ir" data-pic="${esc(x.id)}" aria-label="${Number(x.k.slice(0, 4))}년 ${Number(x.k.slice(5, 7))}월 사진 크게 보기"><img src="${x.s}" alt=""></button>`).join("")}</div>`] : [])
+        + sec("poem", esc(mn("s")) + "의 시 한 편", p ? [`<button type="button" class="ir ipo" ${go("s", "", p.id)}${p.day ? " data-day-poem" : ""}><b>${esc(p.t)}</b>${p.x.split("\n").map(one).filter(Boolean).slice(0, 3).map(l => `<span>${esc(l)}</span>`).join("")}<small>${esc(p.by)}${p.day ? " · 오늘의 시" : ""}</small></button>`] : []);
+    };
     const nx = (x, r) => x.nk ? `<div class="nw">${r}<button type="button" class="nx" data-nx="${esc(x.nk)}" aria-label="이 소식 지우기" title="지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>` : r;
     newsKeys = [...mail, ...gf, ...pn, ...cn, ...sj, ...calls].map(x => x.nk).filter(Boolean);
     const h = sec("mail", "나에게 온 소식", [...(sv ? [row("data-sv", `🍻 ${sv.x} · 답해 주세요`, ago(sv.at)).replace('"ir"', '"ir iw"')] : []), ...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", songOf(x.x) ? `${nm(x.from)} 님이 ${songOf(x.x).t}, 이 곡 어때? 하고 물었어요` : `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...cn.slice(0, 6).map(x => nx(x, row(`data-talk="${esc(x.s.id)}"`, `${nm(x.u)} 님이 ${x.s.t}-${x.s.a} 대화방에 글을 썼어요${x.n > 1 ? ` (새 글 ${x.n})` : ""}`, ago(x.at)).replace('"ir"', '"ir iw"'))), ...sj.slice(0, 6).map(x => nx(x, row(`data-sjk="${x.k}" data-id="${esc(x.id)}"`, x.x, ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
@@ -3364,8 +3373,10 @@ async function start() {
       + sec("join", "2부 모집 중인 곡", seek)
       + sec("join", "쉿! 깜짝 합주 모집 중", [...sk.slice(0, 5).map(x => `<button type="button" class="ir ij" data-box="${esc(x.id)}"><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.my ? "나도 함께해요" : `${x.n} 분이 기다려요`} · 빈자리: ${x.gap.map(esc).join(", ")}</small></span></button>`), ...(sk.length > 5 ? [`<button type="button" class="ir" data-box=""><span>모집 중인 깜짝 합주 모두 보기</span><small>${sk.length}곡</small></button>`] : [])])
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
+      + (dock ? extra() : "")
       + sec("talk", esc(mn("l")), posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
-      + sec("hot", "오늘의 인기글", hot.slice(0, 5).map((x, i) => row(go("l", "", x.id), talk(x), `♡ ${x.h.length}`, i + 1)))
+      + (dock ? sec("hot", esc(mn("l")) + " 인기글", (lounge?.ready() ? lounge.top() : []).map((x, i) => row(go("l", "", x.id), talk(x), [x.h?.length && `♡ ${x.h.length}`, x.c && `댓글 ${x.c}`].filter(Boolean).join(" · "), i + 1))) : "")
+      + sec("hot", "오늘의 인기글", dock ? [] : hot.slice(0, 5).map((x, i) => row(go("l", "", x.id), talk(x), `♡ ${x.h.length}`, i + 1)))
       + sec("heart", "최근 후기", rvOpen() ? (revs || []).slice(0, 5).map(x => row(go("r", x.m, x.id), one(x.x), ago(x.at))) : []);
     const to = $(dock ? "info" : "bellL"); if (to._h !== h) setHtml(to, h); if (dock) to.hidden = !h;
   }
@@ -3374,6 +3385,8 @@ async function start() {
     const w = e.target.closest("[data-ntw]"), b = e.target.closest(".ir"); if (!w && !b) return;
     if (b?.dataset.want) return openWant(b.dataset.want); // 종 위에 떠서, 닫으면 다시 종이 보여요
     if ($("bellDlg").open) $("bellDlg").close(); if (w) return writeNt(); if ("mail" in b.dataset) return openNotes(); if ("gift" in b.dataset) return mile.open("earn"); if ("sv" in b.dataset) return openNb(survey.wait()?.id || ""); if ("joins" in b.dataset) return openWait(); if (b.dataset.talk) return goTalk(b.dataset.talk);
+    if (b.dataset.pic) { land("a"); return album.show(b.dataset.pic).catch(e => { console.warn(e); alertBox("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }); }
+    if ("dayPoem" in b.dataset) return goTo({ goP: "s", id: b.dataset.id, day: "" });
     if (b.dataset.sjk) return goJam(b.dataset.sjk, b.dataset.id);
     if ("box" in b.dataset) { if (month !== defMonth()) goMonth(defMonth()); land("2"); return surprise.open(b.dataset.box); }
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
