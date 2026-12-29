@@ -8,16 +8,16 @@
 // 밝혀지는 때는 저장하지 않고 고른 달(m)의 오픈마이크 날로 계산해요. 날짜가 바뀌면 저절로 따라가고, 회원이 앞당길 수 없어요. 규칙에도 같은 계산이 있어요
 
 const KST = 9 * 36e5, DAY = 864e5, FEW = 3, SHOW = 19; // SHOW: 오픈마이크 날 몇 시에 누구인지 밝혀지는지. 바꾸면 보안 규칙의 crewShow 도 함께 바꿔요
-// 상자에 미리 넣어 둔 추천곡 [제목, 가수, 필요한 파트들(셋~다섯)]. 저장소에는 없고, 누가 첫 파트를 채우면 그때 crew 에 생겨요. 곡을 더하려면 한 줄 더 적어요
-const BAND = ["보컬", "기타", "베이스", "드럼"], KEYS = [...BAND, "건반"];
+// 상자에 미리 넣어 둔 추천곡 [제목, 가수]. 자리는 모두 보컬, 기타, 베이스, 건반, 드럼이고 다른 악기는 "악기 더하기"로 들어와요. 저장소에는 없고, 누가 첫 파트를 채우면 그때 crew 에 생겨요. 곡을 더하려면 한 줄 더 적어요
+const BAND = ["보컬", "기타", "베이스", "건반", "드럼"];
 export const SONGS = [
-  ["Drowning", "WOODZ", BAND], ["어쩌다 마주친 그대", "송골매", KEYS], ["예뻤어", "DAY6", KEYS], ["Don't Look Back In Anger", "Oasis", KEYS],
-  ["나는 나비", "YB", BAND], ["Yellow", "Coldplay", BAND],
-  ["고백", "델리스파이스", BAND], ["사랑의 병원으로 놀러 오세요", "자우림", BAND], ["난 유쾌한 당신의 공주를 꿈꾼다", "아일랜드시티", BAND], ["거짓말", "뷰렛", BAND], ["박하사탕", "YB", BAND], ["팬이야", "자우림", BAND], ["나에게로 떠나는 여행", "버즈", BAND], ["시작", "박기영", BAND],
-  ["스물다섯, 스물하나", "자우림", BAND], ["너의 의미", "아이유", ["보컬", "기타", "건반"]]
+  ["Drowning", "WOODZ"], ["어쩌다 마주친 그대", "송골매"], ["예뻤어", "DAY6"], ["Don't Look Back In Anger", "Oasis"],
+  ["나는 나비", "YB"], ["Yellow", "Coldplay"],
+  ["고백", "델리스파이스"], ["사랑의 병원으로 놀러 오세요", "자우림"], ["난 유쾌한 당신의 공주를 꿈꾼다", "아일랜드시티"], ["거짓말", "뷰렛"], ["박하사탕", "YB"], ["팬이야", "자우림"], ["나에게로 떠나는 여행", "버즈"], ["시작", "박기영"],
+  ["스물다섯, 스물하나", "자우림"], ["너의 의미", "아이유"]
 ];
 // 자리마다 대신할 수 있는 악기. 목록에 없는 것은 직접 적어요. 꼭 필요한 자리 말고 악기를 더하면(NEW) 그 분의 자리가 하나 더 생겨요. 대화방이 열린 뒤에도 더할 수 있어요. 자리는 여덟까지예요 (규칙이 한 번에 확인할 수 있는 수)
-const ALT = { 보컬: ["오카리나", "하모니카", "바이올린"], 기타: ["우쿨렐레"], 베이스: ["첼로"], 드럼: ["카혼", "젬베"], 건반: ["멜로디언", "아코디언"] }, NEW = "+ 악기 더하기", MORE1 = ["바이올린", "하모니카", "오카리나", "카혼", "건반", "첼로"], MAX = 8;
+const ALT = { 보컬: ["오카리나", "하모니카", "바이올린", "클라리넷", "플루트"], 기타: ["우쿨렐레"], 베이스: ["첼로"], 드럼: ["카혼", "젬베"], 건반: ["멜로디언", "아코디언"] }, NEW = "+ 악기 더하기", MORE1 = ["바이올린", "하모니카", "오카리나", "클라리넷", "플루트", "카혼", "건반", "첼로"], MAX = 8;
 // 띄어쓰기, 문장 부호, 대소문자, 괄호 안의 글을 뺀 이름. 괄호뿐이면 괄호 안을 써요
 const bare = x => x.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 export const key = x => bare(x.normalize("NFKC").replace(/[([][^)\]]*[)\]]/g, "")) || bare(x);
@@ -71,7 +71,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
   }
   function stop() { un.forEach(f => f()); un = []; for (const k in unSay) { unSay[k](); delete unSay[k]; } if (dlg.open) dlg.close(); if (bigD.open) bigD.close(); says = {}; me = talk = form = who = null; mine = real = songs = undefined; more = opened = hello = false; enter = armed = ""; clearTimeout(showT); [box, low].forEach(b => { b.innerHTML = ""; b._h = null; }); adm.box.hidden = true; adm.body.innerHTML = ""; adm.body._h = null; }
   // 저장된 곡에, 아직 아무도 안 채운 미리 넣어 둔 추천곡을 더해요
-  const fillBox = () => { songs = [...real, ...SONGS.map(([t, a, need]) => ({ id: songId(t, a), t, a, need, f: {}, seed: true, at: { toMillis: () => 0 } })).filter(x => !real.some(s => s.id === x.id))]; };
+  const fillBox = () => { songs = [...real, ...SONGS.map(([t, a]) => ({ id: songId(t, a), t, a, need: BAND, f: {}, seed: true, at: { toMillis: () => 0 } })).filter(x => !real.some(s => s.id === x.id))]; };
   const ready = () => !!mine && !!songs, redo = () => { must = true; changed(); };
   // 내 자리가 있는, 대화방이 열린 곡들. 먼저 할 것부터
   const rooms = () => (real || []).filter(s => s.o && mine[s.id]).sort((a, b) => (a.m || "9") < (b.m || "9") ? -1 : (a.m || "9") > (b.m || "9") ? 1 : ms(a.o) - ms(b.o));
@@ -234,7 +234,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     return `<p><b>${same ? "이미 들어와 있는 곡이에요." : "혹시 이 곡인가요?"}</b> 누르면 그 곡에 내 파트를 넣을 수 있어요.</p>${(same ? [same] : l.slice(0, 3)).map(s => `<button type="button" class="ghost" data-sj="join" data-k="${esc(s.id)}">${esc(s.t)} - ${esc(s.a)}</button>`).join("")}${same ? "" : '<button type="button" class="ghost" data-sj="other">아니요, 다른 곡이에요</button>'}`;
   }
   function boxHtml() {
-    if (form?.put) return `<section class="sj">${head("추천곡 넣기", "내가 연주할 수 있는 곡을 넣어 주세요.")}<label class="fl">곡 제목<input data-sjf="t" maxlength="60" autocomplete="off" value="${esc(form.t)}"></label><label class="fl">가수<input data-sjf="a" maxlength="40" autocomplete="off" value="${esc(form.a)}"></label><div class="sjhit">${hint()}</div><p class="sjq">내가 맡을 파트</p>${pick(parts, form.p, "p", true)}<p class="sjq">이 곡에 필요한 파트 (셋에서 다섯)</p>${pick(parts, form.need, "need")}${err()}<button type="button" class="pri" data-sj="save">곡 넣기</button>${RULE}<button type="button" class="ghost" data-sj="cancel">닫기</button></section>`;
+    if (form?.put) return `<section class="sj">${head("추천곡 넣기", "내가 연주할 수 있는 곡을 넣어 주세요.")}<label class="fl">곡 제목<input data-sjf="t" maxlength="60" autocomplete="off" value="${esc(form.t)}"></label><label class="fl">가수<input data-sjf="a" maxlength="40" autocomplete="off" value="${esc(form.a)}"></label><div class="sjhit">${hint()}</div><p class="sjq">내가 맡을 파트</p>${pick(parts, form.p, "p", true)}<p class="sjq">이 곡에 필요한 파트 (셋 이상)</p>${pick(parts, form.need, "need")}${err()}<button type="button" class="pri" data-sj="save">곡 넣기</button>${RULE}<button type="button" class="ghost" data-sj="cancel">닫기</button></section>`;
     const l = inBox(), fresh = l.filter(s => !s.s && isNew(s)).length;
     if (!opened && !form) return line(`<b>쉿! 깜짝 합주</b> ${fresh ? `새 곡이 ${fresh}곡 들어왔어요` : l.length ? `${l.filter(s => !s.s && gap(s).length).length}곡이 파트를 기다려요` : "새 곡을 넣어 주세요"}`, "bopen");
     const show = more ? l : l.filter((s, i) => i < FEW || s.id === form?.id);
@@ -268,7 +268,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     const same = songs.find(s => s.id === id || swap(t, a, s)); if (same) { join(same.id); if (form) form.msg = "이미 들어와 있는 곡이에요. 여기에 내 파트를 넣어 주세요."; return; }
     if (alike(t, songs, a).length && f.ok !== key(t)) { msg("비슷한 곡이 이미 있어요. 같은 곡인지 골라 주세요."); return scroll(".sjhit"); }
     if (!k) return msg("내가 맡을 파트를 골라 주세요.");
-    if (nd.length < 3 || nd.length > 5) return msg(`필요한 파트는 셋에서 다섯까지 골라 주세요. 지금은 ${nd.length}개예요.`);
+    if (nd.length < 3) return msg(`필요한 파트를 셋 이상 골라 주세요. 지금은 ${nd.length}개예요.`);
     keep(id, k, { t, a, need: nd });
   }
   function keep(id, k, x, v) {
@@ -291,7 +291,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     if (k === "open") { note(FOLD, id); return redo(); }
     if (k === "bopen") { unfold(); return redo(); }
     if (k === "more") { more = true; return redo(); }
-    if (k === "put") return needName(() => { form = { put: true, t: "", a: "", p: [], need: ["보컬", "기타", "베이스", "드럼"].filter(x => parts.includes(x)) }; redo(); scroll('[data-sjf="t"]'); });
+    if (k === "put") return needName(() => { form = { put: true, t: "", a: "", p: [], need: BAND.filter(x => parts.includes(x)) }; redo(); scroll('[data-sjf="t"]'); });
     if (k === "other") { form.ok = key(form.t); form.msg = ""; return redo(); }
     if (k === "join") return needName(() => join(id));
     if (k === "cancel") { form = null; return redo(); }
