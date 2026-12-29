@@ -480,13 +480,15 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
 #splash.out{pointer-events:none}#splash.out::before{opacity:0;transition:opacity .42s ease .18s}
 #splash.out :is(#spA,#spB,#spL){animation:spOff .24s ease-in forwards}#splash.out .spN{animation:spUp .36s ease-in forwards}#splash.out .spN:nth-child(5){animation-delay:.04s}#splash.out .spN:nth-child(6){animation-delay:.08s}
 .ieum.hi{transform-origin:30% 60%;animation:ieHi .55s .3s cubic-bezier(.3,.8,.4,1) both}
+/* 새로고침이나 게임에서 돌아올 때(.calm): 다 그려진 이음이 가만히 기다려요. 음표만 살랑여요. .cover 는 새로고침하기 직전에 보던 화면을 덮는 것 */
+#splash.calm:not(.out) :is(svg,#spS){animation:none}#splash.calm:not(.out) .spN{animation:spSway 1.4s ease-in-out infinite}#splash.cover{animation:spIn .22s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spSway{50%{transform:translateY(-3%) rotate(5deg)}}
 /* 그 달의 첫 화면 그림(theme.js 의 splash) */
 #spS{position:absolute;inset:0;animation:spS .35s ease-out}#splash #spS svg{will-change:auto}@keyframes spS{from{opacity:0}}
 #splash.out #spS{opacity:0;transition:opacity .42s ease .18s}
 @keyframes spA{from{transform:translateX(-12%);opacity:0}}@keyframes spB{from{transform:translateX(12%);opacity:0}}@keyframes spL{0%{transform:scale(0,.1);opacity:0}45%{transform:scale(1.04,.15);opacity:1}75%{transform:scale(.98,1.25)}}
 @keyframes spN{from{transform:translateY(14%) scale(.3);opacity:0}}@keyframes spBob{from{transform:rotate(-5deg)}to{transform:translateY(-2.5%) rotate(5deg)}}@keyframes spOff{to{transform:scale(.94);opacity:0}}@keyframes spUp{40%{opacity:1}to{transform:translateY(-34%) rotate(14deg);opacity:0}}
 @keyframes ieHi{0%{transform:scale(.7);opacity:0}55%{transform:scale(1.06) rotate(-3deg);opacity:1}80%{transform:scale(.97) rotate(1deg)}100%{transform:none;opacity:1}}@keyframes spEnd{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#splash svg,.ieum.hi{animation:none !important}#splash.out #spW{opacity:0;transition:opacity .3s}}
+@media(prefers-reduced-motion:reduce){#splash svg,#splash.calm:not(.out) .spN,.ieum.hi{animation:none !important}#splash.out #spW{opacity:0;transition:opacity .3s}}
 </style>
 <link rel="stylesheet" href="theme.css?v=9">
 </head>
@@ -496,6 +498,8 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   // 첫 화면부터 그 달의 색으로. theme.js 가 앞으로의 색을 날짜별로 적어 둔 것(om-splash)에서 오늘 것을 골라요. 없으면 어두운 바탕에서 시작해 테마가 읽히면 바뀌어요
   try {
     var day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), plan = JSON.parse(localStorage.getItem("om-splash") || "[]").filter(function (x) { return x[0] <= day; }).pop();
+    // 새로고침한 때는 보던 달의 색과 그림(om-cover)으로 이어서 보여 줘요
+    var cover = JSON.parse(sessionStorage.getItem("om-cover") || "null"); sessionStorage.removeItem("om-cover"); if (cover && sessionStorage.getItem("om-pull")) plan = [""].concat(cover);
     window.splashPlan = plan;
     if (plan) for (var k in plan[1]) document.body.style.setProperty("--t-" + k, plan[1][k]);
   } catch (e) {}
@@ -507,7 +511,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
 <script>
 // 첫 화면. 볼 것이 준비되면 splashEnd() 를 불러요. 여러 번 불러도 괜찮아요
 (function () {
-  var sp = document.getElementById("splash"), ending = false, from = performance.now();
+  var sp = document.getElementById("splash"), ending = false, from = performance.now(), html = sp.outerHTML, calm = false;
   window.splashOn = function () { return !!sp; };
   function gone() { if (!sp) return; sp.remove(); sp = null; document.dispatchEvent(new Event("splashend")); }
   // 첫 화면의 색과 그림. 적어 둔 것(om-splash)으로 처음부터 깔고, theme.js 가 읽히면 지금 테마로 한 번 더 맞춰요
@@ -521,8 +525,18 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   };
   var plan = window.splashPlan; if (plan && plan[3]) document.getElementById("iX").innerHTML = plan[3];
   if (plan && plan[2]) window.splashSky(plan[1], function () { return plan[2]; });
-  // 당겨서 새로고침하거나 게임에서 돌아온 때는 이미 쓰고 있던 중이라 보여 주지 않아요
-  try { if (sessionStorage.getItem("om-pull") || sessionStorage.getItem("om-game")) gone(); } catch (e) {}
+  // 당겨서 새로고침하거나 게임에서 돌아온 때는 처음 움직임 없이 가만히 두었다가, 준비되면 바로 걷어요. 덜 그려진 화면이 보이지 않게요
+  try { calm = !!(sessionStorage.getItem("om-pull") || sessionStorage.getItem("om-game")); } catch (e) {}
+  if (calm) sp.classList.add("calm");
+  // 새로고침하기 직전에 보던 화면을 첫 화면으로 덮어요. 새로 열린 쪽도 같은 그림에서 시작해 이어진 것처럼 보여요
+  window.splashCover = function () {
+    if (sp) return Promise.resolve();
+    document.body.insertAdjacentHTML("beforeend", html); sp = document.getElementById("splash"); sp.classList.add("calm", "cover");
+    var n = window.splashNow; ending = false; if (n) window.splashSky(n[0], function () { return n[1]; }); ending = true;
+    try { sessionStorage.setItem("om-cover", JSON.stringify(n || null)); } catch (e) {}
+    setTimeout(gone, 9000); // 새로고침이 안 되면 보던 화면으로
+    return new Promise(function (ok) { setTimeout(ok, 260); });
+  };
   function fly() {
     if (!sp) return;
     sp.classList.add("out");
@@ -535,7 +549,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   window.splashEnd = function () {
     if (!sp || ending) return; ending = true;
     // 글자가 이어지는 모습은 끝까지 보여 주고, 아래 화면이 다 그려진 다음에 넘어가요
-    setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(fly); }); if (document.hidden) gone(); }, Math.max(60, 1200 - (performance.now() - from)));
+    setTimeout(function () { requestAnimationFrame(function () { requestAnimationFrame(fly); }); if (document.hidden) gone(); }, Math.max(60, (calm ? 300 : 1200) - (performance.now() - from)));
   };
   setTimeout(window.splashEnd, 7000); // 인터넷이 느리면 "불러오는 중" 화면이라도 보여 줘요
 })();
@@ -1131,7 +1145,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=11"></script>
+<script src="theme.js?v=12"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -1149,7 +1163,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.310 (2026-12-29)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.311 (2026-12-29)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1252,6 +1266,7 @@ async function start() {
 
   let editId = null, partId = null;
   let me = null, admin = false, names = {}, songs = [], month = defMonth(), filter = "all", armed = null, armedAt = 0, pending = null;
+  try { const m = JSON.parse(sessionStorage.getItem("om-pull") || "null")?.m; if (/^20\d\d-(0[1-9]|1[0-2])$/.test(m) && m >= START) month = m; } catch (e) {} // 당겨서 새로고침했을 때는 보던 달 그대로. 테마를 처음 입히기 전에 정해요
   const paint = () => window.setTheme?.(month, month <= defMonth()); // 월별 테마 (theme.js). 아직 시작 안 한 달은 색만
   paint(); window.planSplash?.(defMonth);
   // 다른 달에 잘못 올리지 않게. 첫 화면이 다음 달로 넘어가면 지난달은 끝난 달이라 보기만 돼요 (후기는 계속 쓸 수 있어요)
@@ -1551,7 +1566,7 @@ async function start() {
   function watchAdmin() {
     if (!me) return;
     const ms = t => t?.toMillis?.() || 0, row = d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, x: v.x || "", s: ms(v.s), e: ms(v.e), at: ms(v.at), top: v.top === true, b: v.b || "", k: v.k || "", h: v.h || "", l: goodUrl(v.l) ? v.l : "", n: v.n || "", c: v.c || "blue", t: v.t || null, off: v.off === true, by: v.by || "", raw: v.at, rx: v.rx || {} }; };
-    unNotice = unNotice || onSnapshot(collection(db, "notices"), s => { notices = s.docs.map(row); drawNotice(); drawAdmin(); }, () => { unNotice = null; notices = null; drawNotice(); drawAdmin(); });
+    unNotice = unNotice || onSnapshot(collection(db, "notices"), s => { notices = s.docs.map(row); drawNotice(); drawAdmin(); seen(); }, () => { unNotice = null; notices = null; drawNotice(); drawAdmin(); });
     // 공지를 하나만 두던 때(v2.138까지)의 자리. 남아 있으면 함께 보여 주고, 고치면 새 자리로 옮겨요
     unOldN = unOldN || onSnapshot(doc(db, "settings", "notice"), d => { oldNotice = d.exists() ? { ...row(d), id: "" } : null; drawNotice(); drawAdmin(); }, () => { unOldN = null; });
     unNCom = unNCom || onSnapshot(query(collection(db, "noticeComments"), orderBy("at")), s => { nComs = s.docs.map(d => ({ id: d.id, ...d.data() })); drawBoard(); }, () => { unNCom = nComs = null; drawBoard(); });
@@ -2208,12 +2223,11 @@ async function start() {
   // ===== 1부: 이음 공간을 함께 쓰는 팀들의 공연 곡 =====
   let part = "1"; // 앱을 열면 무대 뒤 수다부터(lgFirst). 휴대폰에서 게임을 하고 돌아왔을 때만 이음오락실부터
   try { if (sessionStorage.getItem("om-game")) part = "g"; sessionStorage.removeItem("om-game"); } catch (e) {}
-  // 당겨서 새로고침했을 때는 보던 화면(home)과 달로 돌아와요. 그 밖에는 무대 뒤 수다부터
+  // 당겨서 새로고침했을 때는 보던 화면(home)으로 돌아와요 (달은 맨 위 month 에서). 그 밖에는 무대 뒤 수다부터
   let home = "l";
   try {
     const k = JSON.parse(sessionStorage.getItem("om-pull") || "null"); sessionStorage.removeItem("om-pull");
     if (k && ["1", "2", REVIEWS && "r", "g", "s", "n", "a"].includes(k.p)) home = k.p;
-    if (k && /^20\d\d-(0[1-9]|1[0-2])$/.test(k.m) && k.m >= START) month = k.m;
   } catch (e) {}
   const homeOn = () => home === "l" ? lounge?.ready() : home === "s" ? sirak?.ready() : home === "a" ? album?.ready() : home === "r" ? rvOpen() : true;
   if (part !== "g") try { history.scrollRestoration = "manual"; } catch (e) {} // 새로 고쳐도 맨 위부터
@@ -2369,7 +2383,7 @@ async function start() {
       // 새 버전을 먼저 받아 둬요. 인터넷이 안 되면 보던 화면을 그대로 두고요
       const r = await fetch(location.pathname, { cache: "reload", signal: stop.signal }); if (!r.ok) throw r.status; await r.text();
       try { sessionStorage.setItem("om-pull", JSON.stringify({ p: part, m: month })); } catch (e) {}
-      location.reload();
+      await splashCover(); location.reload();
     } catch (e) { pullBusy = false; pullHide(); alertBox("새로고침하지 못했어요. 인터넷 연결을 확인해 주세요."); } finally { clearTimeout(t); }
   }
   document.addEventListener("touchstart", e => {
@@ -3040,6 +3054,8 @@ async function start() {
 
   // 2부에서 지금 고른 탭(전체·모집 중·확정·내 곡)의 곡
   const p2List = () => songs.filter(s => filter === "all" || (filter === "open" && !isDone(s)) || (filter === "done" && isDone(s)) || (filter === "mine" && isMine(s)));
+  // 볼 화면과 내 이름까지 준비되면 첫 화면을 걷어요. 공지 배너가 뒤늦게 끼어들며 화면을 밀지 않게 0.7초까지는 공지도 기다려요
+  let seenT; const seen = () => { if (!splashOn() || !loaded || lgFirst || !(gotNames || myName())) return; if (notices) splashEnd(); else seenT = seenT || setTimeout(splashEnd, 700); };
   function render() {
     paint();
     if (!me) return;
@@ -3056,7 +3072,7 @@ async function start() {
     if (loaded && lgFirst && homeOn()) { nbStep(home); lgFirst = false; part = home; home = "l"; }
     if (loaded && lgFirst && !lgFirstT) lgFirstT = setTimeout(() => { if (lgFirst) { lgFirst = false; render(); } }, 6000);
     if (!loaded || lgFirst) { $("list").innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
-    if (gotNames || myName()) splashEnd(); // 볼 화면과 내 이름까지 준비됐으니 첫 화면을 걷어요
+    seen();
     if ((part === "r" && !rvOpen()) || (part === "l" && !lounge?.ready()) || (part === "s" && !sirak?.ready()) || (part === "a" && !album?.ready())) part = "1";
     const p1 = part === "1", rv = part === "r", lg = part === "l", gm = part === "g", sr = part === "s", al = part === "a", nt = part === "n";
     document.querySelectorAll("#seg [data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === part));
