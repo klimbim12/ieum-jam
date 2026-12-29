@@ -17,7 +17,7 @@ export const SONGS = [
   ["스물다섯, 스물하나", "자우림"], ["너의 의미", "아이유"]
 ];
 // 자리마다 대신할 수 있는 악기. 목록에 없는 것은 직접 적어요. 꼭 필요한 자리 말고 악기를 더하면(NEW) 그 분의 자리가 하나 더 생겨요. 대화방이 열린 뒤에도 더할 수 있어요. 자리는 여덟까지예요 (규칙이 한 번에 확인할 수 있는 수)
-const ALT = { 보컬: ["오카리나", "하모니카", "바이올린", "클라리넷", "플루트"], 기타: ["우쿨렐레"], 베이스: ["첼로"], 드럼: ["카혼", "젬베"], 건반: ["멜로디언", "아코디언"] }, NEW = "+ 악기 더하기", MORE1 = ["바이올린", "하모니카", "오카리나", "클라리넷", "플루트", "카혼", "건반", "첼로"], MAX = 8;
+const ALT = { 보컬: ["오카리나", "하모니카", "바이올린", "클라리넷", "플루트"], 기타: ["통기타", "일렉기타", "우쿨렐레"], 베이스: ["콘트라베이스", "첼로"], 드럼: ["카혼", "젬베", "탬버린", "쉐이커"], 건반: ["멜로디언"] }, NEW = "+ 악기 더하기", MORE1 = ["바이올린", "하모니카", "오카리나", "클라리넷", "플루트", "카혼", "건반", "첼로"], MAX = 8;
 // 띄어쓰기, 문장 부호, 대소문자, 괄호 안의 글을 뺀 이름. 괄호뿐이면 괄호 안을 써요
 const bare = x => x.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 export const key = x => bare(x.normalize("NFKC").replace(/[([][^)\]]*[)\]]/g, "")) || bare(x);
@@ -136,7 +136,7 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
   function watchShow() {
     clearTimeout(showT); if (!me || !ready()) return;
     real.filter(s => due(s) && !showed.has(s.id + s.m)).forEach(s => { showed.add(s.id + s.m); reveal(s); });
-    rooms().filter(s => idle(s) && says[s.id] && quiet(s, says[s.id]) && !showed.has("q" + s.id)).forEach(s => { showed.add("q" + s.id); fade(s).catch(e => console.warn(e)); });
+    rooms().filter(s => idle(s) && says[s.id] && quiet(s, says[s.id]) && !showed.has("q" + s.id)).forEach(s => { showed.add("q" + s.id); fade(s).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => fade(s))).catch(e => console.warn(e)); }); // 두 분이 같은 때에 빠지면 한 분이 거절될 수 있어서 한 번 더 해요
     const next = Math.min(...real.filter(s => s.m && !past(s)).map(s => showAt(s.m) - Date.now())); if (next < DAY) showT = setTimeout(() => changed(), next + 1500); // 이음을 켜 둔 채 그때가 되면
   }
   // 밝혀진 뒤의 회원들 (파트 순서대로). 아직이면 null
