@@ -212,6 +212,7 @@
     const logo = t && look(t); // --t-l… 로 넣어요. 휴대폰 맨 윗줄은 이 바탕이라 상태 줄 색도 맞춰요
     bar.content = t ? (innerWidth < 720 || window.PAD ? logo : t.color).stage : barColor;
     document.getElementById("iX").innerHTML = charm(t);
+    window.splashNow = t ? [logo, open && t.splash?.art ? t.splash.art() : "", charm(t)] : null; // 새로고침할 때 덮는 그림
     if (!t) return;
     window.splashSky?.(logo, open && t.splash?.art); // 첫 화면이 아직 떠 있으면, 적어 둔 것이 옛것이어도 지금 테마로
     for (const k in t.color) b.style.setProperty("--t-" + k, t.color[k]);
