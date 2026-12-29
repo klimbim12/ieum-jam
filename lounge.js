@@ -451,6 +451,8 @@ export function createLounge({ mn, F, db, swipe, root, bar, esc, track, say, nm,
     // 나를 부른 글과 댓글, 새것부터 (종과 새 소식에서 써요). id 는 그 글이나 댓글이 달린 글
     alerts: () => posts ? [...posts.filter(p => Date.now() - ms(p.at) < CALL), ...newComs.map(c => ({ ...c, id: c.r }))].filter(calls).map(({ id, u, x, at }) => ({ id, u, x, at })).sort((a, b) => ms(b.at) - ms(a.at)) : [],
     hot: () => posts.filter(p => today(p) && p.h?.length).sort((a, b) => b.h.length - a.h.length || ms(b.at) - ms(a.at)),
+    // 최근 30일 글 가운데 공감과 다른 분의 댓글이 많은 글 (컴퓨터 오른쪽 새 소식)
+    top: () => (posts || []).filter(p => Date.now() - ms(p.at) < CALL).map(p => ({ ...p, c: newComs.filter(c => c.r === p.id && c.u !== p.u).length })).filter(p => p.c + (p.h?.length || 0)).sort((a, b) => b.c + (b.h?.length || 0) - a.c - (a.h?.length || 0) || ms(b.at) - ms(a.at)).slice(0, 3),
     deep() { if (posts && full && lim < 300) grow(300); }, // 맨 위 돋보기로 찾을 때는 옛 글까지 읽어 둬요
     start(u) { me = u; seen = 0; try { seen = Number(localStorage.getItem(seenKey())) || 0; } catch (e) {} watch(); watchCalls(); },
     stop() {
