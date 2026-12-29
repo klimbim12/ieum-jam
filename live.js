@@ -15,10 +15,10 @@ export function merge(b, l, r) {
   return A[1] <= B[0] ? b.slice(0, A[0]) + A[2] + b.slice(A[1], B[0]) + B[2] + b.slice(B[1]) : l + (R[2].trim() ? "\n" + R[2] : "");
 }
 
-// 한 팀이 크게 선 무대. 1부 팀 카드의 그림을 누르면 나오는 창(index.html #teamBig)도 이것을 써요
+// 한 팀이 크게 선 무대. pics 의 넷째 값은 아직 빈 파트라는 표시예요. 1부 팀 카드와 2부 곡 카드의 그림을 누르면 나오는 창(index.html #teamBig)도 이것을 써요
 export function stageOf(r, esc) {
-  const n = r.pics.length, wide = innerWidth > innerHeight * 1.1, k = Math.min(n, wide ? 10 : 5) || 1;
-  return `<div class="lvt"><h2 class="${[...r.name].length > 6 ? "lg" : ""}${[...r.name].length > 14 ? " xl" : ""}" tabindex="-1">${esc(r.name)}</h2>${r.lines.map(l => `<p>${l}</p>`).join("")}</div><div class="lvm"></div>${n ? `<div class="lvp" style="--k:${k};--r:${Math.ceil(n / k)}">${r.pics.map(([p, m, my]) => `<i>${m ? `<b${my ? ' class="me"' : ""}>${esc(m)}</b>` : ""}${p}</i>`).join("")}</div>` : ""}`;
+  const n = r.pics.length, wide = innerWidth > innerHeight * 1.1, m = wide ? 10 : 5, k = Math.ceil(n / Math.ceil(n / m)) || 1; // 한 줄에 다 못 서면 줄마다 고르게
+  return `<div class="lvt"><h2 class="${[...r.name].length > 6 ? "lg" : ""}${[...r.name].length > 14 ? " xl" : ""}" tabindex="-1">${esc(r.name)}</h2>${r.lines.map(l => `<p>${l}</p>`).join("")}</div><div class="lvm"></div>${n ? `<div class="lvp" style="--k:${k};--r:${Math.ceil(n / k)}">${r.pics.map(([p, m, my, open]) => `<i>${m ? `<b${my ? ' class="me"' : open ? ' class="op"' : ""}>${esc(m)}</b>` : ""}${p}</i>`).join("")}</div>` : ""}`;
 }
 export const stageBg = (r, esc) => r.bg ? ` style="--bg2:${esc(r.bg.replace(/"/g, "'"))}"` : "";
 
