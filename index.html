@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=8", bye: "./bye.js?v=20", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=3", surprise: "./surprise.js?v=6" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=22", sirak: "./sirak.js?v=8", bye: "./bye.js?v=20", album: "./album.js?v=9", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=6" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -339,7 +339,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .lvst::before{content:"";position:absolute;inset:0;background-image:var(--bg2,none);background-size:0 0,cover;background-position:center bottom;background-repeat:no-repeat}
 .lvst>*{position:relative}.lvt{padding:6px 20px 0;text-align:center;pointer-events:none;z-index:1}:is(#live,#teamBig) .lvt h2{font-size:clamp(44px,min(15vw,13vh),120px);text-wrap:balance}:is(#live,#teamBig) .lvt h2.lg{font-size:clamp(34px,min(10vw,11vh),96px)}:is(#live,#teamBig) .lvt h2.xl{font-size:clamp(26px,min(7vw,8vh),64px)}.lvt p{font-size:clamp(20px,min(6vw,5vh),42px);font-weight:500;line-height:1.35;margin:8px 0 0}.lvt p+p{margin-top:0}
 .lvm{flex:1;min-height:0;max-height:240px;margin:8px 0;background-image:var(--bg2,none);background-size:contain,0 0;background-position:center;background-repeat:no-repeat}
-.lvp{--p:min(31vh/var(--r),96vw/var(--k)/.74,300px);display:flex;flex-wrap:wrap;justify-content:center;margin-top:auto;padding:0 6px 6px}.lvp i{font-style:normal;width:calc(var(--p)*.72);display:flex;flex-direction:column;align-items:center}.lvp b{font-size:clamp(12px,calc(var(--p)*.16),24px);line-height:1.5;background:#000c;color:#fff;border-radius:99px;padding:0 .5em;font-weight:500;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative;z-index:1}.lvp b.me{background:#ffd24d;color:#16171c;font-weight:700}.lvp img{height:var(--p);width:var(--p);max-width:none;margin-top:-4px;display:block}
+.lvp{--p:min(31vh/var(--r),96vw/var(--k)/.74,300px);display:flex;flex-wrap:wrap;justify-content:center;box-sizing:border-box;width:100%;max-width:calc(var(--k)*var(--p)*.72 + 14px);margin:auto auto 0;padding:0 6px 6px}.lvp i{font-style:normal;width:calc(var(--p)*.72);display:flex;flex-direction:column;align-items:center}.lvp b{font-size:clamp(12px,calc(var(--p)*.16),24px);line-height:1.5;background:#000c;color:#fff;border-radius:99px;padding:0 .5em;font-weight:500;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative;z-index:1}.lvp b.me{background:#ffd24d;color:#16171c;font-weight:700}.lvp img{height:var(--p);width:var(--p);max-width:none;margin-top:-4px;display:block}
 .lvf{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 16px 14px;width:100%;max-width:900px;margin:0 auto}.lvf button{min-height:72px;border-radius:18px;padding:6px 16px}.lvq{background:#2a3157;font-weight:500}.lvq:disabled{opacity:.4;cursor:default}
 .lvn{background:#fff;color:#1b2550;font-weight:700;font-size:21px;line-height:1.25;overflow-wrap:anywhere}.lvn small{display:block;font-size:15px;font-weight:500;color:#4c557c}
 .lvst>.lvd{position:absolute;top:0;bottom:0;right:0;width:min(380px,84vw);z-index:5;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}.lvst>.lvd.us{right:auto;left:0;transform:translateX(-100%)}.lvst>.lvd.on{transform:none}.lvst>.lvd.drag{transition:none}
@@ -350,9 +350,9 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 @media(min-aspect-ratio:11/10){:is(#live,#teamBig)>.lvst>.lvt{padding-top:0}:is(#live,#teamBig)>.lvst>.lvm{position:absolute;right:4%;top:68px;width:24%;height:30%;margin:0}}
 @media(max-height:620px){.lvf{padding:8px 16px}.lvf button{min-height:54px}.lvn small{display:inline;margin-left:8px}.lvp{--p:min(27vh/var(--r),96vw/var(--k)/.74,150px)}}@media(max-height:460px){:is(#live,#teamBig)>.lvst>.lvm{display:none}:is(#live,#teamBig)>.lvst>.lvb{margin-bottom:-46px}.lvo textarea{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.lvst>.lvd{transition:none}}
-/* 1부 팀 카드의 그림을 누르면 그 팀만 크게 (openBig) */
+/* 1부 팀 카드의 그림을 누르면 그 팀만, 2부 곡 카드의 그림을 누르면 그 곡만 크게 (openBig) */
 #teamBig{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#11162e;color:#fff;word-break:keep-all;overflow-wrap:break-word;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#teamBig[open]{display:flex;flex-direction:column}#teamBig .lvt p{text-wrap:balance}#teamBig .lvf{grid-template-columns:1fr 1fr}#teamBig .lvf button{min-height:56px;font-size:18px}
-.cast.tb{cursor:pointer}.tbig{min-height:0;padding:0;border-radius:6px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:inherit;text-align:left}.tbig:focus-visible{outline-color:#ffd24d}
+.cast.tb,.song .cast{cursor:pointer}.song .castp:focus-visible{outline:3px solid #ffd24d;outline-offset:-4px}.lvp .dim{filter:brightness(0) invert(1);opacity:.24}.lvp b.op{background:#0006;color:#e6e9f7}.tbig{min-height:0;padding:0;border-radius:6px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:inherit;text-align:left}.tbig:focus-visible{outline-color:#ffd24d}
 /* 운영자가 띄운 한 줄 공지 (맨 위) 와 관리자 화면 */
 .notice{margin:0;padding:0;list-style:none;background:#ffe3d9;color:#16171c;text-align:center;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.notice li{padding:8px 16px;text-wrap:balance}
 /* 공지 배너. 여러 개면 한 자리에 겹쳐 두고 5초마다 오른쪽으로 넘겨요. 높이는 가장 긴 것에 맞춰서 화면이 들썩이지 않아요 */
@@ -619,7 +619,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
     <button class="tab" data-f="mine" aria-pressed="false">내 곡</button>
     <button class="add" id="addBtn">+ 곡 올리기</button>
   </div>
-  <div class="p1top" id="p2top" hidden><p class="p1tip"><b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="2" hidden>💬 후기 쓰기</button><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
+  <div class="p1top" id="p2top" hidden><p class="p1tip">캐릭터를 누르면 크게 보여요. <b>≡</b>를 꾹 눌러 옮기면 공연 순서가 바뀌어요.</p><button type="button" class="showgo rvgo" data-part="2" hidden>💬 후기 쓰기</button><button type="button" id="showBtn2" class="showgo">⛶ 2부 공연순서 전체화면</button></div>
   <div id="sj"></div>
   <div id="list"></div>
   <div id="sjLow"></div>
@@ -673,7 +673,7 @@ h1 .ieum{display:block;height:112px;margin:-10px 0 -6px -8px}.logo .ieum{display
   <div id="live" hidden></div>
 </section>
 
-<dialog id="teamBig" aria-label="팀 크게 보기"></dialog>
+<dialog id="teamBig" aria-label="무대 크게 보기"></dialog>
 
 <!-- 이용 안내: 로그인한 뒤 처음 한 번 보여요. 맨 아래 "이용 안내"로 다시 볼 수 있어요.
      아직 안 열린 기능의 칸은 hidden 으로 두고, 그 기능이 열릴 때 보이게 해요 (aboutNew 참고) -->
@@ -2248,16 +2248,18 @@ async function start() {
   // 무대 한 줄. 화면이 길어지지 않게 낮게 두고, 일곱 명부터는 별명이 보이게 두 줄로 서요. 내가 섰는데 아직 안 꾸몄으면 꾸미기로 가는 단추를 보여 줘요
   // head 는 팀 카드의 팀명 줄, bg 는 팀 배경. 이것이 있으면 설 사람이 없어도 나와요
   const castBox = (pics, mine, head = "", bg = "") => { const n = pics.length; return !n && !head ? "" : `<div class="cast${head ? " tb" : ""}"${bg ? ` style="background-image:${bg}"` : ""}>${head}${!n ? "" : `<div class="castp${n > 6 ? " many" : ""}" style="--h:${(n < 7 ? 72 : 62) - (head ? 6 : 0)}px">${pics.map(([p, n, my]) => `<i>${n ? `<b${my ? ' class="me"' : ""}>${esc(n)}</b>` : ""}${p}</i>`).join("")}</div>`}${mine && mile.ready() && !mile.dressed(me.uid) ? `<button type="button" class="castb" data-dress>내 캐릭터를 꾸미고 무대에 서 보세요 ›</button>` : ""}</div>`; };
+  // 카드에서는 캐릭터를 눌러도 무대가 크게 나오게, 한 분씩 보는 표시(data-who)를 떼요. 크게 본 화면에서는 캐릭터를 누르면 한 분씩 볼 수 있어요
+  const noWho = l => l.map(([p, ...x]) => [p.replace(/ data-who="[^"]*"/, ""), ...x]);
   // 2부: 신청한 회원이 맡은 악기를 들고 서요. 두 파트를 맡으면 한 번만 서고, 보컬과 악기를 함께 맡으면 악기를 들어요. 빈 파트는 그림자로 서요
   function songPics(s, open) {
     if (!mile?.onStage()) return [[], false];
     const by = new Map(), ks = order(s); ks.forEach(k => (s.parts[k] || []).forEach(u => { if (!by.has(u) || /보컬|코러스/.test(by.get(u))) by.set(u, k); }));
     if (!by.size) return [[], false];
     const pics = [], done = new Set();
-    ks.forEach(k => { const v = s.parts[k] || []; if (!v.length && open) pics.push([mile.shade(k)]); v.forEach(u => { if (by.get(u) === k && !done.has(u)) { done.add(u); pics.push([mile.stand(u, k), nm(u), u === me.uid]); } }); });
+    ks.forEach(k => { const v = s.parts[k] || []; if (!v.length && open) pics.push([mile.shade(k), "", false, k]); v.forEach(u => { if (by.get(u) === k && !done.has(u)) { done.add(u); pics.push([mile.stand(u, k), nm(u), u === me.uid]); } }); });
     return [pics, by.has(me.uid)];
   }
-  const castSong = (s, open) => { const [p, my] = songPics(s, open); return p.length ? castBox(p, my) : ""; };
+  const castSong = (s, open) => { const [p, my] = songPics(s, open); return p.length ? castBox(noWho(p), my).replace('<div class="castp', `<div role="button" tabindex="0" aria-label="${esc(s.t)} 크게 보기" class="castp`) : ""; };
   // 1부: 팀원이 꾸민 모습 그대로 서요. 시락에는 낭송을 신청한 분이 마이크를 들고 서요 (다른 분 이름으로 신청했으면 처음 모습으로)
   // 돌려주는 것은 [[그림, 별명, 나인지]들, 내가 섰는지]
   function castTeam(k, rs) {
@@ -2266,8 +2268,7 @@ async function start() {
     const l = Object.keys(teamOf || {}).filter(u => names[u] && inTeam(u, k) && !rests(u, k)).sort((a, b) => nm(a).localeCompare(nm(b), "ko"));
     return [l.map(u => [mile.stand(u), nm(u), u === me.uid]), l.includes(me.uid)];
   }
-  // 팀 카드에서는 캐릭터를 눌러도 팀이 크게 나오게, 한 분씩 보는 표시(data-who)를 떼요. 크게 본 화면에서는 캐릭터를 누르면 한 분씩 볼 수 있어요
-  const cardTeam = (k, rs) => { const [l, my] = castTeam(k, rs); return [l.map(([p, ...x]) => [p.replace(/ data-who="[^"]*"/, ""), ...x]), my]; };
+  const cardTeam = (k, rs) => { const [l, my] = castTeam(k, rs); return [noWho(l), my]; };
   document.addEventListener("click", e => { if (e.target.closest?.("[data-dress]")) mile.open("dress"); });
 
   // 로그인하면 무대 뒤 수다가 읽힐 때까지 잠깐 기다렸다가 펼쳐요. 못 읽거나, 곡이 다 읽히고도 6초가 넘거나, 다른 화면을 누르면 기다리지 않고 1부나 누른 화면을 보여요
@@ -2435,17 +2436,24 @@ async function start() {
       + (over ? "" : `<div class="bar p1end"><button class="join" data-p1="addteam" style="--pc:var(--mute);min-height:44px;padding:0 18px">+ 이번 달 팀 추가</button><button type="button" class="add" id="p1Add" data-p1="add">+ 공연 곡 올리기</button></div>`);
     fitP1(); paintBig();
   }
-  // 팀 그림을 누르면 그 팀의 캐릭터와 이름, 곡과 아티스트가 화면 가득 나와요
-  let bigK = null;
+  // 1부 팀이나 2부 곡의 그림을 누르면 캐릭터와 이름, 곡과 아티스트가 화면 가득 나와요
+  // rows(): 넘겨 볼 순서 [{ key, name, lines, pics, bg }], back(key): 닫은 뒤 초점을 돌려줄 곳
+  let big = null;
   function paintBig() {
     const d = $("teamBig"); if (!d.open) return;
-    const l = teamRows(), i = l.findIndex(r => r.key === bigK), r = l[i]; if (!r) return d.close();
-    const p = l[i - 1], n = l[i + 1], go = (x, t, c) => `<button type="button" class="${c}" ${x ? `data-to="${esc(x.key)}"` : "disabled"}>${x ? `${t}: ${esc(x.name)}` : t}</button>`;
-    setHtml(d, `<div class="lvst"${LV.stageBg(r, esc)}><div class="lvb"><span>${i + 1} / ${l.length}</span><button type="button" data-x>닫기</button></div>${LV.stageOf({ ...r, lines: r.lines.length ? r.lines : [poemOn() && r.key === SIRAK ? "아직 낭송 신청이 없어요" : "아직 올린 곡이 없어요"] }, esc)}</div><div class="lvf">${go(p, "이전", "lvq")}${go(n, "다음", "lvq")}</div>`);
+    const l = big.rows(), i = l.findIndex(r => r.key === big.k), r = l[i]; if (!r) return d.close();
+    const p = l[i - 1], n = l[i + 1], go = (x, t) => `<button type="button" class="lvq" ${x ? `data-to="${esc(x.key)}"` : "disabled"}>${x ? `${t}: ${esc(x.name)}` : t}</button>`;
+    setHtml(d, `<div class="lvst"${LV.stageBg(r, esc)}><div class="lvb"><span>${i + 1} / ${l.length}</span><button type="button" data-x>닫기</button></div>${LV.stageOf(r, esc)}</div><div class="lvf">${go(p, "이전")}${go(n, "다음")}</div>`);
   }
-  function openBig(k) { if (!LV) return; bigK = k; $("teamBig").showModal(); paintBig(); $("teamBig").querySelector("h2")?.focus(); }
-  $("teamBig").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if ("x" in b.dataset) return $("teamBig").close(); bigK = b.dataset.to; paintBig(); $("teamBig").querySelector("h2")?.focus(); });
-  $("teamBig").addEventListener("close", () => $("p1List").querySelector(`[data-team="${CSS.escape(bigK)}"] .tbig`)?.focus({ preventScroll: true }));
+  function openBig(rows, k, back) { if (!LV) return; big = { rows, k, back }; $("teamBig").showModal(); paintBig(); $("teamBig").querySelector("h2")?.focus(); }
+  const bigTeams = () => teamRows().map(r => r.lines.length ? r : { ...r, lines: [poemOn() && r.key === SIRAK ? "아직 낭송 신청이 없어요" : "아직 올린 곡이 없어요"] });
+  // 2부는 모집 중인 빈 파트도 그림자와 파트 이름으로 보여 줘요
+  const bigSongs = () => p2List().map(s => { const pics = songPics(s, !isDone(s) && !ended(month))[0];
+    return { key: s.id, name: s.t, lines: [esc(s.a), ...(pics.length ? [] : ["아직 신청한 분이 없어요"])], pics: pics.map(([p, n, my, k]) => [p, n || k, my, !!k]), bg: mile?.scene(s.t) || "" }; });
+  const openTeam = k => openBig(bigTeams, k, k => $("p1List").querySelector(`[data-team="${CSS.escape(k)}"] .tbig`));
+  const openSong = id => openBig(bigSongs, id, id => $("list").querySelector(`[data-sid="${CSS.escape(id)}"] .castp`));
+  $("teamBig").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if ("x" in b.dataset) return $("teamBig").close(); big.k = b.dataset.to; paintBig(); $("teamBig").querySelector("h2")?.focus(); });
+  $("teamBig").addEventListener("close", () => big.back(big.k)?.focus({ preventScroll: true }));
   addEventListener("resize", paintBig);
   // 1부 곡 글씨를 카드 폭에 맞춰요. 한 팀의 곡은 같은 크기로, 가장 긴 곡이 들어갈 때까지 줄여요
   function fitP1() {
@@ -2599,7 +2607,7 @@ async function start() {
     $("p1Dlg").showModal(); (r || team ? $("p1T") : $("p1Team")).focus();
   }
   $("p1List").addEventListener("click", e => {
-    const c = e.target.closest(".cast.tb"); if (c && !e.target.closest(".grip,[data-dress]")) return openBig(c.closest(".team").dataset.team);
+    const c = e.target.closest(".cast.tb"); if (c && !e.target.closest(".grip,[data-dress]")) return openTeam(c.closest(".team").dataset.team);
     const b = e.target.closest("[data-p1]"); if (!b) return;
     if (ended(month)) return render(); // 화면을 켜 둔 채 달이 끝났을 때
     if (b.dataset.p1 === "add") return needName(() => songMonth(() => openP1(null, b.dataset.team)));
@@ -3091,6 +3099,7 @@ async function start() {
         ${canDel ? `<span class="fend"><button class="ghost" data-act="edit" data-id="${esc(s.id)}" aria-label="곡 정보 수정">✎ 곡수정</button><button class="ghost" data-act="del" data-id="${esc(s.id)}" style="color:var(--acc)">${armed === "del:" + s.id ? "정말 지울까요? 한 번 더 눌러요" : "곡 삭제"}</button></span>` : ""}
       </div></article>`;
     }).join("") : `<p class="empty">${filter === "mine" ? "이 달에 참여한 곡이 아직 없어요." : songs.length ? "해당하는 곡이 없어요." : over ? `${mm}월에 올라온 곡이 없어요.` : `${mm}월에 올라온 곡이 아직 없어요. + 곡 올리기로 첫 곡을 올려 보세요!`}</p>`);
+    paintBig();
   }
 
   const fail = e => { console.error(e); alertBox("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); };
@@ -3098,7 +3107,9 @@ async function start() {
   const ok = t => alertBox("✓ " + t + " · 모두에게 바로 보여요", true);
   function alertBox(t, good) { const p = document.createElement("p"); p.className = good ? "toast" : "warn"; p.style.cssText = "position:fixed;inset:auto 12px 12px;width:auto;border:0;border-radius:12px;margin:0;z-index:9"; p.textContent = t; p.popover = "manual"; if ($("undo")) p.style.bottom = $("undo").offsetHeight + 20 + "px"; /* 되돌리기 단추를 가리지 않게 */ document.body.append(p); try { p.showPopover(); } catch (e) {} /* 열린 창보다 위에 */ setTimeout(() => p.remove(), 3500); }
 
+  $("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".castp")) { e.preventDefault(); openSong(e.target.closest(".song").dataset.sid); } });
   $("list").addEventListener("click", e => {
+    const c = e.target.closest(".cast"); if (c && !e.target.closest("[data-dress]")) return openSong(c.closest(".song").dataset.sid);
     const b = e.target.closest("[data-act]"); if (!b) return;
     const s = songs.find(x => x.id === b.dataset.id); if (!s) return;
     const act = b.dataset.act, k = order(s)[b.dataset.i];
