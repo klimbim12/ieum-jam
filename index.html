@@ -527,6 +527,8 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   if (plan && plan[2]) window.splashSky(plan[1], function () { return plan[2]; });
   // 당겨서 새로고침하거나 게임에서 돌아온 때는 처음 움직임 없이 가만히 두었다가, 준비되면 바로 걷어요. 덜 그려진 화면이 보이지 않게요
   try { calm = !!(sessionStorage.getItem("om-pull") || sessionStorage.getItem("om-game")); } catch (e) {}
+  // 컴퓨터에서 새로고침(F5)한 때도요. 아이폰 앱은 새로 열 때도 새로고침으로 셀 수 있어서 빼요
+  try { calm = calm || !navigator.standalone && performance.getEntriesByType("navigation")[0].type === "reload"; } catch (e) {}
   if (calm) sp.classList.add("calm");
   // 새로고침하기 직전에 보던 화면을 첫 화면으로 덮어요. 새로 열린 쪽도 같은 그림에서 시작해 이어진 것처럼 보여요
   window.splashCover = function () {
