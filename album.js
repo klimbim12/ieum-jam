@@ -278,7 +278,20 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (k === "shut") zoom.close();
   });
 
+  // 컴퓨터 오른쪽 새 소식에 보여 줄, 가장 나중에 올라온 사진 네 장. 처음 부를 때부터 들어서, 올리거나 지우면 저절로 바뀌어요
+  let news = null, unNews = null;
+  function peek() {
+    if (!ready) return []; const u = me;
+    if (!unNews) unNews = F.onSnapshot(query(PHOTOS, orderBy("at", "desc"), limit(4)), s => {
+      if (me !== u) return; const old = new Map((news || []).map(p => [p.id, p]));
+      news = s.docs.map(d => { const p = old.get(d.id); old.delete(d.id); return p || { id: d.id, k: d.data().k, s: url(d.data().t) }; });
+      old.forEach(p => URL.revokeObjectURL(p.s)); changed();
+    }, e => console.warn(e)); // 못 읽으면 그 칸만 안 보여요
+    return news || [];
+  }
+
   return {
+    peek,
     // 내 메뉴의 "즐겨찾는 사진". 갤러리 화면을 열기 전에 불러요
     openFavs() { told = ""; if (on) go("fav"); else want = "fav"; },
     paintFavs() { if (!favs() && month === "fav" && on) go(""); draw(); if (zoom.open) heart(); }, // 담은 사진이 바뀌었을 때
@@ -297,7 +310,7 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
       me = u;
       F.getDocs(query(PHOTOS, orderBy("k", "desc"), limit(1))).then(s => { if (me !== u) return; ready = true; month = ""; openY = 0; year = Number((s.empty ? thisMonth() : s.docs[0].data().k).slice(0, 4)); changed(); }, e => console.warn(e));
     },
-    stop() { this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = want = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
+    stop() { unNews?.(); news?.forEach(p => URL.revokeObjectURL(p.s)); unNews = news = null; this.foot(""); turn++; if (sure.open) sure.close(); eye?.disconnect(); drop(); big.forEach(p => p.then(URL.revokeObjectURL, () => {})); big.clear(); counts.clear(); if (zoom.open) zoom.close(); me = null; ready = on = false; busy = told = want = ""; picks = null; set($(".lgg"), ""); root.hidden = true; },
     open(v) { const fresh = v && !on; on = v; root.hidden = !v; if (!v) told = ""; if (!v) eye?.disconnect(); if (fresh) { go(want); want = ""; countYear(); } else draw(); },
     // 저장 공간(바이트). 작은 사진은 한 장에 20KB 로 어림해요
     bytes: async () => { if (!ready) return 0; const s = (await F.getAggregateFromServer(PHOTOS, { b: F.sum("b"), n: F.count() })).data(); return s.b + s.n * 20000; }

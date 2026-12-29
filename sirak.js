@@ -383,6 +383,7 @@ export function createSirak({ room, mile, mn, F, db, root, esc, track, say, nm, 
     });
   });
 
+  function book() { if (font) return; font = true; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"; document.head.append(l); }
   const api = {
     ready: () => !!(poems && reads), all: () => poems || [], reads: readsOf, line, can, openRead, dropRead, byId: id => (reads || []).find(r => r.id === id),
     deep() { if (poems && full && lim < 300) grow(300); }, // 맨 위 돋보기로 찾을 때는 옛 시까지 읽어 둬요
@@ -401,7 +402,7 @@ export function createSirak({ room, mile, mn, F, db, root, esc, track, say, nm, 
     },
     // 시락실을 열고 닫을 때 (바깥 render 가 불러요). 시에 쓰는 글씨체는 처음 열 때 받아요
     open(v) {
-      if (v && !font) { font = true; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"; document.head.append(l); }
+      if (v) book();
       if (v && !daily) loadDaily().then(draw, e => console.warn(e));
       if (on && !v) { armed = null; past = null; } // 다시 들어오면 오늘의 시부터
       if (!v && day) { day.un(); day = null; }
@@ -409,6 +410,13 @@ export function createSirak({ room, mile, mn, F, db, root, esc, track, say, nm, 
     },
     // 마일리지에 알려 줄 내 자작시. 서버에 저장된 것만
     earns: () => ({ poemOn: !!poems, poems: (poems || []).filter(p => p.u === me && !p.a && !p.wait).map(p => ({ id: p.id, at: ms(p.at), x: p.x })) }),
+    // 컴퓨터 오른쪽 새 소식에 보여 줄 시 한 편. 회원의 자작시를 날마다 돌아가며, 아직 없으면 오늘의 시 (day)
+    peek() {
+      if (!poems) return null; const own = poems.filter(p => !p.a && p.x); book();
+      if (own.length) { const p = own[today() % own.length]; return { id: p.id, t: p.t, by: nm(p.u), x: p.x }; }
+      if (!daily) { if (!loading) loadDaily().then(changed, e => console.warn(e)); return null; }
+      const p = poemOf(today()); return { id: dayKey(p), day: true, t: p.t, by: p.a, x: p.x };
+    },
     openMarks, // 내 메뉴의 시 책갈피
     go(id, isDay) { // isDay: id 는 오늘의 시 이름. 그 시가 나온 날로 가요
       if (isDay) { wantDay = id; loadDaily().then(() => { draw(); $(".srday").scrollIntoView({ block: "start" }); }, e => console.warn(e)); return; }
