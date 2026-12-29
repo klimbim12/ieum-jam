@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=10", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=7" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=10", menu: "./menu.js?v=2", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=8" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1168,7 +1168,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.313 (2026-12-29)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.314 (2026-12-29)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -3342,7 +3342,7 @@ async function start() {
     const row = (at, text, side, lead) => `<button type="button" class="ir" ${at}>${lead ? `<i>${lead}</i>` : ""}<span>${esc(text)}</span>${side ? `<small>${side}</small>` : ""}</button>`;
     const go = (p, m, id) => `data-go-p="${p}" data-m="${esc(m || "")}" data-id="${esc(id)}"`, talk = x => one(x.x) || (x.p ? "사진을 올렸어요" : "악보를 올렸어요");
     // mail: 안 읽은 쪽지. calls: 나를 부른 글. lounge.js 가 alerts() 로 [{ id 글, u 부른 회원, at }] 를 새것부터 주면 여기와 종에 저절로 나와요
-    const mail = newsLeft("mail", noteOn ? notesIn.filter(x => !x.r) : []), calls = newsLeft("calls", lounge?.ready() && lounge.alerts?.() || []), wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = newsLeft("pn", partNews()), cn = newsLeft("cn", chatNews()), gf = newsLeft("gf", mile?.alerts() || []), sv = survey?.wait(), bx = surprise?.fresh() || [], sj = newsLeft("jn", surprise?.news() || []); // bx: 쉿! 깜짝 합주의 새 곡, sj: 깜짝 합주 소식과 익명 대화방의 새 글. gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청, cn: 내 곡 대화방의 새 글
+    const mail = newsLeft("mail", noteOn ? notesIn.filter(x => !x.r) : []), calls = newsLeft("calls", lounge?.ready() && lounge.alerts?.() || []), wl = admin ? waits().map(u => [u, joins[u]]) : [], pn = newsLeft("pn", partNews()), cn = newsLeft("cn", chatNews()), gf = newsLeft("gf", mile?.alerts() || []), sv = survey?.wait(), bx = surprise?.fresh() || [], sk = surprise?.seek() || [], sj = newsLeft("jn", surprise?.news() || []); // bx: 쉿! 깜짝 합주의 새 곡(종의 점), sk: 모집 중인 깜짝 합주, sj: 깜짝 합주 소식과 익명 대화방의 새 글. gf: 마일리지 선물. wl: 승인을 기다리는 분, pn: 내 곡의 파트 신청, cn: 내 곡 대화방의 새 글
     if (!dock) {
       // 종의 점: 마지막으로 연 뒤에 다른 분이 올린 공지, 수다, 후기, 2부 곡이 있을 때. 나에게 온 쪽지와 나를 부른 글도
       const last = Math.max(0, ...board().filter(n => noticeAt(n) !== "soon" && n.by !== me.uid && n.at).map(n => ms(n.at)), ...[...(lounge?.ready() ? lounge.all() : []), ...(rvOpen() ? revs || [] : [])].filter(x => x.u !== me.uid).map(x => ms(x.at)), ...allSongs.filter(x => x.by !== me.uid && x.m >= defMonth() && !isDone(x)).map(x => ms(x.at)), ...[...mail, ...calls, ...pn, ...cn, ...gf, ...bx, ...sj, ...(sv ? [sv] : []), ...wl.map(x => x[1])].map(x => ms(x.at)));
@@ -3370,8 +3370,8 @@ async function start() {
     newsKeys = [...mail, ...gf, ...pn, ...cn, ...sj, ...calls].map(x => x.nk).filter(Boolean);
     const h = sec("mail", "나에게 온 소식", [...(sv ? [row("data-sv", `🍻 ${sv.x} · 답해 주세요`, ago(sv.at)).replace('"ir"', '"ir iw"')] : []), ...wl.slice(0, 5).map(([u, x]) => row(`data-want="${esc(u)}"`, `${x.n} 님이 가입을 신청했어요`, ago(x.at))), ...(wl.length > 5 ? [row("data-joins", "가입 신청 모두 보기", wl.length + "명")] : []), ...mail.slice(0, 5).map(x => nx(x, row("data-mail", songOf(x.x) ? `${nm(x.from)} 님이 ${songOf(x.x).t}, 이 곡 어때? 하고 물었어요` : `${nm(x.from)} 님이 쪽지를 보냈어요`, ago(x.at)))), ...gf.slice(0, 5).map(x => nx(x, row("data-gift", x.t, ago(x.at)).replace('"ir"', '"ir iw"'))), ...pn.slice(0, 8).map(x => nx(x, row(go("2", x.s.m, x.s.id), partText(nm(x.u), x.s, x.p), ago(x.at)).replace('"ir"', '"ir iw"'))), ...cn.slice(0, 6).map(x => nx(x, row(`data-talk="${esc(x.s.id)}"`, `${nm(x.u)} 님이 ${x.s.t}-${x.s.a} 대화방에 글을 썼어요${x.n > 1 ? ` (새 글 ${x.n})` : ""}`, ago(x.at)).replace('"ir"', '"ir iw"'))), ...sj.slice(0, 6).map(x => nx(x, row(`data-sjk="${x.k}" data-id="${esc(x.id)}"`, x.x, ago(x.at)).replace('"ir"', '"ir iw"'))), ...calls.slice(0, 5).map(x => nx(x, row(go("l", "", x.id), `${nm(x.u)} 님이 나를 불렀어요`, ago(x.at)))), ...(newsKeys.length > 1 ? ['<button type="button" class="ghost nxa" data-nxa>소식 모두 지우기</button>'] : [])])
       + sec("say", "알립니다", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])])
-      + sec("join", "새 추천곡, 파트를 채워 주세요", bx.slice(0, 5).map(x => `<button type="button" class="ir ij" data-box="${esc(x.id)}"><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>빈 파트: ${x.gap.map(esc).join(", ")}</small></span><small>${ago(x.at)}</small></button>`))
       + sec("join", "2부 모집 중인 곡", seek)
+      + sec("join", "쉿! 깜짝 합주 모집 중", [...sk.slice(0, 5).map(x => `<button type="button" class="ir ij" data-box="${esc(x.id)}"><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.my ? "나도 함께해요" : `${x.n} 분이 기다려요`} · 빈자리: ${x.gap.map(esc).join(", ")}</small></span></button>`), ...(sk.length > 5 ? [`<button type="button" class="ir" data-box=""><span>모집 중인 깜짝 합주 모두 보기</span><small>${sk.length}곡</small></button>`] : [])])
       + sec("day", "다가오는 일정", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d))))
       + (dock ? extra() : "")
       + sec("talk", esc(mn("l")), posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at))))
@@ -3388,7 +3388,7 @@ async function start() {
     if (b.dataset.pic) { land("a"); return album.show(b.dataset.pic).catch(e => { console.warn(e); alertBox("사진을 불러오지 못했어요. 잠시 뒤 다시 해 주세요."); }); }
     if ("dayPoem" in b.dataset) return goTo({ goP: "s", id: b.dataset.id, day: "" });
     if (b.dataset.sjk) return goJam(b.dataset.sjk, b.dataset.id);
-    if (b.dataset.box) { if (month !== defMonth()) goMonth(defMonth()); land("2"); return surprise.open(b.dataset.box); }
+    if ("box" in b.dataset) { if (month !== defMonth()) goMonth(defMonth()); land("2"); return surprise.open(b.dataset.box); }
     if (b.dataset.join) { filter = "open"; if (b.dataset.join !== month) goMonth(b.dataset.join); return land("2"); }
     if (b.dataset.day) return b.dataset.w ? cal.wish(b.dataset.w, b.dataset.day) : cal.open(b.dataset.day.slice(0, 7));
     goItem(e);
