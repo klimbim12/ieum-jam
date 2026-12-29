@@ -313,8 +313,8 @@ export function createSurprise({ F, db, esc, track, say, nm, parts, pc, cast, sh
     return [...(l.length && talk !== s.id ? [{ id: s.id, k: "say", key: l[0].id, at: ms(l[0].ts), x: l[0].x.startsWith(hi(l[0].k)) ? `${s.t}, 누군가 ${l[0].k} 파트를 채웠어요! 대화방에서 인사해 보세요` : `${w ? nm(w[labs(s).indexOf(l[0].k)]) : l[0].k} 님이 ${s.t} 익명 대화방에 글을 썼어요${l.length > 1 ? ` (새 글 ${l.length})` : ""}` }] : []),
       ...(s.s ? !past(s) ? [] : [{ id: s.id, k: "open", key: "o" + s.m, at: showAt(s.m), x: `${s.t}, 깜짝 합주를 함께할 분이 밝혀졌어요!` }] : !((read(SEEN)[s.id] || 0) >= ms(s.o)) ? [{ id: s.id, k: "jam", key: "k" + ms(s.o), at: ms(s.o), x: `${s.t}, 익명 대화방이 열렸어요! 인사해 보세요` }] : [])]; }).sort((a, b) => b.at - a.at);
   const visit = (k, id) => { if (k !== "open") openTalk(id); else { note(FOLD, id); redo(); } };
-  // 오른쪽 새 소식과 종에 나오는 모집 중인 곡: 누가 한 자리라도 채웠고 빈자리가 있는 곡. 누구인지와 발표할 달은 주지 않아요
-  const seek = () => ready() ? real.filter(s => !s.s && !s.g && !due(s) && on(s).length && gap(s).length).sort((a, b) => gap(a).length - gap(b).length || ms(b.at) - ms(a.at)).map(s => ({ id: s.id, t: s.t, a: s.a, n: cnt(on(s).length), my: !!my(s), gap: gap(s) })) : [];
+  // 오른쪽 새 소식과 종에 나오는 모집 중인 곡: 누가 한 자리라도 채웠고 빈자리가 있는 곡. 누구인지와 발표할 달은 주지 않아요. seats: 자리마다 [악기, 0 빈자리 · 1 누군가 · 2 나]
+  const seek = () => ready() ? real.filter(s => !s.s && !s.g && !due(s) && on(s).length && gap(s).length).sort((a, b) => gap(a).length - gap(b).length || ms(b.at) - ms(a.at)).map(s => ({ id: s.id, t: s.t, a: s.a, n: cnt(on(s).length), my: !!my(s), gap: gap(s), seats: s.need.map(k => [lab(s, k), !s.f[k] ? 0 : my(s) === k ? 2 : 1]) })) : [];
   // id 가 없으면 상자만 펼쳐요. 내가 혼자 기다리는 곡은 그 카드로 가요
   const open = id => { unfold(); if (id && !(mine[id] && !songs.find(s => s.id === id)?.o)) return needName(() => join(id)); form = null; more = true; redo(); scroll(id && `[data-k="${window.CSS.escape(id)}"]`); };
 

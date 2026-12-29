@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=8" };
+  mile: "./mile.js?v=23", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=9" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -296,7 +296,7 @@ body.dock.noR{padding-right:0}body.dock.noR main.wrap{grid-template-columns:minm
 .nw{display:flex;align-items:flex-start}.nw .ir{flex:1;min-width:0}.nw .ir span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.nx{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-3px -8px 0 0;border-radius:8px;color:var(--mute)}.nx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.nxa{margin:4px 6px;font-size:15px}@media(hover:hover){.nx:hover{color:var(--ink);background:color-mix(in oklab,var(--ink) 7%,transparent)}}
 .ij span{white-space:normal;overflow-wrap:anywhere}.ij small{display:block;margin-top:1px;line-height:1.4}
 /* 2부 모집 중인 곡의 작은 캐릭터 */
-.ir .icx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px;margin-top:6px;overflow:visible}.icx i{display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--ink)}.icx img{height:54px;width:auto;max-width:none;pointer-events:none}.icx .dim{filter:grayscale(1) brightness(.6);opacity:.22}.icx b,.icx em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;line-height:1.35}.icx b{font-weight:500}.icx b.me{font-weight:700;color:var(--acc)}.icx em{color:var(--mute)}.icx .dim~b{color:var(--mute);font-weight:400}
+.ir .icx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 2px;margin-top:6px;overflow:visible}.icx i{display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--ink)}.icx img{height:54px;width:auto;max-width:none;pointer-events:none}.icx .dim{filter:grayscale(1) brightness(.6);opacity:.22}.icx b,.icx em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;line-height:1.35}.icx b{font-weight:500}.icx .icm b{font-weight:700;color:var(--acc)}.icx em{color:var(--mute)}.icx .dim~b{color:var(--mute);font-weight:400}.icx .icq{position:relative}.icx .icq .dim{filter:grayscale(1) brightness(.45);opacity:.75}.icx .icq b{position:absolute;top:8px;font:700 17px/1 "Noto Sans KR",sans-serif;color:#ffd24d}
 /* 오른쪽 칸에만 있는 것: 갤러리 최신 사진(.ipx), 시 한 편(.ipo) */
 .ipx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 6px 0}.ipx .ir{padding:0;min-height:0;aspect-ratio:1;overflow:hidden}.ipx img{width:100%;height:100%;object-fit:cover;display:block}
 .ipo{display:block;margin-top:4px;padding:12px 14px;border-radius:12px;background:color-mix(in oklab,var(--ink) 5%,transparent);font-family:"Gowun Batang",serif;line-height:1.7}.ipo>*{display:block}.ipo b{margin-bottom:4px;font-size:16px}.ipo small{margin-top:6px}
@@ -907,7 +907,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
 <!-- 관리자 모드: 운영자가 메뉴 맨 아래의 작은 단추로 켜요. 켠 동안에만 메뉴를 고칠 수 있어요 (menu.js) -->
 <dialog id="meDlg" aria-labelledby="meT"><div class="admbar"><div><h2 id="meT">관리자 모드</h2><button type="button" data-close>관리자 모드 끄기</button></div></div><div class="dl">
   <div class="pick" id="meTabs" role="group" aria-label="고칠 것"><button type="button" class="tab2" data-box="meB" aria-pressed="true">메뉴</button><button type="button" class="tab2" data-box="msB" aria-pressed="false">새 소식</button></div>
-  <div class="mebox" id="msB" hidden><p class="hint">컴퓨터 오른쪽 칸과 휴대폰 종에 나오는 새 소식이에요. ▲▼를 누르거나 ≡를 끌어서 칸을 옮겨요. 제목을 누르면 제목을 바꾸거나 숨길 수 있어요. 보여 줄 것이 없는 칸은 저절로 안 보이고, 사진과 시는 컴퓨터에만 나와요.</p>
+  <div class="mebox" id="msB" hidden><p class="hint">컴퓨터 오른쪽 칸과 휴대폰 종에 나오는 새 소식이에요. ▲▼를 누르거나 ≡를 끌어서 칸을 옮겨요. 제목을 누르면 제목을 바꾸거나 숨길 수 있어요. 보여 줄 것이 없는 칸은 저절로 안 보이고, 시는 컴퓨터에만 나와요.</p>
     <ul id="msL"></ul>
     <div class="mef"><p class="hint" id="msN" role="status"></p><div class="row"><button type="button" class="ghost" data-me="reset">처음대로</button><button type="button" class="pri" data-me="save">저장하기</button></div></div>
   </div>
@@ -3373,16 +3373,19 @@ async function start() {
     const at2 = x => { const i = (orders[x.m + "-2"]?.songs || []).indexOf(x.id); return i < 0 ? 1e4 : i; };
     const need = allSongs.filter(x => x.m >= defMonth() && !isDone(x)).sort((a, b) => a.m.localeCompare(b.m) || at2(a) - at2(b) || ms(a.at) - ms(b.at));
     // 곡마다 모집하는 분(올린 분)과, 맡은 악기를 든 작은 캐릭터. 빈 파트는 그림자예요. 캐릭터를 못 읽으면 글로 적어요
+    const fig = (pic, n, k, c) => `<i${c ? ` class="${c}"` : ""}>${pic.replace(/ data-who="[^"]*"/, "")}<b>${esc(n)}</b><em>${esc(k)}</em></i>`;
     const crowd = x => {
       const by = new Map(); order(x).forEach(k => (x.parts[k] || []).forEach(u => by.set(u, [...(by.get(u) || []), k])));
       if (!by.size) return ""; if (!mile?.onStage()) return `<small>함께하는 분: ${[...by].map(([u, ks]) => esc(`${nm(u)}(${ks.join("·")})`)).join(", ")}</small>`;
-      const one1 = (pic, n, k, my) => `<i>${pic.replace(/ data-who="[^"]*"/, "")}<b${my ? ' class="me"' : ""}>${esc(n)}</b><em>${esc(k)}</em></i>`, seen = new Set();
-      return `<span class="icx">${order(x).flatMap(k => { const v = x.parts[k] || []; return v.length ? v.filter(u => !seen.has(u) && seen.add(u)).map(u => { const ks = by.get(u); return one1(mile.stand(u, ks.find(p => !/보컬|코러스/.test(p)) || ks[0]), nm(u), ks.join("·"), u === me.uid); }) : [one1(mile.shade(k), "빈자리", k)]; }).join("")}</span>`;
+      const seen = new Set();
+      return `<span class="icx">${order(x).flatMap(k => { const v = x.parts[k] || []; return v.length ? v.filter(u => !seen.has(u) && seen.add(u)).map(u => { const ks = by.get(u); return fig(mile.stand(u, ks.find(p => !/보컬|코러스/.test(p)) || ks[0]), nm(u), ks.join("·"), u === me.uid ? "icm" : ""); }) : [fig(mile.shade(k), "빈자리", k)]; }).join("")}</span>`;
     };
+    // 깜짝 합주는 익명이라, 채워진 자리는 물음표 그림자로만 서고 내 자리만 내 캐릭터예요
+    const hush = x => mile?.onStage() ? `<span class="icx">${x.seats.map(([k, w]) => w === 2 ? fig(mile.stand(me.uid, k), "나", k, "icm") : fig(mile.shade(k), w ? "?" : "빈자리", k, w ? "icq" : "")).join("")}</span>` : "";
     const seek = need.slice(0, 6).map(x => `<button type="button" class="ir ij" ${go("2", x.m, x.id)}><span><b>${esc(x.t)}</b> - ${esc(x.a)}${names[x.by] || x.m !== defMonth() ? `<small>${[x.m !== defMonth() && mName(x.m), names[x.by] && esc(nm(x.by)) + " 님이 모집해요"].filter(Boolean).join(" · ")}</small>` : ""}<small>빈 파트: ${order(x).filter(k => !(x.parts[k] || []).length).map(esc).join(", ")}</small>${crowd(x)}</span></button>`);
     if (need.length > 6) seek.push(`<button type="button" class="ir" data-join="${esc(need[6].m)}"><span>모집 중인 곡 모두 보기</span><small>${need.length}곡</small></button>`);
-    // 갤러리 사진과 시는 컴퓨터 오른쪽 칸에만. 휴대폰 종에는 길어져서 안 넣어요
-    const pics = dock && album?.ready() ? album.peek() : [], p = dock && sirak?.ready() ? sirak.peek() : null;
+    // 시는 컴퓨터 오른쪽 칸에만. 갤러리 사진은 휴대폰 종에도 나와요 (종을 처음 열 때 읽어요)
+    const pics = album?.ready() ? album.peek() : [], p = dock && sirak?.ready() ? sirak.peek() : null;
     const nx = (x, r) => x.nk ? `<div class="nw">${r}<button type="button" class="nx" data-nx="${esc(x.nk)}" aria-label="이 소식 지우기" title="지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>` : r;
     newsKeys = [...mail, ...gf, ...pn, ...cn, ...sj, ...calls].map(x => x.nk).filter(Boolean);
     // 칸마다 [그림, 줄들]. 차례와 제목은 NEWS_SEC 와 운영자가 정한 것(sideSet)을 따라요. 휴대폰 종도 똑같아요
@@ -3391,7 +3394,7 @@ async function start() {
       say: ["say", [...(say.length ? say : ['<p class="none">아직 공지가 없어요</p>']), ...(admin ? ['<button type="button" class="ghost" data-ntw>공지 쓰기</button>'] : [])]],
       day: ["day", days.map(([d, x, u]) => row(`data-day="${d}" data-w="${esc(u)}"`, `${md(d)} ${x}`, left(d)))],
       join: ["join", seek],
-      jam: ["join", [...sk.slice(0, 5).map(x => `<button type="button" class="ir ij" data-box="${esc(x.id)}"><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.my ? "나도 함께해요" : `${x.n} 분이 기다려요`} · 빈자리: ${x.gap.map(esc).join(", ")}</small></span></button>`), ...(sk.length > 5 ? [`<button type="button" class="ir" data-box=""><span>모집 중인 깜짝 합주 모두 보기</span><small>${sk.length}곡</small></button>`] : [])]],
+      jam: ["join", [...sk.slice(0, 5).map(x => `<button type="button" class="ir ij" data-box="${esc(x.id)}"><span><b>${esc(x.t)}</b> - ${esc(x.a)}<small>${x.my ? "나도 함께해요" : `${x.n} 분이 기다려요`} · 빈자리: ${x.gap.map(esc).join(", ")}</small>${hush(x)}</span></button>`), ...(sk.length > 5 ? [`<button type="button" class="ir" data-box=""><span>모집 중인 깜짝 합주 모두 보기</span><small>${sk.length}곡</small></button>`] : [])]],
       pic: ["pic", pics.length ? [`<div class="ipx">${pics.map(x => `<button type="button" class="ir" data-pic="${esc(x.id)}" aria-label="${Number(x.k.slice(0, 4))}년 ${Number(x.k.slice(5, 7))}월 사진 크게 보기"><img src="${x.s}" alt=""></button>`).join("")}</div>`] : []],
       poem: ["poem", p ? [`<button type="button" class="ir ipo" ${go("s", "", p.id)}${p.day ? " data-day-poem" : ""}><b>${esc(p.t)}</b>${p.x.split("\n").map(one).filter(Boolean).slice(0, 3).map(l => `<span>${esc(l)}</span>`).join("")}<small>${esc(p.by)}${p.day ? " · 오늘의 시" : ""}</small></button>`] : []],
       talk: ["talk", posts.slice(0, 5).map(x => row(go("l", "", x.id), talk(x), ago(x.at)))],
