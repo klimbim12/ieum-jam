@@ -1,3 +1,4 @@
+// 관리자 모드: 메뉴 고치기와 새 소식 칸 고치기(makeEditor). 새 소식은 months/news { news: { o, t, h } }
 // 메뉴 고치기: 운영자가 관리자 모드에서 정한 메뉴의 순서, 이름, 숨기기를 모든 회원의 메뉴에 입혀요.
 // 처음 메뉴는 index.html 의 .mnb 그대로예요. 줄마다 이름표가 있어요: data-k, 없으면 data-mn, 그것도 없으면 id
 // 저장: months/menu { menu: { o: 순서(묶음 안의 줄은 앞에 ">"), t: { 이름표: 바꾼 이름 }, h: [숨긴 줄] } }. months 는 운영자만 쓰고 회원은 읽는 자리라 여기에 둬요
@@ -56,6 +57,11 @@ export function drop(rows, k, to, after) {
   rest.splice(rest.indexOf(t) + (after ? 1 : 0), 0, { ...me, up: t.group ? (after ? t.k : null) : t.up }); return rest;
 }
 
+// 이름과 숨기기를 저장한 것에서 읽어요
+const pick = (c, k, first) => { const t = c?.t; return t && typeof t === "object" && Object.hasOwn(t, k) && isStr(t[k]) && t[k].trim().slice(0, NAME_MAX) || first; }, hid = (c, k) => Array.isArray(c?.h) && c.h.includes(k);
+// 새 소식 칸처럼 묶음이 없는 목록에 저장한 것을 입혀요. def [{ k, keep }], names { k: 처음 이름 } → 보일 차례대로 [k, 이름]. keep 은 숨길 수 없는 칸
+export const arrange = (def, names, c) => merge(def, c).filter(r => def.find(d => d.k === r.k).keep || !hid(c, r.k)).map(r => [r.k, pick(c, r.k, names[r.k])]);
+
 // nav 메뉴, box 관리자 모드의 목록, save(값 또는 null) 저장, esc
 export function makeMenu({ nav, box, note, save, esc, tell, fail }) {
   const key = e => e.dataset.k || e.dataset.mn || e.id, label = e => [...e.childNodes].find(c => c.nodeType === 3 && c.data.trim());
@@ -69,8 +75,8 @@ export function makeMenu({ nav, box, note, save, esc, tell, fail }) {
       else def.push({ k, group: false, up: g });
     });
   });
-  const nameOf = (c, k) => { const t = c?.t; return t && typeof t === "object" && Object.hasOwn(t, k) && isStr(t[k]) && t[k].trim().slice(0, NAME_MAX) || name0[k]; }, hid = (c, k) => Array.isArray(c?.h) && c.h.includes(k);
-  let now = null, cur = null; // now: 저장된 것, cur: 메뉴에 입혀 둔 것(글로 바꿔 견줘요)
+  const nameOf = (c, k) => pick(c, k, name0[k]);
+  let cur = null; // 메뉴에 입혀 둔 것(글로 바꿔 견줘요)
 
   function paint(c) {
     const s = JSON.stringify(c || null); if (s === cur) return; cur = s;
@@ -86,7 +92,14 @@ export function makeMenu({ nav, box, note, save, esc, tell, fail }) {
     }
   }
 
-  // ----- 관리자 모드 -----
+  return makeEditor({ def, name0, paint, box, note, save, esc, tell, fail, what: "메뉴" });
+}
+
+// ----- 관리자 모드의 목록 하나: 메뉴와 새 소식 칸이 함께 써요 -----
+// name0 { k: 처음 이름 }(부를 때마다 읽어서 바뀌어도 돼요), paint(값) 화면에 입히기, what 안내에 쓰는 이름
+export function makeEditor({ def, name0, paint, box, note, save, esc, tell, fail, what }) {
+  const nameOf = (c, k) => pick(c, k, name0[k]);
+  let now = null; // 저장된 것
   let rows = [], t = {}, h = new Set(), open = null, dirty = false, busy = false;
   const value = () => { // 처음과 다른 것만 담아요. 모두 처음 그대로면 null
     const o = pack(rows), v = {}, ks = def.map(r => r.k), tt = ks.filter(k => t[k]).map(k => [k, t[k]]), hh = ks.filter(k => h.has(k));
@@ -98,12 +111,12 @@ export function makeMenu({ nav, box, note, save, esc, tell, fail }) {
   const shown = k => t[k] || name0[k];
   function draw() {
     if (!dirty) take(now);
-    note.textContent = dirty ? "아직 저장하지 않았어요. 저장하면 모든 회원의 메뉴가 바뀌어요." : "";
+    note.textContent = dirty ? "아직 저장하지 않았어요. 저장하면 모든 회원의 " + what + (what === "메뉴" ? "가" : "이") + " 바뀌어요." : "";
     const q = s => box.parentNode.querySelector(s); q("[data-me=save]").disabled = !dirty || busy; q("[data-me=reset]").disabled = !value() || busy;
     if (box.contains(document.activeElement) && document.activeElement.matches("input:not([type=checkbox])")) return;
     const html = rows.map((r, i) => { const n = esc(shown(r.k)), k = esc(r.k), off = h.has(r.k) || r.up && h.has(r.up), end = i === rows.length - 1 || r.group && last(rows, r.k) === rows.length - 1;
       return `<li data-k="${k}" class="${r.group ? "g" : ""}${r.up ? " ch" : ""}${off ? " off" : ""}"><span class="grip" aria-hidden="true">≡</span><button type="button" class="mrn" data-me="edit" aria-expanded="${open === r.k}"><span>${n}</span>${h.has(r.k) ? "<small>숨김</small>" : ""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19Z"/></svg></button><button type="button" class="ghost" data-me="up" aria-label="${n} 위로"${i ? "" : " disabled"}>▲</button><button type="button" class="ghost" data-me="down" aria-label="${n} 아래로"${end && !r.up ? " disabled" : ""}>▼</button>${open === r.k
-        ? `<div class="mre"><label>이름<input maxlength="${NAME_MAX}" value="${esc(shown(r.k))}" placeholder="${esc(name0[r.k])}" autocomplete="off" enterkeyhint="done"></label><label class="ntop"><input type="checkbox"${h.has(r.k) ? " checked" : ""}>${r.group ? "묶음째 메뉴에서 숨기기" : "메뉴에서 숨기기"}</label></div>` : ""}</li>`; }).join("");
+        ? `<div class="mre"><label>이름<input maxlength="${NAME_MAX}" value="${esc(shown(r.k))}" placeholder="${esc(name0[r.k])}" autocomplete="off" enterkeyhint="done"></label>${def.find(d => d.k === r.k).keep ? `<p class="hint">꼭 봐야 하는 소식이라 숨길 수 없어요.</p>` : `<label class="ntop"><input type="checkbox"${h.has(r.k) ? " checked" : ""}>${r.group ? "묶음째 " : ""}${what}에서 숨기기</label>`}</div>` : ""}</li>`; }).join("");
     if (box._h !== html) { const f = box.contains(document.activeElement) && document.activeElement, fk = f && f.closest("li").dataset.k, fm = f && f.dataset.me; box._h = html; box.innerHTML = html;
       if (fk) { const li = [...box.children].find(x => x.dataset.k === fk); const b = li?.querySelector(fm ? `[data-me=${fm}]` : "input[type=checkbox]"); (b?.disabled ? li.querySelector(".mrn") : b)?.focus({ preventScroll: true }); } }
   }

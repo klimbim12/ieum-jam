@@ -278,13 +278,13 @@ export function createAlbum({ F, db, squeeze, swipe, root, esc, track, say, nm, 
     if (k === "shut") zoom.close();
   });
 
-  // 컴퓨터 오른쪽 새 소식에 보여 줄, 가장 나중에 올라온 사진 네 장. 처음 부를 때부터 들어서, 올리거나 지우면 저절로 바뀌어요
+  // 컴퓨터 오른쪽 새 소식에 보여 줄 최신 사진 네 장. 갤러리와 똑같이 가장 최근에 찍은 것부터예요. 처음 부를 때부터 들어서, 올리거나 지우면 저절로 바뀌어요
   let news = null, unNews = null;
   function peek() {
     if (!ready) return []; const u = me;
-    if (!unNews) unNews = F.onSnapshot(query(PHOTOS, orderBy("at", "desc"), limit(4)), s => {
+    if (!unNews) unNews = F.onSnapshot(query(PHOTOS, orderBy("k", "desc"), limit(4)), s => {
       if (me !== u) return; const old = new Map((news || []).map(p => [p.id, p]));
-      news = s.docs.map(d => { const p = old.get(d.id); old.delete(d.id); return p || { id: d.id, k: d.data().k, s: url(d.data().t) }; });
+      news = s.docs.map(d => { const p = old.get(d.id); old.delete(d.id); return { id: d.id, k: d.data().k, s: p?.s || url(d.data().t) }; });
       old.forEach(p => URL.revokeObjectURL(p.s)); changed();
     }, e => console.warn(e)); // 못 읽으면 그 칸만 안 보여요
     return news || [];

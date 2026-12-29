@@ -1,11 +1,12 @@
-// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v9)
-// 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 그대로 인터넷에서 가져오고,
+// 홈 화면 앱 설치와 휴대폰 알림용 서비스 워커 (v10)
+// 캐시는 쓰지 않아요. 페이지 열기(navigate) 요청만 받아서 늘 새 버전인지 물어보며 가져오고,
 // 인터넷이 끊겼을 때만 짧은 안내를 보여 줘요. (예전 안드로이드 Chrome은 fetch 처리기가 있어야 설치 가능)
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(() => new Response(
+  // 누리집이 10분 동안 옛 파일을 다시 쓰게 해서, 새 버전이 나왔는지 열 때마다 물어봐요. 그대로면 받아 둔 것을 써서 느려지지 않아요
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(() => new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이음</title><body style="font-family:sans-serif;background:#16171c;color:#f6f4ef;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div><h2>인터넷에 연결되어 있지 않아요</h2><p>연결된 뒤 다시 열어 주세요.</p><button onclick="location.reload()" style="font-size:16px;padding:10px 18px;border:0;border-radius:99px;background:#ff5a36;color:#fff">다시 열기</button></div>',
     { headers: { "Content-Type": "text/html; charset=utf-8" } })));
 });
