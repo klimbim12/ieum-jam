@@ -6,8 +6,8 @@
 //   color: stage 머리 배경, h… 머리 글씨와 버튼, bg·ink·mute·pacc 바탕과 그 위 글씨, card·c… 카드, teal 확정 색
 //   fall: 머리에 내리는 것 (FALL), lights: 맨 위 전구 색, dark: 카드까지 어두운 달
 //   splash: 이음을 여는 첫 화면을 따로 꾸밀 때. color 는 글자와 바탕 색, art 는 화면 가득 까는 그림 (없으면 그 달 머리 색만). art 가 있는 달은 넘어가는 효과 없이 바로 메인 화면이 나와요
-//     bar 는 맨 위 이음 글자 뒤에 까는 첫 화면 그림 조각 (없으면 바탕 색만).
-//   icon: 이음 그림을 그 달에 맞춘 것. "이, 음, 밑줄, 음표" 색과, 음표 사이에 넣는 작은 그림(가운데가 0,0 이고 32 안쪽). 배경 위에 바로 놓이니 글자는 배경과 또렷이 다른 색으로. 컴퓨터 제목의 배경이 첫 화면과 다른 달만 컴퓨터용 색을 하나 더. 없으면 그 테마의 머리 글씨 색
+//     bar 는 휴대폰 맨 윗줄, band 는 컴퓨터 머리 위쪽에 까는 첫 화면 그림 조각 (없으면 바탕 색만). color 를 따로 적으면 컴퓨터에서도 이음 뒤가 첫 화면과 같은 색 띠가 돼요
+//   icon: 이음 그림을 그 달에 맞춘 것. "이, 음, 밑줄, 음표" 색과, 음표 사이에 넣는 작은 그림(가운데가 0,0 이고 32 안쪽). 배경 위에 바로 놓이니 글자는 배경과 또렷이 다른 색으로. 없으면 그 테마의 머리 글씨 색
 //   sky: 머리 전체에 까는 그림 (글씨 뒤라서 바탕과 비슷한 색만)
 //   art: 머리 아래쪽 그림 (1200×200, 휴대폰에서는 가운데 700쯤만 보여요)
 {
@@ -77,7 +77,7 @@
       card: "#fff", cink: "#17344b", cmute: "#52697b", cline: "#d5e5ef", cacc: "#c41f37", caccink: "#fff", cbg: "#edf6fb", teal: "#14757a" },
       art: () => C(880,48,24,"#fff6cf")+C(880,48,36,"#fff6cf",'opacity=".4"')+E(330,42,60,12,"#e6f5fd")+E(370,32,36,14,"#e6f5fd")+hills("#cbe7f7","#e4f3fb")+many(8,i=>tree(60+i*160,164-(i%2)*9,.72,"#6fa9b8","#5791a3","#fff"))+snowBase+house(380,182,1.05,"#d9584f","#a83c37","#fff0b3","#fff")+snowman(610,188,1.02,"#c41f37")+tree(760,186,1.2,"#2f7f79","#24645f","#fff")+gift(530,192,.62,"#ffd15c","#c41f37")+base },
     // 2027년 1월에만: 창밖에 별이 빛나는 방 (이음 식구의 출판 축하). 다음 해 1월에는 위의 눈사람이 나와요
-    "2027-01": { icon: ["#fffbe9 #ffdf57 #ffb02e #a5dcef", () => C(0,0,30,"#fff3a0",'opacity=".7"')+C(0,0,20,"#f2a21c")+C(6,-3,14,"#fffbd6"), "#14264f #a83a08 #d9790f #23479c"],
+    "2027-01": { icon: ["#fffbe9 #ffdf57 #ffb02e #a5dcef", () => C(0,0,30,"#fff3a0",'opacity=".7"')+C(0,0,20,"#f2a21c")+C(6,-3,14,"#fffbd6")],
       color: {
       n1: "#9a5b00", n2: "#17706e", stage: "#b7caec", hink: "#14264f", hsub: "#2f4270", hacc: "#8f2f08", haccink: "#fff", hbtn: "#d8e3f7", hbtnink: "#14264f", hon: "#fff", honink: "#14264f",
       bg: "#fbf1dc", ink: "#2a2440", mute: "#625a70", pacc: "#8f2f08",
@@ -86,6 +86,8 @@
       splash: { color: { stage: "#172a61", hink: "#fffbe9", hacc: "#ffdf57", n1: "#ffb27a", n2: "#a5dcef", haccink: "#14264f" },
         // 맨 위 이음 뒤에 까는 별밤 조각 (휴대폰 맨 윗줄)
         bar: () => `<svg viewBox="0 0 400 64" preserveAspectRatio="xMidYMid slice">${brush(150,-10,-6,420,76,[[150,30,46,1.2],[330,40,40,-1]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],26,5)}${[[161,7,.26],[239,57,.24],[108,40,.36],[384,12,.34]].map(a=>nstar(...a)).join("")}</svg>`,
+        // 컴퓨터 머리 위쪽에 까는 별밤 띠. 왼쪽은 이음 자리라 별을 두지 않아요
+        band: () => `<svg viewBox="0 0 1200 176" preserveAspectRatio="xMinYMax slice">${brush(620,-20,-20,1240,210,[[760,84,84,1.6],[470,92,120,-1.1],[1010,60,70,1.1]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],46,9)}${glow(760,84,7,46,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8","#9cc3d8"],6)}${moon(470,88,.8)}${[[236,46,.7],[322,126,.55],[600,40,.7],[652,126,.6],[352,34,.45],[900,132,.6],[1130,120,.6]].map(a=>nstar(...a)).join("")}</svg>`,
         art: () => `<svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice"><rect x="-800" width="2400" height="800" fill="#172a61"/>`+brush(620,-20,-20,840,640,[[270,190,90,1.6],[420,390,170,.8],[640,480,100,-1.4],[120,470,90,1.2]],(x,y,r)=>["#1d3673","#22407f","#132453","#28498c","#1a3069"][Math.floor(r*5)],62,12)
           +brush(170,-20,500,840,130,[[590,585,54,-.5]],(x,y,r)=>{const d=Math.abs(y-572-24*Math.sin(x/95));return d<22?["#f4e88a","#cfe0a0","#9cc3d8","#6f9fd0"][Math.floor(r*4)]:d<44?["#4a78bd","#3a64a8"][Math.floor(r*2)]:0},46,9)
           +glow(272,196,8,58,["#dcebf7","#6f9fd0","#f4e88a","#3a64a8","#9cc3d8"],8)+moon(520,212,.92)
@@ -190,8 +192,8 @@
   const kday = at => new Date(at + 9 * 36e5).toISOString().slice(0, 10), event = day => DAYS[day] || DAYS[day.slice(5)];
   // 그날 그 달에 쓸 테마 이름. 이벤트가 먼저, 그다음 해까지 적은 달, 그다음 달 번호
   const pick = (day, month) => event(day) || (THEMES[month] ? month : Number(month.slice(5)));
-  // 이음 그림의 색(i1~i4, 컴퓨터 제목만 다르면 j1~j4)과 그 뒤 바탕, 옆 단추의 색. 첫 화면과 맨 위가 모두 이것만 써요
-  const icon = t => { const c = { ...t.color, ...t.splash?.color }, set = (k, cs) => (cs || []).map((v, i) => [k + (i + 1), v]); return Object.fromEntries([...set("i", t.icon?.[0].split(" ") || [c.hink, c.hacc, c.hacc, c.hacc]), ...set("j", t.icon?.[2]?.split(" ") || t.splash?.color && !t.icon && [t.color.hink, t.color.hacc, t.color.hacc, t.color.hacc])]); };
+  // 이음 그림의 색(i1~i4)과 그 뒤 바탕, 옆 단추의 색. 첫 화면과 맨 위가 모두 이것만 써요
+  const icon = t => { const c = { ...t.color, ...t.splash?.color }; return Object.fromEntries((t.icon?.[0].split(" ") || [c.hink, c.hacc, c.hacc, c.hacc]).map((v, i) => ["i" + (i + 1), v])); };
   const charm = t => t?.icon?.[1]() || "";
   const look = t => { const c = { ...t.color, ...t.splash?.color }; return { stage: c.stage, hink: c.hink, hacc: c.hacc, haccink: c.haccink || c.stage, ...icon(t) }; };
 
@@ -205,7 +207,7 @@
     const key = t ? id + (open ? "" : " 색만") + (window.PAD ? " 태블릿" : "") : "none";
     if (key === now) return;
     now = key;
-    document.querySelectorAll("#sky, #art, #fall, #lights, .barS").forEach(e => e.remove());
+    document.querySelectorAll("#sky, #art, #fall, #lights, #band, .barS").forEach(e => e.remove());
     [...b.style].filter(k => k.startsWith("--t-")).forEach(k => b.style.removeProperty(k));
     b.toggleAttribute("data-theme-on", !!t);
     b.toggleAttribute("data-theme-dark", !!t?.dark);
@@ -217,8 +219,9 @@
     window.splashSky?.(logo, open && t.splash?.art); // 첫 화면이 아직 떠 있으면, 적어 둔 것이 옛것이어도 지금 테마로
     for (const k in t.color) b.style.setProperty("--t-" + k, t.color[k]);
     for (const [k, v] of Object.entries({ ls: "stage", li: "hink", la: "hacc", lk: "haccink" })) b.style.setProperty("--t-" + k, logo[v]);
-    for (const k in logo) if (/^[ij]\d$/.test(k)) b.style.setProperty("--t-" + k, logo[k]);
+    for (const k in logo) if (/^i\d$/.test(k)) b.style.setProperty("--t-" + k, logo[k]);
     if (open && t.splash?.bar) document.querySelector(".acct").insertAdjacentHTML("afterbegin", `<div class="barS" aria-hidden="true">${t.splash.bar()}</div>`);
+    if (t.splash?.color) document.querySelector("header").insertAdjacentHTML("afterbegin", `<div id="band" aria-hidden="true">${open && t.splash.band ? t.splash.band() : ""}</div>`);
     if (!open) return;
     const fall = t.fall ? `<div id="fall" aria-hidden="true">${many(innerWidth < 720 ? 16 : 30, i =>
       `<svg width="1" height="1" style="left:${(i * 61.8 + 7) % 100}%;top:${i * 37 % 92}%;opacity:${.35 + i % 4 * .12};--d:${15 + i * 7 % 12}s;--w:-${(i * 3.1).toFixed(1)}s;--x:${(i % 5 - 2) * 22}px"><g transform="scale(${.7 + i % 3 * .35})">${FALL[t.fall]}</g></svg>`)}</div>` : "";
