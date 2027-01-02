@@ -472,9 +472,9 @@ body.ph header:has(#art){padding-top:12px;padding-bottom:max(80px,12vw)}body.ph 
 .ieum,#spW{--i1:var(--t-i1,#f6f4ef);--i2:var(--t-i2,#ff5a36);--i3:var(--t-i3,#ffc94d);--i4:var(--t-i4,#1fa9a6)}
 h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;height:50px}
 .ph .acct{background:var(--t-ls,#16171c)}.ph .acts>.act1{color:var(--t-li,#f6f4ef)}.ph #meBtn{background:var(--t-la,var(--acc));color:var(--t-lk,#fff)}
-/* 별밤 조각(theme.js 의 splash): 휴대폰은 맨 윗줄(bar), 컴퓨터는 머리 위쪽 띠(band). 이음 뒤가 첫 화면과 같아야 해서, 색을 따로 적은 테마에만 있어요 */
+/* 첫 화면 그림 조각(theme.js 의 splash): 휴대폰은 맨 윗줄(bar), 컴퓨터는 머리 위쪽 띠(band). 이음 뒤가 첫 화면과 같아야 해서, 색을 따로 적은 테마에만 있어요 */
 #band{display:none;position:absolute;z-index:1;left:0;right:0;top:0;height:176px;overflow:hidden;background:var(--t-ls)}#band svg{display:block;width:100%;height:100%}body:not(.ph) #band{display:block}body:not(.ph) #band~.wrap .top{margin-bottom:34px}
-.barS{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}.barS svg{display:block;width:100%;height:100%}.ph .acct>.barS{display:block}@media(min-width:720px){.ph .acct>.barS svg{width:130%}}/* 별이 이음 글자 뒤로 오지 않게 */
+.barS{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}.barS svg{display:block;width:100%;height:100%}.ph .acct>.barS{display:block}@media(min-width:720px){.ph .acct>.barS svg{width:130%}}/* 그림이 이음 글자 뒤로 오지 않게 */
 /* 첫 화면(#splash): "이"와 "음"이 만나고, 밑줄이 웃고, 음표와 그달 그림이 톡톡 튀어나와요. 다 불러오면 음표는 날아오르고 화면이 스르르 걷히면서, 맨 위의 이음이 톡 하고 인사해요(.out, .hi). 옮겨 가는 효과는 없어요 */
 #splash{position:fixed;inset:0;z-index:1000;animation:spEnd .3s 12s forwards}/* 코드가 멈춰도 12초 뒤에는 걷혀요 */
 #splash::before{content:"";position:absolute;inset:0;background:var(--t-stage,#16171c);transition:background-color .5s}
@@ -1158,7 +1158,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   <div class="row"><button type="button" class="ghost" data-close>닫기</button></div>
 </div></dialog>
 
-<script src="theme.js?v=13"></script>
+<script src="theme.js?v=14"></script>
 <script type="module">
 // ===== 설정: Firebase 콘솔에서 받은 값으로 바꿔 주세요 =====
 const firebaseConfig = {
@@ -1176,7 +1176,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.317 (2026-12-29)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.318 (2027-01-02)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
