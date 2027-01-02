@@ -224,9 +224,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   // ----- 꾸미기 화면 -----
   const $ = s => dlg.querySelector(s);
   const mine = () => look = look || (looks[uid] ? unpack(looks[uid]) : { ...FIRST, name: [...(myName() || "")].slice(0, 8).join("") });
-  // 의상 제작자는 몸에 걸치는 것을 사지 않아도 모두 입어요 (settings/makers, 관리자 화면에서 골라요)
-  const WEAR = ["top", "bot", "acc", "hat", "eye", "back"], allWear = WEAR.flatMap(k => Object.keys(CAT[k][1]).filter(i => price(k, i)).map(i => tag(k, i)));
-  const gear = () => !M ? [] : maker ? [...M.own, ...allWear] : M.own;
+  // 의상 제작자는 꾸미기의 모든 물건을 사지 않아도 써요 (settings/makers, 관리자 화면에서 골라요)
+  const everything = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).filter(i => price(k, i)).map(i => tag(k, i)));
+  const gear = () => !M ? [] : maker ? [...M.own, ...everything] : M.own;
   const packed = () => pack(mine(), gear());
   function save(now) {
     clearTimeout(saveT); saveT = 0; looks[uid] = packed(); changed();

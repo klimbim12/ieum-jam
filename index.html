@@ -1034,7 +1034,7 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   <!-- 깜짝 합주 (surprise.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <details class="adm" id="admSj" hidden><summary><b>🎲 깜짝 합주</b><span id="sjS"></span></summary><div id="sjB"></div></details>
   <details class="adm" id="admMake" hidden><summary><b>🧵 의상 제작자</b><span id="mkS"></span></summary><div>
-    <p class="hint">의상 제작자는 꾸미기의 옷, 바지, 액세서리, 모자, 안경, 등을 사지 않아도 모두 입을 수 있어요. 악기나 무대는 전처럼 마일리지로 사요.</p>
+    <p class="hint">의상 제작자는 꾸미기의 모든 물건(옷, 악기, 무대, 효과까지)을 사지 않아도 쓸 수 있어요. 마일리지는 줄지 않아요.</p>
     <form id="mkForm" style="display:grid;gap:10px"><label>회원<select id="mkTo" required></select></label><div class="row"><button class="pri">의상 제작자로 정하기</button></div></form>
     <ul class="my" id="mkList"></ul>
   </div></details>
@@ -2059,7 +2059,7 @@ async function start() {
     setHtml($("mkList"), makers.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b></span><button type="button" class="ghost" data-mk="${esc(u)}" style="min-height:40px;color:var(--acc)" aria-label="${esc(nm(u))} 님을 의상 제작자에서 빼기">빼기</button></li>`).join(""));
   }
   const saveMakers = (u, m) => setDoc(doc(db, "settings", "makers"), { u, by: me.uid, at: serverTimestamp() }).then(() => alertBox(m, true)).catch(fail);
-  $("mkForm").onsubmit = e => { e.preventDefault(); const u = $("mkTo").value; if (!u || !makers || makers.includes(u)) return; if (makers.length >= 10) return alertBox("의상 제작자는 열 분까지 정할 수 있어요."); saveMakers([...makers, u], `✓ ${nm(u)} 님은 이제 모든 옷을 입을 수 있어요`); };
+  $("mkForm").onsubmit = e => { e.preventDefault(); const u = $("mkTo").value; if (!u || !makers || makers.includes(u)) return; if (makers.length >= 10) return alertBox("의상 제작자는 열 분까지 정할 수 있어요."); saveMakers([...makers, u], `✓ ${nm(u)} 님은 이제 꾸미기의 모든 물건을 쓸 수 있어요`); };
   $("mkList").onclick = e => { const u = e.target.closest("[data-mk]")?.dataset.mk; if (u) saveMakers(makers.filter(x => x !== u), `✓ ${nm(u)} 님을 의상 제작자에서 뺐어요`); };
   document.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { msBy = b.dataset.ms; drawPurses(); });
   $("msList").onclick = e => { const u = e.target.closest("[data-mg]")?.dataset.mg; if (!u) return; $("admGift").open = true; $("gfTo").value = u; gfArm = ""; drawGrants(); $("admGift").scrollIntoView(); $("gfN").focus(); };
