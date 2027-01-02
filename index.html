@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=25", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
+  mile: "./mile.js?v=26", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=21", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1034,10 +1034,11 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   <!-- 깜짝 합주 (surprise.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <details class="adm" id="admSj" hidden><summary><b>🎲 깜짝 합주</b><span id="sjS"></span></summary><div id="sjB"></div></details>
   <details class="adm" id="admMake" hidden><summary><b>🧵 의상 제작자</b><span id="mkS"></span></summary><div>
-    <p class="hint">의상 제작자는 꾸미기의 모든 물건(옷, 악기, 무대, 효과까지)을 사지 않아도 쓸 수 있어요. 마일리지는 줄지 않아요.</p>
+    <p class="hint">의상 제작자는 꾸미기의 모든 물건(옷, 악기, 무대, 효과까지)을 사지 않아도 쓸 수 있어요. 마일리지는 줄지 않아요. 꾸미기의 추천 칸에서 관리자에게 영감도 보낼 수 있어요.</p>
     <form id="mkForm" style="display:grid;gap:10px"><label>회원<select id="mkTo" required></select></label><div class="row"><button class="pri">의상 제작자로 정하기</button></div></form>
     <ul class="my" id="mkList"></ul>
   </div></details>
+  <details class="adm" id="admIdea" hidden><summary><b>💡 의상 제작자의 영감</b><span id="idS"></span></summary><div><div id="idList"></div></div></details>
   <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
     <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
     <div id="nrList" style="display:grid;gap:10px"></div>
@@ -1181,7 +1182,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.321 (2027-01-02)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.322 (2027-01-02)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2831,11 +2832,11 @@ async function start() {
   // ===== 쪽지: 회원끼리 둘만 주고받는 글 =====
   // notes/{id} = { from, to, x: 글, at, r: 받은 사람이 읽었는지, hid: 자기 쪽지함에서 지운 사람들 }
   // 누가 읽고 보낼 수 있는지는 보안 규칙이 정해요. 규칙을 게시하기 전에는 읽히지 않아서 내 메뉴의 쪽지 줄(#noteBtn)이 안 보여요
-  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, favPics = null, myReports, reports, stops, unReports;
+  var notesIn, notesOut, unNotes, noteOn, noteBox = "in", noteFresh, noteArm, noteArmAt, noteAt, blocks, favs = null, favPics = null, myReports, reports, stops, unReports, ideas = null, idArm = "", idAt = 0;
   function stopNotes() {
     [...(unNotes || []), ...(unReports || [])].forEach(f => f());
-    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; favs = null; paintFav(); myReports = []; reports = []; stops = []; noteFresh = new Set(); noteArm = null; noteAt = 0;
-    $("noteX").value = ""; ["noteList", "noteBlL", "noteTo", "nrList"].forEach(i => { $(i).innerHTML = ""; $(i)._h = null; }); $("admNote").hidden = true;
+    unNotes = unReports = null; noteOn = false; notesIn = []; notesOut = []; blocks = []; favs = null; paintFav(); myReports = []; reports = []; stops = []; ideas = null; idArm = ""; noteFresh = new Set(); noteArm = null; noteAt = 0;
+    $("noteX").value = ""; ["noteList", "noteBlL", "noteTo", "nrList", "idList"].forEach(i => { $(i).innerHTML = ""; $(i)._h = null; }); $("admNote").hidden = true;
     drawNoteBtn();
   }
   function watchNotes() {
@@ -2974,12 +2975,14 @@ async function start() {
     const off = e => { if (e.code !== "permission-denied") console.error(e); unReports = null; };
     unReports = [
       onSnapshot(collection(db, "noteReports"), snap => { reports = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() ?? Infinity) - (a.at?.toMillis?.() ?? Infinity) || 0); $("admNote").hidden = false; drawReports(); }, off),
-      onSnapshot(collection(db, "noteStops"), snap => { stops = snap.docs.map(d => d.id); drawReports(); }, off)
+      onSnapshot(collection(db, "noteStops"), snap => { stops = snap.docs.map(d => d.id); drawReports(); }, off),
+      onSnapshot(collection(db, "makerIdeas"), snap => { ideas = snap.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).sort((a, b) => b.at.toMillis() - a.at.toMillis()); drawReports(); }, e => { if (e.code !== "permission-denied") console.error(e); ideas = null; drawReports(); }) // 새 보안 규칙을 게시하기 전에는 안 보여요
     ];
   }
   function drawReports() {
-    if (!admin) { unReports?.forEach(f => f()); unReports = null; reports = []; stops = []; $("admNote").hidden = true; }
-    $("admN").textContent = waits().length ? `가입 신청 ${waits().length}` : reports?.length ? `신고 ${reports.length}` : admin && jnQ === null ? "가입 질문 정하기" : "";
+    if (!admin) { unReports?.forEach(f => f()); unReports = null; reports = []; stops = []; ideas = null; $("admNote").hidden = true; }
+    drawIdeas(); const fresh = (ideas || []).filter(x => !x.r).length;
+    $("admN").textContent = waits().length ? `가입 신청 ${waits().length}` : reports?.length ? `신고 ${reports.length}` : fresh ? `새 영감 ${fresh}` : admin && jnQ === null ? "가입 질문 정하기" : "";
     $("nrS").textContent = reports?.length ? reports.length + "개" : "없음";
     const stop = u => `<button type="button" data-nr="${stops.includes(u) ? "go" : "stop"}" data-u="${esc(u)}">${stops.includes(u) ? "다시 보낼 수 있게 하기" : "쪽지 못 보내게 하기"}</button>`;
     const rest = (stops || []).filter(u => !reports.some(r => r.from === u));
@@ -2987,6 +2990,21 @@ async function start() {
       + rest.map(u => `<article class="nt"><div class="who"><b>${esc(noteName(u))}</b> · 쪽지를 못 보내요</div><div class="act" style="margin-top:6px">${stop(u)}</div></article>`).join("")
       || '<p class="hint">신고된 쪽지가 없어요.</p>');
   }
+  // 의상 제작자가 보낸 영감. 답은 쪽지로 해요
+  function drawIdeas() {
+    $("admIdea").hidden = !ideas; if (!ideas) return setHtml($("idList"), "");
+    const n = ideas.filter(x => !x.r).length; $("idS").textContent = n ? `새 영감 ${n}개` : ideas.length ? ideas.length + "개" : "없음";
+    setHtml($("idList"), ideas.map(x => `<article class="nt"><div class="who"><b>${esc(noteName(x.u))}</b> · ${hm(x.at)}${x.r ? "" : " · 새 영감"}</div><p>${esc(x.x)}</p><div class="act">${x.r ? "" : `<button type="button" data-id="${esc(x.id)}" data-idk="read">읽었어요</button>`}${noteOn && x.u !== me?.uid ? `<button type="button" data-id="${esc(x.id)}" data-idk="re">쪽지로 답하기</button>` : ""}<button type="button" data-id="${esc(x.id)}" data-idk="del">${idArm === x.id ? "한 번 더 누르면 지워져요" : "지우기"}</button></div></article>`).join("") || '<p class="hint">아직 받은 영감이 없어요. 의상 제작자가 꾸미기의 추천 칸에서 보내요.</p>');
+  }
+  $("idList").addEventListener("click", e => {
+    const b = e.target.closest("[data-idk]"), x = b && ideas?.find(i => i.id === b.dataset.id); if (!x) return;
+    const ref = doc(db, "makerIdeas", x.id), k = b.dataset.idk;
+    if (k !== "del" && !x.r) updateDoc(ref, { r: true }).catch(fail);
+    if (k === "re") return writeNote(x.u, x.x);
+    if (k !== "del") return;
+    if (idArm !== x.id) { idArm = x.id; idAt = Date.now(); return drawIdeas(); } if (Date.now() - idAt < 500) return;
+    idArm = ""; drawIdeas(); deleteDoc(ref).then(() => alertBox("✓ 영감을 지웠어요", true)).catch(fail);
+  });
   $("nrList").addEventListener("click", e => {
     const b = e.target.closest("[data-nr]"); if (!b) return;
     const act = b.dataset.nr, u = b.dataset.u; b.disabled = true;
@@ -3329,7 +3347,7 @@ async function start() {
     nav.querySelectorAll("[data-in]").forEach(g => g.hidden = !me);
     nav.querySelectorAll("[data-mn]").forEach(b => { const k = b.dataset.mn; if (k in see) b.hidden = !see[k]; if (me && k === part) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("mnL").textContent = $("lgBar").classList.contains("new") ? "새 글" : "";
-    $("menuBtn").classList.toggle("new", !!me && (dock && $("lgBar").classList.contains("new") || !!reports?.length || !!(admin && waits().length))); // 새 글은 종에 표시해요
+    $("menuBtn").classList.toggle("new", !!me && (dock && $("lgBar").classList.contains("new") || !!reports?.length || !!ideas?.some(x => !x.r) || !!(admin && waits().length))); // 새 글은 종에 표시해요
     drawInfo();
   }
   // 양쪽 가리기. 이 기기에 적어 두어 다음에 열 때도 그대로예요

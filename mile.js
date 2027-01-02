@@ -39,7 +39,8 @@ const CSS = `
 #avDlg h3{font:400 24px/1.2 "Black Han Sans",sans-serif;margin:24px 0 10px}
 .av-earn{display:grid;gap:10px;margin-top:4px}.av-earn>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.av-earn strong{font-size:18px}.av-earn em{font:400 30px/1 "Black Han Sans",sans-serif;color:var(--acc)}.av-earn p{margin:0;color:var(--mute);font-size:15px;grid-column:1/-1}.av-earn button{grid-column:1/-1;margin-top:8px}
 .av-bar{height:8px;border-radius:9px;background:var(--line);grid-column:1/-1;margin-top:8px;overflow:hidden}.av-bar u{display:block;height:100%;background:var(--teal)}
-.av-gift{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}.av-gift summary{padding:14px 0;font-weight:700;font-size:18px;cursor:pointer}.av-gift form{display:grid;gap:12px;padding:0 0 16px}.av-gift label{display:grid;gap:4px;font-weight:700}.av-gift :is(select,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}.av-gift .qk{display:flex;flex-wrap:wrap;gap:6px}
+.av-idea textarea{font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;resize:vertical}.av-idea ul{list-style:none;margin:0;padding:0}.av-idea li{border-top:1px dashed var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}.av-idea li p{margin:0;flex:1 0 100%;white-space:pre-wrap;overflow-wrap:anywhere}.av-idea small{color:var(--mute);font-size:14px}.av-idea li button{min-height:40px;font-size:14px}
+:is(.av-gift,.av-idea){margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}:is(.av-gift,.av-idea) summary{padding:14px 0;font-weight:700;font-size:18px;cursor:pointer}:is(.av-gift,.av-idea) form{display:grid;gap:12px;padding:0 0 16px}:is(.av-gift,.av-idea) label{display:grid;gap:4px;font-weight:700}:is(.av-gift,.av-idea) :is(select,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}:is(.av-gift,.av-idea) .qk{display:flex;flex-wrap:wrap;gap:6px}
 .av-got{background:var(--accbg);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}.av-got p{margin:0}.av-got small{color:var(--mute);font-size:14px}.av-got .row{margin-top:4px}.av-list small{display:block;color:var(--mute);font-size:14px}
 .av-list{list-style:none;margin:0;padding:0}.av-list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between}.av-list li span{overflow-wrap:anywhere}.av-list li strong{flex:none}.av-rule li{display:block}.av-rule b{display:block}
 .chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{position:absolute;inset:0;width:100%!important;height:100%!important}
@@ -54,13 +55,13 @@ const CSS = `
 export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go, members }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, seen = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "pick", outfit = -1, wish = null, tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
-  let maker = false, gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
+  let maker = false, ideas = null, gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
   const C = () => ({ ...BASE, ...cfg }), ref = () => F.doc(db, "mile", uid), today = () => kst(Date.now()).getUTCDate();
 
   function stop() {
-    un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
-    maker = false; uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
+    un.forEach(f => f()); un = []; unIdea = null; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
+    maker = false; ideas = null; uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -73,7 +74,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         if (s.metadata.hasPendingWrites || (s.metadata.fromCache && !s.exists())) return;
         M = s.data() || null; ready = true; sync(); draw(); changed();
       }, e => { quiet(e); ready = false; changed(); }),
-      F.onSnapshot(F.doc(db, "settings", "makers"), s => { maker = !!s.data()?.u?.includes(u); draw(); }, quiet), // 새 보안 규칙을 게시하기 전에는 아무도 아니에요
+      F.onSnapshot(F.doc(db, "settings", "makers"), s => { maker = !!s.data()?.u?.includes(u); if (maker) watchIdeas(u, quiet); draw(); }, quiet), // 새 보안 규칙을 게시하기 전에는 아무도 아니에요
       F.onSnapshot(F.doc(db, "settings", "mileage"), s => { cfg = s.data() || {}; bad.clear(); sync(); draw(); changed(); }, e => { quiet(e); }),
       ...["to", "u"].map(k => F.onSnapshot(F.query(F.collection(db, "mileGifts"), F.where(k, "==", u)), s => {
         const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
@@ -81,6 +82,27 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       }, e => { quiet(e); if (k === "to") gin = null; else gout = null; })),
       F.onSnapshot(F.collection(db, "avatars"), s => { looks = {}; seen = true; s.forEach(d => looks[d.id] = d.data()); if (saveT || paying) looks[uid] = packed(); else look = null; draw(); changed(); }, quiet)
     ];
+  }
+
+  // 의상 제작자가 관리자에게 보낸 영감 (makerIdeas). 못 읽으면 칸이 안 보여요
+  let unIdea = null;
+  function watchIdeas(u, quiet) {
+    if (unIdea) return;
+    un.push(unIdea = F.onSnapshot(F.query(F.collection(db, "makerIdeas"), F.where("u", "==", u)), s => {
+      ideas = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(x => ({ ...x, at: x.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at); draw();
+    }, e => { quiet(e); ideas = null; draw(); }));
+  }
+  function drawIdeas() {
+    const box = $(".av-idea"); box.hidden = !maker || !ideas || tab !== "pick"; if (box.hidden) return;
+    const day = t => { const d = kst(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    box.querySelector("ul").innerHTML = ideas.map(x => `<li><p>${esc(x.x)}</p><small>${day(x.at)} · ${x.r ? "✓ 관리자가 읽었어요" : "아직 안 읽었어요"}</small><button type="button" class="ghost" data-idel="${x.id}">${arm === "idel" + x.id ? "한 번 더 누르면 지워져요" : "지우기"}</button></li>`).join("");
+  }
+  async function sendIdea(e) {
+    e.preventDefault(); const f = e.target, x = f.x.value.trim(), b = f.querySelector(".pri"), u = uid; if (!x || b.disabled) return;
+    b.disabled = true;
+    try { await track(F.addDoc)(F.collection(db, "makerIdeas"), { u, x, at: F.serverTimestamp(), r: false }); if (uid === u) { f.reset(); say("✓ 관리자에게 영감을 보냈어요", true); } }
+    catch (er) { console.error(er); if (uid === u) say("보내지 못했어요. 쓴 글은 그대로 있으니 잠시 뒤 다시 해 주세요."); }
+    b.disabled = false;
   }
 
   // 통장을 한 번 고쳐요. make(지금 통장) 이 바뀔 칸을 주고, also(tx) 는 꼭 함께 저장할 다른 글이에요
@@ -239,7 +261,9 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       <div class="av-w"><div class="av-nav"><button type="button" data-v="dress">꾸미기</button><button type="button" data-v="earn">이음마일리지</button></div>
       <section class="av-dress" data-s="dress"><div class="av-left"><div class="av-room"></div>
         <div class="av-nm"><label for="avName">이름</label><input id="avName" maxlength="8" autocomplete="off" placeholder="8자까지"><button type="button" class="av-pill" data-sign>이름판</button></div></div>
-        <div><div class="av-tabs"></div><div class="av-pick"></div><div class="av-sw"></div><p class="hint av-tip" style="margin:0 0 10px"></p><div class="av-grid"></div></div></section>
+        <div><div class="av-tabs"></div><details class="av-idea" hidden><summary>💡 관리자에게 영감 보내기</summary><form>
+        <label>떠오른 생각<textarea name="x" maxlength="500" rows="4" required placeholder="예: 봄 공연에 어울리는 연둣빛 자수 조끼를 만들면 좋겠어요"></textarea></label>
+        <p class="hint" style="margin:0">만들고 싶은 옷이나 물건, 색, 분위기, 어울리는 팀이나 곡을 자유롭게 적어 주세요. 운영자들만 읽어요.</p><button class="pri">영감 보내기</button></form><ul></ul></details><div class="av-pick"></div><div class="av-sw"></div><p class="hint av-tip" style="margin:0 0 10px"></p><div class="av-grid"></div></div></section>
       <section data-s="earn"><div class="av-gin"></div><details class="av-gift" hidden><summary>🎁 마일리지 선물하기</summary><form>
         <label>받는 분<select name="to" required></select></label>
         <label>얼마나<input name="n" type="number" inputmode="numeric" min="${GIVE_MIN}" step="1" value="100" required></label><div class="qk">${[50, 100, 200, 300].map(n => `<button type="button" class="av-pill" data-gn="${n}">${n}</button>`).join("")}</div>
@@ -248,7 +272,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       <div class="av-buy" hidden><div><p></p><button type="button" class="ghost" data-undo>벗기</button><button type="button" class="ghost" data-want>♡ 찜</button><button type="button" class="pri" data-pay></button></div></div>`;
     $("#avName").value = mine().name;
     $("#avName").oninput = e => { mine().name = [...e.target.value].slice(0, 8).join(""); draw(); save(); };
-    const gf = $(".av-gift form"); gf.to.innerHTML = `<option value="">받는 분을 골라 주세요</option>` + (members?.() || []).map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join("");
+    $(".av-idea form").onsubmit = sendIdea; const gf = $(".av-gift form"); gf.to.innerHTML = `<option value="">받는 분을 골라 주세요</option>` + (members?.() || []).map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join("");
     gf.oninput = () => { arm = ""; drawGift(); };
     gf.onsubmit = async e => {
       e.preventDefault(); const to = gf.to.value, n = Number(gf.n.value), u = uid; if (!to || giving || n > canGive() || !Number.isInteger(n)) return;
@@ -261,7 +285,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if (!dlg.open) dlg.showModal(); draw(); dlg.scrollTop = 0; shrink(true);
   }
   function drawGift() {
-    const box = $(".av-gift"), f = $(".av-gift form"), c = C(); box.hidden = !gin || !gout || !c.giveMax; if (!gin) return;
+    const box = $(".av-gift"), f = box.querySelector("form"), c = C(); box.hidden = !gin || !gout || !c.giveMax; if (!gin) return;
     const max = canGive(), n = Number(f.n.value), over = n > max, b = f.querySelector(".pri"); f.n.max = Math.max(GIVE_MIN, max);
     f.querySelectorAll("[data-gn]").forEach(x => { x.setAttribute("aria-pressed", +x.dataset.gn === n); x.disabled = +x.dataset.gn > max; });
     $("[data-gh]").textContent = `${max < GIVE_MIN ? (M.b < GIVE_MIN ? "선물할 마일리지가 모자라요." : "오늘은 더 선물할 수 없어요. 내일 다시 해 주세요.") : `지금 ${num(max)}까지 선물할 수 있어요.`} 선물은 하루에 모두 합쳐 ${num(c.giveMax)}까지예요. 받는 분이 거절하거나 7일 안에 받지 않으면 돌아와요.`;
@@ -318,7 +342,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const sw = tab === "hair" ? "hc" : ["face", "shape", "ear", "nose"].includes(tab) ? "skin" : tab === "top" && item("top", o.top).c ? "tc" : "";
     $(".av-sw").hidden = !sw;
     $(".av-sw").innerHTML = sw ? COLOR[sw][1].map((c, i) => `<button type="button" style="--c:${c}" data-c="${sw}:${i}" aria-label="${COLOR[sw][0]} ${i + 1}" ${press(o[sw] === i)}></button>`).join("") : "";
-    $(".av-pick").innerHTML = ""; if (tab === "pick") { $(".av-tip").hidden = true; return drawPick(o); }
+    drawIdeas(); $(".av-pick").innerHTML = ""; if (tab === "pick") { $(".av-tip").hidden = true; return drawPick(o); }
     if (tab === "own") { $(".av-tip").hidden = true; return drawOwn(o); }
     const shut = ["joy", "sing", "star"].includes(o.face), skirt = item("top", o.top).skirt;
     const tip = tab === "bot" && skirt ? "지금 입은 옷은 치마까지 한 벌이라 바지가 안 보여요. 다른 옷으로 갈아입으면 보여요."
@@ -466,6 +490,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if ("pay" in d) return pay();
     if (d.gok) return answer(d.gok, true);
     if (d.gno) { if (sure("no" + d.gno)) return answer(d.gno, false); drawGift(); return $(`[data-gno="${d.gno}"]`)?.focus(); }
+    if (d.idel) { if (sure("idel" + d.idel)) track(F.deleteDoc)(F.doc(db, "makerIdeas", d.idel)).then(() => say("✓ 보낸 영감을 지웠어요", true)).catch(er => { console.error(er); say("지우지 못했어요. 잠시 뒤 다시 해 주세요."); }); drawIdeas(); return $(`[data-idel="${d.idel}"]`)?.focus(); }
     if (d.gn) { $(".av-gift form").n.value = d.gn; arm = ""; return drawGift(); }
     if (d.v) { view = d.v; dlg.scrollTop = 0; }
     else if ("bare" in d) { for (const k of Object.keys(CAT)) if (price(k, mine()[k])) mine()[k] = bare(k); tryOn = {}; outfit = -1; save(); }
