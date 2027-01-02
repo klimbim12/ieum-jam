@@ -54,13 +54,13 @@ const CSS = `
 export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go, members }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, seen = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "pick", outfit = -1, wish = null, tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
-  let gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
+  let maker = false, gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
   const C = () => ({ ...BASE, ...cfg }), ref = () => F.doc(db, "mile", uid), today = () => kst(Date.now()).getUTCDate();
 
   function stop() {
     un.forEach(f => f()); un = []; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
-    uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
+    maker = false; uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -73,6 +73,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         if (s.metadata.hasPendingWrites || (s.metadata.fromCache && !s.exists())) return;
         M = s.data() || null; ready = true; sync(); draw(); changed();
       }, e => { quiet(e); ready = false; changed(); }),
+      F.onSnapshot(F.doc(db, "settings", "makers"), s => { maker = !!s.data()?.u?.includes(u); draw(); }, quiet), // 새 보안 규칙을 게시하기 전에는 아무도 아니에요
       F.onSnapshot(F.doc(db, "settings", "mileage"), s => { cfg = s.data() || {}; bad.clear(); sync(); draw(); changed(); }, e => { quiet(e); }),
       ...["to", "u"].map(k => F.onSnapshot(F.query(F.collection(db, "mileGifts"), F.where(k, "==", u)), s => {
         const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
@@ -223,7 +224,10 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   // ----- 꾸미기 화면 -----
   const $ = s => dlg.querySelector(s);
   const mine = () => look = look || (looks[uid] ? unpack(looks[uid]) : { ...FIRST, name: [...(myName() || "")].slice(0, 8).join("") });
-  const packed = () => pack(mine(), M?.own || []);
+  // 의상 제작자는 꾸미기의 모든 물건을 사지 않아도 써요 (settings/makers, 관리자 화면에서 골라요)
+  const everything = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).filter(i => price(k, i)).map(i => tag(k, i)));
+  const gear = () => !M ? [] : maker ? [...M.own, ...everything] : M.own;
+  const packed = () => pack(mine(), gear());
   function save(now) {
     clearTimeout(saveT); saveT = 0; looks[uid] = packed(); changed();
     const send = () => { saveT = 0; track(F.setDoc)(F.doc(db, "avatars", uid), packed()).catch(e => { console.error(e); say("캐릭터를 저장하지 못했어요. 잠시 뒤 다시 해 주세요."); }); };
@@ -290,7 +294,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   }
   // 산 물건을 벗으면 처음 모습으로 (모자나 안경은 없음, 옷은 후드티)
   const bare = k => CAT[k][1].no ? "no" : FIRST[k];
-  const mineOf = k => Object.keys(CAT[k][1]).filter(i => price(k, i) && owned(M.own, k, i));
+  const mineOf = k => Object.keys(CAT[k][1]).filter(i => price(k, i) && owned(gear(), k, i));
   const press = b => `aria-pressed="${!!b}"`;
   function draw() {
     if (!dlg.open || !M) return;
@@ -321,7 +325,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       : tab === "ey" && shut ? "지금 표정은 눈을 감거나 별눈이에요. 눈을 고르면 표정이 '방긋'으로 바뀌어요."
       : tab === "ear" && (o.hair === "bob" || o.hat === "phones") ? "지금 머리나 헤드폰이 귀를 가려요. 다른 것으로 바꾸면 보여요."
       : tab === "back" && ["long", "wave", "rain"].includes(o.hair) ? "긴 머리가 등을 조금 가려요. 짧은 머리나 묶은 머리로 바꾸면 더 잘 보여요."
-      : tab === "st" ? `응원봉을 ${Object.keys(CAT.st[1]).filter(k => price("st", k) && owned(M.own, "st", k)).length} / ${Object.keys(CAT.st[1]).length - 1}개 모았어요. 두 손으로 연주할 때는 등에 꽂아요.` : "";
+      : tab === "st" ? `응원봉을 ${Object.keys(CAT.st[1]).filter(k => price("st", k) && owned(gear(), "st", k)).length} / ${Object.keys(CAT.st[1]).length - 1}개 모았어요. 두 손으로 연주할 때는 등에 꽂아요.` : "";
     $(".av-tip").textContent = tip; $(".av-tip").hidden = !tip;
     $(".av-grid").innerHTML = Object.keys(CAT[tab][1]).map(k => cell(tab, k, o)).join("");
   }
@@ -342,45 +346,45 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   // 몇 분이 걸치고 있는지. 이름은 적지 않아요
   function worn(k, i) {
     const n = Object.entries(looks).filter(([u, d]) => u !== uid && unpack(d)[k] === i).length;
-    return n ? `<span class="wn">${n}분이 걸쳤어요</span>` : price(k, i) >= LEGEND && !owned(M.own, k, i) ? '<span class="wn">첫 주인공을 기다려요</span>' : "";
+    return n ? `<span class="wn">${n}분이 걸쳤어요</span>` : price(k, i) >= LEGEND && !owned(gear(), k, i) ? '<span class="wn">첫 주인공을 기다려요</span>' : "";
   }
   // 다른 회원의 캐릭터를 보다가 그 물건을 내가 입어 봐요. 이미 가진 것은 바로 입고, 없는 것은 미리 입어 보기로
   function wearSame(list) {
     if (!ready || !M) return; document.querySelectorAll("dialog[open]").forEach(x => { if (x !== dlg) x.close(); });
     open("dress"); if (!dlg.open) return;
-    for (const [k, i] of list) if (owned(M.own, k, i)) mine()[k] = i; else tryOn[k] = i;
+    for (const [k, i] of list) if (owned(gear(), k, i)) mine()[k] = i; else tryOn[k] = i;
     tab = list.length === 1 ? list[0][0] : "pick"; save(); draw(); dlg.scrollTop = 0;
   }
   // 다른 회원이 지금 걸친 멋진 물건: 값이 큰 것부터 여섯 가지
   function hot() {
-    const seen = new Map(); for (const [u, d] of Object.entries(looks)) if (u !== uid) for (const [k, i] of special(unpack(d), 150)) if (!owned(M.own, k, i)) seen.set(k + ":" + i, price(k, i));
+    const seen = new Map(); for (const [u, d] of Object.entries(looks)) if (u !== uid) for (const [k, i] of special(unpack(d), 150)) if (!owned(gear(), k, i)) seen.set(k + ":" + i, price(k, i));
     return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x]) => x.split(":"));
   }
   function cell(tab, k, o) {
-    const m = item(tab, k), own = owned(M.own, tab, k), g = grade(m.p);
-    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g >= 3 ? `<span class="gr">${MARK[title(m.p)]} ${title(m.p)}</span>` : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? "내 것" : num(m.p)}</i>${m.p && own && o[tab] === k ? '<span class="off">벗기</span>' : ""}</button>`;
+    const m = item(tab, k), own = owned(gear(), tab, k), g = grade(m.p);
+    return `<button type="button" class="av-it g${g}" data-k="${tab}" data-i="${k}" ${press(o[tab] === k)}>${m.nw && !(m.p && own) ? '<span class="nw">새로 나옴</span>' : ""}<span class="th">${shot(tab, k, o)}</span><b>${m.n}</b>${g >= 3 ? `<span class="gr">${MARK[title(m.p)]} ${title(m.p)}</span>` : g === 2 ? '<span class="gr">★ 아주 특별한</span>' : ""}${m.p >= 300 ? worn(tab, k) : ""}<i class="${own ? "own" : ""}">${!m.p ? "무료" : own ? (owned(M.own, tab, k) ? "내 것" : "제작자") : num(m.p)}</i>${m.p && own && o[tab] === k ? '<span class="off">벗기</span>' : ""}</button>`;
   }
   // 갖고 싶은 것까지 얼마나 남았는지
   function wishCard(btn) {
-    if (!wish || owned(M.own, ...wish)) return "";
+    if (!wish || owned(gear(), ...wish)) return "";
     const [k, i] = wish, p = price(k, i), left = p - M.b, c = C(), n = c.talk && c.talkMax ? Math.ceil(left / c.talk) : 0;
     return `<div class="av-wish"><span class="th">${shot(k, i, mine())}</span><p><b>♥ ${item(k, i).n}</b></p><div class="av-bar"><u style="width:${Math.max(0, Math.min(100, M.b / p * 100))}%"></u></div><p>${left > 0 ? `${num(left)} 더 모으면 내 것이에요${n && n <= 50 ? `. 수다 글 ${n}개면 돼요` : ""}` : "지금 살 수 있어요!"}</p><div class="row"><button type="button" class="ghost" data-nowant>찜 빼기</button>${btn ? `<button type="button" class="pri" data-wear>입어 보기</button>` : ""}</div></div>`;
   }
   // 추천: 갖고 싶은 것, 한 벌 코디(내 얼굴로 미리 입어 봐요), 새로 나온 것
   function drawPick(o) {
     const me1 = { ...FIRST, ...Object.fromEntries(["shape", "ey", "nose", "ear", "skin", "hair", "hc", "face", "tc"].map(k => [k, o[k]])), name: o.name, sign: 0 };
-    const left = s => Object.entries(s).filter(([k, i]) => !owned(M.own, k, i)).reduce((a, [k, i]) => a + price(k, i), 0);
+    const left = s => Object.entries(s).filter(([k, i]) => !owned(gear(), k, i)).reduce((a, [k, i]) => a + price(k, i), 0);
     $(".av-pick").innerHTML = wishCard(true) + `<h3 style="margin-top:4px">한 벌로 입어 봐요</h3><div class="av-sets">${SETS.map(([n, s], j) => `<button type="button" class="av-set" data-set="${j}" ${press(outfit === j)}><span class="sc">${backdrop(s.stage || "mint")}${avatar({ ...me1, ...s })}</span><b>${n}</b><i class="${left(s) ? "" : "own"}">${left(s) ? num(left(s)) : "모두 내 것"}</i></button>`).join("")}</div>`
       + (outfit < 0 ? "" : `<h3 id="avParts" tabindex="-1">${SETS[outfit][0]}에 든 것</h3><p class="hint" style="margin:0 0 10px">하나씩 빼거나, 마음에 드는 것만 살 수 있어요.</p><div class="av-grid2 av-grid">${Object.entries(SETS[outfit][1]).map(([k, i]) => cell(k, i, o)).join("")}</div>`);
     const h = hot(), lg = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).map(i => [k, i])).filter(([k, i]) => price(k, i) >= LEGEND).sort((a, b) => price(...a) - price(...b));
-    const shelf = (n, say) => { const l = lg.filter(x => title(price(...x)) === n && !owned(M.own, ...x)); return l.length ? `<h3>${MARK[n]} ${n} 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 ${say} 테두리가 빛나요.</p><div class="av-grid av-grid2">${l.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""; };
+    const shelf = (n, say) => { const l = lg.filter(x => title(price(...x)) === n && !owned(gear(), ...x)); return l.length ? `<h3>${MARK[n]} ${n} 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 ${say} 테두리가 빛나요.</p><div class="av-grid av-grid2">${l.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""; };
     $(".av-pick").insertAdjacentHTML("beforeend", (h.length ? `<h3>다른 회원이 걸친 멋진 물건</h3><div class="av-grid av-grid2">${h.map(([k, i]) => cell(k, i, o)).join("")}</div>` : "") + shelf("태초", "무지갯빛에 금빛을 두른") + shelf("신화", "무지갯빛") + shelf("전설", "금빛"));
     $(".av-dress .av-grid:not(.av-grid2)").innerHTML = "";
   }
   // 내 물건: 산 것만 종류별로. 누르면 입고, 입은 것을 누르면 벗어요
   function drawOwn(o) {
     const l = Object.keys(CAT).map(k => [k, mineOf(k)]).filter(([, x]) => x.length), n = l.reduce((a, [, x]) => a + x.length, 0), on = l.some(([k]) => price(k, mine()[k]));
-    $(".av-pick").innerHTML = n ? `<div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:4px 0">내가 산 물건 ${n}개</h3><button type="button" class="ghost" data-bare style="flex:none" ${on ? "" : "disabled"}>모두 벗기</button></div><p class="hint" style="margin:0">누르면 바로 입고, 입은 것을 한 번 더 누르면 벗어요. 벗어도 내 물건이에요.</p>`
+    $(".av-pick").innerHTML = n ? `<div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:4px 0">${maker ? "입을 수 있는" : "내가 산"} 물건 ${n}개</h3><button type="button" class="ghost" data-bare style="flex:none" ${on ? "" : "disabled"}>모두 벗기</button></div><p class="hint" style="margin:0">누르면 바로 입고, 입은 것을 한 번 더 누르면 벗어요. 벗어도 내 물건이에요.</p>`
       + l.map(([k, x]) => `<h3>${CAT[k][0]} ${x.length}</h3><div class="av-grid av-grid2">${x.map(i => cell(k, i, o)).join("")}</div>`).join("")
       : `<h3 style="margin-top:4px">아직 산 물건이 없어요</h3><p class="hint">마음에 드는 것을 사면 여기에 종류별로 모여요.</p><button type="button" class="ghost" data-tab="pick">추천 물건 보기</button>`;
     $(".av-dress .av-grid:not(.av-grid2)").innerHTML = "";
@@ -471,7 +475,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     else if ("wear" in d) { tryOn = { [wish[0]]: wish[1] }; outfit = -1; view = "dress"; dlg.scrollTop = 0; }
     else if (d.set) {
       tryOn = {}; const j = +d.set; outfit = outfit === j ? -1 : j;
-      if (outfit >= 0) { for (const [k, i] of Object.entries(SETS[j][1])) if (owned(M.own, k, i)) mine()[k] = i; else tryOn[k] = i; save(); }
+      if (outfit >= 0) { for (const [k, i] of Object.entries(SETS[j][1])) if (owned(gear(), k, i)) mine()[k] = i; else tryOn[k] = i; save(); }
     }
     else if (d.c) { const [k, i] = d.c.split(":"); mine()[k] = +i; save(); }
     else if ("sign" in d) { mine().sign = mine().sign ? 0 : 1; save(); }
@@ -480,7 +484,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       const k = d.k;
       if (k === "ey" && ["joy", "sing", "star"].includes(mine().face)) { mine().face = "smile"; save(); }
       if (price(k, d.i) && !tryOn[k] && mine()[k] === d.i) { mine()[k] = bare(k); save(); }
-      else if (owned(M.own, k, d.i)) { mine()[k] = d.i; delete tryOn[k]; save(); }
+      else if (owned(gear(), k, d.i)) { mine()[k] = d.i; delete tryOn[k]; save(); }
       else if (tryOn[k] === d.i) delete tryOn[k]; else tryOn[k] = d.i;
     } else return;
     draw(); if (moved) toTop(); shrink(d.v === "dress");
