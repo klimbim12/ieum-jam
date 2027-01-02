@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=24", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
+  mile: "./mile.js?v=25", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=20", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1033,6 +1033,11 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   </div></details>
   <!-- 깜짝 합주 (surprise.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <details class="adm" id="admSj" hidden><summary><b>🎲 깜짝 합주</b><span id="sjS"></span></summary><div id="sjB"></div></details>
+  <details class="adm" id="admMake" hidden><summary><b>🧵 의상 제작자</b><span id="mkS"></span></summary><div>
+    <p class="hint">의상 제작자는 꾸미기의 옷, 바지, 액세서리, 모자, 안경, 등을 사지 않아도 모두 입을 수 있어요. 악기나 무대는 전처럼 마일리지로 사요.</p>
+    <form id="mkForm" style="display:grid;gap:10px"><label>회원<select id="mkTo" required></select></label><div class="row"><button class="pri">의상 제작자로 정하기</button></div></form>
+    <ul class="my" id="mkList"></ul>
+  </div></details>
   <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
     <p class="hint">받은 사람이 신고한 쪽지만 여기에 보여요. 다른 쪽지는 운영자 화면에서도 볼 수 없어요.</p>
     <div id="nrList" style="display:grid;gap:10px"></div>
@@ -1176,7 +1181,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.320 (2027-01-02)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.321 (2027-01-02)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -1338,7 +1343,7 @@ async function start() {
 
   // 화면 닫기(로그아웃)와 열기(로그인)
   function leave() {
-    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); live?.stop(); surprise?.stop(); unHosts?.(); unHosts = hosts = null; $("admHost").hidden = true; unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs].forEach(f => f && f()); unGf = grants = unMs = purses = null;
+    stopNotes(); mile?.stop(); cal?.stop(); lounge?.stop(); sirak?.stop(); album?.stop(); push?.stop(); survey?.stop(); live?.stop(); surprise?.stop(); unHosts?.(); unHosts = hosts = null; $("admHost").hidden = true; unTeamOf?.(); unTeamOf = teamOf = null; $("abTeam").hidden = true; undoEnd(); me = null; admin = owner = false; [unSongs, unUsers, unChat, unRev, unStage, unOrd, unDays, unNotice, unOldN, unMine, unOps, unGf, unMs, unMk].forEach(f => f && f()); unGf = grants = unMs = purses = unMk = makers = null;
     unSongs = unUsers = unChat = unRev = unStage = unOrd = unDays = unNotice = unOldN = unMine = unOps = null; ops = []; notices = oldNotice = null; bdays = [];
     stopChats();
     unCom?.(); unNCom?.(); unCom = coms = unNCom = nComs = nbPick = rvPick = rcFor = rcTo = cmFor = null; nMore = undefined; fixOn = false; $("rcX").value = $("cmX").value = "";
@@ -1915,7 +1920,7 @@ async function start() {
     // 이음마일리지 적립표
     $("admMile").hidden = !mile?.ratesReady();
     if (mile && !$("admMile").contains(document.activeElement) && !mlEdit) { const c = mile.rates(); $("mlS").textContent = `수다 글 ${c.talk} · 댓글 ${c.reply} · 악보 ${c.sheet} · 시 ${c.poem} · 신청 ${c.part} · 곡 ${c.song} ${REVIEWS ? `· 후기 ${c.review} ` : ""}· 게임 ${c.game}`; $("mlForm").querySelectorAll("[data-r]").forEach(i => i.value = c[i.dataset.r]); }
-    drawGrants(); drawPurses();
+    drawGrants(); drawPurses(); drawMakers();
     const key = u => (names[u] || "").trim().toLowerCase(), same = u => Object.keys(names).filter(x => key(x) === key(u)).length > 1;
     const abc = (a, b) => nm(a).localeCompare(nm(b), "ko"), songN = u => allSongs.filter(s => order(s).some(k => (s.parts[k] || []).includes(u))).length;
     const opts = l => `<option value="">회원을 골라 주세요</option>` + l.sort(abc).map(u => `<option value="${esc(u)}">${esc(nm(u))}${same(u) ? ` (참여 ${songN(u)}곡)` : ""}</option>`).join("");
@@ -2044,6 +2049,18 @@ async function start() {
     $("msS").textContent = `${l.length}명`; document.querySelectorAll("[data-ms]").forEach(b => { const on = b.dataset.ms === msBy; b.setAttribute("aria-pressed", on); b.style.cssText = on ? "background:var(--ink);color:var(--bg)" : ""; });
     setHtml($("msList"), l.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b><small style="display:block;color:var(--mute)">${u in purses ? "이음마일리지 " + purses[u].toLocaleString("ko-KR") : "아직 이음마일리지를 안 열었어요"}</small></span>${give ? `<button type="button" class="ghost" data-mg="${esc(u)}" style="min-height:40px" aria-label="${esc(nm(u))} 님에게 마일리지 주기">주기</button>` : ""}</li>`).join(""));
   }
+  // 의상 제작자: 새 보안 규칙을 게시하기 전에는 읽히지 않아서 안 보여요
+  let unMk = null, makers = null;
+  function drawMakers() {
+    unMk = unMk || onSnapshot(doc(db, "settings", "makers"), s => { makers = s.data()?.u || []; drawAdmin(); }, () => { makers = null; $("admMake").hidden = true; });
+    $("admMake").hidden = !makers; if (!makers) return;
+    $("mkS").textContent = makers.length ? makers.map(u => nm(u)).join(", ") : "없음";
+    setHtml($("mkTo"), `<option value="">회원을 골라 주세요</option>` + Object.keys(names).filter(u => !makers.includes(u)).sort((a, b) => nm(a).localeCompare(nm(b), "ko")).map(u => `<option value="${esc(u)}">${esc(noteName(u))}</option>`).join(""));
+    setHtml($("mkList"), makers.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b></span><button type="button" class="ghost" data-mk="${esc(u)}" style="min-height:40px;color:var(--acc)" aria-label="${esc(nm(u))} 님을 의상 제작자에서 빼기">빼기</button></li>`).join(""));
+  }
+  const saveMakers = (u, m) => setDoc(doc(db, "settings", "makers"), { u, by: me.uid, at: serverTimestamp() }).then(() => alertBox(m, true)).catch(fail);
+  $("mkForm").onsubmit = e => { e.preventDefault(); const u = $("mkTo").value; if (!u || !makers || makers.includes(u)) return; if (makers.length >= 10) return alertBox("의상 제작자는 열 분까지 정할 수 있어요."); saveMakers([...makers, u], `✓ ${nm(u)} 님은 이제 모든 옷을 입을 수 있어요`); };
+  $("mkList").onclick = e => { const u = e.target.closest("[data-mk]")?.dataset.mk; if (u) saveMakers(makers.filter(x => x !== u), `✓ ${nm(u)} 님을 의상 제작자에서 뺐어요`); };
   document.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { msBy = b.dataset.ms; drawPurses(); });
   $("msList").onclick = e => { const u = e.target.closest("[data-mg]")?.dataset.mg; if (!u) return; $("admGift").open = true; $("gfTo").value = u; gfArm = ""; drawGrants(); $("admGift").scrollIntoView(); $("gfN").focus(); };
   $("gfForm").oninput = () => { gfArm = ""; drawGrants(); };
