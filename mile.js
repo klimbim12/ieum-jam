@@ -39,8 +39,9 @@ const CSS = `
 #avDlg h3{font:400 24px/1.2 "Black Han Sans",sans-serif;margin:24px 0 10px}
 .av-earn{display:grid;gap:10px;margin-top:4px}.av-earn>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.av-earn strong{font-size:18px}.av-earn em{font:400 30px/1 "Black Han Sans",sans-serif;color:var(--acc)}.av-earn p{margin:0;color:var(--mute);font-size:15px;grid-column:1/-1}.av-earn button{grid-column:1/-1;margin-top:8px}
 .av-bar{height:8px;border-radius:9px;background:var(--line);grid-column:1/-1;margin-top:8px;overflow:hidden}.av-bar u{display:block;height:100%;background:var(--teal)}
-.av-idea textarea{font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;resize:vertical}.av-idea ul{list-style:none;margin:0;padding:0}.av-idea li{border-top:1px dashed var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}.av-idea li p{margin:0;flex:1 0 100%;white-space:pre-wrap;overflow-wrap:anywhere}.av-idea small{color:var(--mute);font-size:14px}.av-idea li button{min-height:40px;font-size:14px}
-:is(.av-gift,.av-idea){margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}:is(.av-gift,.av-idea) summary{padding:14px 0;font-weight:700;font-size:18px;cursor:pointer}:is(.av-gift,.av-idea) form{display:grid;gap:12px;padding:0 0 16px}:is(.av-gift,.av-idea) label{display:grid;gap:4px;font-weight:700}:is(.av-gift,.av-idea) :is(select,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}:is(.av-gift,.av-idea) .qk{display:flex;flex-wrap:wrap;gap:6px}
+.av-set small{display:block;padding:0 10px;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+:is(.av-idea,.av-rec) :is(textarea,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;resize:vertical}:is(.av-idea,.av-rec) ul{list-style:none;margin:0;padding:0}:is(.av-idea,.av-rec) li{border-top:1px dashed var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}:is(.av-idea,.av-rec) li p{margin:0;flex:1 0 100%;white-space:pre-wrap;overflow-wrap:anywhere}:is(.av-idea,.av-rec) small{color:var(--mute);font-size:14px}:is(.av-idea,.av-rec) li button{min-height:40px;font-size:14px}
+:is(.av-gift,.av-idea,.av-rec){margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px}:is(.av-gift,.av-idea,.av-rec) summary{padding:14px 0;font-weight:700;font-size:18px;cursor:pointer}:is(.av-gift,.av-idea,.av-rec) form{display:grid;gap:12px;padding:0 0 16px}:is(.av-gift,.av-idea,.av-rec) label{display:grid;gap:4px;font-weight:700}:is(.av-gift,.av-idea,.av-rec) :is(select,input){font:inherit;font-weight:400;font-size:16px;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}:is(.av-gift,.av-idea,.av-rec) .qk{display:flex;flex-wrap:wrap;gap:6px}
 .av-got{background:var(--accbg);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:6px}.av-got p{margin:0}.av-got small{color:var(--mute);font-size:14px}.av-got .row{margin-top:4px}.av-list small{display:block;color:var(--mute);font-size:14px}
 .av-list{list-style:none;margin:0;padding:0}.av-list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between}.av-list li span{overflow-wrap:anywhere}.av-list li strong{flex:none}.av-rule li{display:block}.av-rule b{display:block}
 .chip:has(.fc){display:inline-flex;align-items:center}.chip .fc{margin:0 6px 0 -8px}.rvc .who .fc{margin-right:8px}#meBtn .fc{position:absolute;inset:0;width:100%!important;height:100%!important}
@@ -55,13 +56,13 @@ const CSS = `
 export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, nm, changed, go, members }) {
   let uid = null, M = null, cfg = null, looks = {}, un = [], ready = false, busy = false, seen = false, posts = null, bad = new Set(), gone = new Set(); // gone: 방금 지워서 아직 목록에 남아 있을 수 있는 글
   let view = "dress", tab = "pick", outfit = -1, wish = null, tryOn = {}, look = null, saveT = 0, paying = false, named = false; // named: 이름이 서버에 저장됐는지. 규칙은 이름이 있는 회원에게만 통장을 만들어 줘요
-  let maker = false, ideas = null, gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
+  let maker = false, ideas = null, makers = [], picks = null, gin = null, gout = null, giving = null, arm = "", armAt = 0; // gin 받은 선물, gout 준 선물(null 이면 아직 못 읽음. 새 보안 규칙을 게시하기 전에는 선물 칸이 안 보여요), arm 한 번 더 눌러야 하는 단추
   document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
   const C = () => ({ ...BASE, ...cfg }), ref = () => F.doc(db, "mile", uid), today = () => kst(Date.now()).getUTCDate();
 
   function stop() {
     un.forEach(f => f()); un = []; unIdea = null; clearTimeout(saveT); saveT = 0; outfit = -1; wish = null;
-    maker = false; ideas = null; uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
+    maker = false; ideas = null; makers = []; picks = null; uid = M = cfg = posts = look = gin = gout = null; giving = null; arm = ""; looks = {}; seen = ready = busy = paying = named = false; looked = {}; bad = new Set(); gone = new Set(); tryOn = {};
     if (dlg.open) dlg.close(); dlg.innerHTML = "";
   }
   function start(u) {
@@ -74,7 +75,10 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
         if (s.metadata.hasPendingWrites || (s.metadata.fromCache && !s.exists())) return;
         M = s.data() || null; ready = true; sync(); draw(); changed();
       }, e => { quiet(e); ready = false; changed(); }),
-      F.onSnapshot(F.doc(db, "settings", "makers"), s => { maker = !!s.data()?.u?.includes(u); if (maker) watchIdeas(u, quiet); draw(); }, quiet), // 새 보안 규칙을 게시하기 전에는 아무도 아니에요
+      F.onSnapshot(F.doc(db, "settings", "makers"), s => { makers = s.data()?.u || []; maker = makers.includes(u); if (maker) watchIdeas(u, quiet); draw(); }, quiet), // 새 보안 규칙을 게시하기 전에는 아무도 아니에요
+      F.onSnapshot(F.collection(db, "makerPicks"), s => {
+        picks = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(x => ({ ...x, at: x.at?.toMillis?.() ?? Date.now(), ...readPick(x.l) })).filter(x => Object.keys(x.s).length).sort((a, b) => b.at - a.at); draw(); changed();
+      }, e => { quiet(e); picks = null; }),
       F.onSnapshot(F.doc(db, "settings", "mileage"), s => { cfg = s.data() || {}; bad.clear(); sync(); draw(); changed(); }, e => { quiet(e); }),
       ...["to", "u"].map(k => F.onSnapshot(F.query(F.collection(db, "mileGifts"), F.where(k, "==", u)), s => {
         const l = s.docs.map(d => ({ ...d.data({ serverTimestamps: "estimate" }), id: d.id })).map(g => ({ ...g, at: g.at?.toMillis?.() ?? Date.now() })).sort((a, b) => b.at - a.at);
@@ -102,6 +106,31 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     b.disabled = true;
     try { await track(F.addDoc)(F.collection(db, "makerIdeas"), { u, x, at: F.serverTimestamp(), r: false }); if (uid === u) { f.reset(); say("✓ 관리자에게 영감을 보냈어요", true); } }
     catch (er) { console.error(er); if (uid === u) say("보내지 못했어요. 쓴 글은 그대로 있으니 잠시 뒤 다시 해 주세요."); }
+    b.disabled = false;
+  }
+
+  // 의상 제작자가 추천한 코디 (makerPicks). 몸(얼굴, 머리)은 빼고 걸친 것만 담아요. 제작자에서 빠지면 추천도 안 보여요
+  const PICK = ["top", "bot", "acc", "hat", "eye", "back", "st", "fx", "inst", "spk", "pal", "stage"], PICK_MAX = 12;
+  function readPick(l) {
+    const s = {}; let tc;
+    for (const kv of String(l ?? "").split(";")) { const [k, v] = kv.split("="); if (PICK.includes(k) && Object.hasOwn(CAT[k][1], v)) s[k] = v; else if (k === "tc" && COLOR.tc[1][v]) tc = +v; }
+    return { s, tc };
+  }
+  const nowPick = () => PICK.filter(k => ["top", "bot"].includes(k) || mine()[k] !== bare(k)).map(k => [k, mine()[k]]);
+  const picked = () => (picks || []).filter(p => makers.includes(p.u));
+  // 한 벌 코디: 정해 둔 것은 번호, 제작자의 추천은 "p:문서"
+  const setOf = id => { const p = String(id).startsWith("p:") && picked().find(x => "p:" + x.id === id); return p ? [p.n, p.s, p.tc] : SETS[id]; };
+  function drawRec() {
+    const box = $(".av-rec"); box.hidden = !maker || !picks || tab !== "pick"; if (box.hidden) return;
+    box.querySelector("[data-rn]").textContent = nowPick().filter(([k, i]) => i !== "auto").map(([k, i]) => CAT[k][1][i].n).join(", ");
+    box.querySelector("ul").innerHTML = picks.filter(p => p.u === uid).map(p => `<li><p><b>${esc(p.n)}</b>${p.x ? "<br>" + esc(p.x) : ""}</p><button type="button" class="ghost" data-rdel="${p.id}">${arm === "rdel" + p.id ? "한 번 더 누르면 내려가요" : "추천 내리기"}</button></li>`).join("");
+  }
+  async function sendRec(e) {
+    e.preventDefault(); const f = e.target, n = f.n.value.trim(), x = f.x.value.trim(), b = f.querySelector(".pri"), u = uid; if (!n || b.disabled) return;
+    if (picks.filter(p => p.u === u).length >= PICK_MAX) return say(`추천은 ${PICK_MAX}개까지 올릴 수 있어요. 예전 추천을 하나 내리고 다시 해 주세요.`);
+    b.disabled = true; const l = nowPick().map(([k, i]) => `${k}=${i};`).join("") + (item("top", mine().top).c ? `tc=${mine().tc};` : "");
+    try { await track(F.addDoc)(F.collection(db, "makerPicks"), { u, n, x, l, at: F.serverTimestamp() }); if (uid === u) { f.reset(); say("✓ 회원들에게 코디를 추천했어요", true); } }
+    catch (er) { console.error(er); if (uid === u) say("추천하지 못했어요. 쓴 글은 그대로 있으니 잠시 뒤 다시 해 주세요."); }
     b.disabled = false;
   }
 
@@ -261,7 +290,10 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       <div class="av-w"><div class="av-nav"><button type="button" data-v="dress">꾸미기</button><button type="button" data-v="earn">이음마일리지</button></div>
       <section class="av-dress" data-s="dress"><div class="av-left"><div class="av-room"></div>
         <div class="av-nm"><label for="avName">이름</label><input id="avName" maxlength="8" autocomplete="off" placeholder="8자까지"><button type="button" class="av-pill" data-sign>이름판</button></div></div>
-        <div><div class="av-tabs"></div><details class="av-idea" hidden><summary>💡 관리자에게 영감 보내기</summary><form>
+        <div><div class="av-tabs"></div><details class="av-rec" hidden><summary>👗 회원들에게 코디 추천하기</summary><form>
+        <p class="hint" style="margin:0">지금 내 캐릭터가 걸친 그대로 추천해요. 옷, 모자, 악기 칸에서 먼저 입혀 보세요. 얼굴과 머리는 빼고 담아요.</p><p style="margin:0"><b>담을 것</b> <span data-rn></span></p>
+        <label>코디 이름<input name="n" maxlength="20" autocomplete="off" required placeholder="예: 봄밤의 산책"></label>
+        <label>한마디 (안 써도 돼요)<input name="x" maxlength="80" autocomplete="off" placeholder="예: 잔잔한 어쿠스틱 곡에 어울려요"></label><button class="pri">이 코디 추천하기</button></form><ul></ul></details><details class="av-idea" hidden><summary>💡 관리자에게 영감 보내기</summary><form>
         <label>떠오른 생각<textarea name="x" maxlength="500" rows="4" required placeholder="예: 봄 공연에 어울리는 연둣빛 자수 조끼를 만들면 좋겠어요"></textarea></label>
         <p class="hint" style="margin:0">만들고 싶은 옷이나 물건, 색, 분위기, 어울리는 팀이나 곡을 자유롭게 적어 주세요. 운영자들만 읽어요.</p><button class="pri">영감 보내기</button></form><ul></ul></details><div class="av-pick"></div><div class="av-sw"></div><p class="hint av-tip" style="margin:0 0 10px"></p><div class="av-grid"></div></div></section>
       <section data-s="earn"><div class="av-gin"></div><details class="av-gift" hidden><summary>🎁 마일리지 선물하기</summary><form>
@@ -272,7 +304,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
       <div class="av-buy" hidden><div><p></p><button type="button" class="ghost" data-undo>벗기</button><button type="button" class="ghost" data-want>♡ 찜</button><button type="button" class="pri" data-pay></button></div></div>`;
     $("#avName").value = mine().name;
     $("#avName").oninput = e => { mine().name = [...e.target.value].slice(0, 8).join(""); draw(); save(); };
-    $(".av-idea form").onsubmit = sendIdea; const gf = $(".av-gift form"); gf.to.innerHTML = `<option value="">받는 분을 골라 주세요</option>` + (members?.() || []).map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join("");
+    $(".av-idea form").onsubmit = sendIdea; $(".av-rec form").onsubmit = sendRec; const gf = $(".av-gift form"); gf.to.innerHTML = `<option value="">받는 분을 골라 주세요</option>` + (members?.() || []).map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join("");
     gf.oninput = () => { arm = ""; drawGift(); };
     gf.onsubmit = async e => {
       e.preventDefault(); const to = gf.to.value, n = Number(gf.n.value), u = uid; if (!to || giving || n > canGive() || !Number.isInteger(n)) return;
@@ -342,7 +374,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     const sw = tab === "hair" ? "hc" : ["face", "shape", "ear", "nose"].includes(tab) ? "skin" : tab === "top" && item("top", o.top).c ? "tc" : "";
     $(".av-sw").hidden = !sw;
     $(".av-sw").innerHTML = sw ? COLOR[sw][1].map((c, i) => `<button type="button" style="--c:${c}" data-c="${sw}:${i}" aria-label="${COLOR[sw][0]} ${i + 1}" ${press(o[sw] === i)}></button>`).join("") : "";
-    drawIdeas(); $(".av-pick").innerHTML = ""; if (tab === "pick") { $(".av-tip").hidden = true; return drawPick(o); }
+    drawRec(); drawIdeas(); $(".av-pick").innerHTML = ""; if (tab === "pick") { $(".av-tip").hidden = true; return drawPick(o); }
     if (tab === "own") { $(".av-tip").hidden = true; return drawOwn(o); }
     const shut = ["joy", "sing", "star"].includes(o.face), skirt = item("top", o.top).skirt;
     const tip = tab === "bot" && skirt ? "지금 입은 옷은 치마까지 한 벌이라 바지가 안 보여요. 다른 옷으로 갈아입으면 보여요."
@@ -398,8 +430,11 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
   function drawPick(o) {
     const me1 = { ...FIRST, ...Object.fromEntries(["shape", "ey", "nose", "ear", "skin", "hair", "hc", "face", "tc"].map(k => [k, o[k]])), name: o.name, sign: 0 };
     const left = s => Object.entries(s).filter(([k, i]) => !owned(gear(), k, i)).reduce((a, [k, i]) => a + price(k, i), 0);
-    $(".av-pick").innerHTML = wishCard(true) + `<h3 style="margin-top:4px">한 벌로 입어 봐요</h3><div class="av-sets">${SETS.map(([n, s], j) => `<button type="button" class="av-set" data-set="${j}" ${press(outfit === j)}><span class="sc">${backdrop(s.stage || "mint")}${avatar({ ...me1, ...s })}</span><b>${n}</b><i class="${left(s) ? "" : "own"}">${left(s) ? num(left(s)) : "모두 내 것"}</i></button>`).join("")}</div>`
-      + (outfit < 0 ? "" : `<h3 id="avParts" tabindex="-1">${SETS[outfit][0]}에 든 것</h3><p class="hint" style="margin:0 0 10px">하나씩 빼거나, 마음에 드는 것만 살 수 있어요.</p><div class="av-grid2 av-grid">${Object.entries(SETS[outfit][1]).map(([k, i]) => cell(k, i, o)).join("")}</div>`);
+    if (outfit !== -1 && !setOf(outfit)) outfit = -1;
+    const rec = picked().slice(0, PICK_MAX), card = (id, n, s, tc, by = "") => `<button type="button" class="av-set" data-set="${id}" ${press(outfit === id)}><span class="sc">${backdrop(s.stage || "mint")}${avatar({ ...me1, ...s, ...(tc !== undefined && { tc }) })}</span><b>${n}</b>${by}<i class="${left(s) ? "" : "own"}">${left(s) ? num(left(s)) : "모두 내 것"}</i></button>`;
+    $(".av-pick").innerHTML = wishCard(true) + (rec.length ? `<h3 style="margin-top:4px">👗 의상 디자이너의 추천</h3><div class="av-sets">${rec.map(p => card("p:" + p.id, esc(p.n), p.s, p.tc, `<small>${esc(nm(p.u))} 님${p.x ? " · " + esc(p.x) : ""}</small>`)).join("")}</div>` : "")
+      + `<h3 style="margin-top:${rec.length ? "18px" : "4px"}">한 벌로 입어 봐요</h3><div class="av-sets">${SETS.map(([n, s], j) => card(String(j), n, s)).join("")}</div>`
+      + (outfit === -1 ? "" : `<h3 id="avParts" tabindex="-1">${esc(setOf(outfit)[0])}에 든 것</h3><p class="hint" style="margin:0 0 10px">하나씩 빼거나, 마음에 드는 것만 살 수 있어요.</p><div class="av-grid2 av-grid">${Object.entries(setOf(outfit)[1]).map(([k, i]) => cell(k, i, o)).join("")}</div>`);
     const h = hot(), lg = Object.keys(CAT).flatMap(k => Object.keys(CAT[k][1]).map(i => [k, i])).filter(([k, i]) => price(k, i) >= LEGEND).sort((a, b) => price(...a) - price(...b));
     const shelf = (n, say) => { const l = lg.filter(x => title(price(...x)) === n && !owned(gear(), ...x)); return l.length ? `<h3>${MARK[n]} ${n} 물건</h3><p class="hint" style="margin:0 0 10px">하나라도 걸치면 내 얼굴 동그라미에 ${say} 테두리가 빛나요.</p><div class="av-grid av-grid2">${l.map(([k, i]) => cell(k, i, o)).join("")}</div>` : ""; };
     $(".av-pick").insertAdjacentHTML("beforeend", (h.length ? `<h3>다른 회원이 걸친 멋진 물건</h3><div class="av-grid av-grid2">${h.map(([k, i]) => cell(k, i, o)).join("")}</div>` : "") + shelf("태초", "무지갯빛에 금빛을 두른") + shelf("신화", "무지갯빛") + shelf("전설", "금빛"));
@@ -490,6 +525,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     if ("pay" in d) return pay();
     if (d.gok) return answer(d.gok, true);
     if (d.gno) { if (sure("no" + d.gno)) return answer(d.gno, false); drawGift(); return $(`[data-gno="${d.gno}"]`)?.focus(); }
+    if (d.rdel) { if (sure("rdel" + d.rdel)) track(F.deleteDoc)(F.doc(db, "makerPicks", d.rdel)).then(() => say("✓ 추천을 내렸어요", true)).catch(er => { console.error(er); say("내리지 못했어요. 잠시 뒤 다시 해 주세요."); }); drawRec(); return $(`[data-rdel="${d.rdel}"]`)?.focus(); }
     if (d.idel) { if (sure("idel" + d.idel)) track(F.deleteDoc)(F.doc(db, "makerIdeas", d.idel)).then(() => say("✓ 보낸 영감을 지웠어요", true)).catch(er => { console.error(er); say("지우지 못했어요. 잠시 뒤 다시 해 주세요."); }); drawIdeas(); return $(`[data-idel="${d.idel}"]`)?.focus(); }
     if (d.gn) { $(".av-gift form").n.value = d.gn; arm = ""; return drawGift(); }
     if (d.v) { view = d.v; dlg.scrollTop = 0; }
@@ -499,8 +535,8 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     else if ("nowant" in d) setWish(null);
     else if ("wear" in d) { tryOn = { [wish[0]]: wish[1] }; outfit = -1; view = "dress"; dlg.scrollTop = 0; }
     else if (d.set) {
-      tryOn = {}; const j = +d.set; outfit = outfit === j ? -1 : j;
-      if (outfit >= 0) { for (const [k, i] of Object.entries(SETS[j][1])) if (owned(gear(), k, i)) mine()[k] = i; else tryOn[k] = i; save(); }
+      tryOn = {}; const j = setOf(d.set) ? d.set : -1; outfit = outfit === j ? -1 : j;
+      if (outfit !== -1) { const [, s, tc] = setOf(j); if (tc !== undefined) mine().tc = tc; for (const [k, i] of Object.entries(s)) if (owned(gear(), k, i)) mine()[k] = i; else tryOn[k] = i; save(); }
     }
     else if (d.c) { const [k, i] = d.c.split(":"); mine()[k] = +i; save(); }
     else if ("sign" in d) { mine().sign = mine().sign ? 0 : 1; save(); }
@@ -527,7 +563,7 @@ export function createMile({ mn, F, db, reviews, dlg, esc, track, say, myName, n
     start, stop, open, drop, reacted, unreact,
     // 종에 보여 줄 것: 받을지 기다리는 선물과, 지난 7일 동안 운영자가 준 것 [{ id, t 글, at }]
     alerts: () => !M ? [] : [...waiting().map(g => ({ id: g.id, at: g.at, wait: true, t: `🎁 ${nm(g.u)} 님이 마일리지 ${num(g.n)}을 선물했어요. 받을지 골라 주세요` })), ...(gin || []).filter(g => g.k === "a" && g.g === 1 && Date.now() < g.at + WEEK).map(g => ({ id: g.id, at: g.at, t: `🎁 운영자가 마일리지 ${num(g.n)}을 주었어요: ${g.x}` }))].sort((a, b) => b.at - a.at),
-    giftsOn: () => !!gin,
+    giftsOn: () => !!gin, picks: () => picked(),
     ready: () => ready && !!M, balance: () => num(M?.b ?? 0), rates: C, ratesReady: () => ready && !!cfg,
     paid: (c, id, r) => !!find(F1(c), keyOf(c, id, r)), paidReact: id => !!M?.e[id],
     face: (u, size, plain) => looks[u] ? whoFace(faceImg(looks[u], size), u, nm(u), plain || u === uid) : "", // plain: 단추 안에 넣는 얼굴

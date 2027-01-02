@@ -23,7 +23,7 @@ if (IPAD && navigator.standalone && window.CSS && CSS.supports("animation-timeli
 // 이음이 쓰는 파일들. 화면을 읽는 동안 미리 받아 둬서 빨리 열려요. 파일을 고치면 여기 ?v= 숫자를 올려요 (start 가 이 주소로 불러와요)
 var FB = "https://www.gstatic.com/firebasejs/13.4.0/firebase-";
 var MODS = { app: FB + "app.js", auth: FB + "auth.js", store: FB + "firestore.js",
-  mile: "./mile.js?v=26", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=21", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
+  mile: "./mile.js?v=27", cal: "./cal.js?v=17", lounge: "./lounge.js?v=23", sirak: "./sirak.js?v=9", bye: "./bye.js?v=22", album: "./album.js?v=11", menu: "./menu.js?v=3", push: "./push.js?v=9", survey: "./survey.js?v=7", live: "./live.js?v=4", surprise: "./surprise.js?v=10" };
 Object.values(MODS).forEach(function (u) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; document.head.append(l); });
 </script>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -1034,9 +1034,10 @@ h1 .ieum{display:block;height:112px;margin:0 0 4px}.logo .ieum{display:block;hei
   <!-- 깜짝 합주 (surprise.js). 보안 규칙을 게시하기 전에는 안 보여요 -->
   <details class="adm" id="admSj" hidden><summary><b>🎲 깜짝 합주</b><span id="sjS"></span></summary><div id="sjB"></div></details>
   <details class="adm" id="admMake" hidden><summary><b>🧵 의상 제작자</b><span id="mkS"></span></summary><div>
-    <p class="hint">의상 제작자는 꾸미기의 모든 물건(옷, 악기, 무대, 효과까지)을 사지 않아도 쓸 수 있어요. 마일리지는 줄지 않아요. 꾸미기의 추천 칸에서 관리자에게 영감도 보낼 수 있어요.</p>
+    <p class="hint">의상 제작자는 꾸미기의 모든 물건(옷, 악기, 무대, 효과까지)을 사지 않아도 쓸 수 있어요. 마일리지는 줄지 않아요. 꾸미기의 추천 칸에서 회원들에게 코디를 추천하고, 관리자에게 영감도 보낼 수 있어요.</p>
     <form id="mkForm" style="display:grid;gap:10px"><label>회원<select id="mkTo" required></select></label><div class="row"><button class="pri">의상 제작자로 정하기</button></div></form>
     <ul class="my" id="mkList"></ul>
+    <div id="mkPicks"></div>
   </div></details>
   <details class="adm" id="admIdea" hidden><summary><b>💡 의상 제작자의 영감</b><span id="idS"></span></summary><div><div id="idList"></div></div></details>
   <details class="adm" id="admNote" hidden><summary><b>✉️ 신고된 쪽지</b><span id="nrS"></span></summary><div>
@@ -1182,7 +1183,7 @@ const SHEETS = ["멜로디","기타","베이스","드럼","건반","오카리나
 const PARTS = ["보컬","기타","베이스","드럼","건반"], MORE = ["오카리나","카혼"];
 // ===========================================================
 
-const APP_VERSION = "v2.322 (2027-01-02)"; // 고칠 때마다 올려요
+const APP_VERSION = "v2.323 (2027-01-02)"; // 고칠 때마다 올려요
 document.getElementById("ver").textContent = APP_VERSION;
 const $ = i => document.getElementById(i);
 const PC={보컬:"#e64980",기타:"#f76707",베이스:"#2b8a3e",드럼:"#1971c2",건반:"#7048e8",오카리나:"#0c8599",카혼:"#a0522d"},PX=["#0c8599","#c2255c","#5c940d","#e67700","#862e9c"];
@@ -2057,8 +2058,15 @@ async function start() {
     $("admMake").hidden = !makers; if (!makers) return;
     $("mkS").textContent = makers.length ? makers.map(u => nm(u)).join(", ") : "없음";
     setHtml($("mkTo"), `<option value="">회원을 골라 주세요</option>` + Object.keys(names).filter(u => !makers.includes(u)).sort((a, b) => nm(a).localeCompare(nm(b), "ko")).map(u => `<option value="${esc(u)}">${esc(noteName(u))}</option>`).join(""));
-    setHtml($("mkList"), makers.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b></span><button type="button" class="ghost" data-mk="${esc(u)}" style="min-height:40px;color:var(--acc)" aria-label="${esc(nm(u))} 님을 의상 제작자에서 빼기">빼기</button></li>`).join(""));
+    drawPicks(); setHtml($("mkList"), makers.map(u => `<li style="align-items:center"><span><b>${esc(noteName(u))}</b></span><button type="button" class="ghost" data-mk="${esc(u)}" style="min-height:40px;color:var(--acc)" aria-label="${esc(nm(u))} 님을 의상 제작자에서 빼기">빼기</button></li>`).join(""));
   }
+  const drawPicks = () => setHtml($("mkPicks"), (l => l.length ? `<p style="margin:12px 0 0"><b>회원에게 보이는 추천 코디 ${l.length}개</b></p><ul class="my">${l.map(p => `<li style="align-items:center;flex-wrap:nowrap"><span style="min-width:0"><b>${esc(p.n)}</b><br><small>${esc(nm(p.u))}${p.x ? " · " + esc(p.x) : ""}</small></span><button type="button" class="ghost" data-mp="${esc(p.id)}" style="min-height:40px;color:var(--acc);flex:none">${mpArm === p.id ? "한 번 더 누르면 내려가요" : "내리기"}</button></li>`).join("")}</ul>` : "")(mile?.picks() || []));
+  let mpArm = "", mpAt = 0;
+  $("mkPicks").onclick = e => {
+    const id = e.target.closest("[data-mp]")?.dataset.mp; if (!id) return;
+    if (mpArm !== id) { mpArm = id; mpAt = Date.now(); return drawPicks(); } if (Date.now() - mpAt < 500) return;
+    mpArm = ""; drawPicks(); deleteDoc(doc(db, "makerPicks", id)).then(() => alertBox("✓ 추천 코디를 내렸어요", true)).catch(fail);
+  };
   const saveMakers = (u, m) => setDoc(doc(db, "settings", "makers"), { u, by: me.uid, at: serverTimestamp() }).then(() => alertBox(m, true)).catch(fail);
   $("mkForm").onsubmit = e => { e.preventDefault(); const u = $("mkTo").value; if (!u || !makers || makers.includes(u)) return; if (makers.length >= 10) return alertBox("의상 제작자는 열 분까지 정할 수 있어요."); saveMakers([...makers, u], `✓ ${nm(u)} 님은 이제 꾸미기의 모든 물건을 쓸 수 있어요`); };
   $("mkList").onclick = e => { const u = e.target.closest("[data-mk]")?.dataset.mk; if (u) saveMakers(makers.filter(x => x !== u), `✓ ${nm(u)} 님을 의상 제작자에서 뺐어요`); };

@@ -45,7 +45,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       maybe(collection(db, "crewMe", u, "in")).then(l => Promise.all(l.map(async w => ({ ...w, says: await maybe(query(collection(db, "crew", w.id, "say"), where("i", "==", w.i))), done: !!(await F.getDocFromServer(doc(db, "crew", w.id))).data()?.s })))), // 깜짝 합주의 내 자리와 익명 대화방에 쓴 글
       maybe(query(collection(db, "boxWho"), where("u", "==", u))), // 추천곡 상자에 넣은 내 파트
       ...["u", "to"].map(k => maybe(query(collection(db, "mileGifts"), where(k, "==", u)))), // 이음마일리지 선물: 준 것과 받은 것
-      maybe(query(collection(db, "makerIdeas"), where("u", "==", u))), // 의상 제작자로서 관리자에게 보낸 영감
+      Promise.all(["makerIdeas", "makerPicks"].map(c => maybe(query(collection(db, c), where("u", "==", u))))).then(l => l.flat()), // 의상 제작자로서 보낸 영감과 추천한 코디
       ...["u", "to"].map(k => maybe(query(collection(db, "wishes"), where(k, "==", u))))]); // 생일 축하 댓글: 내가 쓴 것과 받은 것
     const mine = new Set(songs.filter(s => s.by === u).map(s => s.id)), inMine = x => mine.has(x.ref.parent.parent.id), parts = s => Object.keys(s.parts || {}).filter(k => s.parts[k].includes(u));
     // 후기, 수다, 시: 내 글(달린 댓글과 함께)과, 남의 글에 단 내 댓글
@@ -126,7 +126,7 @@ export function createBye({ mn, F, A, auth, db, dlg, esc, track, standalone, bus
       [n(x.photos, esc(mn("a")) + "에 올린 사진 #장"), ""],
       [line(n(x.noticeComs, "공지 댓글 #개"), n(x.noticeReacts, "반응한 공지와 댓글 #개")), ""],
       [line(n(x.joined, "다른 곡 #개에 적은 내 이름"), n(x.chat.filter(m => !m.p), "대화방 글 #개"), n([...x.files, ...x.songs.filter(s => s.m === "0-lib")], "내가 올린 악보 #개")), ""],
-      [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지${x.gifts.length ? "와 선물 기록" : ""}, 게임 기록${x.surveys.length ? ", " + "뒤풀이 조사 답" : ""}${x.ideas.length ? ", 관리자에게 보낸 영감" : ""}`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
+      [`닉네임, ${x.real ? "실제 이름, " : ""}${x.bd ? "생일, " : ""}캐릭터, 이음마일리지${x.gifts.length ? "와 선물 기록" : ""}, 게임 기록${x.surveys.length ? ", " + "뒤풀이 조사 답" : ""}${x.ideas.length ? ", 의상 제작자로 남긴 영감과 추천 코디" : ""}`, ""], [n(x.notes, "주고받은 쪽지 #개"), "신고된 쪽지는 운영자가 확인할 때까지 남아요"]
     ].filter(l => l[0]);
     show(`${warn(msg)}${owner() ? warn("이음의 주인 계정이에요. 시험 삼아 누르지 마세요.") : ""}
       <p style="margin:0">탈퇴하면 아래 내용이 모두 지워지고, <b>다시 되살릴 수 없어요.</b></p>
